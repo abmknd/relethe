@@ -203,3 +203,54 @@ behalf. Probably better to prompt those users to re-pick.
 is `preferredUserTypes.has(candidate.userType)`, so an empty set answers no to
 everyone. "Open to anyone" therefore persists as EVERY family rather than an
 empty list. Anything that later writes this field has to know that.
+
+---
+
+## 8. Billing and subscription: designed, specified, entirely unbuilt
+
+Added 2026-12-01 during the Figma review. The rebrand draws subscription
+surfaces (`synthesizer / subscription` `1545:51381` and `1570:29603`). **This is
+not new scope.** It has been in the product architecture since March 2026, in
+*Relethe — Product & Intelligence Roadmap (v5, Canonical)* and *Relethe Matching
+Architecture — Signal Map & Data Strategy* in Notion. It was simply never
+carried into this repo, which is why it reads as a surprise.
+
+### What exists in the codebase
+
+Nothing. No payment provider, no plan or subscription table, no entitlement
+column, no migration, no edge route. `users.verification_tier` is about identity
+verification and is NOT a billing tier. Do not overload it.
+
+### What the spec says
+
+- **$10/mo.** One paid tier. Enterprise and cohort licensing for accelerators,
+  VC networks and communities is in the pipeline, unpriced.
+- **CEP is the paywall.** Free users see an upgrade modal where CEP would live,
+  listing three benefits including "chat with Relethe AI to fine-tune your
+  matches." CEP Full (the one-time deep session) is paid-only; CEP Lite (the
+  weekly nudge) is free and already built.
+- **Paid users get a Matching Preferences page**, the pill Log / All-time view,
+  marketed as "access to all signals driving your match decisions."
+- **Within-group community routing is paid-only.** Free users get cross-group
+  matching by default.
+
+### The entitlement check the UI will need
+
+Gating is per SIGNAL, not per page, so the matcher and the UI need the same
+answer. Paid unlocks: CEP preference pills, character-trait preferences,
+network-gap declaration, weekly current-focus refresh, all Delta enrichment,
+dwell time and profile visits, complementary-needs detection, contextual
+proximity, named-entity extraction. Everything else is free, **including saves
+and echoes**, which are free-tier matching signals.
+
+### Two unresolved items, both carried from the source docs
+
+1. **The MAU gate contradicts the deck.** The roadmap says no paid tier until
+   5,000 MAU; Deck v5 projects $2k MRR in Year 1. The roadmap itself flags that
+   one of these must move before Deck v6. Until it is resolved, the ship date
+   for billing is undefined.
+2. **No provider has been chosen.** Stripe is the obvious default but nothing is
+   on record, and the choice determines the schema.
+
+Until both land, treat the subscription frames as **UI only**. They can be built
+for the prototype; they cannot charge anyone.

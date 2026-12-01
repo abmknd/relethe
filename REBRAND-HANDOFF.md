@@ -630,9 +630,10 @@ rebuild is `f780263`; the blue version is in the history before it.
   `orbit`, `calendar`, `door`, `envelope`, `magnifier`, `pen`, `bin`,
   `scaffold`. Motion and loop pattern are already chosen for each. Follow
   `illustration.md`; verify by pixel count, not by eye.
-- **The Synthesizer card on the Matches screen is wrong.** It says "weekly ten"
-  and carries an INVITE button. It must say **five** and **"Activate"**. Fix it
-  when that surface is next touched.
+- ~~The Synthesizer card on the Matches screen is wrong.~~ CLOSED 2026-12-01:
+  the body now reads "weekly five". The label was already `ACTIVATE`, resolved
+  earlier when Figma's `INVITE` was confirmed as stale copy. Grepped the rest of
+  `src/` for any other copy implying a different cap: clean.
 - **`illustration.md` has no dark-surface rule.** Blue 600 stipple on black
   nearly vanishes; the ink needs to step up the ramp on dark surfaces, the same
   fix as dark-mode text. Add it before any mark is placed on blue.
@@ -652,10 +653,12 @@ rebuild is `f780263`; the blue version is in the history before it.
   is correct but ugly.
 
 **In your court**
-- **The Gavel mark is under review and may be dead.** `Empty States: Copy Spec`
-  notes the new flow has no accept step, and the gavel was built for "match
-  request accepted". Repurpose it (the spec suggests "meeting confirmed") or
-  retire it, then update its row in `illustration.md`.
+- ~~The Gavel mark is under review and may be dead.~~ CLOSED 2026-12-01:
+  **the gavel stays.** `Empty States: Copy Spec` had it as repurpose-or-retire
+  because the new flow has no accept step; the decision is to keep the asset.
+  Its `illustration.md` row now reads "a decision landing" rather than naming
+  the accept step. Its destination surface is still unassigned, which is the
+  standing flag below, not a new one.
 - **Two empty-state arts disagree.** Figma's empty states draw the spirograph
   flower (`SpirographFlower` in `brand.tsx`); the coded `EmptyState` uses
   `EmptyBox`. Pick one before the empty states are implemented, because every

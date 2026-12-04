@@ -115,6 +115,9 @@
   --surface-page-beta:       var(--color-neutral-50);
   --surface-neutral-default: var(--color-white);
   --surface-neutral-subtle:  var(--color-neutral-50);
+  /* Black 700, not Neutral 900. The one place the file asks for a true black
+     surface rather than warm ink, so it does NOT snap to the neutral ramp. */
+  --surface-neutral-deep:    var(--color-black-700);
   --surface-primary-default: var(--color-blue-600);
   --surface-primary-subtle:  var(--color-blue-50);
   --surface-primary-subtle-hover: var(--color-blue-100); /* a Switch Button track */
@@ -167,6 +170,7 @@
   --border-width-sm: 1px;
   --border-width-md: 1.5px;
   --border-width-lg: 2px;
+  --border-radius-no: 0;
   --border-radius-xs: 2px;
   --border-radius-md: 8px;
   --border-radius-xxl: 32px;
@@ -174,7 +178,12 @@
 
   --icons-neutral-default:   var(--color-neutral-900);
   --icons-neutral-subtle:    var(--color-neutral-250); /* the post separation dot */
+  --icons-neutral-on-color:  var(--color-white);       /* an icon on a blue fill */
   --icons-primary-default:   var(--color-blue-600);
+  --icons-primary-default-hover: var(--color-blue-700);
+  --icons-secondary-default: var(--color-yellow-600);
+  --icons-error-default-hover:   var(--color-error-700);
+  --icons-success-default-hover: var(--color-success-700);
   --icons-disabled-default:  var(--color-neutral-600); /* an action-bar count */
   --icons-disabled-on-color: var(--color-neutral-300);
 

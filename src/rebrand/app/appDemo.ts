@@ -1,5 +1,7 @@
 import type { AvatarName } from '../../assets/avatars';
+import type { PostRecord } from '../ds';
 import type { SocialKey } from './AppShell';
+import adamArt from '../assets/app/creation-of-adam.webp';
 
 /**
  * Demo content for the app shell preview. Nothing here ships.
@@ -50,32 +52,68 @@ const MEDIA = {
   desk: 'https://images.unsplash.com/photo-1517842645767-c639042777db?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200',
 };
 
-export type Post = {
-  name: string; handle: string; time: string;
-  likes: number; replies: number; echoes: number;
-  media: string | null; avatar: AvatarName; body: string;
-};
-
-export const POSTS: Post[] = [
+/**
+ * THE FEED, SIX POSTS, in `home / feed` 750:184's own media rhythm:
+ *
+ *     text · video · text · photo · text · link
+ *
+ * THE FRAME'S OWN COPY IS NOT USED, AND THAT IS DELIBERATE. All six instances
+ * carry one placeholder persona — "Devito Ramit", "@devitoramit", "5h" — and
+ * one placeholder caption repeated verbatim. That is lorem, not a crafted
+ * persona, and copying it would put a fictional sixth face into a cast that is
+ * otherwise every member of Figma's `Avatar Image` set. The frame's crafted
+ * people live in `who-to-follow`, which FOLLOW below already takes verbatim.
+ *
+ * What IS taken from the frame: the media sequence, the counts (48/12/6 on the
+ * first post), and the verified badge, which is visible on all six.
+ *
+ * `aspect` is width/height and belongs to the ASSET, not to a box. Figma's
+ * photo post is 276.438 tall because its image is 1478x1064 and 384/1.389 is
+ * 276.438. These images are not those images, so the ratio is declared and
+ * `object-cover` takes the crop.
+ */
+export const POSTS: PostRecord[] = [
   {
     name: 'Abel Kant', handle: '@abelkant', time: '2h', likes: 48, replies: 12, echoes: 6,
-    media: null, avatar: 'abel-kant',
+    avatar: 'abel-kant', verified: true, media: null,
     body: 'Ran the same intro question at four meetings this month: what did you change your mind about recently. Nobody gave a small answer. Turns out the question does the work, not the venue.',
   },
   {
     name: 'Monty Wei', handle: '@montywei', time: '5h', likes: 126, replies: 31, echoes: 19,
-    media: MEDIA.desk, avatar: 'monty-wei',
+    avatar: 'monty-wei', verified: true,
+    media: { kind: 'video', poster: MEDIA.desk },
     body: 'Six months of independent work, one lesson: the calendar is the design tool. Everything else is downstream of when you let people reach you.',
   },
   {
     name: 'Maya Frost', handle: '@mayafrost', time: 'Jul 22', likes: 73, replies: 8, echoes: 4,
-    media: null, avatar: 'maya-frost',
+    avatar: 'maya-frost', verified: true, media: null,
     body: "Silence in a group decision isn't consent and isn't dissent. It's usually someone waiting to see who pays first for saying the obvious thing.",
   },
   {
     name: 'Marcus Jin', handle: '@marcusjin', time: 'Jul 20', likes: 91, replies: 14, echoes: 11,
-    media: MEDIA.city, avatar: 'marcus-jin',
+    avatar: 'marcus-jin', verified: true,
+    media: {
+      kind: 'photo',
+      photos: [{ src: MEDIA.city, aspect: '1478/1064', alt: 'A city street before dawn' }],
+    },
     body: "The city before 6am is the only version of it that isn't negotiating with you. Most of what I shipped this quarter was decided on those walks.",
+  },
+  {
+    name: 'Anya Kurosawa', handle: '@anyakurosawa', time: 'Jul 18', likes: 54, replies: 9, echoes: 7,
+    avatar: 'anya-kurosawa', verified: true, media: null,
+    body: 'Nobody has ever introduced me well by listing my job. The good ones say what I am currently stuck on, and the room answers that instead.',
+  },
+  {
+    name: 'Iris Morrow', handle: '@irismorrow', time: 'Jul 15', likes: 38, replies: 6, echoes: 5,
+    avatar: 'iris-morrow', verified: true,
+    media: {
+      kind: 'link',
+      src: adamArt,
+      aspect: '1478/1064',
+      subject: 'A Chair at the Edge of Nothing',
+      source: 'lithub.com',
+    },
+    body: 'An essay on waiting rooms that is really an essay about who gets to be impatient. Kept thinking about the groups I study while reading it.',
   },
 ];
 

@@ -1,0 +1,326 @@
+import type { AvatarName } from '../../assets/avatars';
+import { Avatar } from './Avatar';
+import { Icon } from './Icon';
+import {
+  Bookmark02Icon, CheckmarkBadge02Icon, FavouriteIcon, KeyframesDoubleIcon,
+  MessageMultiple02Icon, MoreHorizontalCircle01Icon, PlayIcon, Share05Icon,
+} from '../../assets/system_icons';
+import { BODY_3A, BODY_4A, BODY_5B, TITLE_4B, TITLE_6 } from './type';
+
+/**
+ * THE POST FAMILY — Figma `Post`, as placed in `home / feed` 750:184.
+ *
+ * The feed places six instances: 1187:23929, 1211:47153, 1187:24116,
+ * 1187:24192, 1187:24268, 1187:24344. Read from the first (text only) plus the
+ * three that carry media.
+ *
+ * THIS REPLACES AN INLINE POST IN `AppShell.tsx` THAT PREDATED THE COMPONENT,
+ * and the differences are not cosmetic. Four of them:
+ *
+ *   1. PADDING IS NOT UNIFORM. `pt-20 pb-16 px-20`, not `p-20`. The bottom is
+ *      4px tighter because the action bar's own 6px of button padding already
+ *      pays for part of it.
+ *   2. THE INTERNAL GAP IS 12, NOT 16. `post-content` stacks user-header,
+ *      caption and media on a 12 gap; `post-container` puts 8 between the body
+ *      and the action bar. The old 16 made every post 4px tall per gap.
+ *   3. THE ECHO GLYPH IS `keyframes-double`, NOT `approximately-equal-circle`.
+ *      `action-icon` Type=echo draws 671:194, whose Figma description is
+ *      "animation". The old glyph was the pre-component feed's.
+ *   4. BOOKMARK AND SHARE ARE NOT `icons/neutral/default`. Every action in this
+ *      component, glyph and count alike, is `icons/disabled/default` #585454.
+ *      `icons/neutral/default` #100a0a is not among the node's variables at
+ *      all, which is how the old reading was caught.
+ *
+ * HEIGHT CHECK, because this is the component where a 1px error compounds six
+ * times. The text-only post: pt 20 + (40 header + 12 + 60 caption) + 8 + 28
+ * action bar + pb 16 + 1 border = 185, which is what Figma reports for
+ * 1187:23929. The 205 one is the same with a four-line caption.
+ *
+ * STATES THAT ARE IN THE NODE AND NOT YET IN THIS FILE. `get_variable_defs` on
+ * 1187:23929 returns five colours nothing at rest uses:
+ * `surface/primary/subtle`, `icons/primary/default`,
+ * `icons/primary/default-hover`, `surface/error/default` and
+ * `icons/error/default-hover`. The first is the action pill's hover — it is the
+ * only paintable background in the component and the only unexplained surface,
+ * so it is implemented. The other four belong to the LIKED and ECHOED/SAVED on
+ * states, which no frame in `home / feed` shows. They are left out rather than
+ * assigned by inference: read them off the `action-icon` set when a frame
+ * places one.
+ */
+
+/** Figma's `Post Media` 1207:26164 — a Type axis that swaps one media child.
+ *
+ *  `aspect` is width/height and is the IMAGE's own ratio, not a fixed box: the
+ *  frame's photo post is 276.438 tall because 384 / (1478/1064) is 276.438.
+ *  Video is the one fixed ratio, 1280/720.
+ *
+ *  `Gif Media` is the fourth arm of the axis and no frame in `home / feed`
+ *  places one, so it is absent for the same reason `Badge Icon Shape=star` is. */
+export type PostMediaSpec =
+  | { kind: 'video'; poster?: string; aspect?: string }
+  | { kind: 'photo'; photos: { src: string; aspect: string; alt?: string }[] }
+  | { kind: 'link'; src: string; aspect: string; subject: string; source: string };
+
+export type PostRecord = {
+  name: string;
+  handle: string;
+  /** Relative for recent posts, an absolute date past a week — the frame shows
+   *  both, so this is a formatted string and not a Date. */
+  time: string;
+  body: string;
+  avatar?: AvatarName;
+  avatarSrc?: string;
+  /** Draws `Verified Badge` beside the name. */
+  verified?: boolean;
+  media?: PostMediaSpec | null;
+  likes: number;
+  replies: number;
+  echoes: number;
+};
+
+/**
+ * VERIFIED BADGE — `Verified Badge` 1101:16846, Type=tick Size=xs.
+ *
+ * `checkmark-badge-02` at 16 in `icons/secondary/default`, which is YELLOW 600.
+ * Not blue: the badge is the one place the secondary icon role appears in the
+ * post, and it is the only use of `icons/secondary/default` in 1187:23929.
+ */
+export function VerifiedBadge({ label = 'Verified' }: { label?: string }) {
+  return (
+    <span className="flex shrink-0 items-center text-[var(--icons-secondary-default)]">
+      <Icon as={CheckmarkBadge02Icon} size={16} label={label} />
+    </span>
+  );
+}
+
+/**
+ * USER HEADER — `user-header` 1183:5401.
+ *
+ * Name, badge, a 4px `Badge Icon` separator and the timestamp on one row; the
+ * handle underneath with NO gap between the two rows. `icons/neutral/subtle`
+ * #c3c1c1 is the dot, and it is drawn rather than exported because a circle has
+ * no design in it.
+ *
+ * The name block is `flex-1 min-w-0` twice over — on `user-meta` and on
+ * `user-id` — so a long name truncates instead of pushing the more-options
+ * control off the row.
+ */
+export function UserHeader({
+  name, handle, time, avatar, avatarSrc, verified,
+  onMore,
+}: Pick<PostRecord, 'name' | 'handle' | 'avatar' | 'avatarSrc' | 'verified'> & {
+  time?: string;
+  onMore?: () => void;
+}) {
+  return (
+    <div className="flex w-full items-start justify-between" data-node="1183:5401">
+      <div className="flex min-w-0 flex-1 items-center gap-[6px]">
+        {/* `avatar-rack` is self-stretch + items-center. At 40 the avatar fills
+            the row, so the rack is the avatar; it earns a wrapper only once a
+            frame stacks something under it. */}
+        <Avatar name={avatar} src={avatarSrc} person={name} size="lg" />
+        <div className="flex min-w-0 flex-1 items-start gap-[6px]">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex w-full items-center gap-[6px]">
+              <div className="flex min-w-0 items-center justify-center gap-[6px]">
+                <p className={'truncate text-[var(--text-default-heading)] ' + TITLE_4B}>{name}</p>
+                {verified && <VerifiedBadge label={`${name} is verified`} />}
+              </div>
+              {time && (
+                <>
+                  <span
+                    aria-hidden
+                    className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]"
+                  />
+                  <p className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>{time}</p>
+                </>
+              )}
+            </div>
+            <div className="flex w-full items-center overflow-hidden">
+              <p className={'truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{handle}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button
+        type="button"
+        aria-label="More"
+        onClick={onMore}
+        className="flex shrink-0 items-center justify-center text-[var(--icons-neutral-default)]"
+      >
+        <Icon as={MoreHorizontalCircle01Icon} size={16} />
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The glass play button's material. Figma reports `action-glass`:
+ * `Effect(type: GLASS, radius: 4)` on a `rgba(255,255,255,0.5)` fill, which is
+ * a 4px BACKGROUND blur behind a half-white surface. Alpha here is a material,
+ * which is the one thing tokens.css allows it to be.
+ */
+const ACTION_GLASS =
+  'bg-[rgba(255,255,255,0.5)] backdrop-blur-[4px] ' +
+  'border-[length:var(--border-width-sm)] border-[var(--border-neutral-default)]';
+
+/** The 15% black wash both `Video Media` and `Link Media` lay over their
+ *  thumbnail, so white sits on a photo of any brightness. */
+const MEDIA_SCRIM = 'pointer-events-none absolute inset-0 bg-[rgba(0,0,0,0.15)]';
+
+/** `Video Media` 1206:26114 — a 16:9 frame, the scrim, and the play button. */
+function VideoMedia({ poster, aspect = '1280/720' }: { poster?: string; aspect?: string }) {
+  return (
+    <div className="relative w-full overflow-hidden rounded-[12px]" data-node="1206:26114">
+      <div className="w-full bg-[var(--surface-neutral-subtle)]" style={{ aspectRatio: aspect }}>
+        {poster && <img src={poster} alt="" className="size-full object-cover" />}
+      </div>
+      <div className={MEDIA_SCRIM} />
+      <button
+        type="button"
+        aria-label="Play video"
+        className={
+          'absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center ' +
+          'justify-center rounded-[var(--border-radius-round)] p-[8px] ' +
+          'text-[var(--icons-neutral-default)] ' + ACTION_GLASS
+        }
+      >
+        <Icon as={PlayIcon} size={16} />
+      </button>
+    </div>
+  );
+}
+
+/** `Photo Media` 1206:26125 — a row of `Photo Container`s on an 8 gap, each
+ *  `min-w-188` so two fit the 384 column exactly (188 + 8 + 188). */
+function PhotoMedia({ photos }: { photos: { src: string; aspect: string; alt?: string }[] }) {
+  return (
+    <div className="flex w-full items-start gap-[8px]" data-node="1206:26125">
+      {photos.map((p) => (
+        <div
+          key={p.src}
+          className="flex min-w-[188px] flex-1 flex-col items-start overflow-hidden rounded-[12px]"
+        >
+          <div className="w-full" style={{ aspectRatio: p.aspect }}>
+            <img src={p.src} alt={p.alt ?? ''} className="size-full object-cover" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** `Link Media` 1206:26133 — a `Thumbnail Container`, the scrim, a `link-subject`
+ *  chip on `surface/neutral/deep`, and the bare host underneath on a 6 gap.
+ *
+ *  The chip's 4px radius is a literal in the file, not `Border/Radius/xs` (2),
+ *  so it stays a literal here. */
+function LinkMedia({ src, aspect, subject, source }: {
+  src: string; aspect: string; subject: string; source: string;
+}) {
+  return (
+    <div className="flex w-full flex-col items-start gap-[6px]" data-node="1206:26133">
+      <div className="relative w-full overflow-hidden rounded-[12px]">
+        <div className="w-full" style={{ aspectRatio: aspect }}>
+          <img src={src} alt="" className="size-full object-cover" />
+        </div>
+        <div className={MEDIA_SCRIM} />
+        <p
+          className={
+            'absolute bottom-[12px] left-[12px] flex items-center justify-center rounded-[4px] ' +
+            'bg-[var(--surface-neutral-deep)] p-[4px] text-[var(--text-neutral-heading)] ' + TITLE_6
+          }
+        >
+          {subject}
+        </p>
+      </div>
+      <p className={'text-[var(--text-default-subtle)] ' + TITLE_6}>{source}</p>
+    </div>
+  );
+}
+
+export function PostMedia({ media }: { media: PostMediaSpec }) {
+  if (media.kind === 'video') return <VideoMedia poster={media.poster} aspect={media.aspect} />;
+  if (media.kind === 'photo') return <PhotoMedia photos={media.photos} />;
+  return <LinkMedia {...media} />;
+}
+
+/** An action pill: p-6 around a 16 glyph, so 28 tall. The count rides beside it
+ *  in Body 5B and shares the glyph's ink. */
+function Action({
+  glyph, count, label, round,
+}: {
+  glyph: Parameters<typeof Icon>[0]['as'];
+  count?: number;
+  label: string;
+  /** `right-actions` are square and take a 36 radius; the counted ones take 40.
+   *  Both are rounder than their own height, so both render as pills — the two
+   *  numbers are the file's and they are kept rather than merged. */
+  round?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      className={
+        'flex shrink-0 items-center gap-[6px] p-[6px] text-[var(--icons-disabled-default)] ' +
+        'transition-colors hover:bg-[var(--surface-primary-subtle)] ' +
+        (round ? 'justify-center rounded-[36px] ' : 'rounded-[40px] ') +
+        BODY_5B
+      }
+    >
+      <Icon as={glyph} size={16} />
+      {count !== undefined && <span>{count}</span>}
+    </button>
+  );
+}
+
+/**
+ * POST — `Post` 1187:23929.
+ *
+ * `divided` is the component's own bottom rule. It is on by default because the
+ * component always carries it; the post detail page is the surface that will
+ * want it off.
+ */
+export function Post({ post, divided = true }: { post: PostRecord; divided?: boolean }) {
+  return (
+    <article
+      className={
+        'flex w-full flex-col items-start px-[20px] pb-[16px] pt-[20px] ' +
+        (divided ? 'border-b border-[var(--border-neutral-default)]' : '')
+      }
+      data-node="1187:23929"
+    >
+      <div className="flex w-full flex-col items-start gap-[8px]">
+        <div className="flex w-full flex-col items-start gap-[12px]">
+          <div className="flex w-full flex-col items-start gap-[12px]">
+            <UserHeader
+              name={post.name}
+              handle={post.handle}
+              time={post.time}
+              avatar={post.avatar}
+              avatarSrc={post.avatarSrc}
+              verified={post.verified}
+            />
+            <div className="flex w-full items-center justify-center">
+              <p className={'min-w-0 flex-1 text-[var(--text-default-body)] ' + BODY_3A}>{post.body}</p>
+            </div>
+          </div>
+          {post.media && <PostMedia media={post.media} />}
+        </div>
+
+        <div className="flex w-full items-center justify-between">
+          <div className="flex shrink-0 items-start gap-[6px]">
+            <Action glyph={FavouriteIcon} count={post.likes} label="Like" />
+            <Action glyph={MessageMultiple02Icon} count={post.replies} label="Reply" />
+            <Action glyph={KeyframesDoubleIcon} count={post.echoes} label="Echo" />
+          </div>
+          <div className="flex shrink-0 items-start gap-[6px]">
+            <Action glyph={Bookmark02Icon} label="Bookmark" round />
+            <Action glyph={Share05Icon} label="Share" round />
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}

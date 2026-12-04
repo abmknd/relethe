@@ -54,3 +54,5 @@ export { MoreHorizontalCircle01Icon } from './more-horizontal-circle-01';
 export { MaleSymbolIcon } from './male-symbol';
 export { NonBinaryIcon } from './non-binary';
 export { ArrowRight01SharpIcon } from './arrow-right-01-sharp';
+export { KeyframesDoubleIcon } from './keyframes-double';
+export { PlayIcon } from './play';

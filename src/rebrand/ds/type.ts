@@ -17,6 +17,10 @@
 
 /** Title 1 — 20/24 Medium. Card headings, the prompt banner. */
 export const TITLE_1 = 'text-[20px] font-medium leading-[24px]';
+/** Title 2 — 18/20 Medium, on P2. The feed's own page heading. The only style
+ *  on an 18 size, which is why it reads as an odd one out: P2 exists in Figma
+ *  and nothing before the home surface placed it. */
+export const TITLE_2 = 'text-[18px] font-medium leading-[20px]';
 /** Title 3 — 16/20 Medium. The active nav item, a card's own title row. */
 export const TITLE_3 = 'text-[16px] font-medium leading-[20px]';
 /** Title 4B — 14/20 Medium. A person's name in a list row or a post header. */

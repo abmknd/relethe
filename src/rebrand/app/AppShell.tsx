@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Brandmark } from '../brand';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeText, BODY_3A, BODY_4A, BODY_5A, BODY_5B,
-  Button, ButtonText, Divider, Icon, NavItem,
+  Avatar, AvatarStack, BadgeButton, BadgeText, BODY_3A, BODY_4A, BODY_5A,
+  Button, ButtonText, Divider, Icon, NavItem, Post,
   SectionLabel, Sidebar, SuggestedProfile, TabBar as TabBarRow, Tag, TITLE_1, TITLE_3,
   TITLE_4B, TITLE_6,
   ToggleButton,
@@ -11,17 +11,17 @@ import adamArt from '../assets/app/creation-of-adam.webp';
 import cafeArt from '../assets/app/cafe-illustration.webp';
 import studioArt from '../assets/app/architectural-studio.webp';
 import {
-  ApproximatelyEqualCircleIcon, Bookmark01Icon, Bookmark02Icon,
+  Bookmark01Icon,
   Calendar03Icon, CalendarFavorite02Icon, ChartRelationshipIcon, CheckmarkBadge02Icon,
-  Clock03Icon, FavouriteIcon, GlobalIcon, Home01Icon, Linkedin02Icon, MailOpenIcon,
-  Message01Icon, Message02Icon, MessageMultiple02Icon, MoreHorizontalCircle01Icon,
+  Clock03Icon, GlobalIcon, Home01Icon, Linkedin02Icon, MailOpenIcon,
+  Message01Icon, Message02Icon,
   Notification01Icon, PlusSignCircleIcon, PlusSignIcon, PuzzleIcon, SearchIcon,
-  SearchingIcon, SentIcon, Setting03Icon, Share05Icon, SubstackIcon, UserAdd02Icon,
+  SearchingIcon, SentIcon, Setting03Icon, SubstackIcon, UserAdd02Icon,
   UserCheck02Icon, UserGroupIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
 } from '../../assets/system_icons';
 import {
   FAVES, FEED_RAIL, FOLLOW, MATCHES, ME, NAV, POSTS, RAILS,
-  type PersonRow, type Post, type Profile,
+  type PersonRow, type Profile,
 } from './appDemo';
 
 /**
@@ -182,30 +182,6 @@ function Rail({ items, active, onPick }: { items: readonly string[]; active: num
 //         post-header  ·  post-caption  ·  post-media
 //       action-bar     28 tall
 
-function PostActions({ post }: { post: Post }) {
-  // Every action is p-6 around a 16 glyph — a 28 control, not 32 or 36 — and
-  // the count is Body 5B (13/16 Light) in `icons/disabled/default`.
-  const act =
-    'flex items-center gap-[6px] rounded-[40px] p-[6px] text-[var(--icons-disabled-default)] ' +
-    'transition-colors hover:bg-[var(--surface-neutral-subtle)] ' + BODY_5B;
-  const round =
-    'grid size-[28px] place-items-center rounded-[36px] text-[var(--icons-neutral-default)] ' +
-    'transition-colors hover:bg-[var(--surface-neutral-subtle)]';
-  return (
-    <div className="flex w-full items-center justify-between gap-[16px]">
-      <div className="flex items-start gap-[6px]">
-        <button type="button" aria-label="Like" className={act}><Icon as={FavouriteIcon} size={16} />{post.likes}</button>
-        <button type="button" aria-label="Reply" className={act}><Icon as={MessageMultiple02Icon} size={16} />{post.replies}</button>
-        <button type="button" aria-label="Echo" className={act}><Icon as={ApproximatelyEqualCircleIcon} size={16} />{post.echoes}</button>
-      </div>
-      <div className="flex items-start gap-[6px]">
-        <button type="button" aria-label="Bookmark" className={round}><Icon as={Bookmark02Icon} size={16} /></button>
-        <button type="button" aria-label="Share" className={round}><Icon as={Share05Icon} size={16} /></button>
-      </div>
-    </div>
-  );
-}
-
 function FeedView() {
   return (
     <div className={'overflow-hidden ' + CARD}>
@@ -227,52 +203,11 @@ function FeedView() {
         </span>
       </button>
 
-      {POSTS.map((post, i) => (
-        <article
-          key={post.handle + post.time}
-          className={
-            'flex flex-col gap-[8px] p-[20px] ' +
-            // The rule belongs to the row, as an inset ring — a Divider as a
-            // sibling would add its 1px to the row's height and push a 212
-            // frame to 213.
-            (i < POSTS.length - 1 ? 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]' : '')
-          }
-        >
-          <div className="flex w-full flex-col gap-[16px]">
-            {/* post-header 750:229 */}
-            <div className="flex w-full items-start justify-between gap-[12px]">
-              <div className="flex min-w-0 items-center gap-[6px]">
-                <Avatar name={post.avatar} person={post.name} size="lg" />
-                <div className="flex min-w-0 flex-col">
-                  {/* authorship: name and time on ONE line, separated by a 4px
-                      `icons/neutral/subtle` dot. The handle goes underneath. */}
-                  <div className="flex items-center gap-[6px]">
-                    <span className={'truncate text-[var(--text-default-heading)] ' + TITLE_4B}>{post.name}</span>
-                    <span aria-hidden className="size-[4px] shrink-0 rounded-[6px] bg-[var(--icons-neutral-subtle)]" />
-                    <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.time}</span>
-                  </div>
-                  <span className={'truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.handle}</span>
-                </div>
-              </div>
-              <button
-                type="button"
-                aria-label="More"
-                className="flex shrink-0 items-center justify-center text-[var(--icons-neutral-default)]"
-              >
-                <Icon as={MoreHorizontalCircle01Icon} size={16} />
-              </button>
-            </div>
-
-            {/* post-caption 762:2474 — Body 3A in `text/default/body`. */}
-            <p className={'w-full text-[var(--text-default-body)] ' + BODY_3A}>{post.body}</p>
-
-            {post.media && (
-              <img src={post.media} alt="" className="block h-[300px] w-full rounded-[12px] object-cover" />
-            )}
-          </div>
-
-          <PostActions post={post} />
-        </article>
+      {/* The rows are `ds/Post`, which carries its own bottom rule. The last one
+          keeps it: the component always draws it, the frame's last instance is
+          no exception, and the card clips it to its own edge. */}
+      {POSTS.map((post) => (
+        <Post key={post.handle + post.time} post={post} />
       ))}
     </div>
   );
@@ -790,11 +725,20 @@ export function AppShell({
     <div className="rebrand-root min-h-screen bg-[var(--surface-page-beta)] text-[var(--text-default-body)]">
       <Header nav={nav} onNav={onNav} />
 
-      {/* app-grid: 1080 with 24 padding and 24 gaps. 248 + 416 + 320 is what
-          those numbers leave for the three columns at full width. */}
+      {/* app-grid 750:201: 1080 wide, 24 padding, and a 20 GAP — not 24.
+          Read off the frame's own x-positions rather than assumed: the Sidebar
+          is x=24 w=248 so it ends at 272, and main-content starts at 292. Same
+          20 on the other side, 736 against 716.
+
+              24 + 248 + 20 + 424 + 20 + 320 + 24 = 1080
+
+          The 24 that used to be here left the middle column at 416, and a
+          416 column wraps the first post's caption to four lines, which made a
+          185-tall Post measure 205. The component was right; the grid was 8
+          short. Columns are not independent of their gaps. */}
       <div
         className={
-          'mx-auto grid max-w-[1080px] items-start gap-[24px] p-[24px] pb-[80px] ' +
+          'mx-auto grid max-w-[1080px] items-start gap-[20px] p-[24px] pb-[80px] ' +
           (aside
             ? 'grid-cols-[248px_minmax(0,1fr)_320px] max-[1000px]:grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)]'
             : 'grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)]')

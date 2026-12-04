@@ -1,7 +1,7 @@
 {
   "$comment": [
     "Every icon the product uses, and where it comes from in Figma.",
-    "`url` is a Figma asset URL and EXPIRES IN ABOUT SEVEN DAYS \u2014 it is a fetch",
+    "`url` is a Figma asset URL and EXPIRES IN ABOUT SEVEN DAYS — it is a fetch",
     "token, not a permanent address. Refresh it with download_assets(nodeId,",
     "defaultFormat:'svg') before re-running the importer. The committed .tsx",
     "files are the durable artefact; this file records provenance.",
@@ -12,7 +12,7 @@
     "Primary) are the same paths and the importer rewrites stroke to",
     "currentColor, so only one of the pair is ever listed.",
     "",
-    "`size` is Figma's Size variant (16, 20 or 32 \u2014 this library has no 24) and",
+    "`size` is Figma's Size variant (16, 20 or 32 — this library has no 24) and",
     "`weight` is its Weight variant in pixels (1 or 2, default 1). Both are the",
     "DRAWN values, not targets: the icon renders at the weight Figma gives it."
   ],
@@ -22,14 +22,14 @@
       "name": "flash",
       "nodeId": "671:1438",
       "size": 16,
-      "note": "The Compact Item demo glyph. Back after being deleted with the wrong batch \u2014 `flash` is a real library icon, it was simply never the Activity rail glyph.",
+      "note": "The Compact Item demo glyph. Back after being deleted with the wrong batch — `flash` is a real library icon, it was simply never the Activity rail glyph.",
       "url": "https://www.figma.com/api/mcp/asset/611ecb99-527d-476b-9e16-33b6dd5d8755.svg"
     },
     {
       "name": "bulb",
       "nodeId": "712:313",
       "size": 16,
-      "note": "STALE URL \u2014 refresh with download_assets before the next run. The committed bulb.tsx is unaffected; only provenance is stale. Currently unused: the SIGNAL header that carried it was removed in the 956:12189 redesign.",
+      "note": "STALE URL — refresh with download_assets before the next run. The committed bulb.tsx is unaffected; only provenance is stale. Currently unused: the SIGNAL header that carried it was removed in the 956:12189 redesign.",
       "url": "https://www.figma.com/api/mcp/asset/9cad0070-14ec-4f2a-9089-ddd47d915270.svg"
     },
     {
@@ -57,7 +57,7 @@
       "name": "substack",
       "nodeId": "707:3",
       "size": 16,
-      "note": "socials-section Badge Button. HugeIcons pro \u2014 absent from the free package. Exactly why these are local.",
+      "note": "socials-section Badge Button. HugeIcons pro — absent from the free package. Exactly why these are local.",
       "url": "https://www.figma.com/api/mcp/asset/611bcf0a-3c8c-45ba-968d-43fbf976b7e8.svg"
     },
     {
@@ -99,7 +99,7 @@
       "name": "message-02",
       "nodeId": "671:331",
       "size": 16,
-      "note": "The `Your faves` Badge Button. A SECOND chat glyph \u2014 Figma describes 671:331 and 671:336 both as `chat` and the two are drawn differently, so they are kept apart. The suffix is ours; the node id is the fact.",
+      "note": "The `Your faves` Badge Button. A SECOND chat glyph — Figma describes 671:331 and 671:336 both as `chat` and the two are drawn differently, so they are kept apart. The suffix is ours; the node id is the fact.",
       "url": "https://www.figma.com/api/mcp/asset/393635f9-cd7e-4484-be0c-1d20a49f1a0c.svg"
     },
     {
@@ -120,7 +120,7 @@
       "name": "mail-01",
       "nodeId": "771:5079",
       "size": 16,
-      "note": "The Placeholder component's default leading glyph. Back after being deleted with the wrong `-01` batch \u2014 Placeholder genuinely places an envelope; only the app header did not.",
+      "note": "The Placeholder component's default leading glyph. Back after being deleted with the wrong `-01` batch — Placeholder genuinely places an envelope; only the app header did not.",
       "url": "https://www.figma.com/api/mcp/asset/511a467d-676a-49f0-87e8-1ea87aeaa91d.svg"
     },
     {
@@ -307,7 +307,7 @@
       "nodeId": "694:112976",
       "size": 32,
       "weight": 2,
-      "note": "`signal-header` places the 32px variant, which Figma draws at Weight=2px \u2014 the only icon in the app on the 32 grid, and the only one not on the 1px weight. Figma description: lamp.",
+      "note": "`signal-header` places the 32px variant, which Figma draws at Weight=2px — the only icon in the app on the 32 grid, and the only one not on the 1px weight. Figma description: lamp.",
       "url": "https://www.figma.com/api/mcp/asset/8db15eee-f9a4-4deb-8157-8b9ca29d89cb.svg"
     },
     {
@@ -365,6 +365,20 @@
       "size": 12,
       "note": "The trailing affordance on `birthday`. Drawn at 12, the only glyph in the set below 16.",
       "url": "https://www.figma.com/api/mcp/asset/6ac75b55-d4be-45af-a151-798c79b62e97.svg"
+    },
+    {
+      "name": "keyframes-double",
+      "nodeId": "671:194",
+      "size": 16,
+      "note": "The ECHO action's glyph, from `action-icon` Type=echo. Figma description: animation. NOT `approximately-equal-circle` — that is what the pre-component feed used, and the Post component replaced it.",
+      "url": "https://www.figma.com/api/mcp/asset/3dbb16cb-f9f4-43df-9da1-2888a20c7a9f.svg"
+    },
+    {
+      "name": "play",
+      "nodeId": "667:19930",
+      "size": 16,
+      "note": "Centred in `Video Media`'s glass play-button. Listed at its `elements` node, as `share-05` and `approximately-equal-circle` already are.",
+      "url": "https://www.figma.com/api/mcp/asset/4565557c-9858-4e99-b416-2594fcc43e1d.svg"
     }
   ]
 }

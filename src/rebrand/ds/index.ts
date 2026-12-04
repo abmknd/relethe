@@ -54,6 +54,10 @@ export { BirthdayMeta, GenderMeta, LocationMeta, MetaRow, type GenderType } from
 export { Divider, NavItem, SectionLabel, Sidebar, TextIconNav, ItemButtonText } from './NavItem';
 export { Nob } from './Nob';
 export { Placeholder, type PlaceholderSize } from './Placeholder';
+export {
+  Post, PostMedia, UserHeader, VerifiedBadge,
+  type PostMediaSpec, type PostRecord,
+} from './Post';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';
 export { SwitchButton, SwitchToggle } from './Switch';
 export { NumberSymbol, Symbols } from './Symbols';

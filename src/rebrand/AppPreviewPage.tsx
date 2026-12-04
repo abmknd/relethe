@@ -5,10 +5,11 @@ import {
   AsideColumn,
   MessageView,
   FeedView,
-  MatchListView,
+  MatchesView,
+  UnbuiltView,
   SuggestionsView,
 } from './app/AppShell';
-import { FEED_RAIL, PROFILES, RAILS } from './app/appDemo';
+import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
 
 /**
  * THE DEMO COMPOSITION.
@@ -52,7 +53,20 @@ export default function AppPreviewPage() {
       ) : (
         <main className="flex min-w-0 flex-col gap-[20px]">
           {nav === 0 && <FeedView />}
-          {nav === 1 && <MatchListView rail={railLabel} />}
+          {/* Only `matches / matches` is built. The other four rails each have
+              their own frame with its own card and its own right column, so
+              rendering this list under their name — which is what the old
+              `MatchListView` did — showed a page that does not exist. */}
+          {nav === 1 &&
+            (MATCH_PAGES[railLabel] ? (
+              <UnbuiltView
+                title={railLabel}
+                node={MATCH_PAGES[railLabel].node}
+                what={MATCH_PAGES[railLabel].what}
+              />
+            ) : (
+              <MatchesView />
+            ))}
           {nav === 2 && (
             <MessageView
               title="Communities come next."

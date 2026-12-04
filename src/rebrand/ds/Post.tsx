@@ -122,6 +122,18 @@ export function UserHeader({
    * for a row with no trailing control at all.
    */
   trailing?: ReactNode;
+  /**
+   * `Badge Text` inside `user-meta`, which is a SIBLING of `user-id` rather
+   * than part of the name row — `user-meta` is `flex gap-6 items-start` over
+   * [user-id] [Badge Text], so the pill sits beside the two-line name block and
+   * aligns to the top of it, not inline after the name.
+   *
+   * The match cards are what place it: `Upcoming` is `Status=default` (Blue 50
+   * behind `text/default/highlight-blue`) and `Met` is `Status=success` (Green
+   * 50 behind `text/success/deep`). It is hidden on the post and on every
+   * `follow-profile`, where the row's own note is a Badge Text one level up.
+   */
+  status?: ReactNode;
   onMore?: () => void;
 }) {
   return (
@@ -152,6 +164,7 @@ export function UserHeader({
               <p className={'truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{handle}</p>
             </div>
           </div>
+          {status}
         </div>
       </div>
       {trailing === undefined ? (

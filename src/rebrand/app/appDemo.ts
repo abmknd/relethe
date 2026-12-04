@@ -1,5 +1,5 @@
 import type { AvatarName } from '../../assets/avatars';
-import type { PostRecord } from '../ds';
+import type { PersonRecord, PostRecord } from '../ds';
 import type { SocialKey } from './AppShell';
 import adamArt from '../assets/app/creation-of-adam.webp';
 
@@ -117,30 +117,73 @@ export const POSTS: PostRecord[] = [
   },
 ];
 
-export type MatchRow = {
-  name: string; handle: string; avatar: AvatarName;
-  status: 'Upcoming' | 'Met'; about: string;
-  /** Split so the date reads as a link, the way the frame draws it. */
-  signal: { pre: string; link: string; post: string };
+/**
+ * `match-card-0` 908:23117's view model. `PersonRecord` is the shared shape
+ * every page in the matches family renders; `signal` is the banner under it.
+ *
+ * THE LINK TONE IS PER-ROW. An upcoming call reads
+ * `text/default/highlight-blue` because the date is actionable; a meeting that
+ * already happened reads `text/default/subtle`. 908:23164 is the grey one.
+ */
+export type MatchRow = PersonRecord & {
+  signal: { pre: string; link: string; post: string; tone?: 'blue' | 'subtle' };
 };
 
 export const MATCHES: MatchRow[] = [
   {
-    name: 'Iris Morrow', handle: '@irismorrow', avatar: 'iris-morrow', status: 'Upcoming',
-    about: "I collect other people's decision-making habits, then borrow the ones that survive contact with a deadline.",
+    name: 'Iris Morrow', handle: '@irismorrow', avatar: 'iris-morrow', verified: true,
+    status: { label: 'Upcoming', tone: 'primary' },
+    bio: "I collect other people's decision-making habits, then borrow the ones that survive contact with a deadline.",
     signal: { pre: 'Video ', link: 'call on 05 Mar, 12:00PM', post: '. Two people in your Monday cohort follow her.' },
   },
   {
-    name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark', status: 'Upcoming',
-    about: 'Ex-journalist writing about decision science. I ask one more question than is comfortable.',
+    name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark', verified: true,
+    status: { label: 'Upcoming', tone: 'primary' },
+    bio: 'Ex-journalist writing about decision science. I ask one more question than is comfortable.',
     signal: { pre: 'Voice ', link: 'call on 09 Mar, 8:30AM', post: '. You both wrote about the same idea a week apart.' },
   },
   {
-    name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', status: 'Met',
-    about: 'I write software early and walk the city late. Most of what I build gets designed in that quiet hour.',
-    signal: { pre: 'You ', link: 'met on 10 Feb', post: '. He endorsed you afterwards.' },
+    name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', verified: true,
+    status: { label: 'Met', tone: 'success' },
+    bio: 'I write software early and walk the city late. Most of what I build gets designed in that quiet hour.',
+    signal: { pre: 'You ', link: 'met on 10 Feb', post: '. He endorsed you afterwards.', tone: 'subtle' },
   },
 ];
+
+/**
+ * THE FOUR MATCHES RAILS WHOSE PAGES ARE DRAWN AND NOT BUILT.
+ *
+ * Each is its own frame with its own card and its own right column, which is
+ * why the one list that used to serve all five was wrong for four of them:
+ *
+ *   upcoming   1085:19187  a SCHEDULE, not a person list — `meet-info` (a Tag
+ *                          and a date) over a bordered `meeting-match` box
+ *                          over `action-buttons`, with an availability
+ *                          timeline in the right column
+ *   endorsed   1101:16263  cards carry `interest-tags` instead of a banner;
+ *                          aside is `endorsed-by-invite` + `info-banner`
+ *   invited    1107:17702  `invited-card-N`; aside is `endorsed-by-invite`
+ *   disavowed  1116:19110  cards carry the reason you disavowed; aside is
+ *                          `card-playful-illustrated` + `review-past-matches`
+ */
+export const MATCH_PAGES: Record<string, { node: string; what: string }> = {
+  Upcoming: {
+    node: '`matches / upcoming` 1085:19187',
+    what: 'Your scheduled meetings, with the week’s availability beside them. A different page from this list: it is drawn around a date and an availability timeline, not a person card.',
+  },
+  Endorsed: {
+    node: '`matches / endorsed` 1101:16263',
+    what: 'People you endorsed, each card carrying their interest tags rather than a meeting signal.',
+  },
+  Invited: {
+    node: '`matches / invited` 1107:17702',
+    what: 'People you invited, and who they were endorsed by.',
+  },
+  Disavowed: {
+    node: '`matches / disavowed` 1116:19110',
+    what: 'People you disavowed, each card carrying the reason, with a way back to review past matches.',
+  },
+};
 
 export type PersonRow = { name: string; handle: string; avatar: AvatarName; note: string };
 

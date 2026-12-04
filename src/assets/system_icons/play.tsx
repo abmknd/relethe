@@ -1,7 +1,7 @@
 /**
- * play — GENERATED from Figma node 667:19930. Do not edit.
+ * play — GENERATED from Figma node 671:1775. Do not edit.
  *
- * Centred in `Video Media`'s glass play-button. Listed at its `elements` node, as `share-05` and `approximately-equal-circle` already are.
+ * Centred in `Video Media`'s glass play-button. Listed at its `elements` node, as `share-05` and `approximately-equal-circle` already are. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node.
  *
  * Regenerate: node scripts/import-figma-icons.mjs
  */

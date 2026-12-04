@@ -1,27 +1,26 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Brandmark } from '../brand';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeText, BODY_3A, BODY_4A, BODY_5A,
-  Button, ButtonText, Divider, Icon, NavItem, Post,
-  SectionLabel, Sidebar, SuggestedProfile, TabBar as TabBarRow, Tag,
-  TITLE_2, TITLE_3, TITLE_4B, TITLE_6,
-  ToggleButton, UserHeader,
+  Avatar, AvatarStack, BadgeButton, BODY_3A, BODY_4A, BODY_5A,
+  Button, ComposePost, Divider, Icon, IllustratedCard, NavItem,
+  PageBar, PeopleCard, PersonCard, Post, ProfileMenu, SearchBar, SectionLabel,
+  SignalBanner, Sidebar, SuggestedProfile, TabBar as TabBarRow, Tag,
+  TITLE_4B, TITLE_6,
+  ToggleButton, type PostRecord,
 } from '../ds';
-import adamArt from '../assets/app/creation-of-adam.webp';
-import cafeArt from '../assets/app/cafe-illustration.webp';
 import studioArt from '../assets/app/architectural-studio.webp';
 import {
   Bookmark01Icon,
   Calendar03Icon, CalendarFavorite02Icon, ChartRelationshipIcon, CheckmarkBadge02Icon,
   Clock03Icon, GlobalIcon, Home01Icon, Linkedin02Icon, MailOpenIcon,
-  Message01Icon, Message02Icon,
-  Notification01Icon, PlusSignCircleIcon, PlusSignIcon, PuzzleIcon, SearchIcon,
+  Message01Icon, MessageAdd01Icon,
+  Notification01Icon, PlusSignCircleIcon, PlusSignIcon, PuzzleIcon,
   SearchingIcon, SentIcon, Setting03Icon, SubstackIcon, UserAdd02Icon,
   UserCheck02Icon, UserGroupIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
 } from '../../assets/system_icons';
 import {
   FAVES, FEED_RAIL, FOLLOW, MATCHES, ME, NAV, POSTS, RAILS,
-  type PersonRow, type Profile,
+  type Profile,
 } from './appDemo';
 
 /**
@@ -104,16 +103,11 @@ function Header({ nav, onNav }: { nav: number; onNav: (i: number) => void }) {
             order and the placement the frame draws, not the reverse. */}
         <BadgeButton label="Notifications" glyph={Notification01Icon} />
         <BadgeButton label="Messages" glyph={Message01Icon} dot />
-        <button
-          type="button"
-          aria-label="Your profile"
-          // `flex`, not `block`: an inline-block Avatar inside a block button
-          // sits on a line box, and the baseline descender made a 32 control
-          // measure 39.
-          className="flex shrink-0 rounded-[var(--border-radius-round)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)]"
-        >
-          <Avatar name={ME.avatar} person={ME.name} size="sm" />
-        </button>
+        {/* `Profile Menu` 1124:13151. It was a static avatar button, which is
+            why nothing happened on click: the component's `State=opened` holds
+            the whole dropdown, and every page frame shows only the 32 closed
+            state, so there was nothing on a page to build it from. */}
+        <ProfileMenu name={ME.name} avatar={ME.avatar} />
       </div>
     </header>
   );
@@ -183,13 +177,21 @@ function Rail({ items, active, onPick }: { items: readonly string[]; active: num
 //       action-bar     28 tall
 
 function FeedView() {
+  const [composing, setComposing] = useState(false);
+  const [drafts, setDrafts] = useState<PostRecord[]>([]);
+
   return (
     <div className={'overflow-hidden ' + CARD}>
       {/* composer-bar 750:222: px-16 py-12 around a 40 avatar — 64 tall — with
           its own bottom rule, an 18px placeholder, and a 20 `sent` centred in a
-          24 box. */}
+          24 box.
+
+          IT OPENS `home / compose-post` 1071:17294. The bar was a button with
+          no handler, which is why clicking it did nothing: the modal is a
+          separate frame and was never built. */}
       <button
         type="button"
+        onClick={() => setComposing(true)}
         className="flex w-full items-center justify-between px-[16px] py-[12px] text-left shadow-[inset_0_-1px_0_0_var(--border-neutral-default)] transition-colors hover:bg-[var(--surface-primary-subtle)]"
       >
         <span className="flex min-w-0 items-center gap-[12px]">
@@ -206,77 +208,91 @@ function FeedView() {
       {/* The rows are `ds/Post`, which carries its own bottom rule. The last one
           keeps it: the component always draws it, the frame's last instance is
           no exception, and the card clips it to its own edge. */}
-      {POSTS.map((post) => (
+      {[...drafts, ...POSTS].map((post) => (
         <Post key={post.handle + post.time} post={post} />
       ))}
+
+      <ComposePost
+        open={composing}
+        onClose={() => setComposing(false)}
+        name={ME.name}
+        handle={ME.handle}
+        avatar={ME.avatar}
+        /* The prototype has no backend, so a post lands at the top of the
+           column and lives for the session. That is what a pitch build needs
+           it to do; nothing here pretends to persist. */
+        onPost={(body) =>
+          setDrafts((d) => [
+            {
+              name: ME.name, handle: ME.handle, time: 'now', body,
+              avatar: ME.avatar, verified: true,
+              likes: 0, replies: 0, echoes: 0,
+            },
+            ...d,
+          ])
+        }
+      />
     </div>
   );
 }
 
 // ---------------------------------------------------------------- matches
 //
-// `main-content` 908:23113. invite-top-bar, then one `post-N` per row: p-20,
-// a `Divider` beneath, and a signal banner that is TEXT ONLY — the bulb I had
-// in there is not in the frame.
+// `main-content` 908:23113 — `PageBar` over a list of `PersonCard`.
+//
+// THIS REPLACED `MatchListView`, WHICH WAS WRONG FOR FOUR OF ITS FIVE RAILS.
+// That component rendered one layout for Matches, Upcoming, Endorsed, Invited
+// and Disavowed, differing only by a `status` filter on Upcoming. Figma draws
+// five separate pages. What the old code got wrong, per 907:22311:
+//
+//   the bar      `p-16` + Title 2, not `px-22 py-16` + Title 3
+//   the card     IS `User Header` — the Post's own component — with the status
+//                `Badge Text` inside `user-meta` and a `Badge Button` trailing.
+//                It was a hand-rolled avatar + name + handle + message pill,
+//                which is how it drifted from the component in the first place.
+//   the glyph    `message-add-01`, not `message-02`
+//   the heights  212 / 212 / 192, set by the banner's line count. The old card
+//                had `pb-18 pt-14` around the bio and no fixed relationship to
+//                the frame at all.
+//   the aside    `your-faves` FIRST at y=60, then `card-playful-illustrated` at
+//                y=488. It rendered the promo first.
+//
+// Only `matches / matches` is built. The other four rails say so rather than
+// drawing this page under their name — see MATCH_PAGES in appDemo.
 
-function MatchListView({ rail }: { rail: string }) {
-  const list = rail === 'Upcoming' ? MATCHES.filter((m) => m.status === 'Upcoming') : MATCHES;
+function MatchesView() {
   return (
-    <div className={'overflow-hidden ' + CARD}>
-      <button
-        type="button"
-        className="flex w-full items-center justify-between gap-[16px] px-[22px] py-[16px] text-left transition-colors hover:bg-[var(--surface-primary-subtle)]"
-      >
-        <span className={'text-[var(--text-default-heading)] ' + TITLE_3}>Invite someone</span>
-        <Icon as={PlusSignIcon} size={16} className="text-[var(--icons-neutral-default)]" />
-      </button>
-      <Divider />
-
-      {list.map((m, i) => (
-        <article
-          key={m.handle}
-          className={
-            // `post-N` 908:23117 carries its own border-b. As an inset ring so
-            // the row stays 216 rather than 217.
-            'flex flex-col p-[20px] ' +
-            (i < list.length - 1 ? 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]' : '')
-          }
-        >
-          <div className="flex items-start justify-between gap-[12px]">
-            <div className="flex min-w-0 items-center gap-[12px]">
-              <Avatar name={m.avatar} person={m.name} size="lg" />
-              <div className="flex min-w-0 flex-col">
-                <div className="flex items-center gap-[6px]">
-                  <span className={'truncate text-[var(--text-default-heading)] ' + TITLE_3}>{m.name}</span>
-                  {/* Upcoming is `status=default` (Blue 50 / Blue 600) in the
-                      frame; Met reads green there, so it is the success
-                      status. */}
-                  <BadgeText tone={m.status === 'Upcoming' ? 'primary' : 'success'}>{m.status}</BadgeText>
-                </div>
-                <span className={'truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{m.handle}</span>
-              </div>
-            </div>
-            {/* The same control `your-faves` uses: `Badge Button` `outline`
-                with `message-02`. It was a text pill reading "message". */}
-            <BadgeButton label={`Message ${m.name}`} glyph={Message02Icon} tone="outline" />
-          </div>
-
-          <p className={'pb-[18px] pt-[14px] text-[var(--text-default-heading)] ' + BODY_3A}>{m.about}</p>
-
-          <div className="flex items-center rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px]">
-            {/* The date reads as a link inside the sentence, which is why
-                `signal` is three pieces rather than one string. */}
-            <p className={'flex-1 text-[var(--text-default-heading)] ' + BODY_4A}>
-              {m.signal.pre}
-              <span className="text-[var(--text-default-highlight-blue)]">{m.signal.link}</span>
-              {m.signal.post}
-            </p>
-          </div>
-        </article>
+    <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
+      <PageBar title="Invite someone" trailing="plus" />
+      {MATCHES.map((m, i) => (
+        <PersonCard key={m.handle} person={m} divided={i < MATCHES.length - 1}>
+          <SignalBanner pre={m.signal.pre} link={m.signal.link} post={m.signal.post} tone={m.signal.tone} />
+        </PersonCard>
       ))}
     </div>
   );
 }
+
+/**
+ * A rail row whose page IS drawn in Figma and is NOT built here.
+ *
+ * It names the frame, because the alternative is what this replaced: the
+ * matches list rendered under four other titles, which looks finished and is
+ * not. A demo that admits a gap is worth more than one that hides it behind the
+ * wrong screen.
+ */
+function UnbuiltView({ title, node, what }: { title: string; node: string; what: string }) {
+  return (
+    <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
+      <PageBar title={title} />
+      <div className="flex flex-col gap-[12px] px-[20px] py-[32px]">
+        <p className={'text-[var(--text-default-heading)] ' + BODY_3A}>{what}</p>
+        <p className={'text-[var(--text-default-placeholder)] ' + BODY_4A}>Figma {node}</p>
+      </div>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- suggestions
 //
 // `relethe-feed` 956:12189 — A COMPLETE REDESIGN of the Suggested card, not a
@@ -512,163 +528,32 @@ function SuggestionsView({
 
 // ---------------------------------------------------------------- aside
 //
-// `right-sidebar` 907:22404 — 320 wide, gap 20 between its three cards.
-
-/**
- * `card-playful-illustrated` — TWO DIFFERENT CARDS, not one reused.
- *
- * The previous pass drew the Matches card in both places. They share a skeleton
- * (a 140 image, then gap-16 / px-20 / pt-16 / pb-24 content, then an action row)
- * and agree on nothing else:
- *
- *              feed 877:18748              matches 907:22465
- *   surface    Blue 50                     Blue 600
- *   artwork    cafe, plain                 fresco, `mix-blend-lighten`
- *   heading    text/default/heading        text/neutral/heading (white)
- *   body       text/default/subtle         text/neutral/hover (Blue 200)
- *   action     Button `fill`               Button `outline-on-color`
- *
- * The blue card gets `isolate` so its blend resolves against its own Blue 600
- * and stops there, rather than reaching down to the page behind it. The light
- * card has no blend and does not need it.
- */
-function PromoCard({
-  variant, title, body, action,
-}: {
-  variant: 'light' | 'blue';
-  title: string;
-  body: ReactNode;
-  action: string;
-}) {
-  const blue = variant === 'blue';
-  return (
-    <div
-      className={
-        // The card's 1px `border/neutral/default` is an INSIDE stroke: a real
-        // border pushes 340 to 342. Inset ring, same as every other stroke here.
-        'flex w-full flex-col overflow-hidden rounded-[16px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
-        (blue ? 'isolate bg-[var(--surface-primary-default)]' : 'bg-[var(--surface-primary-subtle)]')
-      }
-    >
-      {blue ? (
-        <div className="relative h-[140px] w-full overflow-hidden mix-blend-lighten">
-          <img src={adamArt} alt="" className="absolute left-0 top-[-52.55%] h-[227.84%] w-full max-w-none object-cover" />
-        </div>
-      ) : (
-        <img src={cafeArt} alt="" className="block h-[140px] w-full object-cover" />
-      )}
-      <div className="flex flex-col gap-[16px] px-[20px] pb-[24px] pt-[16px]">
-        <div className="flex flex-col gap-[8px]">
-          {/* Title 2, 18/20 Medium. It was Title 1; the frame reports P2. */}
-          <p className={(blue ? 'text-[var(--text-neutral-heading)] ' : 'text-[var(--text-default-heading)] ') + TITLE_2}>
-            {title}
-          </p>
-          <p className={(blue ? 'text-[var(--text-neutral-hover)] ' : 'text-[var(--text-default-subtle)] ') + BODY_3A}>
-            {body}
-          </p>
-        </div>
-        <div className="flex items-center justify-between">
-          <Button tone={blue ? 'outline-on-color' : 'fill'}>{action}</Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
- * `who-to-follow` 1208:29411 and `your-faves` 936:8392 — the same shape, and
- * the glyph in the action is the only thing that differs: `plus-sign` to
- * follow, `message-02` to message.
- *
- * REBUILT 2026-12-04 against the current node. It was written from 750:284,
- * which the redesign replaced, and three numbers moved with it:
- *
- *   header-row  p-16 and a `border/neutral/default` bottom rule, not py-20
- *               and no rule. 16 + 20 + 16 is the frame's 52.
- *   the title   Title 2 (18/20 Medium), not Title 1 (20/24). The frame reports
- *               the row 20 tall, and Title 1 cannot be 20 tall.
- *   the row     IS `user-header`, the Post's own component, with `Badge Icon`,
- *               `timestamp` and `more-options` switched off and `Badge Button`
- *               switched on. Rebuilding it by hand here is what let the two
- *               drift in the first place.
- *
- * `items-start` on the row column is load-bearing. Without it the flex default
- * `align-items: stretch` pulls the Badge Text to the full 288, and the note
- * reads as a bar rather than a badge. Every `follow-profile` in the file sets
- * it.
- *
- * The action is a `Badge Button` `outline` with NEUTRAL ink — white with a 1px
- * `text/neutral/deep` ring, the same skin as the header controls.
- *
- * THE FRAME SHOWS FOUR ROWS AND THIS RENDERS THREE. That is the standing
- * product decision that dropped Kai Shore, not drift: the frame's rows carry
- * the "Devito Ramit" placeholder, so there is no fourth crafted person in it
- * to restore.
- */
-function PeopleCard({
-  title, people, action, actionLabel,
-}: {
-  title: string;
-  people: PersonRow[];
-  action: typeof Message02Icon;
-  actionLabel: (name: string) => string;
-}) {
-  return (
-    <div className={'flex w-full flex-col ' + CARD}>
-      {/* The rule is an INSET ring, not a border. `header-row` is 52 WITH its
-          stroke — 16 + 20 + 16 — and `bar-content` starts at exactly 52, so a
-          real border would push it to 53. The Post's bottom rule is the other
-          case: there Figma's 185 is 184 of box plus the stroke, so that one is
-          a real border. The two are not the same and the frame says which. */}
-      <div className="flex items-center justify-between p-[16px] shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]">
-        <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>{title}</span>
-        <ButtonText>See all</ButtonText>
-      </div>
-      {/* bar-content is py-6 around the list, and the list carries 8 more below
-          its last row. Both numbers are the frame's — 6 + 344 + 6 is its 356 —
-          and the 8 has no stated purpose, so it is kept rather than tidied. */}
-      <div className="flex flex-col py-[6px]">
-        <div className="flex flex-col pb-[8px]">
-          {people.map((p) => (
-            <div key={p.handle} className="flex flex-col items-start gap-[8px] px-[16px] py-[8px]">
-              <UserHeader
-                name={p.name}
-                handle={p.handle}
-                avatar={p.avatar}
-                verified
-                trailing={<BadgeButton label={actionLabel(p.name)} glyph={action} tone="outline" />}
-              />
-              <BadgeText>{p.note}</BadgeText>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+// `right-sidebar` 907:22404 — 320 wide, gap 20 between its cards.
+//
+// `PromoCard` AND `PeopleCard` MOVED TO `ds/Panel.tsx` as `IllustratedCard` and
+// `PeopleCard`. They were inline here while the feed was the only screen that
+// used them; `card-playful-illustrated` is on 17 of the 42 page frames and the
+// panel shape on 27, so an inline copy was going to be re-derived once per
+// page. Their internals are unchanged — the blue card's crop percentages in
+// particular are the designer's manual crop off 918:8050, not a computation.
+//
+// `card-playful-illustrated` IS TWO DIFFERENT CARDS, not one reused:
+//
+//              feed 877:18748              matches 907:22465
+//   surface    Blue 50                     Blue 600
+//   artwork    cafe, plain                 fresco, `mix-blend-lighten`
+//   heading    text/default/heading        text/neutral/heading (white)
+//   body       text/default/subtle         text/neutral/hover (Blue 200)
+//   action     Button `fill`               Button `outline-on-color`
 
 function AsideColumn({ isFeed }: { isFeed: boolean }) {
   return (
     <aside className="flex w-[320px] flex-col gap-[20px] max-[1000px]:w-auto">
-      {/* search-bar 750:276: a 40 pill — px-12 py-8 around a 24 box, not py-10.
-          The glyph is MIRRORED in the file; the handle points the other way. */}
-      <div className={'flex items-center gap-[6px] rounded-[40px] px-[12px] py-[8px] ' + CARD}>
-        <span className="grid size-[24px] shrink-0 place-items-center rounded-[36px] p-[4px] text-[var(--icons-neutral-default)]">
-          <Icon as={SearchIcon} size={16} className="-scale-x-100" />
-        </span>
-        <input
-          placeholder="Search"
-          aria-label="Search"
-          className={
-            'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
-            'placeholder:text-[var(--text-default-placeholder)] ' + BODY_3A
-          }
-        />
-      </div>
+      <SearchBar />
 
       {isFeed ? (
         <>
-          <PromoCard
+          <IllustratedCard
             variant="light"
             title="Invite someone"
             action="INVITE"
@@ -690,22 +575,27 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
         </>
       ) : (
         <>
-          <PromoCard
-            variant="blue"
-            title="Activate Superconnector"
-            /* The frame reads INVITE here; that is stale copy in Figma, and
-               the label is ACTIVATE. Confirmed rather than assumed. */
-            action="ACTIVATE"
-            /* FIVE, not ten. The weekly cap is five introductions and the
-               Empty States copy spec makes any copy implying more a defect,
-               not a preference. */
-            body="Set your own standards for who reaches you, meet beyond your weekly five, and let the engine work a wider circle on your behalf."
-          />
+          {/* YOUR FAVES COMES FIRST. 936:8392 sits at y=60, directly under the
+              search bar, and `card-playful-illustrated` at y=488. The promo was
+              rendered first here, which put the only blue card in the column
+              above the list it is meant to follow. */}
           <PeopleCard
             title="Your faves"
             people={FAVES}
-            action={Message02Icon}
+            action={MessageAdd01Icon}
             actionLabel={(n) => `Message ${n}`}
+          />
+          <IllustratedCard
+            variant="blue"
+            title="Activate Superconnector"
+            /* The frame reads INVITE here and titles the card "Activate
+               Synthesizer"; both are stale copy in Figma. The label is ACTIVATE
+               and the feature is the Superconnector. Confirmed, not assumed. */
+            action="ACTIVATE"
+            /* FIVE, not ten. The frame says "weekly ten"; the weekly cap is
+               five introductions and the Empty States copy spec makes any copy
+               implying more a defect, not a preference. */
+            body="Set your own standards for who reaches you, meet beyond your weekly five, and let the engine work a wider circle on your behalf."
           />
         </>
       )}
@@ -825,4 +715,4 @@ export function MessageView({ title, body }: { title: string; body: string }) {
   );
 }
 
-export { FeedView, MatchListView, SuggestionsView, AsideColumn };
+export { FeedView, MatchesView, UnbuiltView, SuggestionsView, AsideColumn };

@@ -121,6 +121,10 @@
   --surface-primary-default: var(--color-blue-600);
   --surface-primary-subtle:  var(--color-blue-50);
   --surface-primary-subtle-hover: var(--color-blue-100); /* a Switch Button track */
+  /* Yellow 700, not 600. The Profile Menu's Synthesizer count `Nob`
+     1128:13197 reports #efcf00, which is the 700 step; the 600 is #ffdd00.
+     The only `secondary` SURFACE the file asks for. */
+  --surface-secondary-default-hover: var(--color-yellow-700);
   --border-primary-subtle-hover: var(--color-blue-100); /* a Field Normal's rest border */
   --surface-success-subtle:  var(--color-success-50);
   --surface-error-subtle:    var(--color-error-50);

@@ -50,10 +50,19 @@ export { FieldNormal, FieldButtoned, type FieldStatus } from './Field';
 export { Hint, InfoText } from './Hint';
 export { Input, TextInput, TextField } from './Input';
 export { Label } from './Label';
+export { ComposePost, Modal } from './Modal';
 export { BirthdayMeta, GenderMeta, LocationMeta, MetaRow, type GenderType } from './Meta';
 export { Divider, NavItem, SectionLabel, Sidebar, TextIconNav, ItemButtonText } from './NavItem';
 export { Nob } from './Nob';
+export {
+  FollowRow, IllustratedCard, InfoBanner, Panel, PeopleCard, SearchBar,
+  type PersonRow,
+} from './Panel';
+export {
+  InterestTags, PageBar, PersonCard, SignalBanner, type PersonRecord,
+} from './PersonCard';
 export { Placeholder, type PlaceholderSize } from './Placeholder';
+export { ProfileMenu, type ProfileMenuItem } from './ProfileMenu';
 export {
   Post, PostMedia, UserHeader, VerifiedBadge,
   type PostMediaSpec, type PostRecord,

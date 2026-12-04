@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import './rebrand.css';
 import {
   AppShell,
@@ -9,17 +9,35 @@ import {
   UnbuiltView,
   SuggestionsView,
 } from './app/AppShell';
+import {
+  ActivityView, BookmarksView, DisavowedAside, DisavowedView, EndorsedAside,
+  EndorsedView, FollowingAside, FollowingView, HomeAside, InvitedAside,
+  InvitedView, MatchesAside,
+} from './app/pages';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
 
 /**
- * THE DEMO COMPOSITION.
+ * THE DEMO COMPOSITION, AND THE PROTOTYPE'S ROUTER.
  *
  * The shell is a layout with no data of its own, so the demo state — which tab,
  * which rail row, which profile, how much of the daily goal is spent — lives
  * here rather than inside it. `src/app/ConnectPage.tsx` composes the same shell
  * from real recommendations; keeping the demo's state out of `AppShell` is what
  * lets both exist without one pretending to be the other.
+ *
+ * ONE ENTRY PER RAIL ROW, KEYED BY ITS LABEL. The rails come from Figma's
+ * `Sidebar` 907:22811 and their labels are the file's own, so the label is a
+ * stable key and a `nav` + `rail` index pair is not: inserting a row in the
+ * sidebar would silently repoint every index below it.
+ *
+ * A row with no entry falls through to `UnbuiltView`, which names the frame it
+ * is missing. That is deliberate — the alternative, and what this replaced, was
+ * rendering some other page under the row's name, which looks finished and is
+ * not.
  */
+
+type Screen = { view: ReactNode; aside?: ReactNode };
+
 export default function AppPreviewPage() {
   const [nav, setNav] = useState(0);
   const [rail, setRail] = useState(0);
@@ -28,13 +46,36 @@ export default function AppPreviewPage() {
 
   const railItems = RAILS[nav] ?? FEED_RAIL;
   const railLabel = railItems[rail] ?? railItems[0];
-  const isSuggestions = nav === 1 && railLabel === 'Suggested';
   const profile = PROFILES[idx % PROFILES.length];
 
   const decide = () => {
     setIdx((i) => i + 1);
     setDone((d) => Math.min(10, d + 1));
   };
+
+  const SCREENS: Record<string, Screen> = {
+    // home
+    'For you': { view: <FeedView />, aside: <AsideColumn isFeed /> },
+    Following: { view: <FollowingView />, aside: <FollowingAside /> },
+    Bookmarks: { view: <BookmarksView />, aside: <HomeAside /> },
+    Activity: { view: <ActivityView />, aside: <HomeAside /> },
+    // matches
+    Matches: { view: <MatchesView />, aside: <MatchesAside /> },
+    // `911:4246` has no right-hand column and the grid drops to two to match.
+    Suggested: {
+      view: <SuggestionsView profile={profile} done={done} onPass={decide} onMatch={decide} />,
+    },
+    Endorsed: { view: <EndorsedView />, aside: <EndorsedAside /> },
+    Invited: { view: <InvitedView />, aside: <InvitedAside /> },
+    Disavowed: { view: <DisavowedView />, aside: <DisavowedAside /> },
+  };
+
+  const screen = SCREENS[railLabel];
+  const unbuilt = MATCH_PAGES[railLabel];
+
+  // Suggested is the one screen that owns its whole column, including the
+  // absence of an aside, so it is rendered outside the `main` wrapper.
+  const bare = railLabel === 'Suggested';
 
   return (
     <AppShell
@@ -45,32 +86,20 @@ export default function AppPreviewPage() {
         setRail(0);
       }}
       onRail={setRail}
-      // 911:4246 has no right-hand column; 907:22311 and the feed do.
-      aside={isSuggestions ? undefined : <AsideColumn isFeed={nav === 0} />}
+      aside={screen?.aside}
     >
-      {isSuggestions ? (
-        <SuggestionsView profile={profile} done={done} onPass={decide} onMatch={decide} />
+      {bare ? (
+        screen.view
       ) : (
         <main className="flex min-w-0 flex-col gap-[20px]">
-          {nav === 0 && <FeedView />}
-          {/* Only `matches / matches` is built. The other four rails each have
-              their own frame with its own card and its own right column, so
-              rendering this list under their name — which is what the old
-              `MatchListView` did — showed a page that does not exist. */}
-          {nav === 1 &&
-            (MATCH_PAGES[railLabel] ? (
-              <UnbuiltView
-                title={railLabel}
-                node={MATCH_PAGES[railLabel].node}
-                what={MATCH_PAGES[railLabel].what}
-              />
-            ) : (
-              <MatchesView />
-            ))}
-          {nav === 2 && (
+          {screen ? (
+            screen.view
+          ) : unbuilt ? (
+            <UnbuiltView title={railLabel} node={unbuilt.node} what={unbuilt.what} />
+          ) : (
             <MessageView
-              title="Communities come next."
-              body="Rooms built around the things people keep meeting about. The rail is real; nothing to join yet."
+              title={`${railLabel} is not built yet.`}
+              body="The rail is real and this row has a frame in Figma. It has not been assembled from the kit yet."
             />
           )}
         </main>

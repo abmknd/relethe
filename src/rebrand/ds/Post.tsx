@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
@@ -107,9 +108,20 @@ export function VerifiedBadge({ label = 'Verified' }: { label?: string }) {
  */
 export function UserHeader({
   name, handle, time, avatar, avatarSrc, verified,
-  onMore,
+  trailing, onMore,
 }: Pick<PostRecord, 'name' | 'handle' | 'avatar' | 'avatarSrc' | 'verified'> & {
   time?: string;
+  /**
+   * The row's trailing control. Figma models this as four sibling layers that
+   * are hidden per placement — `more-options`, `Badge Button`, `Button`, and a
+   * `Badge Text` inside `user-meta`. A post turns on `more-options`; a
+   * `who-to-follow` row turns on `Badge Button` and turns `more-options` off.
+   * One slot covers both without pretending the layers are one component.
+   *
+   * Omitted gives `more-options`, which is what the Post places. Pass `null`
+   * for a row with no trailing control at all.
+   */
+  trailing?: ReactNode;
   onMore?: () => void;
 }) {
   return (
@@ -142,14 +154,18 @@ export function UserHeader({
           </div>
         </div>
       </div>
-      <button
-        type="button"
-        aria-label="More"
-        onClick={onMore}
-        className="flex shrink-0 items-center justify-center text-[var(--icons-neutral-default)]"
-      >
-        <Icon as={MoreHorizontalCircle01Icon} size={16} />
-      </button>
+      {trailing === undefined ? (
+        <button
+          type="button"
+          aria-label="More"
+          onClick={onMore}
+          className="flex shrink-0 items-center justify-center text-[var(--icons-neutral-default)]"
+        >
+          <Icon as={MoreHorizontalCircle01Icon} size={16} />
+        </button>
+      ) : (
+        trailing
+      )}
     </div>
   );
 }

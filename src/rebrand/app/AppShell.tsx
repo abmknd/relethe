@@ -3,9 +3,9 @@ import { Brandmark } from '../brand';
 import {
   Avatar, AvatarStack, BadgeButton, BadgeText, BODY_3A, BODY_4A, BODY_5A,
   Button, ButtonText, Divider, Icon, NavItem, Post,
-  SectionLabel, Sidebar, SuggestedProfile, TabBar as TabBarRow, Tag, TITLE_1, TITLE_3,
-  TITLE_4B, TITLE_6,
-  ToggleButton,
+  SectionLabel, Sidebar, SuggestedProfile, TabBar as TabBarRow, Tag,
+  TITLE_2, TITLE_3, TITLE_4B, TITLE_6,
+  ToggleButton, UserHeader,
 } from '../ds';
 import adamArt from '../assets/app/creation-of-adam.webp';
 import cafeArt from '../assets/app/cafe-illustration.webp';
@@ -559,7 +559,8 @@ function PromoCard({
       )}
       <div className="flex flex-col gap-[16px] px-[20px] pb-[24px] pt-[16px]">
         <div className="flex flex-col gap-[8px]">
-          <p className={(blue ? 'text-[var(--text-neutral-heading)] ' : 'text-[var(--text-default-heading)] ') + TITLE_1}>
+          {/* Title 2, 18/20 Medium. It was Title 1; the frame reports P2. */}
+          <p className={(blue ? 'text-[var(--text-neutral-heading)] ' : 'text-[var(--text-default-heading)] ') + TITLE_2}>
             {title}
           </p>
           <p className={(blue ? 'text-[var(--text-neutral-hover)] ' : 'text-[var(--text-default-subtle)] ') + BODY_3A}>
@@ -575,9 +576,21 @@ function PromoCard({
 }
 
 /**
- * `who-to-follow` 750:284 and `your-faves` 936:8392 — the same shape, and the
- * glyph in the action is the only thing that differs: `plus-sign` to follow,
- * `message-02` to message.
+ * `who-to-follow` 1208:29411 and `your-faves` 936:8392 — the same shape, and
+ * the glyph in the action is the only thing that differs: `plus-sign` to
+ * follow, `message-02` to message.
+ *
+ * REBUILT 2026-12-04 against the current node. It was written from 750:284,
+ * which the redesign replaced, and three numbers moved with it:
+ *
+ *   header-row  p-16 and a `border/neutral/default` bottom rule, not py-20
+ *               and no rule. 16 + 20 + 16 is the frame's 52.
+ *   the title   Title 2 (18/20 Medium), not Title 1 (20/24). The frame reports
+ *               the row 20 tall, and Title 1 cannot be 20 tall.
+ *   the row     IS `user-header`, the Post's own component, with `Badge Icon`,
+ *               `timestamp` and `more-options` switched off and `Badge Button`
+ *               switched on. Rebuilding it by hand here is what let the two
+ *               drift in the first place.
  *
  * `items-start` on the row column is load-bearing. Without it the flex default
  * `align-items: stretch` pulls the Badge Text to the full 288, and the note
@@ -585,8 +598,12 @@ function PromoCard({
  * it.
  *
  * The action is a `Badge Button` `outline` with NEUTRAL ink — white with a 1px
- * `text/neutral/deep` ring, the same skin as the header controls. It was the
- * `subtle` Blue 50 fill; outline is what these two lists take.
+ * `text/neutral/deep` ring, the same skin as the header controls.
+ *
+ * THE FRAME SHOWS FOUR ROWS AND THIS RENDERS THREE. That is the standing
+ * product decision that dropped Kai Shore, not drift: the frame's rows carry
+ * the "Devito Ramit" placeholder, so there is no fourth crafted person in it
+ * to restore.
  */
 function PeopleCard({
   title, people, action, actionLabel,
@@ -598,26 +615,33 @@ function PeopleCard({
 }) {
   return (
     <div className={'flex w-full flex-col ' + CARD}>
-      <div className="flex items-center justify-between px-[16px] py-[20px]">
-        <span className={'text-[var(--text-default-heading)] ' + TITLE_1}>{title}</span>
+      {/* The rule is an INSET ring, not a border. `header-row` is 52 WITH its
+          stroke — 16 + 20 + 16 — and `bar-content` starts at exactly 52, so a
+          real border would push it to 53. The Post's bottom rule is the other
+          case: there Figma's 185 is 184 of box plus the stroke, so that one is
+          a real border. The two are not the same and the frame says which. */}
+      <div className="flex items-center justify-between p-[16px] shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]">
+        <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>{title}</span>
         <ButtonText>See all</ButtonText>
       </div>
-      <div className="flex flex-col pb-[12px]">
-        {people.map((p) => (
-          <div key={p.handle} className="flex flex-col items-start gap-[8px] px-[16px] py-[8px]">
-            <div className="flex w-full items-start justify-between gap-[8px]">
-              <div className="flex min-w-0 items-center gap-[6px]">
-                <Avatar name={p.avatar} person={p.name} size="lg" />
-                <span className="flex min-w-0 flex-col">
-                  <span className={'truncate text-[var(--text-default-heading)] ' + TITLE_4B}>{p.name}</span>
-                  <span className={'truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{p.handle}</span>
-                </span>
-              </div>
-              <BadgeButton label={actionLabel(p.name)} glyph={action} tone="outline" />
+      {/* bar-content is py-6 around the list, and the list carries 8 more below
+          its last row. Both numbers are the frame's — 6 + 344 + 6 is its 356 —
+          and the 8 has no stated purpose, so it is kept rather than tidied. */}
+      <div className="flex flex-col py-[6px]">
+        <div className="flex flex-col pb-[8px]">
+          {people.map((p) => (
+            <div key={p.handle} className="flex flex-col items-start gap-[8px] px-[16px] py-[8px]">
+              <UserHeader
+                name={p.name}
+                handle={p.handle}
+                avatar={p.avatar}
+                verified
+                trailing={<BadgeButton label={actionLabel(p.name)} glyph={action} tone="outline" />}
+              />
+              <BadgeText>{p.note}</BadgeText>
             </div>
-            <BadgeText>{p.note}</BadgeText>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -626,9 +650,9 @@ function PeopleCard({
 function AsideColumn({ isFeed }: { isFeed: boolean }) {
   return (
     <aside className="flex w-[320px] flex-col gap-[20px] max-[1000px]:w-auto">
-      {/* search-bar 907:22405: a 44 pill, px-12 py-10, and the glyph is MIRRORED
-          in the file — the handle points the other way. */}
-      <div className={'flex items-center gap-[6px] rounded-[40px] px-[12px] py-[10px] ' + CARD}>
+      {/* search-bar 750:276: a 40 pill — px-12 py-8 around a 24 box, not py-10.
+          The glyph is MIRRORED in the file; the handle points the other way. */}
+      <div className={'flex items-center gap-[6px] rounded-[40px] px-[12px] py-[8px] ' + CARD}>
         <span className="grid size-[24px] shrink-0 place-items-center rounded-[36px] p-[4px] text-[var(--icons-neutral-default)]">
           <Icon as={SearchIcon} size={16} className="-scale-x-100" />
         </span>
@@ -651,7 +675,8 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
             body={
               <>
                 Help grow the Relethe community by inviting someone. Earn{' '}
-                <span className="font-medium text-[var(--text-default-highlight-blue)]">3 karmas</span> when they sign
+                {/* "3 karma", singular, which is what 877:18753 says. */}
+                <span className="font-medium text-[var(--text-default-highlight-blue)]">3 karma</span> when they sign
                 up, and earn 6 more when they take their first meeting.
               </>
             }

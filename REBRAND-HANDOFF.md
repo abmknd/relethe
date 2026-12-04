@@ -138,7 +138,14 @@ defect here was found that way; several were invisible in a screenshot.
 ## 1a. The Figma file is the source of truth, and it is bigger than this doc was
 
 Reviewed in full 2026-12-01. **Figma file `d4i3aGDu0mH8BRe5zxmMmA`, page `Pages`
-(`0:1`) carries 46 frames.** Every in-app surface is drawn. Build to the letter.
+(`0:1`) carries 42 page frames.** Every in-app surface is drawn. Build to the
+letter.
+
+**Corrected 2026-12-04: this said 46, and 46 was the node count, not the frame
+count.** Page `0:1` has 46 depth-1 nodes. Four are not surfaces: `focus-layer`
+`1028:9194` (34×34), two stray `more-options` glyphs `1069:10165` and
+`1069:10168` (16×16), and the `What's left` note `1576:29436`. The table below
+always listed 42 and was right; the sentence above it was not.
 
 | Section | Frames (node id) |
 |---|---|
@@ -152,6 +159,34 @@ Reviewed in full 2026-12-01. **Figma file `d4i3aGDu0mH8BRe5zxmMmA`, page `Pages`
 **Not drawn yet**, per the designer's own `What's left` note (`1576:29436`):
 Subscription page, Support page, and all six Community pages (All, Invites,
 Open spaces, Events, Manage, start-a-community pop-up). Do not invent them.
+
+### Four of those 42 are MODALS, not pages — added 2026-12-04
+
+The table above reads as 42 pages and it is not. Four frames draw a
+`modal-overlay` over their parent surface and a 560-wide `modal-card` on top of
+it. Built as standalone pages they would be wrong, and the table alone does not
+say so, which is why this section exists.
+
+| Frame | over | `modal-card` | size |
+|---|---|---|---|
+| `home / compose-post` `1071:17294` | the feed | `1073:7166` | 560×297 |
+| `home / compose-reply` `1071:16541` | `home / post` | `1075:6821` | 560×333 |
+| `synthesizer / goals / edit` `1475:77739` | `synthesizer / goals` | `1475:78817` | 560×481 |
+| `profile / setting` `1258:23425` | `profile / yours` | `1258:25592` | 560×1138 |
+
+The overlay is full-bleed at the parent's own height (1440×2250, ×1873, ×1397,
+×2152 respectively), so the modal is drawn IN SITU rather than on an empty
+artboard. That is a gift: the page behind each one is the page to build it on.
+
+**Checked and NOT modals**, though their names suggest it: `ice breakers / edit`
+`1526:45868`, both `interests / opened` frames, `home / post`, and the two
+`empty` frames. Each is a plain `app-header` + `app-grid` page.
+
+**The pop-up MENUS are components, not frames**, and are already in the unbuilt
+list in 1c: `Profile Menu` (+ Item), `Time Menu` (+ Item), `Tag Menu` (+ Item),
+`Day Selection`, `Tag Selection`, `Radio Selection`. `Profile Menu` is placed on
+all 42 pages but only ever in its 32×32 closed state, so its open state has to
+come from the component in `Brand` `430:102`, never from a page frame.
 
 ### TWO ENVIRONMENTS. SEPARATE PRODUCTS, ONE SHARED COMPONENT LAYER.
 

@@ -379,3 +379,129 @@ export const PROFILES: Profile[] = [
     socials: ['linkedin', 'website', 'substack'],
   },
 ];
+
+// ------------------------------------------------------------------ insights
+
+/**
+ * `recent-endorsements` 1004:4160. The three people and their handles are the
+ * frame's own; the `Badge Text` instances in it carry no override, so the
+ * labels below are written rather than read.
+ */
+export const ENDORSEMENTS: PersonRow[] = [
+  { name: 'Kai Shore', handle: '@kaishore', avatar: 'kai-shore', note: 'Led to a meeting' },
+  { name: 'River Castellano', handle: '@rivercastellano', avatar: 'river-castellano', note: 'Endorsed back' },
+  { name: 'Anya Kurosawa', handle: '@anyakurosawa', avatar: 'anya-kurosawa', note: 'Led to a meeting' },
+];
+
+/** `karma-events` 1004:4328 — verbatim, including the hyphen in the first one. */
+export const KARMA_EVENTS = [
+  { karma: 6, when: '2 days ago', what: 'Invited Kai Shore - first meeting taken' },
+  { karma: 2, when: '4 days ago', what: 'Endorsed by River Castellano' },
+  { karma: 5, when: '1 week ago', what: 'Completed 5th meeting this week' },
+];
+
+/**
+ * `community-list` 1004:4410. Names and counts are the frame's. `share` is the
+ * bar's drawn width over its 192 track — 155.14, 130, 90 and 60 — rounded to
+ * whole percent, because the designer sized those by hand and they do not
+ * track the counts.
+ */
+export const COMMUNITY_RANK = [
+  { name: 'Second-time Founders', count: 47, share: 81 },
+  { name: 'The Tuesday Room', count: 31, share: 68 },
+  { name: 'Updating Priors', count: 22, share: 47 },
+  { name: 'Climate Capital', count: 15, share: 31 },
+];
+
+/**
+ * `stat-tiles-grid` 1009:3001 on the Synthesizer card. THE NUMBERS ARE THE
+ * FRAME'S; THE LABELS ARE NOT. Figma leaves all four text layers named
+ * `stat-label-1`..`stat-label-4`, so there is no copy to read. These are
+ * written to agree with the card's own body line, which does name what the
+ * first two counts are.
+ */
+export const SYNTH_TILES = [
+  { value: '14', label: 'Profiles filtered' },
+  { value: '3', label: 'Pending review' },
+  { value: '8', label: 'Met your standards' },
+  { value: '2', label: 'Meetings booked' },
+];
+
+// ------------------------------------------------------------------- explore
+
+import networkedCityLights from '../../assets/artworks/white_themes/square_art/networked_city_lights.png';
+import modernOlympianWins from '../../assets/artworks/white_themes/square_art/modern_olympian_wins.png';
+import beachgoersRecline from '../../assets/artworks/white_themes/square_art/beachgoers_recline.png';
+import jazzInTown from '../../assets/artworks/white_themes/square_art/jazz_in_town.png';
+import arduaPoesis from '../../assets/artworks/white_themes/square_art/ardua_poesis.png';
+import stippledArtistStudio from '../../assets/artworks/white_themes/square_art/stippled_artist_studio.png';
+import eclipseSkateboarder from '../../assets/artworks/white_themes/square_art/eclipse_skateboarder.png';
+import architecturalStudio from '../../assets/artworks/white_themes/square_art/architectural_studio.png';
+import blueprintPlaytime from '../../assets/artworks/white_themes/square_art/blueprint_playtime.png';
+
+/**
+ * `category-stack` 1028:9178. THE IMAGES AND THEIR CROPS ARE THE FRAME'S — the
+ * nine layers are named after these exact files, which are already in the repo
+ * at `src/assets/artworks/white_themes/square_art`, and `crop` is each one's
+ * own y-offset inside its 140-tall window.
+ *
+ * THE TITLES ARE NOT. All nine cards carry the SAME placeholder content in
+ * Figma — "Featured", "58 posts", "0 new" — so the frame has a shape to read
+ * and no copy. The names below are written from what each picture is of, and
+ * the counts are invented. Flagged rather than passed off as the file's.
+ */
+export const CATEGORIES = [
+  { src: networkedCityLights, crop: -46, title: 'Cities', posts: '310 posts', fresh: '12 new' },
+  { src: modernOlympianWins, crop: -6, title: 'Sport', posts: '1.2k posts', fresh: '40 new' },
+  { src: beachgoersRecline, crop: -47, title: 'Slow Living', posts: '140 posts', fresh: '3 new' },
+  { src: jazzInTown, crop: -15, title: 'Music', posts: '880 posts', fresh: '26 new' },
+  { src: arduaPoesis, crop: 0, title: 'Poetry', posts: '95 posts', fresh: '0 new' },
+  { src: stippledArtistStudio, crop: -1, title: 'Studio Practice', posts: '420 posts', fresh: '9 new' },
+  { src: eclipseSkateboarder, crop: 0, title: 'Skate', posts: '260 posts', fresh: '7 new' },
+  { src: architecturalStudio, crop: -39, title: 'Architecture', posts: '610 posts', fresh: '18 new' },
+  { src: blueprintPlaytime, crop: -31, title: 'Design Ethics', posts: '175 posts', fresh: '2 new' },
+];
+
+/** `trending-list` 1031:4438 — verbatim, including the curly apostrophe in the
+ *  panel's own title. */
+export const TRENDING: {
+  subject: string; when: string; topic: string; posts: string;
+  faces: { name: AvatarName; person: string }[];
+}[] = [
+  {
+    subject: 'Mbappe earns a Golden Boot and fans argue over who was the better contender',
+    when: '30m ago', topic: 'Sports', posts: '520 posts',
+    faces: [
+      { name: 'abel-kant', person: 'Abel Kant' },
+      { name: 'monty-wei', person: 'Monty Wei' },
+      { name: 'maya-frost', person: 'Maya Frost' },
+    ],
+  },
+  {
+    subject: 'New study reveals AI is reshaping how newsrooms cover breaking stories worldwide',
+    when: '45m ago', topic: 'Technology', posts: '340 posts',
+    faces: [
+      { name: 'anya-kurosawa', person: 'Anya Kurosawa' },
+      { name: 'river-castellano', person: 'River Castellano' },
+      { name: 'theo-lark', person: 'Theo Lark' },
+    ],
+  },
+  {
+    subject: 'Fans rally behind underdog team after historic comeback in Champions League semifinal',
+    when: '1h ago', topic: 'Sports', posts: '89 posts',
+    faces: [
+      { name: 'kai-shore', person: 'Kai Shore' },
+      { name: 'marcus-jin', person: 'Marcus Jin' },
+      { name: 'iris-morrow', person: 'Iris Morrow' },
+    ],
+  },
+  {
+    subject: 'Musicians push back on streaming royalties as major labels announce new payout models',
+    when: '3h ago', topic: 'Music', posts: '175 posts',
+    faces: [
+      { name: 'ana-duarte', person: 'Ana Duarte' },
+      { name: 'anika-sharma', person: 'Anika Sharma' },
+      { name: 'george-tracy', person: 'George Tracy' },
+    ],
+  },
+];

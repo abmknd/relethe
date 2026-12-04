@@ -14,6 +14,8 @@ import {
   EndorsedView, FollowingAside, FollowingView, HomeAside, InvitedAside,
   InvitedView, MatchesAside,
 } from './app/pages';
+import { InsightsAside, InsightsView } from './app/insights';
+import { ExploreView } from './app/explore';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
 
 /**
@@ -57,6 +59,10 @@ export default function AppPreviewPage() {
     // home
     'For you': { view: <FeedView />, aside: <AsideColumn isFeed /> },
     Following: { view: <FollowingView />, aside: <FollowingAside /> },
+    Insights: { view: <InsightsView />, aside: <InsightsAside /> },
+    // `1019:8691` is 764 wide and nests its own right column, so it owns the
+    // whole grid area and the shell is handed no aside. See `bare` below.
+    Explore: { view: <ExploreView /> },
     Bookmarks: { view: <BookmarksView />, aside: <HomeAside /> },
     Activity: { view: <ActivityView />, aside: <HomeAside /> },
     // matches
@@ -73,9 +79,11 @@ export default function AppPreviewPage() {
   const screen = SCREENS[railLabel];
   const unbuilt = MATCH_PAGES[railLabel];
 
-  // Suggested is the one screen that owns its whole column, including the
-  // absence of an aside, so it is rendered outside the `main` wrapper.
-  const bare = railLabel === 'Suggested';
+  // Two screens own their whole column, including the absence of an aside, so
+  // they are rendered outside the `main` wrapper: Suggested because `911:4246`
+  // drops the right column entirely, Explore because `1019:8691` spans both and
+  // draws its own. Everything else gets the shared 424 `main`.
+  const bare = railLabel === 'Suggested' || railLabel === 'Explore';
 
   return (
     <AppShell

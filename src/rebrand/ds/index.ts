@@ -68,6 +68,9 @@ export {
   type PostMediaSpec, type PostRecord,
 } from './Post';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';
+export {
+  ColumnChart, KarmaGlyph, MeterRow, MetricCard, Section, StatTile, TrendBadge,
+} from './Stat';
 export { SwitchButton, SwitchToggle } from './Switch';
 export { NumberSymbol, Symbols } from './Symbols';
 export { NavButtonText, TabBar, ToggleButton, type NavButtonColor } from './TabBar';

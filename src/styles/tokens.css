@@ -121,11 +121,23 @@
   --surface-primary-default: var(--color-blue-600);
   --surface-primary-subtle:  var(--color-blue-50);
   --surface-primary-subtle-hover: var(--color-blue-100); /* a Switch Button track */
+  /* Blue 500. The lit bar on both of Insights' meters — `chart-bars` 1004:4079
+     and the 30-segment `bar-bg` 1007:2984. A FOCUS token carrying a resting
+     fill, which is the file's own choice, not a substitution made here. */
+  --surface-primary-default-focus: var(--color-blue-500);
   /* Yellow 700, not 600. The Profile Menu's Synthesizer count `Nob`
      1128:13197 reports #efcf00, which is the 700 step; the 600 is #ffdd00.
      The only `secondary` SURFACE the file asks for. */
   --surface-secondary-default-hover: var(--color-yellow-700);
+  /* Yellow 100. Insights' `stat-tile` 1004:4068 at rest. Same story as
+     `surface/primary/default-focus`: a hover step used as a resting fill. */
+  --surface-secondary-subtle-hover: var(--color-yellow-100);
   --border-primary-subtle-hover: var(--color-blue-100); /* a Field Normal's rest border */
+  /* Blue 50, the same value as `surface/primary/subtle`. Figma paints the
+     Insights meter's `tag-chip` 1007:2980 with the BORDER token, so the two
+     are interchangeable on screen; this exists so the chip can name the token
+     the file names rather than quietly swapping to the surface one. */
+  --border-primary-subtle: var(--color-blue-50);
   --surface-success-subtle:  var(--color-success-50);
   --surface-error-subtle:    var(--color-error-50);
   --surface-warning-subtle:  var(--color-warning-50);
@@ -153,6 +165,9 @@
   --text-error-default-hover:   var(--color-error-700);
   --text-warning-default-hover: var(--color-warning-700);
   --border-primary-subtle-focus:  var(--color-blue-200);
+  /* Blue 200, same value as `border/primary/subtle-focus`. The ring on an
+     Explore `category-sport` card 1019:8123; named as the frame names it. */
+  --border-primary-on-color-focus: var(--color-blue-200);
   --border-success-subtle-hover:  var(--color-success-200);
   --border-error-subtle-hover:    var(--color-error-100);
   --border-warning-subtle-hover:  var(--color-warning-100);

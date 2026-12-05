@@ -164,6 +164,7 @@ function Rail({ items, active, onPick }: { items: readonly string[]; active: num
             label={label}
             glyph={RAIL_ICON[label]}
             selected={i === active}
+            size="lg"
             onClick={() => onPick(i)}
           />
         ))}

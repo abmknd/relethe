@@ -105,8 +105,12 @@ export function BookmarksView() {
           </button>
         }
       />
+      {/* EVERY ROW IS BOOKMARKED. `home / bookmarks` sets `Action Icon` to
+          `Status=active, Type=bookmark` on all of them, which is the only
+          honest state for a list of things you bookmarked. The record's own
+          like and echo flags still ride along. */}
       {POSTS.filter((p) => p.media).concat(POSTS.filter((p) => !p.media)).map((post) => (
-        <Post key={'bm-' + post.handle + post.time} post={post} />
+        <Post key={'bm-' + post.handle + post.time} post={{ ...post, bookmarked: true }} />
       ))}
     </div>
   );

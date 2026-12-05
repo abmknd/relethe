@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
@@ -77,6 +77,16 @@ export type PostRecord = {
   likes: number;
   replies: number;
   echoes: number;
+  /**
+   * `Action Icon` at `Status=active`, as the FRAME sets it per post. These are
+   * not decoration: `home / feed` likes posts 1 and 4 and echoes post 2, and
+   * `home / bookmarks` has every row bookmarked, because a bookmarks list is a
+   * list of things you bookmarked. Figma states them per instance, so they
+   * belong on the record rather than being defaulted off everywhere.
+   */
+  liked?: boolean;
+  echoed?: boolean;
+  bookmarked?: boolean;
 };
 
 /**
@@ -274,11 +284,66 @@ export function PostMedia({ media }: { media: PostMediaSpec }) {
   return <LinkMedia {...media} />;
 }
 
-/** An action pill: p-6 around a 16 glyph, so 28 tall. The count rides beside it
- *  in Body 5B and shares the glyph's ink. */
+/**
+ * ACTION ICON — `Action Icon` 1054:5152, a 12-variant component set.
+ *
+ *     Status  default · hover · active
+ *     Type    like · comment · echo · bookmark
+ *
+ * THE GLYPH NEVER CHANGES. All three statuses of a type draw the same node at
+ * the same insets; only the ink does, which is why this is a colour table and
+ * not three icons. Read off the set's own variables:
+ *
+ *                default        hover                    active
+ *     like       disabled       error/default-hover      error/default  + FILL
+ *     comment    disabled       primary/default-hover    primary/default
+ *     echo       disabled       success/default-hover    success/default
+ *     bookmark   disabled       secondary/default-hover  secondary      + FILL
+ *
+ * Like and bookmark are the two that also take a `surface/` token, so their
+ * active state is a SOLID shape, not a coloured outline. The glyphs ship as
+ * `fill="none"` with a `currentColor` stroke, so filling is a CSS override on
+ * the path rather than a second icon.
+ *
+ * `hover` is a browser state, so it is CSS here and not a prop, per the
+ * folder's rule 4. That leaves `active` as the only argument.
+ */
+const ACTION_TONE = {
+  like: {
+    on: 'text-[var(--icons-error-default)] [&_path]:fill-current',
+    off: 'hover:text-[var(--icons-error-default-hover)]',
+  },
+  comment: {
+    on: 'text-[var(--icons-primary-default)]',
+    off: 'hover:text-[var(--icons-primary-default-hover)]',
+  },
+  echo: {
+    on: 'text-[var(--icons-success-default)]',
+    off: 'hover:text-[var(--icons-success-default-hover)]',
+  },
+  bookmark: {
+    on: 'text-[var(--icons-secondary-default)] [&_path]:fill-current',
+    off: 'hover:text-[var(--icons-secondary-default-hover)]',
+  },
+  /** `action-share` is NOT an Action Icon. It has no Status axis in the file,
+   *  so it stays `icons/disabled/default` and only the cursor reacts. */
+  share: { on: '', off: '' },
+} as const;
+
+export type ActionType = keyof typeof ACTION_TONE;
+
+/**
+ * An action pill: `p-6` around a 16 glyph, so 28 tall. The count rides beside
+ * it in Body 5B.
+ *
+ * THE COUNT DOES NOT TAKE THE ACTIVE INK. `action-like` keeps its label on
+ * `icons/disabled/default` in every variant of the set, so a liked post shows a
+ * red heart beside a grey 48. That looked like a bug and is not.
+ */
 function Action({
-  glyph, count, label, round,
+  type, glyph, count, label, round, active = false, onClick,
 }: {
+  type: ActionType;
   glyph: Parameters<typeof Icon>[0]['as'];
   count?: number;
   label: string;
@@ -286,20 +351,29 @@ function Action({
    *  Both are rounder than their own height, so both render as pills — the two
    *  numbers are the file's and they are kept rather than merged. */
   round?: boolean;
+  active?: boolean;
+  onClick?: () => void;
 }) {
+  const tone = ACTION_TONE[type];
   return (
     <button
       type="button"
       aria-label={label}
+      aria-pressed={type === 'share' ? undefined : active}
+      onClick={onClick}
       className={
-        'flex shrink-0 items-center gap-[6px] p-[6px] text-[var(--icons-disabled-default)] ' +
-        'transition-colors hover:bg-[var(--surface-primary-subtle)] ' +
+        'flex shrink-0 items-center gap-[6px] p-[6px] transition-colors ' +
+        'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
         (round ? 'justify-center rounded-[36px] ' : 'rounded-[40px] ') +
-        BODY_5B
+        BODY_5B + ' ' +
+        (active ? tone.on : 'text-[var(--icons-disabled-default)] ' + tone.off)
       }
+      data-node="1054:5152"
     >
       <Icon as={glyph} size={16} />
-      {count !== undefined && <span>{count}</span>}
+      {count !== undefined && (
+        <span className="text-[var(--icons-disabled-default)]">{count}</span>
+      )}
     </button>
   );
 }
@@ -310,8 +384,28 @@ function Action({
  * `divided` is the component's own bottom rule. It is on by default because the
  * component always carries it; the post detail page is the surface that will
  * want it off.
+ *
+ * THE THREE TOGGLES ARE LOCAL STATE, seeded from the record. The prototype has
+ * no backend, so liking a post has to be real somewhere; keeping it here means
+ * a page does not have to thread a handler per post to make the action bar
+ * behave. A real client passes `onLike` and lifts it.
  */
-export function Post({ post, divided = true }: { post: PostRecord; divided?: boolean }) {
+export function Post({
+  post,
+  divided = true,
+  onOpen,
+  onReply,
+}: {
+  post: PostRecord;
+  divided?: boolean;
+  /** Opens `home / post` 1045:15061. The caption and media are the hit area;
+   *  the action bar is not, so a Like does not also navigate. */
+  onOpen?: () => void;
+  onReply?: () => void;
+}) {
+  const [liked, setLiked] = useState(post.liked ?? false);
+  const [echoed, setEchoed] = useState(post.echoed ?? false);
+  const [saved, setSaved] = useState(post.bookmarked ?? false);
   return (
     <article
       className={
@@ -331,22 +425,55 @@ export function Post({ post, divided = true }: { post: PostRecord; divided?: boo
               avatarSrc={post.avatarSrc}
               verified={post.verified}
             />
-            <div className="flex w-full items-center justify-center">
+            <div
+              className={'flex w-full items-center justify-center ' + (onOpen ? 'cursor-pointer' : '')}
+              onClick={onOpen}
+              role={onOpen ? 'link' : undefined}
+              tabIndex={onOpen ? 0 : undefined}
+              onKeyDown={onOpen ? (e) => { if (e.key === 'Enter') onOpen(); } : undefined}
+            >
               <p className={'min-w-0 flex-1 text-[var(--text-default-body)] ' + BODY_3A}>{post.body}</p>
             </div>
           </div>
           {post.media && <PostMedia media={post.media} />}
         </div>
 
-        <div className="flex w-full items-center justify-between">
+        <div className="flex w-full items-center justify-between" data-node="1173:17273">
           <div className="flex shrink-0 items-start gap-[6px]">
-            <Action glyph={FavouriteIcon} count={post.likes} label="Like" />
-            <Action glyph={MessageMultiple02Icon} count={post.replies} label="Reply" />
-            <Action glyph={KeyframesDoubleIcon} count={post.echoes} label="Echo" />
+            <Action
+              type="like"
+              glyph={FavouriteIcon}
+              count={post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
+              label={liked ? 'Unlike' : 'Like'}
+              active={liked}
+              onClick={() => setLiked((v) => !v)}
+            />
+            <Action
+              type="comment"
+              glyph={MessageMultiple02Icon}
+              count={post.replies}
+              label="Reply"
+              onClick={onReply}
+            />
+            <Action
+              type="echo"
+              glyph={KeyframesDoubleIcon}
+              count={post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
+              label={echoed ? 'Undo echo' : 'Echo'}
+              active={echoed}
+              onClick={() => setEchoed((v) => !v)}
+            />
           </div>
           <div className="flex shrink-0 items-start gap-[6px]">
-            <Action glyph={Bookmark02Icon} label="Bookmark" round />
-            <Action glyph={Share05Icon} label="Share" round />
+            <Action
+              type="bookmark"
+              glyph={Bookmark02Icon}
+              label={saved ? 'Remove bookmark' : 'Bookmark'}
+              active={saved}
+              onClick={() => setSaved((v) => !v)}
+              round
+            />
+            <Action type="share" glyph={Share05Icon} label="Share" round />
           </div>
         </div>
       </div>

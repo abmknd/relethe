@@ -79,12 +79,12 @@ const MEDIA = {
 export const POSTS: PostRecord[] = [
   {
     name: 'Abel Kant', handle: '@abelkant', time: '2h', likes: 48, replies: 12, echoes: 6,
-    avatar: 'abel-kant', verified: true, media: null,
+    avatar: 'abel-kant', verified: true, media: null, liked: true,
     body: 'Ran the same intro question at four meetings this month: what did you change your mind about recently. Nobody gave a small answer. Turns out the question does the work, not the venue.',
   },
   {
     name: 'Monty Wei', handle: '@montywei', time: '5h', likes: 126, replies: 31, echoes: 19,
-    avatar: 'monty-wei', verified: true,
+    avatar: 'monty-wei', verified: true, echoed: true,
     media: { kind: 'video', poster: MEDIA.desk },
     body: 'Six months of independent work, one lesson: the calendar is the design tool. Everything else is downstream of when you let people reach you.',
   },
@@ -95,7 +95,7 @@ export const POSTS: PostRecord[] = [
   },
   {
     name: 'Marcus Jin', handle: '@marcusjin', time: 'Jul 20', likes: 91, replies: 14, echoes: 11,
-    avatar: 'marcus-jin', verified: true,
+    avatar: 'marcus-jin', verified: true, liked: true,
     media: {
       kind: 'photo',
       photos: [{ src: MEDIA.city, aspect: '1478/1064', alt: 'A city street before dawn' }],

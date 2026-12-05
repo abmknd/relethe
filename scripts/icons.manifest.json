@@ -631,6 +631,20 @@
       "size": 20,
       "url": "https://www.figma.com/api/mcp/asset/8259cc3f-61a0-4f97-b981-337922f520c7.svg",
       "note": "The notifications page — the \"Quiet hours\" row in the Pause panel."
+    },
+    {
+      "name": "view",
+      "nodeId": "679:20375",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/7f673957-3664-4848-8216-5c540e80e36a.svg",
+      "note": "`synthesizer / goals` — \"View source\" on a Synthesized card, and the SHOWN ON PROFILE tag."
+    },
+    {
+      "name": "circle-lock-02",
+      "nodeId": "679:49708",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/2797f94c-0a65-462f-a721-aabadc269a54.svg",
+      "note": "`synthesizer / goals` — the PRIVATE tag under Your goals."
     }
   ]
 }

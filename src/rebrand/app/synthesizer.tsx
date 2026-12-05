@@ -12,6 +12,7 @@ import {
   COHORT, FLASH_INTROS, LOG_STACKS, PROMPT, SYNTHESIZER_NODE, SYNTHESIZER_TABS,
   type IntroPart, type LogTone, type SignalPart, type SynthesizerTab,
 } from './synthesizerData';
+import { GoalsAside, GoalsView } from './synthesizerGoals';
 
 /**
  * SYNTHESIZER — `synthesizer / synthesizer` 1361:28066.
@@ -326,6 +327,7 @@ function PanelBar({ title, action }: { title: string; action?: ReactNode }) {
 }
 
 export function SynthesizerView({ tab }: { tab: SynthesizerTab }) {
+  if (tab === 'Goals') return <GoalsView />;
   if (tab !== 'Synthesizer') {
     return (
       <div className={CARD}>
@@ -592,6 +594,7 @@ function IntroPartView({ part }: { part: IntroPart }) {
 }
 
 export function SynthesizerAside({ tab }: { tab: SynthesizerTab }) {
+  if (tab === 'Goals') return <GoalsAside />;
   if (tab !== 'Synthesizer') return null;
   return (
     <aside

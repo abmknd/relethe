@@ -4,7 +4,11 @@ import {
   PillButton, SaveButton, SettingRow, SettingsBar, SettingsBlock,
   SettingsField, SettingsList, SwitchButton, TabBar, ToggleButton, BODY_4A,
 } from '../ds';
-import { SETTINGS_NODE, SETTINGS_TABS, type SettingsTab } from './settingsData';
+import {
+  SETTINGS_CARDS, SETTINGS_NODE, SETTINGS_TABS, SETTINGS_TIPS,
+  type SettingsTab, type TipPart,
+} from './settingsData';
+import cityLights from '../assets/app/networked-city-lights.webp';
 import { NotificationsSettingsView } from './notifications';
 import {
   AppleIcon, ArrowDown01SharpIcon, Calendar04Icon, Delete02Icon, Edit02Icon,
@@ -51,37 +55,62 @@ function SettingsShell({ title, children }: { title: string; children: ReactNode
  * by which `related-settings` ran 240 against the frame's 228, on all five
  * settings pages at once.
  */
-export function SettingsAside({
-  tips,
-  card,
-}: {
-  tips: string[];
-  /**
-   * The illustrated card is NOT the same on every settings page.
-   * `settings / notifications` 1330:38110 has its own artwork and copy and no
-   * action at all, which is why it is 268 where the shared one is 340.
-   */
-  card?: {
-    title: string;
-    body: ReactNode;
-    action?: string | null;
-    art?: string;
-    artCrop?: { height: string; top: string };
-  };
-}) {
+/**
+ * THE BANNER IMAGE AND ITS CROP ARE THE SAME ON ALL FIVE.
+ * `networked_city_lights 1` as a 320 square at `left:-0.24 top:-90.433`
+ * inside a 140 band: 320/140 = 228.571% tall, -90.433/140 = -64.595%.
+ */
+const CARD_ART_CROP = { height: '228.571%', top: '-64.595%' };
+
+/** One `signal-banner`, with the setting names in blue. */
+function Tip({ parts }: { parts: TipPart[] }) {
+  return (
+    <p
+      className={
+        'w-full rounded-[8px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px] ' +
+        'text-[var(--text-default-heading)] ' + BODY_4A
+      }
+    >
+      {parts.map((part, i) =>
+        typeof part === 'string' ? (
+          part
+        ) : (
+          <span key={i} className="text-[var(--text-default-highlight-blue)]">{part.link}</span>
+        ),
+      )}
+    </p>
+  );
+}
+
+export function SettingsAside({ tab }: { tab: SettingsTab }) {
+  const card = SETTINGS_CARDS[tab];
+  const tips = SETTINGS_TIPS[tab];
+
+  // `settings / availability` 1313:44097 has no right sidebar. Rendering the
+  // shared one under its name was inventing a column the file does not draw.
+  if (!card && tips.length === 0) return null;
+
   return (
     <aside className="flex w-[320px] flex-col gap-[20px] max-[1000px]:w-auto" data-node="1334:38676">
-      <IllustratedCard
-        variant="light"
-        title={card?.title ?? 'Your settings, your call'}
-        action={card ? card.action : 'LEARN MORE'}
-        art={card?.art}
-        artCrop={card?.artCrop}
-        body={
-          card?.body ??
-          'Nothing here is announced. Change what you want, when you want, and nobody is told you did.'
-        }
-      />
+      {card && (
+        <IllustratedCard
+          variant="light"
+          surface="neutral"
+          title={card.title}
+          /* NOT `LEARN MORE`. None of the five has an `actions-row` at all,
+             and the 16 gap plus the 32 button is what had every one of them
+             rendering 316 against 268. */
+          action={null}
+          art={cityLights}
+          artCrop={CARD_ART_CROP}
+          body={
+            <>
+              <span className="text-[var(--text-default-highlight-blue)]">{card.lead}</span>
+              {card.rest}
+            </>
+          }
+        />
+      )}
       <Panel
         title="Recommendations"
         action={<Button size="xs" style="straight" tone="subtle" glyph={ZapIcon}>Apply</Button>}
@@ -90,13 +119,8 @@ export function SettingsAside({
         {/* `bar-content` 1330:38122 is 176 around a 140 list at y=16, so the
             bottom gutter is 20 and the top is 16. Not a uniform p-16. */}
         <div className="flex flex-col gap-[12px] px-[16px] pb-[20px] pt-[16px]">
-          {tips.map((t) => (
-            <p
-              key={t}
-              className={'w-full rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px] text-[var(--text-default-body)] ' + BODY_4A}
-            >
-              {t}
-            </p>
+          {tips.map((parts, i) => (
+            <Tip key={i} parts={parts} />
           ))}
         </div>
       </Panel>

@@ -264,11 +264,19 @@ export function IllustratedCard({
   action,
   art,
   artCrop,
+  surface = 'subtle',
   onAction,
 }: {
   variant: 'light' | 'blue';
   title: string;
   body: ReactNode;
+  /**
+   * The card's own fill. 907:22465 is Blue 50, and so is every placement in
+   * the feed and matches columns. The five `card-playful-illustrated` on the
+   * settings asides are `surface/neutral/default` — WHITE — behind the same
+   * 1px ring, which is the only thing separating them from the card above.
+   */
+  surface?: 'subtle' | 'neutral';
   /**
    * `null` for a card with NO `actions-row`. 1330:38110 on
    * `settings / notifications` is 268 rather than 340 for exactly that reason:
@@ -289,7 +297,11 @@ export function IllustratedCard({
     <div
       className={
         'flex w-full flex-col overflow-hidden rounded-[16px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
-        (blue ? 'isolate bg-[var(--surface-primary-default)]' : 'bg-[var(--surface-primary-subtle)]')
+        (blue
+          ? 'isolate bg-[var(--surface-primary-default)]'
+          : surface === 'neutral'
+            ? 'bg-[var(--surface-neutral-default)]'
+            : 'bg-[var(--surface-primary-subtle)]')
       }
       data-node="907:22465"
     >

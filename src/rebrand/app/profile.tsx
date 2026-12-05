@@ -344,9 +344,18 @@ export function ProfileOthersView({
             className={'flex w-full items-center px-[12px] py-[16px] ' + RULE}
             data-node="1241:56529"
           >
+            {/* 358 wide and 32 tall, so NO track — and the first three tabs
+                carry `Scale/200` padding where ECHOES carries `Scale/400`.
+                That is the file's own spacing, not a rounding of it. */}
             <TabBar label="Profile sections">
-              {PROFILE_TABS.map((t) => (
-                <ToggleButton key={t} fill active={t === tab} onClick={() => setTab(t)}>
+              {PROFILE_TABS.map((t, i) => (
+                <ToggleButton
+                  key={t}
+                  fill
+                  pad={i < 3 ? 6 : 12}
+                  active={t === tab}
+                  onClick={() => setTab(t)}
+                >
                   {t}
                 </ToggleButton>
               ))}

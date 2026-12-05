@@ -75,3 +75,4 @@ export { ArrowDown01SharpIcon } from './arrow-down-01-sharp';
 export { ArrowLeft02RoundIcon } from './arrow-left-02-round';
 export { HourglassIcon } from './hourglass';
 export { Delete02Icon } from './delete-02';
+export { Calendar02Icon } from './calendar-02';

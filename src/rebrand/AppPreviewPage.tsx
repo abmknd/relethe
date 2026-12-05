@@ -17,6 +17,7 @@ import {
 import { InsightsAside, InsightsView } from './app/insights';
 import { ExploreView } from './app/explore';
 import { PostPageView } from './app/post';
+import { MessagesView } from './app/messages';
 import { ProfileOthersView } from './app/profile';
 import { PROFILE_OTHER, type ProfileRecord } from './app/profileData';
 import { SettingsAside, SettingsView } from './app/settings';
@@ -72,6 +73,17 @@ export default function AppPreviewPage() {
    * worse than honest: Abel Kant would be carrying Daniel's research bio.
    */
   const showProfile = () => setOpenProfile(PROFILE_OTHER);
+  // The header's chat mark opens `messages / default` 1163:17419. Like a
+  // profile it owns the whole 1200 grid, so it rides the same `wide` path.
+  const [messages, setMessages] = useState(false);
+
+  /** Everything the header or the rail can close. */
+  const closeOverlays = () => {
+    setMenu(null);
+    setOpenPost(null);
+    setOpenProfile(null);
+    setMessages(false);
+  };
 
   const railItems = RAILS[nav] ?? FEED_RAIL;
   const railLabel = railItems[rail] ?? railItems[0];
@@ -105,6 +117,12 @@ export default function AppPreviewPage() {
     Invited: { view: <InvitedView />, aside: <InvitedAside /> },
     Disavowed: { view: <DisavowedView />, aside: <DisavowedAside /> },
   };
+
+  // Messages owns the whole grid too, and sits above a profile so that the
+  // chat mark works from anywhere.
+  const messagesScreen: Screen | undefined = messages
+    ? { view: <MessagesView /> }
+    : undefined;
 
   // A profile opens over everything and owns the whole grid: see `wide`.
   const profileScreen: Screen | undefined = openProfile
@@ -150,15 +168,17 @@ export default function AppPreviewPage() {
           }
         : undefined;
 
-  const screen = postScreen ?? profileScreen ?? menuScreen ?? SCREENS[railLabel];
-  const unbuilt = menu || openPost || openProfile ? undefined : MATCH_PAGES[railLabel];
+  const screen = messagesScreen ?? postScreen ?? profileScreen ?? menuScreen ?? SCREENS[railLabel];
+  const unbuilt =
+    menu || openPost || openProfile || messages ? undefined : MATCH_PAGES[railLabel];
 
   // Two screens own their whole column, including the absence of an aside, so
   // they are rendered outside the `main` wrapper: Suggested because `911:4246`
   // drops the right column entirely, Explore because `1019:8691` spans both and
   // draws its own. Everything else gets the shared 424 `main`.
-  // Only the profile frames widen the container and drop the rail.
-  const wide = openProfile !== null && openPost === null;
+  // The profile and messages frames are the two that widen the container to
+  // 1200 and drop the rail.
+  const wide = messages || (openProfile !== null && openPost === null);
   const bare =
     wide || (!menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore'));
 
@@ -169,20 +189,27 @@ export default function AppPreviewPage() {
       onNav={(i) => {
         setNav(i);
         setRail(0);
-        setMenu(null);
-        setOpenPost(null);
-        setOpenProfile(null);
+        closeOverlays();
       }}
       onRail={(i) => {
         setRail(i);
-        setMenu(null);
-        setOpenPost(null);
-        setOpenProfile(null);
+        closeOverlays();
       }}
       onMenu={(label) => {
+        closeOverlays();
         setMenu(label);
-        setOpenPost(null);
-        setOpenProfile(null);
+      }}
+      /* There is NO notifications page in the file. `settings / notifications`
+         1323:51522 is the only notification surface it draws, so the bell goes
+         there rather than to a page invented to receive it. */
+      onBell={() => {
+        closeOverlays();
+        setSettingsTab('Notifications');
+        setMenu('Settings');
+      }}
+      onChat={() => {
+        closeOverlays();
+        setMessages(true);
       }}
       aside={screen?.aside}
       wide={wide}

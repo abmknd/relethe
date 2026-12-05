@@ -31,15 +31,39 @@ import { BODY_3A, TITLE_2 } from './type';
 const CARD = 'rounded-[16px] bg-[var(--surface-neutral-default)]';
 
 /**
- * SEARCH BAR — `search-bar` 907:22405.
+ * SEARCH BAR — `search-bar` 907:22405, and `search-bar` 1128:15126 in the
+ * conversations panel.
  *
  * A 40 pill: `px-12 py-8` around a 24 box, not `py-10`. The glyph is MIRRORED
  * in the file, so the handle points the other way from the library's `search`.
+ *
+ * THE MESSAGES ONE IS RINGED AND QUIETER. 1128:15126 adds a 1px
+ * `border/neutral/default` and drops the glyph to `icons/disabled/on-color`,
+ * because it sits inside a white panel rather than on the page's grey and
+ * would otherwise have no edge at all. Same component, one axis.
  */
-export function SearchBar({ placeholder = 'Search' }: { placeholder?: string }) {
+export function SearchBar({
+  placeholder = 'Search',
+  ring = false,
+}: {
+  placeholder?: string;
+  /** 1128:15126: a 1px `border/neutral/default` and the quiet glyph. */
+  ring?: boolean;
+}) {
   return (
-    <div className={'flex items-center gap-[6px] rounded-[40px] px-[12px] py-[8px] ' + CARD} data-node="907:22405">
-      <span className="grid size-[24px] shrink-0 place-items-center rounded-[36px] p-[4px] text-[var(--icons-neutral-default)]">
+    <div
+      className={
+        'flex w-full items-center gap-[6px] rounded-[40px] px-[12px] py-[8px] ' + CARD +
+        (ring ? ' shadow-[inset_0_0_0_1px_var(--border-neutral-default)]' : '')
+      }
+      data-node="907:22405"
+    >
+      <span
+        className={
+          'grid size-[24px] shrink-0 place-items-center rounded-[36px] p-[4px] ' +
+          (ring ? 'text-[var(--icons-disabled-on-color)]' : 'text-[var(--icons-neutral-default)]')
+        }
+      >
         <Icon as={SearchIcon} size={16} className="-scale-x-100" />
       </span>
       <input

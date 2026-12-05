@@ -88,6 +88,8 @@ function Header({
   nav,
   onNav,
   onMenu,
+  onBell,
+  onChat,
 }: {
   nav: number;
   onNav: (i: number) => void;
@@ -95,6 +97,13 @@ function Header({
    *  pages in their own right, not rail rows, so routing them is the caller's
    *  job and the shell only reports the click. */
   onMenu?: (label: string) => void;
+  /** The bell. `settings / notifications` 1323:51522 is the ONLY notification
+   *  surface the file draws — there is no notifications page — so the caller
+   *  routes this to that settings tab rather than to a page that does not
+   *  exist. */
+  onBell?: () => void;
+  /** The chat mark, which opens `messages / default` 1163:17419. */
+  onChat?: () => void;
 }) {
   return (
     <header className="sticky top-0 z-40 flex h-[64px] items-center justify-between border-b border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] px-[32px]">
@@ -112,8 +121,8 @@ function Header({
         </span>
         {/* Bell first, chat second, and the dot is on the chat — which is the
             order and the placement the frame draws, not the reverse. */}
-        <BadgeButton label="Notifications" glyph={Notification01Icon} />
-        <BadgeButton label="Messages" glyph={Message01Icon} dot />
+        <BadgeButton label="Notifications" glyph={Notification01Icon} onClick={onBell} />
+        <BadgeButton label="Messages" glyph={Message01Icon} dot onClick={onChat} />
         {/* `Profile Menu` 1124:13151. It was a static avatar button, which is
             why nothing happened on click: the component's `State=opened` holds
             the whole dropdown, and every page frame shows only the 32 closed
@@ -643,6 +652,8 @@ export function AppShell({
   onNav,
   onRail,
   onMenu,
+  onBell,
+  onChat,
   aside,
   wide,
   children,
@@ -655,6 +666,9 @@ export function AppShell({
   onRail: (i: number) => void;
   /** A `Profile Menu` row was picked — "Settings", "Synthesizer", and so on. */
   onMenu?: (label: string) => void;
+  /** The header's bell and chat mark. See `Header` for where each goes. */
+  onBell?: () => void;
+  onChat?: () => void;
   /** The right-hand 320 column. Omit it and the grid becomes two columns. */
   aside?: ReactNode;
   /**
@@ -671,7 +685,7 @@ export function AppShell({
 
   return (
     <div className="rebrand-root min-h-screen bg-[var(--surface-page-beta)] text-[var(--text-default-body)]">
-      <Header nav={nav} onNav={onNav} onMenu={onMenu} />
+      <Header nav={nav} onNav={onNav} onMenu={onMenu} onBell={onBell} onChat={onChat} />
 
       {/* app-grid 750:201: 1080 wide, 24 padding, and a 20 GAP — not 24.
           Read off the frame's own x-positions rather than assumed: the Sidebar

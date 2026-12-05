@@ -134,7 +134,9 @@ export function ActivityView() {
   const posts = POSTS.slice(tab).concat(POSTS.slice(0, tab));
   return (
     <div className="flex flex-col gap-[20px]">
-      <TabBar label="Activity">
+      {/* `Tab Bar` 1034:11855 is 254 x 40: the TRACKED form, a Blue 50 rail
+          with a white pill in it. It was a bare row of three buttons. */}
+      <TabBar label="Activity" track>
         {ACTIVITY_TABS.map((t, i) => (
           <ToggleButton key={t} fill active={i === tab} onClick={() => setTab(i)}>
             {t}

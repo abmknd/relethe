@@ -512,6 +512,13 @@
       "size": 16,
       "note": "`settings / account` 1309:43925, the Delete account row. Figma describes 671:137 as \"trash, bin\".",
       "url": "https://www.figma.com/api/mcp/asset/1f97a0c6-0510-4390-b07b-d504aaa57010.svg"
+    },
+    {
+      "name": "calendar-02",
+      "nodeId": "671:534",
+      "size": 16,
+      "note": "`messages / messages` 1163:16224, the schedule button inside the reply field. Figma describes 671:534 as \"schedule\".",
+      "url": "https://www.figma.com/api/mcp/asset/2357a719-dc31-4964-9432-b7f4ea7385d8.svg"
     }
   ]
 }

@@ -2,8 +2,9 @@ import { useRef, useState, type ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
+import { VerifiedBadge } from './VerifiedBadge';
 import {
-  Bookmark02Icon, CheckmarkBadge02Icon, FavouriteIcon, KeyframesDoubleIcon,
+  Bookmark02Icon, FavouriteIcon, KeyframesDoubleIcon,
   MessageMultiple02Icon, MoreHorizontalCircle01Icon, PlayIcon, Share05Icon,
 } from '../../assets/system_icons';
 import { BODY_3A, BODY_4A, BODY_5B, TITLE_3, TITLE_4B, TITLE_6 } from './type';
@@ -89,37 +90,8 @@ export type PostRecord = {
   bookmarked?: boolean;
 };
 
-/**
- * VERIFIED BADGE — `Verified Badge` 1101:16847.
- *
- * `checkmark-badge-02` in `icons/secondary/default`, which is YELLOW 600. Not
- * blue: the badge is the one place the secondary icon role appears in the
- * post, and it is the only use of `icons/secondary/default` in 1187:23929.
- *
- * `SIze` IS AN AXIS AND THE DEFAULT IS NOT THE ONLY ONE PLACED. The set holds
- * xs 16 (1101:16846), sm 24 (1101:16875) and md 32 (1101:16848). A post's
- * header takes xs; `profile / others` 1241:55512 takes sm, and rendering 16
- * there left the name's badge visibly small against a 24 line.
- *
- * `Type=star` (1101:16853 / 16877 / 16903) is the other axis. No frame in the
- * app places one, so it waits for a screen that asks — same rule the rest of
- * this folder keeps.
- */
-const BADGE_SIZE = { xs: 16, sm: 24, md: 32 } as const;
-
-export function VerifiedBadge({
-  label = 'Verified',
-  size = 'xs',
-}: {
-  label?: string;
-  size?: keyof typeof BADGE_SIZE;
-}) {
-  return (
-    <span className="flex shrink-0 items-center text-[var(--icons-secondary-default)]">
-      <Icon as={CheckmarkBadge02Icon} size={BADGE_SIZE[size]} label={label} />
-    </span>
-  );
-}
+// `VerifiedBadge` lives in `./VerifiedBadge` — it is a three-paint mark and
+// cannot go through `Icon`, which paints in `currentColor` only.
 
 /**
  * USER HEADER — `user-header` 1183:5401.

@@ -64,9 +64,10 @@ export {
 export { Placeholder, type PlaceholderSize } from './Placeholder';
 export { ProfileMenu, type ProfileMenuItem } from './ProfileMenu';
 export {
-  Post, PostMedia, Reply, UserHeader, VerifiedBadge,
+  Post, PostMedia, Reply, UserHeader,
   type ActionType, type PostMediaSpec, type PostRecord,
 } from './Post';
+export { VerifiedBadge } from './VerifiedBadge';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';
 export {
   FieldBadgeButton, FieldChip, PillButton, SaveButton, SettingRow, SettingsBar,

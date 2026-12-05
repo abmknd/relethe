@@ -275,6 +275,13 @@ export const DISAVOWED: MatchRow[] = [
     bio: 'Independent consultant. Mostly operations, occasionally strategy, always behind on email.',
     signal: { pre: 'You disavowed this profile for ', link: 'misrepresenting a shared endorsement', post: '.', tone: 'subtle' },
   },
+  /* The frame draws THREE cards — `cards-list` 1116:19130 is 636, which is
+     3 x 212. The list had two, so the page ran 212 short. */
+  {
+    name: 'River Castellano', handle: '@rivercastellano', avatar: 'river-castellano', verified: true,
+    bio: 'Brand strategist. Strong opinions on positioning, and I will tell you which ones.',
+    signal: { pre: 'You disavowed this profile for ', link: 'repeated off-topic replies', post: ' on your posts.', tone: 'subtle' },
+  },
 ];
 
 /** `review-past-matches` 1116:19201 — rows with NO note, which is the 64-tall

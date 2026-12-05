@@ -181,6 +181,10 @@
   --text-primary-default-hover: var(--color-blue-700);
   --text-error-default-hover:   var(--color-error-700);
   --text-warning-default-hover: var(--color-warning-700);
+  /* Success 700. Chip never places it, which is why it was missing — RETRACT
+     on a `disavowed-card` (I1211:52376;1211:47481) is the first thing in the
+     file that does, at #00c310. */
+  --text-success-default-hover: var(--color-success-700);
   --border-primary-subtle-focus:  var(--color-blue-200);
   /* Blue 200, same value as `border/primary/subtle-focus`. The ring on an
      Explore `category-sport` card 1019:8123; named as the frame names it. */

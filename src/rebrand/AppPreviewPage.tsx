@@ -115,7 +115,10 @@ export default function AppPreviewPage() {
     },
     Endorsed: { view: <EndorsedView />, aside: <EndorsedAside /> },
     Invited: { view: <InvitedView />, aside: <InvitedAside /> },
-    Disavowed: { view: <DisavowedView />, aside: <DisavowedAside /> },
+    Disavowed: {
+      view: <DisavowedView />,
+      aside: <DisavowedAside onReview={showProfile} />,
+    },
   };
 
   // Messages owns the whole grid too, and sits above a profile so that the

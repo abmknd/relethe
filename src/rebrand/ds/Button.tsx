@@ -61,6 +61,18 @@ const BUTTON_TONE = {
    */
   'subtle-dark':
     'font-medium bg-[var(--surface-primary-subtle)] text-[var(--text-default-heading)] hover:bg-[var(--color-blue-100)]',
+  /**
+   * GREEN TINT — RETRACT on a `disavowed-card` (I1211:52376;1211:47481).
+   * `surface/success/subtle` behind `text/success/default-hover`.
+   *
+   * The same drawing as `subtle` on the success ramp, and it only ever appears
+   * at `sm`: undoing a disavowal is the one affirmative action on that page,
+   * and the file gives it green rather than the blue the REVIEW button beside
+   * it in the right column carries.
+   */
+  'success-subtle':
+    'font-medium bg-[var(--surface-success-subtle)] text-[var(--text-success-default-hover)] ' +
+    'hover:bg-[var(--color-success-100)]',
   /** Quiet grey outline — MESSAGE on a match row (910:24601). A 1px
    *  `border/neutral/subtle`, not the 1.5px blue: it sits beside a name and must
    *  not out-shout it. */

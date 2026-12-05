@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import {
-  FollowRow, IllustratedCard, InfoBanner, InterestTags, PageBar, Panel,
-  PeopleCard, PersonCard, Post, SearchBar, SignalBanner, TabBar, ToggleButton,
+  Button, EmptyState, FollowRow, IllustratedCard, InfoBanner, InterestTags,
+  PageBar, Panel, PeopleCard, PersonCard, Post, SearchBar, SignalBanner,
+  TabBar, ToggleButton,
 } from '../ds';
 import { MessageAdd01Icon, PlusSignIcon, SearchIcon } from '../../assets/system_icons';
 import {
@@ -69,6 +70,23 @@ export function FollowingView() {
   );
 }
 
+/**
+ * THE INVITE CARD, which five pages place and which highlights ITS MIDDLE
+ * CLAUSE. `3 karma` is `text/default/highlight-blue` at Medium inside a
+ * `text/default/subtle` paragraph (1116:19198), so the body is a node rather
+ * than a string, and it is written once here rather than at each call site.
+ *
+ * Four lines at 280 wide is what makes `text-group` 108 and the card 340. A
+ * shorter body renders three lines and the card comes out 20 short.
+ */
+const INVITE_BODY = (
+  <>
+    Help grow the Relethe community by inviting someone. Earn{' '}
+    <span className="font-medium text-[var(--text-default-highlight-blue)]">3 karma</span>
+    {' '}when they sign up, and earn 6 more when they take their first meeting.
+  </>
+);
+
 export function FollowingAside() {
   return (
     <Aside>
@@ -76,7 +94,7 @@ export function FollowingAside() {
         variant="light"
         title="Invite someone"
         action="INVITE"
-        body="Help grow the Relethe community by inviting someone. Earn 3 karma when they sign up, and earn 6 more when they take their first meeting."
+        body={INVITE_BODY}
       />
       <PeopleCard title="Who to follow" people={FOLLOW} action={PlusSignIcon} actionLabel={(n) => `Follow ${n}`} />
     </Aside>
@@ -159,7 +177,7 @@ export function HomeAside() {
         variant="light"
         title="Invite someone"
         action="INVITE"
-        body="Help grow the Relethe community by inviting someone. Earn 3 karma when they sign up, and earn 6 more when they take their first meeting."
+        body={INVITE_BODY}
       />
       <PeopleCard title="Who to follow" people={FOLLOW} action={PlusSignIcon} actionLabel={(n) => `Follow ${n}`} />
     </Aside>
@@ -243,35 +261,91 @@ export function InvitedAside() {
  * 212 again. The right column is the only one in the family that leads with
  * `card-playful-illustrated` and follows with a panel whose rows have no note
  * — 64-tall `follow-profile` rather than 84.
+ *
+ * THE CARDS CARRY A RETRACT BUTTON AND THE PAGE WAS SHIPPED WITHOUT IT. The
+ * `User Header` on every `disavowed-card` sets its trailing slot to a Button
+ * (I1211:52376;1211:47481): `surface/success/subtle` behind
+ * `text/success/default-hover`, `px-12 py-2` round, Button 3A uppercase, 20
+ * tall. A metadata dump shows that slot as a bare `<instance name="User
+ * Header" 384x40>`, so reading the frame structure alone will never find it;
+ * it took `get_design_context` on the card to see the override.
+ *
+ * Retracting removes the row, because the whole point of the page is that a
+ * disavowal is reversible and the banner says so.
  */
 export function DisavowedView() {
+  const [retracted, setRetracted] = useState<string[]>([]);
+  const list = DISAVOWED.filter((p) => !retracted.includes(p.handle));
   return (
     <div className={'overflow-hidden ' + CARD}>
       <PageBar title="People you disavowed" />
-      {DISAVOWED.map((p, i) => (
-        <PersonCard key={p.handle} person={p} divided={i < DISAVOWED.length - 1}>
+      {list.map((p, i) => (
+        <PersonCard
+          key={p.handle}
+          person={p}
+          divided={i < list.length - 1}
+          trailing={
+            <Button
+              size="sm"
+              tone="success-subtle"
+              onClick={() => setRetracted((r) => [...r, p.handle])}
+            >
+              RETRACT
+            </Button>
+          }
+        >
           <SignalBanner pre={p.signal.pre} link={p.signal.link} post={p.signal.post} tone={p.signal.tone} />
         </PersonCard>
       ))}
+      {list.length === 0 && (
+        <div className="px-[20px] py-[40px]">
+          <EmptyState
+            kind="empty"
+            title="Nobody is disavowed"
+            body="You have brought everyone back. Disavow someone again at any time from their profile."
+          />
+        </div>
+      )}
     </div>
   );
 }
 
-export function DisavowedAside() {
+/**
+ * THE REVIEW BUTTONS, which were missing for the same reason.
+ *
+ * Every `follow-profile` in `review-past-matches` 1116:19201 sets its
+ * user-header trailing slot to a 20-tall REVIEW Button
+ * (I1208:32706;1180:11856) — the same control as RETRACT on the blue ramp
+ * rather than the green. The rows rendered with an empty slot.
+ */
+export function DisavowedAside({ onReview }: { onReview?: () => void }) {
   return (
     <Aside>
+      {/* `card-playful-illustrated` 1116:19193 is the SAME invite card the feed
+          and Following place — 1116:19197 reads "Invite someone" and the
+          action is the 69-wide INVITE. The page had a bespoke "Second chances"
+          card here, which is not in the frame and rendered 20 short because
+          its body was three lines rather than four. */}
       <IllustratedCard
         variant="light"
-        title="Second chances"
-        action="REVIEW"
-        body="Disavowing is quiet and reversible. Nobody is told, and you can bring a profile back whenever you want."
+        title="Invite someone"
+        action="INVITE"
+        body={INVITE_BODY}
       />
       {/* `review-past-matches` 1116:19201 — `bar-content` starts at y=0 here,
           not y=6 as on `your-faves`, so the panel's padding is 0. */}
       <Panel title="Review matches" pad={0}>
         <div className="flex flex-col pb-[8px]">
           {REVIEW_MATCHES.map((p) => (
-            <FollowRow key={p.handle} person={p} />
+            <FollowRow
+              key={p.handle}
+              person={p}
+              trailing={
+                <Button size="sm" tone="subtle" onClick={onReview}>
+                  REVIEW
+                </Button>
+              }
+            />
           ))}
         </div>
       </Panel>

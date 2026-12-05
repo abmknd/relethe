@@ -163,6 +163,7 @@ export function FollowRow({
   person,
   action,
   actionLabel,
+  trailing,
 }: {
   person: PersonRow;
   /** The `Badge Button` in the row's trailing slot. The Badge Button's own icon
@@ -170,6 +171,13 @@ export function FollowRow({
    *  `plus-sign`. Omit for a row with no control. */
   action?: Glyph;
   actionLabel?: (name: string) => string;
+  /**
+   * A node in the trailing slot instead of a Badge Button, for the rows that
+   * carry a LABELLED control rather than a glyph: `review-past-matches`
+   * 1116:19201 puts a 20-tall REVIEW Button there
+   * (I1208:32706;1180:11856), which is why those rows looked bare.
+   */
+  trailing?: ReactNode;
 }) {
   return (
     <div
@@ -185,13 +193,14 @@ export function FollowRow({
         avatar={person.avatar}
         verified
         trailing={
-          action ? (
+          trailing ??
+          (action ? (
             <BadgeButton
               label={actionLabel ? actionLabel(person.name) : person.name}
               glyph={action}
               tone="outline"
             />
-          ) : null
+          ) : null)
         }
       />
       {person.note && <BadgeText>{person.note}</BadgeText>}

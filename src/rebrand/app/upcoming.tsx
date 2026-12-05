@@ -249,7 +249,7 @@ function AvailabilityPanel() {
  */
 export function UpcomingAside() {
   return (
-    <aside className="flex w-[320px] flex-col gap-[20px] max-[1000px]:w-auto" data-node="1101:15935">
+    <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none" data-node="1101:15935">
       <AvailabilityPanel />
       <InfoBanner
         title="Upcoming matches"

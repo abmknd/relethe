@@ -578,7 +578,7 @@ function SuggestionsView({
 
 function AsideColumn({ isFeed }: { isFeed: boolean }) {
   return (
-    <aside className="flex w-[320px] flex-col gap-[20px] max-[1000px]:w-auto">
+    <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none">
       <SearchBar />
 
       {isFeed ? (
@@ -656,6 +656,7 @@ export function AppShell({
   onChat,
   aside,
   wide,
+  railSlot,
   children,
 }: {
   /** Index into NAV: 0 FEED · 1 MATCHES · 2 COMMUNITIES. */
@@ -679,6 +680,16 @@ export function AppShell({
    * its own columns, so the shell hands it the whole area.
    */
   wide?: boolean;
+  /**
+   * A rail OTHER than the three `Sidebar` types, for a surface that brings its
+   * own. `Sidebar` 1258:22763 has a fourth type, `settings`, and the six
+   * `settings / *` frames place it where the feed places `Type=feed`.
+   *
+   * It is a slot rather than a fourth entry in `RAILS` because its selection
+   * is a page name, not an index into this tab's rail, and because picking one
+   * must not move the `nav`/`rail` pair underneath the settings surface.
+   */
+  railSlot?: ReactNode;
   children: ReactNode;
 }) {
   const railItems = RAILS[nav] ?? FEED_RAIL;
@@ -707,7 +718,23 @@ export function AppShell({
           (wide
             ? ''
             : aside
-              ? 'grid-cols-[248px_minmax(0,1fr)_320px] max-[1000px]:grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)]'
+              /* THE TWO FLEXIBLE COLUMNS SHARE A SQUEEZE, in the frame's own
+                 ratio. With the aside pinned at 320 and the middle at `1fr`,
+                 every pixel below 1080 came off the middle while the aside
+                 held 320 beside a narrower card — the panel looked bolted on
+                 and its content stopped filling it.
+
+                 CAPPING BOTH IN PIXELS DOES NOT FIX IT. Grid maximises tracks
+                 by handing out free space EQUALLY and freezing each one as it
+                 reaches its limit, so at 1040 the 704 available split 352/352,
+                 the aside froze at its 320 cap, and the whole 384 remainder
+                 went to the middle — the same behaviour, spelled differently.
+
+                 Fractions are what distribute proportionally. 424/320 is
+                 1.325, so at the full 1080 the tracks resolve to exactly 424
+                 and 320 — 24 + 248 + 20 + 424 + 20 + 320 + 24 — and below it
+                 both give way together. */
+              ? 'grid-cols-[248px_minmax(0,1.325fr)_minmax(0,1fr)] max-[1000px]:grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)]'
               : 'grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)]')
         }
       >
@@ -719,7 +746,7 @@ export function AppShell({
             so the sticky has the whole column to move through. */}
         {!wide && (
           <div className="sticky top-[88px] max-[740px]:hidden">
-            <Rail items={railItems} active={rail} onPick={onRail} />
+            {railSlot ?? <Rail items={railItems} active={rail} onPick={onRail} />}
           </div>
         )}
 
@@ -743,7 +770,16 @@ export function AppShell({
              engages on the short ones where the shift actually happened.
              `rebrand-scroll` gives it the thin 8px bar rather than the
              suppressed one, so the overflow stays discoverable. */
-          <div className="sticky top-[88px] max-h-[calc(100vh-168px)] overflow-y-auto max-[1000px]:hidden rebrand-scroll">
+          /* NO `rebrand-scroll` HERE. That class is the opt-IN: the rebrand
+             surface suppresses every platform bar, and this one element asked
+             for a styled 8px one back, plus `scrollbar-gutter: stable`, which
+             reserved a permanent 8px strip the column then rendered inside.
+             A bar down a 320 panel is chrome the frames do not draw, and the
+             gutter is why the panel read as misaligned. Scrolling is
+             untouched — wheel, trackpad, keyboard and touch all still work,
+             only the bar is gone. `overflow-x-hidden` kills the horizontal
+             one, which a fixed-width child used to force. */
+          <div className="sticky top-[88px] max-h-[calc(100vh-168px)] overflow-y-auto overflow-x-hidden max-[1000px]:hidden">
             {aside}
           </div>
         )}

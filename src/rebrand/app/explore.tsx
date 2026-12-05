@@ -112,7 +112,7 @@ export function ExploreView() {
           ))}
         </div>
 
-        <aside className="flex w-[320px] shrink-0 flex-col gap-[20px] max-[1000px]:w-full" data-node="1019:9009">
+        <aside className="flex w-full max-w-[320px] shrink-0 flex-col gap-[20px] max-[1000px]:max-w-none" data-node="1019:9009">
           <SearchBar />
           <Panel title="What's trending" action={<ButtonText>See all</ButtonText>}>
             {TRENDING.map((t) => (

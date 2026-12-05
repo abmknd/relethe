@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import {
-  Button, FieldBadgeButton, FieldChip, IllustratedCard, Label, Panel,
+  Button, FieldBadgeButton, FieldChip, IllustratedCard, Label, NavItem, Panel,
   PillButton, RadioSelection, SaveButton, SettingRow, SettingsBar, SettingsBlock,
-  SettingsField, SettingsList, SwitchButton, TabBar, ToggleButton, BODY_4A,
+  SettingsField, SettingsList, Sidebar, SwitchButton, BODY_4A,
 } from '../ds';
 import {
   SETTINGS_CARDS, SETTINGS_NODE, SETTINGS_TABS, SETTINGS_TIPS,
@@ -11,9 +11,11 @@ import {
 import cityLights from '../assets/app/networked-city-lights.webp';
 import { NotificationsSettingsView } from './notifications';
 import {
-  AppleIcon, ArrowDown01SharpIcon, Calendar04Icon, Delete02Icon, Edit02Icon,
-  GoogleIcon, HourglassIcon, LaptopIcon, LockedIcon, MailAtSign01Icon, RecordIcon,
-  SmartPhone01Icon, Tag01Icon, TelephoneIcon, UserAdd01Icon, ZapIcon,
+  AppleIcon, ArrowDown01SharpIcon, Calendar04Icon, CalendarFavorite02Icon,
+  Delete02Icon, Edit02Icon, GoogleIcon, HourglassIcon, LaptopIcon, LockedIcon,
+  MailAtSign01Icon, MailOpenIcon, NotificationCircleIcon, RecordIcon,
+  Setting03Icon, SmartPhone01Icon, Tag01Icon, TelephoneIcon, UserAdd01Icon,
+  UserGroupIcon, VolleyballIcon, ZapIcon,
 } from '../../assets/system_icons';
 
 /**
@@ -91,7 +93,7 @@ export function SettingsAside({ tab }: { tab: SettingsTab }) {
   if (!card && tips.length === 0) return null;
 
   return (
-    <aside className="flex w-[320px] flex-col gap-[20px] max-[1000px]:w-auto" data-node="1334:38676">
+    <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none" data-node="1334:38676">
       {card && (
         <IllustratedCard
           variant="light"
@@ -421,13 +423,33 @@ export function PrivacySettingsView() {
 }
 
 /**
- * The settings surface: a tab row over whichever page is picked.
+ * THE SETTINGS RAIL — `Sidebar` 1258:22763 at `Type=settings`, 248x324.
  *
- * Account, Privacy, Security and Notifications are built. The other two are
- * named here so the group is navigable and so an unbuilt page says which frame
- * it is missing rather than rendering something else under its name.
+ * HOW YOU MOVE BETWEEN THE SIX PAGES, and it was a Tab Bar invented here
+ * because a cached metadata dump showed each settings frame carrying a 276
+ * `Sidebar` instance and nothing else. 276 was the stale `md` height; read
+ * live the instance is 324, it is `Type=settings`, and its six rows are the
+ * six page names. The file does draw the navigation. The tab row above the
+ * card was a second nav for the same six destinations and is gone.
+ *
+ * THE GLYPHS ARE THE FILE'S, including the ones that look wrong. `user-group`
+ * on Account, `mail-open` on Availability, `volleyball` on Preferences,
+ * `calendar-favorite-02` on Privacy and `setting-03` on Security are the
+ * communities rail's set, and only `notification-circle` is page-specific.
+ * They are reproduced rather than replaced with better guesses: the one real
+ * slip, a blue `user-group` on an unselected row, has since been corrected in
+ * the file, which is how we know the rest is deliberate.
  */
-export function SettingsView({
+const SETTINGS_RAIL_ICON: Record<SettingsTab, typeof UserGroupIcon> = {
+  Account: UserGroupIcon,
+  Availability: MailOpenIcon,
+  Preferences: VolleyballIcon,
+  Privacy: CalendarFavorite02Icon,
+  Security: Setting03Icon,
+  Notifications: NotificationCircleIcon,
+};
+
+export function SettingsRail({
   tab,
   onTab,
 }: {
@@ -435,14 +457,31 @@ export function SettingsView({
   onTab: (t: SettingsTab) => void;
 }) {
   return (
+    <Sidebar>
+      {SETTINGS_TABS.map((t) => (
+        <NavItem
+          key={t}
+          label={t}
+          glyph={SETTINGS_RAIL_ICON[t]}
+          selected={t === tab}
+          size="lg"
+          onClick={() => onTab(t)}
+        />
+      ))}
+    </Sidebar>
+  );
+}
+
+/**
+ * The settings surface: whichever page is picked, with no nav of its own.
+ *
+ * Account, Privacy, Security and Notifications are built. The other two are
+ * named here so an unbuilt page says which frame it is missing rather than
+ * rendering something else under its name.
+ */
+export function SettingsView({ tab }: { tab: SettingsTab }) {
+  return (
     <div className="flex w-full flex-col gap-[20px]">
-      <TabBar label="Settings">
-        {SETTINGS_TABS.map((t) => (
-          <ToggleButton key={t} fill active={t === tab} onClick={() => onTab(t)}>
-            {t}
-          </ToggleButton>
-        ))}
-      </TabBar>
       {tab === 'Account' ? (
         <AccountSettingsView />
       ) : tab === 'Security' ? (

@@ -21,7 +21,7 @@ import { PostPageView } from './app/post';
 import { MessagesView } from './app/messages';
 import { ProfileOthersView, ProfileYoursView } from './app/profile';
 import { PROFILE_OTHER, type ProfileRecord } from './app/profileData';
-import { SettingsAside, SettingsView } from './app/settings';
+import { SettingsAside, SettingsRail, SettingsView } from './app/settings';
 import { type SettingsTab } from './app/settingsData';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
 import type { PostRecord } from './ds';
@@ -159,7 +159,7 @@ export default function AppPreviewPage() {
   const menuScreen: Screen | undefined =
     menu === 'Settings'
       ? {
-          view: <SettingsView tab={settingsTab} onTab={setSettingsTab} />,
+          view: <SettingsView tab={settingsTab} />,
           aside: <SettingsAside tab={settingsTab} />,
         }
       : /* `View profile` 1124:13060 goes to `profile / yours` 1163:18807. It
@@ -225,6 +225,12 @@ export default function AppPreviewPage() {
         setMessages(true);
       }}
       aside={screen?.aside}
+      /* The six `settings / *` frames place `Sidebar` Type=settings where the
+         feed places Type=feed, so the settings surface brings its own rail
+         rather than leaving whichever match or feed rail was last open. */
+      railSlot={
+        menu === 'Settings' ? <SettingsRail tab={settingsTab} onTab={setSettingsTab} /> : undefined
+      }
       wide={wide}
     >
       {bare ? (

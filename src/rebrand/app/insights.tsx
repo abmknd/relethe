@@ -116,7 +116,7 @@ export function InsightsView() {
  */
 export function InsightsAside() {
   return (
-    <aside className="flex w-[320px] flex-col gap-[20px] max-[1000px]:w-auto" data-node="1001:4865">
+    <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none" data-node="1001:4865">
       {/* `karma-ledger-card` 1004:4322. The header is `pt-20 pb-16 px-16`, not
           the `p-16` every other panel header uses, so `Panel` does not fit. */}
       <div className={'flex w-full flex-col overflow-hidden ' + CARD}>

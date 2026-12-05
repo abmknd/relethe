@@ -35,7 +35,7 @@ import {
 /** `right-sidebar` is 320 and its cards sit on a 20 gap, on every page. */
 function Aside({ children }: { children: React.ReactNode }) {
   return (
-    <aside className="flex w-[320px] flex-col gap-[20px] max-[1000px]:w-auto">
+    <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none">
       <SearchBar />
       {children}
     </aside>

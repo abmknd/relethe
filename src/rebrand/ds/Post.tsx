@@ -171,7 +171,20 @@ export function UserHeader({
           <Avatar name={avatar} src={avatarSrc} person={name} size="lg" />
         </span>
         <div className="flex min-w-0 flex-1 items-start gap-[6px]">
-          <div className="flex min-w-0 flex-1 flex-col">
+          {/* `flex-1` HERE IS WHAT PUT THE BADGE ON THE WRONG SIDE OF THE ROW.
+              `user-meta` is [user-id] [Badge Text] at a 6 gap, and `user-id`
+              carried `flex-1` so it could truncate a long name without pushing
+              the trailing control off the row. With nothing beside it that is
+              invisible; with a Badge Text beside it the name block grew to the
+              full width and shoved the pill to the far right, where it read as
+              part of the trailing `message-add-01` rather than as part of the
+              person. `matches / upcoming` 1085:19187 draws UPCOMING right after
+              the verified mark.
+
+              So the name block only fills when it is alone. `min-w-0` without
+              `flex-1` still shrinks and still truncates — a flex child's
+              default `shrink` is 1 — it just stops growing past its text. */}
+          <div className={'flex min-w-0 flex-col ' + (status ? '' : 'flex-1')}>
             <div className="flex w-full items-center gap-[6px]">
               <div
                 className={

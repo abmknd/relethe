@@ -596,6 +596,13 @@
       "size": 16,
       "url": "https://www.figma.com/api/mcp/asset/b201ff97-41fc-4432-888c-14d7ff05a015.svg",
       "note": "`settings / privacy` DISCOVERABILITY / find you by number. Figma description: call, communication."
+    },
+    {
+      "name": "notification-circle",
+      "nodeId": "694:1762",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/7383e985-590b-4ae8-a8e3-304295d22f21.svg",
+      "note": "`Sidebar` Type=settings 1258:22769 / Notifications row. The 20px draw, because every Sidebar is Nav Item `lg`."
     }
   ]
 }

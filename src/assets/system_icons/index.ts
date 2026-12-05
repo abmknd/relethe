@@ -87,3 +87,4 @@ export { RecordIcon } from './record';
 export { UserAdd01Icon } from './user-add--01';
 export { MailAtSign01Icon } from './mail-at-sign-01';
 export { TelephoneIcon } from './telephone';
+export { NotificationCircleIcon } from './notification-circle';

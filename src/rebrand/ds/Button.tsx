@@ -81,17 +81,39 @@ const BUTTON_TONE = {
     'text-[var(--text-default-body)] hover:bg-[var(--surface-neutral-subtle)]',
 } as const;
 
-/** `md` is the 32-tall control; `sm` is the 20-tall one on a list row, which
- *  drops to Body 5C (13/16) rather than shrinking Button 2A. */
+/**
+ * `md` is the 32-tall control; `sm` is the 20-tall one on a list row, which
+ * drops to Body 5C (13/16) rather than shrinking Button 2A. `xs` is also 20
+ * tall and is NOT `sm` — it halves the horizontal padding to `Scale/200` (6) so
+ * a 16px glyph and a cap label fit a panel header in 71px
+ * (`xs-fill-subtle` 1306:7628, 78x20 at its widest variant label).
+ */
 const BUTTON_SIZE = {
   md: 'px-[12px] py-[8px] text-[14px] uppercase leading-[16px] tracking-[0px]',
   sm: 'px-[12px] py-[2px] text-[13px] uppercase leading-[16px] tracking-[0px]',
+  xs: 'px-[6px] py-[2px] text-[13px] uppercase leading-[16px] tracking-[0px]',
+} as const;
+
+/**
+ * Figma's `Style` axis, which is the RADIUS and nothing else: `rounded` is
+ * `border/radius/round` (240) and `straight` is a flat 4.
+ *
+ * It had been missing, and the component defaulted every button to the pill.
+ * APPLY on `Recommendations` 1334:38689 is `Style=straight`, so substituting a
+ * pill there was wrong twice over — wrong radius and, with the 32-tall
+ * `PillButton` standing in for it, wrong height.
+ */
+const BUTTON_STYLE = {
+  rounded: 'rounded-[var(--border-radius-round)]',
+  straight: 'rounded-[4px]',
 } as const;
 
 export function Button({
   children,
   tone = 'outline',
   size = 'md',
+  style = 'rounded',
+  glyph,
   wide = false,
   onClick,
   type = 'button',
@@ -100,6 +122,15 @@ export function Button({
   children: ReactNode;
   tone?: keyof typeof BUTTON_TONE;
   size?: keyof typeof BUTTON_SIZE;
+  /** Figma's `Style` axis. Named as Figma names it, like `Chip`'s. */
+  style?: keyof typeof BUTTON_STYLE;
+  /**
+   * `right-btn-stack`'s leading `icon-container` — a 16px glyph at the base
+   * gap of 2. Figma models it as `Style=with-icon` on `Nav Button Text`; here
+   * it is the presence of a glyph, so a call site cannot set one without the
+   * other.
+   */
+  glyph?: Glyph;
   /**
    * `Scale/500` (16) on `btn-content` in place of the variant's `Scale/400`
    * (12). FOLLOW on `profile / others` 1241:55522 sets it, which is what makes
@@ -119,12 +150,13 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       className={
-        'inline-flex shrink-0 items-center gap-[2px] whitespace-nowrap rounded-[var(--border-radius-round)] transition-colors ' +
+        'inline-flex shrink-0 items-center gap-[2px] whitespace-nowrap transition-colors ' +
         'disabled:cursor-not-allowed disabled:opacity-100 ' +
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
-        BUTTON_SIZE[size] + ' ' + BUTTON_TONE[tone] + (wide ? ' px-[16px]' : '')
+        BUTTON_STYLE[style] + ' ' + BUTTON_SIZE[size] + ' ' + BUTTON_TONE[tone] + (wide ? ' px-[16px]' : '')
       }
     >
+      {glyph && <Icon as={glyph} size={16} />}
       {children}
     </button>
   );

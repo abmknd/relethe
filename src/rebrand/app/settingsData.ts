@@ -45,7 +45,11 @@ export const SETTINGS_TIPS: Record<SettingsTab, string[]> = {
   ],
   Privacy: [],
   Security: SECURITY_TIPS,
-  Notifications: [],
+  /* `signal-banner` 1330:38126 and 1330:38129 in `related-settings`. */
+  Notifications: [
+    'For a quieter experience, turn off Likes and keep Replies and Messages on.',
+    'To avoid missing important changes, keep Match Updates on.',
+  ],
 };
 
 /** Which frame each unbuilt tab is waiting on, so the placeholder names it. */
@@ -55,5 +59,5 @@ export const SETTINGS_NODE: Record<SettingsTab, string> = {
   Preferences: '1323:49611 — a Feed block over two Tag Selections.',
   Privacy: '1323:50302 — four blocks, one of them a Radio Selection.',
   Security: '1323:50912',
-  Notifications: '1323:51522 — four blocks, each ending in a Fields row.',
+  Notifications: '1323:51522',
 };

@@ -262,12 +262,26 @@ export function IllustratedCard({
   title,
   body,
   action,
+  art,
+  artCrop,
   onAction,
 }: {
   variant: 'light' | 'blue';
   title: string;
   body: ReactNode;
-  action: string;
+  /**
+   * `null` for a card with NO `actions-row`. 1330:38110 on
+   * `settings / notifications` is 268 rather than 340 for exactly that reason:
+   * 140 + 16 + 88 + 24, with the 16 gap and the 32 button taken out.
+   */
+  action?: string | null;
+  /** A different `banner-image`. `networked_city_lights 1` 1330:38112 is the
+   *  one `settings / notifications` places. */
+  art?: string;
+  /** That image's crop, as the frame states it: a 320 square at y=-90.433
+   *  inside a 140 band, so 228.571% tall at -64.595%. A hand crop like the
+   *  blue variant's, so it is passed rather than computed. */
+  artCrop?: { height: string; top: string };
   onAction?: () => void;
 }) {
   const blue = variant === 'blue';
@@ -279,7 +293,16 @@ export function IllustratedCard({
       }
       data-node="907:22465"
     >
-      {blue ? (
+      {art ? (
+        <div className="relative h-[140px] w-full overflow-hidden">
+          <img
+            src={art}
+            alt=""
+            className="absolute left-0 w-full max-w-none object-cover"
+            style={artCrop}
+          />
+        </div>
+      ) : blue ? (
         <div className="relative h-[140px] w-full overflow-hidden mix-blend-lighten">
           <img src={adamArt} alt="" className="absolute left-0 top-[-52.55%] h-[227.84%] w-full max-w-none object-cover" />
         </div>
@@ -295,11 +318,13 @@ export function IllustratedCard({
             {body}
           </p>
         </div>
-        <div className="flex items-center justify-between">
-          <Button tone={blue ? 'outline-on-color' : 'fill'} onClick={onAction}>
-            {action}
-          </Button>
-        </div>
+        {action != null && (
+          <div className="flex items-center justify-between">
+            <Button tone={blue ? 'outline-on-color' : 'fill'} onClick={onAction}>
+              {action}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );

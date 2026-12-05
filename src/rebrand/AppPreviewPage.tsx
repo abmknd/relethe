@@ -22,6 +22,7 @@ import { MessagesView } from './app/messages';
 import { ProfileOthersView } from './app/profile';
 import { PROFILE_OTHER, type ProfileRecord } from './app/profileData';
 import { SettingsAside, SettingsView } from './app/settings';
+import { NOTIFICATIONS_CARD } from './app/notificationsCard';
 import { SETTINGS_TIPS, type SettingsTab } from './app/settingsData';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
 import type { PostRecord } from './ds';
@@ -160,7 +161,12 @@ export default function AppPreviewPage() {
     menu === 'Settings'
       ? {
           view: <SettingsView tab={settingsTab} onTab={setSettingsTab} />,
-          aside: <SettingsAside tips={SETTINGS_TIPS[settingsTab]} />,
+          aside: (
+            <SettingsAside
+              tips={SETTINGS_TIPS[settingsTab]}
+              card={settingsTab === 'Notifications' ? NOTIFICATIONS_CARD : undefined}
+            />
+          ),
         }
       : menu
         ? {

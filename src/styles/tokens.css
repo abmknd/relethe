@@ -151,6 +151,12 @@
   --border-primary-subtle: var(--color-blue-50);
   --surface-success-subtle:  var(--color-success-50);
   --surface-error-subtle:    var(--color-error-50);
+  /* Error 100. The "Turn off all" field on `settings / notifications` uses it
+     as a BORDER (I1328:34126;1280:24527;874:4290) — a surface token on a
+     stroke, which is the file's own and is named as the file names it rather
+     than swapped for `border/error/subtle-hover`, which holds the same value
+     but is not what the node points at. */
+  --surface-error-subtle-hover: var(--color-error-100);
   --surface-warning-subtle:  var(--color-warning-50);
   --surface-success-default: var(--color-success-600);
   --surface-error-default:   var(--color-error-600);
@@ -199,6 +205,8 @@
   --border-success-subtle-focus:  var(--color-success-300);
   /* The ring on a DEACTIVATE / DELETE pill, `settings / account` 1309:43924. */
   --border-error-highlight:       var(--color-error-400);
+  /* Error 500. The unchecked Check inside that same field. */
+  --border-error-default-focus:   var(--color-error-500);
   --border-error-subtle-hover:    var(--color-error-100);
   --border-warning-subtle-hover:  var(--color-warning-100);
   --text-on-color-heading:    var(--color-white);

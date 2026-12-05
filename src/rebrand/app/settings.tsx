@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
 import {
-  FieldBadgeButton, FieldChip, IllustratedCard, Label, Panel, PillButton,
-  SaveButton, SettingRow, SettingsBar, SettingsBlock, SettingsField,
-  SettingsList, SwitchButton, TabBar, ToggleButton, BODY_4A,
+  Button, FieldBadgeButton, FieldChip, IllustratedCard, Label, Panel,
+  PillButton, SaveButton, SettingRow, SettingsBar, SettingsBlock,
+  SettingsField, SettingsList, SwitchButton, TabBar, ToggleButton, BODY_4A,
 } from '../ds';
 import { SETTINGS_NODE, SETTINGS_TABS, type SettingsTab } from './settingsData';
+import { NotificationsSettingsView } from './notifications';
 import {
   AppleIcon, ArrowDown01SharpIcon, Calendar04Icon, Delete02Icon, Edit02Icon,
   GoogleIcon, HourglassIcon, LaptopIcon, LockedIcon, SmartPhone01Icon, Tag01Icon,
+  ZapIcon,
 } from '../../assets/system_icons';
 
 /**
@@ -39,19 +41,55 @@ function SettingsShell({ title, children }: { title: string; children: ReactNode
  *
  * `Recommendations` is a `header-row` with a `Button` 71x20 rather than the
  * usual `Button Text` "See all" — the Button Text instance is there and
- * `hidden`. The visible control is a small pill, so `action` takes a node.
+ * `hidden`. So `action` takes a node.
+ *
+ * AND IT IS NOT A PILL. `Button` 1334:38689 (and 1334:38414 on the
+ * notifications aside, which is the same drawing) is
+ * `Type=xs-fill-subtle, Style=straight, Case=cap`: a 4-radius, 20-tall,
+ * `px-6 py-2` box holding a 16px `zap` and the word APPLY. A `PillButton`
+ * stood in for it, which is `px-12 py-8` and 32 tall — that is the whole 12px
+ * by which `related-settings` ran 240 against the frame's 228, on all five
+ * settings pages at once.
  */
-export function SettingsAside({ tips }: { tips: string[] }) {
+export function SettingsAside({
+  tips,
+  card,
+}: {
+  tips: string[];
+  /**
+   * The illustrated card is NOT the same on every settings page.
+   * `settings / notifications` 1330:38110 has its own artwork and copy and no
+   * action at all, which is why it is 268 where the shared one is 340.
+   */
+  card?: {
+    title: string;
+    body: ReactNode;
+    action?: string | null;
+    art?: string;
+    artCrop?: { height: string; top: string };
+  };
+}) {
   return (
     <aside className="flex w-[320px] flex-col gap-[20px] max-[1000px]:w-auto" data-node="1334:38676">
       <IllustratedCard
         variant="light"
-        title="Your settings, your call"
-        action="LEARN MORE"
-        body="Nothing here is announced. Change what you want, when you want, and nobody is told you did."
+        title={card?.title ?? 'Your settings, your call'}
+        action={card ? card.action : 'LEARN MORE'}
+        art={card?.art}
+        artCrop={card?.artCrop}
+        body={
+          card?.body ??
+          'Nothing here is announced. Change what you want, when you want, and nobody is told you did.'
+        }
       />
-      <Panel title="Recommendations" action={<PillButton tone="primary">Review</PillButton>} pad={0}>
-        <div className="flex flex-col gap-[12px] p-[16px]">
+      <Panel
+        title="Recommendations"
+        action={<Button size="xs" style="straight" tone="subtle" glyph={ZapIcon}>Apply</Button>}
+        pad={0}
+      >
+        {/* `bar-content` 1330:38122 is 176 around a 140 list at y=16, so the
+            bottom gutter is 20 and the top is 16. Not a uniform p-16. */}
+        <div className="flex flex-col gap-[12px] px-[16px] pb-[20px] pt-[16px]">
           {tips.map((t) => (
             <p
               key={t}
@@ -252,6 +290,8 @@ export function SettingsView({
         <AccountSettingsView />
       ) : tab === 'Security' ? (
         <SecuritySettingsView />
+      ) : tab === 'Notifications' ? (
+        <NotificationsSettingsView />
       ) : (
         <SettingsShell title={tab}>
           <div className="flex w-full flex-col gap-[8px] p-[20px]">

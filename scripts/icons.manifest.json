@@ -526,6 +526,48 @@
       "size": 16,
       "note": "`messages / messages` 1163:16224, the schedule button inside the reply field. Figma describes 671:534 as \"schedule\".",
       "url": "https://www.figma.com/api/mcp/asset/2357a719-dc31-4964-9432-b7f4ea7385d8.svg"
+    },
+    {
+      "name": "comment-01",
+      "nodeId": "671:437",
+      "size": 16,
+      "note": "`Compact Item` Mentions on `settings / notifications` (I1328:34064;817:2103). Figma description: chat, message.",
+      "url": "https://www.figma.com/api/mcp/asset/e013b0b7-906a-4f83-b4e0-dcfb84637370.svg"
+    },
+    {
+      "name": "message-notification-01",
+      "nodeId": "671:334",
+      "size": 16,
+      "note": "`Compact Item` Direct messages and New invites on `settings / notifications`. Figma description: chat.",
+      "url": "https://www.figma.com/api/mcp/asset/cbd443a2-ec96-477c-ab4f-27513de79897.svg"
+    },
+    {
+      "name": "message-user-01",
+      "nodeId": "671:320",
+      "size": 16,
+      "note": "`Compact Item` Message requests, Announcements and Event updates on `settings / notifications`. Figma description: chat.",
+      "url": "https://www.figma.com/api/mcp/asset/6a845c9c-cf02-4fb6-bd29-74e304a9ec82.svg"
+    },
+    {
+      "name": "calendar-upload-02",
+      "nodeId": "671:510",
+      "size": 16,
+      "note": "`Compact Item` Introduction set on `settings / notifications`. Figma description: schedule.",
+      "url": "https://www.figma.com/api/mcp/asset/55d075f2-131e-4f59-8265-adedcb050c57.svg"
+    },
+    {
+      "name": "alarm-clock",
+      "nodeId": "671:536",
+      "size": 16,
+      "note": "`Compact Item` Meeting reminder on `settings / notifications`. Figma description: time, clock.",
+      "url": "https://www.figma.com/api/mcp/asset/e3296983-a403-432c-a30f-f67ae332aa03.svg"
+    },
+    {
+      "name": "zap",
+      "nodeId": "671:2345",
+      "size": 16,
+      "note": "APPLY on the Recommendations panel header, I1334:38414;1306:7634. A real library icon and NOT `flash`: zap's bolt is open at the tail where flash's is closed.",
+      "url": "https://www.figma.com/api/mcp/asset/c4bc1f09-6c4f-4f42-80eb-8b4746b701b4.svg"
     }
   ]
 }

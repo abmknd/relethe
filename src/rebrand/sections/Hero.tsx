@@ -75,7 +75,13 @@ export default function Hero() {
         src={heroArt}
         alt=""
         aria-hidden="true"
-        fetchPriority="high"
+        /* LOWERCASE, and that is not a typo. React 18 only learned the
+           camelCase `fetchPriority` prop in 19; on 18.3.1 it warns on every
+           mount and relies on a fallback to emit the attribute at all. The
+           18.3 TYPES do accept the camelCase spelling, which is what makes
+           this look wrong, so the spread is what gets the real one past TS.
+           Revisit when React goes to 19. */
+        {...{ fetchpriority: 'high' }}
         className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-bottom"
       />
 

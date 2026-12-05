@@ -6,7 +6,9 @@ import {
 } from '../ds';
 import { MessageAdd01Icon } from '../../assets/system_icons';
 import type { PostRecord } from '../ds';
-import { PROFILE_FEED, PROFILE_OTHER, type ProfileRecord } from './profileData';
+import {
+  MY_FEED, PROFILE_FEED, PROFILE_MINE, PROFILE_OTHER, type ProfileRecord,
+} from './profileData';
 
 /**
  * PROFILE / OTHERS — `profile / others` 1241:55466.
@@ -165,42 +167,76 @@ function ProfileLeft({ person }: { person: ProfileRecord }) {
  * seam. It is absolute, as is the button stack at y=20, because the block's
  * own flow starts at the meta-block's 40.
  */
-function ProfileCard({ person, following, onFollow }: {
+function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
   person: ProfileRecord;
-  following: boolean;
-  onFollow: () => void;
+  following?: boolean;
+  onFollow?: () => void;
+  /**
+   * `profile-card` 1173:17189 — the same card on YOUR OWN page, which differs
+   * from `others` in four small ways and nothing else:
+   *
+   *   - the button stack is one 127-wide EDIT PROFILE; the `Badge Button`
+   *     beside it is placed and `hidden`, exactly as on `others`
+   *   - `top-info-block` is 160, not 156: the bottom padding is 20
+   *   - the card carries a bottom RULE and no rounded bottom, because the
+   *     posts sit flush under it in one card (291 then 291) rather than in a
+   *     second card 20 below
+   *   - and there is no `profile-nav` Tab Bar at all
+   *
+   * Four differences on one component is a flag, not a fork, so it is a flag.
+   */
+  own?: boolean;
+  onEdit?: () => void;
 }) {
   return (
-    <div className={CARD} data-node="1241:55505">
+    <div className={own ? 'flex w-full flex-col' : CARD} data-node={own ? '1173:17189' : '1241:55505'}>
       <div className="relative h-[130px] w-full overflow-hidden" data-node="1241:55506">
+        {/* The crop differs by a third of a percent between the two frames and
+            it is the file's, not a rounding: `others` hangs its 472 square at
+            y=-130 and `yours` at y=-132. */}
         <img
           src={person.banner}
           alt=""
-          className="absolute left-0 top-0 aspect-square w-full max-w-none -translate-y-[27.542%] object-cover"
+          className={
+            'absolute left-0 top-0 aspect-square w-full max-w-none object-cover ' +
+            (own ? '-translate-y-[27.966%]' : '-translate-y-[27.542%]')
+          }
         />
       </div>
 
-      {/* 156 = 40 + 100 + 16. */}
-      <div className="relative w-full px-[20px] pb-[16px] pt-[40px]" data-node="1241:55508">
+      {/* 156 = 40 + 100 + 16, and 160 + a rule on your own page. */}
+      <div
+        className={
+          'relative w-full px-[20px] pt-[40px] ' +
+          (own ? 'pb-[20px] ' + RULE : 'pb-[16px]')
+        }
+        data-node="1241:55508"
+      >
         <div className="absolute left-[20px] top-[-55px]" data-node="1241:55521">
           <Avatar name={person.avatar} person={person.name} size="xxxl" />
         </div>
 
         <div
           className="absolute right-[20px] top-[20px] flex items-center gap-[10px]"
-          data-node="1241:56345"
+          data-node={own ? '1241:56389' : '1241:56345'}
         >
-          {/* `message-add-01`, not `user-add-02`. */}
-          <BadgeButton
-            label={`Message ${person.name}`}
-            glyph={MessageAdd01Icon}
-            tone="outline"
-          />
-          {/* `md-fill-subtle` 768:3483, with the `Scale/500` padding the FOLLOW
-              instance sets in place of the variant's `Scale/400`. */}
-          <Button tone={following ? 'fill' : 'subtle'} wide onClick={onFollow}>
-            {following ? 'FOLLOWING' : 'FOLLOW'}
-          </Button>
+          {own ? (
+            <Button tone="subtle" wide onClick={onEdit}>EDIT PROFILE</Button>
+          ) : (
+            <>
+              {/* `message-add-01`, not `user-add-02`. */}
+              <BadgeButton
+                label={`Message ${person.name}`}
+                glyph={MessageAdd01Icon}
+                tone="outline"
+              />
+              {/* `md-fill-subtle` 768:3483, with the `Scale/500` padding the
+                  FOLLOW instance sets in place of the variant's `Scale/400`. */}
+              <Button tone={following ? 'fill' : 'subtle'} wide onClick={onFollow}>
+                {following ? 'FOLLOWING' : 'FOLLOW'}
+              </Button>
+            </>
+          )}
         </div>
 
         {/* `meta-block` 1241:55509 — 100 tall: pt-4, then 24 / 32 / 16 at a 12
@@ -373,6 +409,78 @@ export function ProfileOthersView({
             />
           ))}
         </div>
+      </div>
+
+      <ProfileRight person={person} />
+    </div>
+  );
+}
+
+/**
+ * PROFILE / YOURS — `profile / yours` 1163:18807.
+ *
+ * Where the `View profile` row of the header's dropdown goes. It was landing
+ * on a "not built yet" card, which is worse than it sounds: the menu looked
+ * wired and went nowhere.
+ *
+ * THE SAME GRID AS `others`, to the pixel — app-grid 1200 at x=120, so no
+ * rail, and `AppShell` is handed `wide`:
+ *
+ *     left-profile-info   1173:15809   x=24    320 x 808
+ *     main-content        1173:11021   x=364   472 x 2040
+ *     right-profile-info  1173:11785   x=856   320 x 489
+ *
+ * BOTH SIDE COLUMNS ARE THE `others` COMPONENTS, unchanged. The right one is
+ * 489 on both frames; the left is 808 here against 908 there purely because
+ * Elena's answers are shorter than Daniel's, and the sections size to their
+ * content. So this view adds no column of its own.
+ *
+ * WHAT IT DOES ADD IS THE MIDDLE, and the middle is where the two frames
+ * actually differ:
+ *
+ *     profile-card    1173:17189   472 x 291   EDIT PROFILE, pb-20, a rule
+ *     main-content    1173:16037   472 x 1749  six posts, FLUSH under it
+ *
+ * `others` puts a `profile-nav` Tab Bar between the two and a 20 gap around
+ * it. This frame has NEITHER: 291 + 1749 = 2040 exactly, with the posts
+ * starting at y=291, so the header and the feed are one card divided by one
+ * rule. Rendering the `others` middle here would have added 84 of chrome the
+ * file does not draw.
+ */
+export function ProfileYoursView({
+  person = PROFILE_MINE,
+  posts = MY_FEED,
+  onOpenPost,
+  onEdit,
+}: {
+  person?: ProfileRecord;
+  posts?: PostRecord[];
+  onOpenPost?: (p: PostRecord) => void;
+  onEdit?: () => void;
+}) {
+  return (
+    <div
+      className={
+        'grid w-full grid-cols-[320px_minmax(0,1fr)_320px] items-start gap-[20px] ' +
+        'max-[1180px]:grid-cols-[minmax(0,1fr)]'
+      }
+      data-node="1163:18819"
+    >
+      <ProfileLeft person={person} />
+
+      <div className={CARD} data-node="1173:11021">
+        <ProfileCard person={person} own onEdit={onEdit} />
+        {/* Your own posts, so the author is not a link for the same reason it
+            is not one on `others`: it would reload the page you are on. */}
+        {posts.map((p, i) => (
+          <Post
+            key={p.handle + i}
+            post={p}
+            divided={i < posts.length - 1}
+            onOpen={onOpenPost && (() => onOpenPost(p))}
+            onReply={onOpenPost && (() => onOpenPost(p))}
+          />
+        ))}
       </div>
 
       <ProfileRight person={person} />

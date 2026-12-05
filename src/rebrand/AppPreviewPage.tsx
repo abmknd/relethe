@@ -19,7 +19,7 @@ import { InsightsAside, InsightsView } from './app/insights';
 import { ExploreView } from './app/explore';
 import { PostPageView } from './app/post';
 import { MessagesView } from './app/messages';
-import { ProfileOthersView } from './app/profile';
+import { ProfileOthersView, ProfileYoursView } from './app/profile';
 import { PROFILE_OTHER, type ProfileRecord } from './app/profileData';
 import { SettingsAside, SettingsView } from './app/settings';
 import { type SettingsTab } from './app/settingsData';
@@ -162,6 +162,11 @@ export default function AppPreviewPage() {
           view: <SettingsView tab={settingsTab} onTab={setSettingsTab} />,
           aside: <SettingsAside tab={settingsTab} />,
         }
+      : /* `View profile` 1124:13060 goes to `profile / yours` 1163:18807. It
+           owns its whole 1200 grid, like `profile / others`, so it is handed
+           `wide` below rather than dropped into the shared 424 middle. */
+        menu === 'View profile'
+        ? { view: <ProfileYoursView onOpenPost={setOpenPost} /> }
       : menu
         ? {
             view: (
@@ -183,7 +188,10 @@ export default function AppPreviewPage() {
   // draws its own. Everything else gets the shared 424 `main`.
   // The profile and messages frames are the two that widen the container to
   // 1200 and drop the rail.
-  const wide = messages || (openProfile !== null && openPost === null);
+  const wide =
+    messages ||
+    (menu === 'View profile' && !openPost) ||
+    (openProfile !== null && openPost === null);
   const bare =
     wide || (!menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore'));
 

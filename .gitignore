@@ -16,5 +16,10 @@ supabase/.temp
 # which is immutable. Keep them backed up outside the repo.
 src/assets/artworks/
 
+# Figma reference exports — 100MB of PNGs of the frames being built, useful to
+# look at and useless to diff. The frames themselves are the source of truth and
+# every component carries its node id, so these are a local convenience.
+rebrand-screens/
+
 # Scratch
 *.bak

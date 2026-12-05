@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { BadgeIcon } from './BadgeIcon';
 import { BUTTON_2A } from './type';
 
 /**
@@ -14,7 +15,20 @@ import { BUTTON_2A } from './type';
  *                    deciding weight and ink.
  *   Toggle Button    the BOX around it. px-12 py-8 on a 240 radius — 32 tall.
  *                    `Type=transparent|fill` and `Style=toggle|nav`.
- *   Tab Bar          the ROW. Toggle Buttons at a 2 gap.
+ *   Tab Bar          the ROW. Toggle Buttons at a 2 gap, and it has a FILL of
+ *                    its own.
+ *
+ * THE ROW'S FILL IS A VARIANT, AND IT WAS MISSING. `Tab Bar` 1128:15125 and
+ * 1034:11855 are `p-4` on `surface/primary/subtle` at a 240 radius, so 40 tall
+ * rather than 32: a Blue 50 track with a white pill sliding inside it. The
+ * component rendered a bare row, which is why the activity Likes / Replies /
+ * Echoes nav and the messages All / Direct / Unread nav both read as three
+ * loose buttons instead of one control.
+ *
+ * Both forms are in the file and both are placed:
+ *
+ *     40   `fill`   p-4 on Blue 50     activity 1034:11855, messages 1128:15125
+ *     32   bare     no track at all    app header, profile-nav 1241:56497
  *
  * The app header's tab bar is `Type=transparent, Style=nav`: no pill behind the
  * selected tab at all. It is marked by weight and ink only, which is the detail
@@ -59,11 +73,24 @@ export function ToggleButton({
   color,
   active = false,
   fill = false,
+  dot = false,
+  pad = 12,
   onClick,
 }: {
   children: ReactNode;
   color?: NavButtonColor;
   active?: boolean;
+  /**
+   * `Badge Icon` `Size=sm` (6px) before the label, at a 4 gap — the unread
+   * mark on ALL in the messages nav 1128:15125.
+   */
+  dot?: boolean;
+  /**
+   * `Scale/400` (12) or `Scale/200` (6) on `btn-content`. The profile-nav
+   * 1241:56497 sets 6 on its first three tabs, which is what fits FOR YOU /
+   * MATCHES / COMMUNITIES / ECHOES into 358.
+   */
+  pad?: 6 | 12;
   /**
    * `Type=fill` (844:3296) paints the selected state as a WHITE pill with a
    * BLUE label — `surface/neutral/default` behind `Color=blue`. It is not a
@@ -83,20 +110,40 @@ export function ToggleButton({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={
-        'inline-flex shrink-0 items-center justify-center gap-[2px] rounded-[var(--border-radius-round)] ' +
-        'px-[12px] py-[8px] transition-colors ' +
+        'inline-flex shrink-0 items-center justify-center gap-[4px] rounded-[var(--border-radius-round)] ' +
+        (pad === 6 ? 'px-[6px] ' : 'px-[12px] ') + 'py-[8px] transition-colors ' +
         'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
         (fill && active ? 'bg-[var(--surface-neutral-default)]' : '')
       }
     >
+      {dot && <BadgeIcon size="sm" />}
       <NavButtonText color={ink} selected={active}>{children}</NavButtonText>
     </button>
   );
 }
 
-export function TabBar({ children, label }: { children: ReactNode; label?: string }) {
+export function TabBar({
+  children,
+  label,
+  track = false,
+}: {
+  children: ReactNode;
+  label?: string;
+  /**
+   * The row's own fill: `p-4` on `surface/primary/subtle`, 240 radius. Turns a
+   * 32-tall row of buttons into a 40-tall segmented control. See the note at
+   * the top of this file for which frames place it.
+   */
+  track?: boolean;
+}) {
   return (
-    <nav aria-label={label} className="flex items-center gap-[2px]">
+    <nav
+      aria-label={label}
+      className={
+        'flex w-fit items-center gap-[2px] ' +
+        (track ? 'rounded-[var(--border-radius-round)] bg-[var(--surface-primary-subtle)] p-[4px]' : '')
+      }
+    >
       {children}
     </nav>
   );

@@ -1,39 +1,199 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import './rebrand.css';
 import {
   AppShell,
   AsideColumn,
   MessageView,
   FeedView,
-  MatchListView,
+  MatchesView,
+  UnbuiltView,
   SuggestionsView,
 } from './app/AppShell';
-import { FEED_RAIL, PROFILES, RAILS } from './app/appDemo';
+import { UpcomingAside, UpcomingView } from './app/upcoming';
+import {
+  ActivityView, BookmarksView, DisavowedAside, DisavowedView, EndorsedAside,
+  EndorsedView, FollowingAside, FollowingView, HomeAside, InvitedAside,
+  InvitedView, MatchesAside,
+} from './app/pages';
+import { InsightsAside, InsightsView } from './app/insights';
+import { ExploreView } from './app/explore';
+import { PostPageView } from './app/post';
+import { MessagesView } from './app/messages';
+import { ProfileOthersView, ProfileYoursView } from './app/profile';
+import { PROFILE_OTHER, type ProfileRecord } from './app/profileData';
+import { SettingsAside, SettingsView } from './app/settings';
+import { type SettingsTab } from './app/settingsData';
+import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
+import type { PostRecord } from './ds';
 
 /**
- * THE DEMO COMPOSITION.
+ * THE DEMO COMPOSITION, AND THE PROTOTYPE'S ROUTER.
  *
  * The shell is a layout with no data of its own, so the demo state — which tab,
  * which rail row, which profile, how much of the daily goal is spent — lives
  * here rather than inside it. `src/app/ConnectPage.tsx` composes the same shell
  * from real recommendations; keeping the demo's state out of `AppShell` is what
  * lets both exist without one pretending to be the other.
+ *
+ * ONE ENTRY PER RAIL ROW, KEYED BY ITS LABEL. The rails come from Figma's
+ * `Sidebar` 907:22811 and their labels are the file's own, so the label is a
+ * stable key and a `nav` + `rail` index pair is not: inserting a row in the
+ * sidebar would silently repoint every index below it.
+ *
+ * A row with no entry falls through to `UnbuiltView`, which names the frame it
+ * is missing. That is deliberate — the alternative, and what this replaced, was
+ * rendering some other page under the row's name, which looks finished and is
+ * not.
  */
+
+type Screen = { view: ReactNode; aside?: ReactNode };
+
 export default function AppPreviewPage() {
   const [nav, setNav] = useState(0);
   const [rail, setRail] = useState(0);
   const [idx, setIdx] = useState(0);
   const [done, setDone] = useState(1);
+  // The `Profile Menu` destinations are not rail rows, so they are their own
+  // bit of state: a menu pick opens a surface OVER the rail's, and the rail
+  // keeps its selection underneath for when you come back.
+  const [menu, setMenu] = useState<string | null>(null);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('Account');
+  // `home / post` 1045:15072 opens OVER whatever is underneath, the same way a
+  // menu pick does, and Back returns to it. Holding the record rather than an
+  // index means a draft the session created opens too.
+  const [openPost, setOpenPost] = useState<PostRecord | null>(null);
+  // `profile / others` 1241:55466 opens the same way, from a post author's name
+  // or face. It is a separate slot from `openPost` so that Back out of a post
+  // you reached FROM a profile returns to the profile, not to the feed.
+  const [openProfile, setOpenProfile] = useState<ProfileRecord | null>(null);
+  /**
+   * EVERY AUTHOR OPENS THE ONE PROFILE FIGMA DRAWS. `profile / others` is a
+   * single finished frame — Daniel Hartmann, with his own bio, goals, ice
+   * breakers, stats and six posts — and the file's prototype links every post
+   * to it. Re-skinning it with the clicked person's name and face would be
+   * worse than honest: Abel Kant would be carrying Daniel's research bio.
+   */
+  const showProfile = () => setOpenProfile(PROFILE_OTHER);
+  // The header's chat mark opens `messages / default` 1163:17419. Like a
+  // profile it owns the whole 1200 grid, so it rides the same `wide` path.
+  const [messages, setMessages] = useState(false);
+
+  /** Everything the header or the rail can close. */
+  const closeOverlays = () => {
+    setMenu(null);
+    setOpenPost(null);
+    setOpenProfile(null);
+    setMessages(false);
+  };
 
   const railItems = RAILS[nav] ?? FEED_RAIL;
   const railLabel = railItems[rail] ?? railItems[0];
-  const isSuggestions = nav === 1 && railLabel === 'Suggested';
   const profile = PROFILES[idx % PROFILES.length];
 
   const decide = () => {
     setIdx((i) => i + 1);
     setDone((d) => Math.min(10, d + 1));
   };
+
+  const SCREENS: Record<string, Screen> = {
+    // home
+    'For you': {
+      view: <FeedView onOpenPost={setOpenPost} onOpenProfile={showProfile} />,
+      aside: <AsideColumn isFeed />,
+    },
+    Following: { view: <FollowingView />, aside: <FollowingAside /> },
+    Insights: { view: <InsightsView />, aside: <InsightsAside /> },
+    // `1019:8691` is 764 wide and nests its own right column, so it owns the
+    // whole grid area and the shell is handed no aside. See `bare` below.
+    Explore: { view: <ExploreView /> },
+    Bookmarks: { view: <BookmarksView />, aside: <HomeAside /> },
+    Activity: { view: <ActivityView />, aside: <HomeAside /> },
+    // matches
+    Matches: { view: <MatchesView />, aside: <MatchesAside /> },
+    // `911:4246` has no right-hand column and the grid drops to two to match.
+    Suggested: {
+      view: <SuggestionsView profile={profile} done={done} onPass={decide} onMatch={decide} />,
+    },
+    Endorsed: { view: <EndorsedView />, aside: <EndorsedAside /> },
+    Invited: { view: <InvitedView />, aside: <InvitedAside /> },
+    Upcoming: { view: <UpcomingView />, aside: <UpcomingAside /> },
+    Disavowed: {
+      view: <DisavowedView />,
+      aside: <DisavowedAside onReview={showProfile} />,
+    },
+  };
+
+  // Messages owns the whole grid too, and sits above a profile so that the
+  // chat mark works from anywhere.
+  const messagesScreen: Screen | undefined = messages
+    ? { view: <MessagesView /> }
+    : undefined;
+
+  // A profile opens over everything and owns the whole grid: see `wide`.
+  const profileScreen: Screen | undefined = openProfile
+    ? {
+        view: (
+          <ProfileOthersView
+            person={openProfile}
+            onOpenPost={setOpenPost}
+          />
+        ),
+      }
+    : undefined;
+
+  // A post opens over everything, including a menu surface, and keeps the rail
+  // underneath for Back.
+  const postScreen: Screen | undefined = openPost
+    ? {
+        view: (
+          <PostPageView
+            post={openPost}
+            onBack={() => setOpenPost(null)}
+            onOpenProfile={showProfile}
+          />
+        ),
+        aside: <AsideColumn isFeed />,
+      }
+    : undefined;
+
+  const menuScreen: Screen | undefined =
+    menu === 'Settings'
+      ? {
+          view: <SettingsView tab={settingsTab} onTab={setSettingsTab} />,
+          aside: <SettingsAside tab={settingsTab} />,
+        }
+      : /* `View profile` 1124:13060 goes to `profile / yours` 1163:18807. It
+           owns its whole 1200 grid, like `profile / others`, so it is handed
+           `wide` below rather than dropped into the shared 424 middle. */
+        menu === 'View profile'
+        ? { view: <ProfileYoursView onOpenPost={setOpenPost} /> }
+      : menu
+        ? {
+            view: (
+              <MessageView
+                title={`${menu} is not built yet.`}
+                body="The dropdown row is real and this destination has frames in Figma. It has not been assembled from the kit yet."
+              />
+            ),
+          }
+        : undefined;
+
+  const screen = messagesScreen ?? postScreen ?? profileScreen ?? menuScreen ?? SCREENS[railLabel];
+  const unbuilt =
+    menu || openPost || openProfile || messages ? undefined : MATCH_PAGES[railLabel];
+
+  // Two screens own their whole column, including the absence of an aside, so
+  // they are rendered outside the `main` wrapper: Suggested because `911:4246`
+  // drops the right column entirely, Explore because `1019:8691` spans both and
+  // draws its own. Everything else gets the shared 424 `main`.
+  // The profile and messages frames are the two that widen the container to
+  // 1200 and drop the rail.
+  const wide =
+    messages ||
+    (menu === 'View profile' && !openPost) ||
+    (openProfile !== null && openPost === null);
+  const bare =
+    wide || (!menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore'));
 
   return (
     <AppShell
@@ -42,21 +202,43 @@ export default function AppPreviewPage() {
       onNav={(i) => {
         setNav(i);
         setRail(0);
+        closeOverlays();
       }}
-      onRail={setRail}
-      // 911:4246 has no right-hand column; 907:22311 and the feed do.
-      aside={isSuggestions ? undefined : <AsideColumn isFeed={nav === 0} />}
+      onRail={(i) => {
+        setRail(i);
+        closeOverlays();
+      }}
+      onMenu={(label) => {
+        closeOverlays();
+        setMenu(label);
+      }}
+      /* There is NO notifications page in the file. `settings / notifications`
+         1323:51522 is the only notification surface it draws, so the bell goes
+         there rather than to a page invented to receive it. */
+      onBell={() => {
+        closeOverlays();
+        setSettingsTab('Notifications');
+        setMenu('Settings');
+      }}
+      onChat={() => {
+        closeOverlays();
+        setMessages(true);
+      }}
+      aside={screen?.aside}
+      wide={wide}
     >
-      {isSuggestions ? (
-        <SuggestionsView profile={profile} done={done} onPass={decide} onMatch={decide} />
+      {bare ? (
+        screen.view
       ) : (
         <main className="flex min-w-0 flex-col gap-[20px]">
-          {nav === 0 && <FeedView />}
-          {nav === 1 && <MatchListView rail={railLabel} />}
-          {nav === 2 && (
+          {screen ? (
+            screen.view
+          ) : unbuilt ? (
+            <UnbuiltView title={railLabel} node={unbuilt.node} what={unbuilt.what} />
+          ) : (
             <MessageView
-              title="Communities come next."
-              body="Rooms built around the things people keep meeting about. The rail is real; nothing to join yet."
+              title={`${railLabel} is not built yet.`}
+              body="The rail is real and this row has a frame in Figma. It has not been assembled from the kit yet."
             />
           )}
         </main>

@@ -1052,26 +1052,67 @@ does not name its icon.** Read the component.
 
 ### 5.17 Feed post — normative
 
-`post-N` in `relethe-feed` 750:184. The 8 is between the two blocks, not around
-any one part, which is the thing that reads wrong if it is guessed:
+**Rewritten 2026-12-04 from the `Post` COMPONENT.** What was here described
+`post-N`, a hand-laid frame that predated the component, and three of its
+numbers are wrong against it. They are kept below, struck, because a wrong
+number that was once believed is worth recognising on sight.
 
 ```
-post-N            p-20, gap 8, border-b
-  post-content    gap 16
-    post-header       40   author-info (gap 6) · more-options 16
-    post-caption      Body 3A in text/default/body
-    post-media        376x300, radius 12
-  action-bar        28
+Post              px-20 pt-20 pb-16, border-b        (was ~~p-20~~)
+  post-container  gap 8
+    post-body     gap 12
+      post-content  gap 12                           (was ~~gap 16~~)
+        user-header   40
+        post-caption  Body 3A in text/default/body
+      Post Media      see below
+    action-bar      28
 ```
 
-- **authorship** puts the name and the time on ONE line with a 4px
-  `icons/neutral/subtle` dot between them (gap 6), and the handle underneath.
-  The name is Title 4B, the time and handle Body 4A in `text/default/placeholder`.
+- **user-header** is its own component and is shared with `who-to-follow`.
+  Name (Title 4B, `text/default/heading`) · `Verified Badge` · a 4px
+  `icons/neutral/subtle` `Badge Icon` · timestamp, all on one line with gap 6;
+  the handle underneath in Body 4A `text/default/placeholder`, no gap between
+  the rows. Trailing is a SLOT: `more-options` in a post, `Badge Button` in a
+  follow row, with `thread-line`, `Badge Text` and `Button` as the other
+  switchable layers.
 - **action-bar** items are `p-6` around a 16 glyph — a 28 control, not 32 or 36 —
-  and the count is Body 5B (13/16 **Light**) in `icons/disabled/default`. Left
-  and right groups both gap 6.
+  and the count is Body 5B (13/16 **Light**). Left group radius 40, right group
+  36. **Every action is `icons/disabled/default`, glyph and count alike**, left
+  and right. Not ~~`icons/neutral/default`~~, which is not among the node's
+  variables at all. The echo glyph is **`keyframes-double`**, not
+  ~~`approximately-equal-circle`~~.
+- **Post Media** is a Type axis, and the media's height comes from the ASSET's
+  own ratio, never a fixed box. Video is the one fixed ratio.
+
+  | arm | geometry |
+  |---|---|
+  | `Video Media` | 16:9, radius 12, a 15% black scrim, a centred glass play button |
+  | `Photo Media` | a row of `Photo Container`s, gap 8, each `min-w-188` so two fit 384 |
+  | `Link Media` | `Thumbnail Container` + scrim + a `surface/neutral/deep` subject chip at bottom-left (radius 4, p-4, Title 6A in white), then the bare host underneath on a gap of 6 |
+
 - **composer-bar** is px-16 py-12 around a 40 avatar (64 tall) with its own
   bottom rule, an **18px** placeholder, and a 20 `sent` centred in a 24 box.
+
+### 5.17.1 `action-glass` — normative
+
+Figma's **`action-glass`: `Effect(type: GLASS, radius: 4)`** is a 4px
+BACKGROUND blur behind a `rgba(255,255,255,0.5)` fill, with a 1px
+`border/neutral/default` ring:
+
+```css
+background: rgba(255, 255, 255, 0.5);
+backdrop-filter: blur(4px);
+```
+
+Read off `Video Media` 1206:26114, which reports the fill and the effect
+together on the play button, so neither half is chosen.
+
+**This is the only sanctioned alpha surface in the system.** Section 2's rule
+is that no opacity produces a colour and alpha survives only as a material —
+this is that material, and it is a named constant (`ACTION_GLASS` in
+`ds/Post.tsx`), not a per-surface improvisation. The two 15% black media scrims
+are the same exemption for the same reason: they are a wash over photography,
+not a step on a ramp.
 
 ### 5.18 card-playful-illustrated — TWO cards, normative
 

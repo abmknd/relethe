@@ -37,8 +37,13 @@ export function SwitchButton({
   label: string;
   onChange?: (on: boolean) => void;
 }) {
+  // `flex`, not a bare span. The shadow wrapper was inline, so the 20 Nob sat
+  // on a text baseline and the line box grew by the font's descent: the track
+  // measured 44x31 against the frame's 44x24 and the thumb 20x27 against 20.
+  // Same defect as `Label`'s help glyph. Any wrapper around an icon-sized box
+  // has to be a flex or grid box.
   const thumb = (
-    <span className="drop-shadow-[2px_-2px_6px_rgba(0,0,0,0.08)]">
+    <span className="flex drop-shadow-[2px_-2px_6px_rgba(0,0,0,0.08)]">
       <Nob fill="achromatic" size={NOB_SIZE[size]} disabled={disabled} />
     </span>
   );

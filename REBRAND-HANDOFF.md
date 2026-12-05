@@ -138,7 +138,14 @@ defect here was found that way; several were invisible in a screenshot.
 ## 1a. The Figma file is the source of truth, and it is bigger than this doc was
 
 Reviewed in full 2026-12-01. **Figma file `d4i3aGDu0mH8BRe5zxmMmA`, page `Pages`
-(`0:1`) carries 46 frames.** Every in-app surface is drawn. Build to the letter.
+(`0:1`) carries 42 page frames.** Every in-app surface is drawn. Build to the
+letter.
+
+**Corrected 2026-12-04: this said 46, and 46 was the node count, not the frame
+count.** Page `0:1` has 46 depth-1 nodes. Four are not surfaces: `focus-layer`
+`1028:9194` (34×34), two stray `more-options` glyphs `1069:10165` and
+`1069:10168` (16×16), and the `What's left` note `1576:29436`. The table below
+always listed 42 and was right; the sentence above it was not.
 
 | Section | Frames (node id) |
 |---|---|
@@ -152,6 +159,34 @@ Reviewed in full 2026-12-01. **Figma file `d4i3aGDu0mH8BRe5zxmMmA`, page `Pages`
 **Not drawn yet**, per the designer's own `What's left` note (`1576:29436`):
 Subscription page, Support page, and all six Community pages (All, Invites,
 Open spaces, Events, Manage, start-a-community pop-up). Do not invent them.
+
+### Four of those 42 are MODALS, not pages — added 2026-12-04
+
+The table above reads as 42 pages and it is not. Four frames draw a
+`modal-overlay` over their parent surface and a 560-wide `modal-card` on top of
+it. Built as standalone pages they would be wrong, and the table alone does not
+say so, which is why this section exists.
+
+| Frame | over | `modal-card` | size |
+|---|---|---|---|
+| `home / compose-post` `1071:17294` | the feed | `1073:7166` | 560×297 |
+| `home / compose-reply` `1071:16541` | `home / post` | `1075:6821` | 560×333 |
+| `synthesizer / goals / edit` `1475:77739` | `synthesizer / goals` | `1475:78817` | 560×481 |
+| `profile / setting` `1258:23425` | `profile / yours` | `1258:25592` | 560×1138 |
+
+The overlay is full-bleed at the parent's own height (1440×2250, ×1873, ×1397,
+×2152 respectively), so the modal is drawn IN SITU rather than on an empty
+artboard. That is a gift: the page behind each one is the page to build it on.
+
+**Checked and NOT modals**, though their names suggest it: `ice breakers / edit`
+`1526:45868`, both `interests / opened` frames, `home / post`, and the two
+`empty` frames. Each is a plain `app-header` + `app-grid` page.
+
+**The pop-up MENUS are components, not frames**, and are already in the unbuilt
+list in 1c: `Profile Menu` (+ Item), `Time Menu` (+ Item), `Tag Menu` (+ Item),
+`Day Selection`, `Tag Selection`, `Radio Selection`. `Profile Menu` is placed on
+all 42 pages but only ever in its 32×32 closed state, so its open state has to
+come from the component in `Brand` `430:102`, never from a page frame.
 
 ### TWO ENVIRONMENTS. SEPARATE PRODUCTS, ONE SHARED COMPONENT LAYER.
 
@@ -224,6 +259,22 @@ normative for how they are made.
 1. **`home / feed` `750:184`** — the FOR YOU tab and the first page. `AppShell`
    was already built from this frame, so this is completion and wiring, not a
    cold start.
+
+   **Centre and right columns done 2026-12-04** (`3ee692d`, `001a2b9`). The
+   rows are `ds/Post` with all three media arms, and the aside was rebuilt
+   against the current nodes. Measured against Figma: a three-line post 185.000,
+   video media 384×216, photo 384×276.438, link 384×298.438, header-row 52,
+   follow row 84, search-bar 40, aside 320, middle column 424.
+
+   **One 8px error fell out of it and it was not in the Post.** `app-grid` used
+   a 24 gap where the frame's own x-positions give 20 — the sidebar ends at 272
+   and main-content starts at 292. The middle column had been 416 since the
+   shell was built, which wrapped the first caption to a fourth line. Columns
+   are not independent of their gaps; measure the column, not the gap.
+
+   **Still open on this frame:** `app-header` 750:185 (the `Profile Menu`
+   1124:13158 is unbuilt) and the composer bar, which is a button standing in
+   for `compose-post` 1071:17294.
 2. **The rest of `home`** — following, insights, explore, bookmarks, the three
    activity streams, post, compose-post, compose-reply. They share the shell.
 3. **`matches`** — `/matches` still renders its own old page while the shell's
@@ -316,10 +367,14 @@ the awkward ones match too (`text/default/subtle` `#706c6c` = Neutral 500,
 `icons/neutral/subtle` `#c3c1c1` = Neutral 250). The ramps are right. Do not
 re-derive them.
 
-### Type: one real gap
+### Type: one real gap — CLOSED 2026-12-04
 
-**`Title 2` (18/20 Medium, P2) has no entry in `ds/type.ts`.** The feed frame
-uses it. Everything else lines up: Button 2A, Body 3A/4A/4B/4C, Body 5B, Body 6,
+**`Title 2` (18/20 Medium, P2) is now in `ds/type.ts` as `TITLE_2`.** Three
+places were drawing it as Title 1: the invite card heading, the Matches promo
+heading and the `who-to-follow` title. Figma reports each of those rows 20 tall,
+and a 20/24 style cannot be 20 tall, which is how the substitution was caught.
+
+Everything else lines up: Button 2A, Body 3A/4A/4B/4C, Body 5B, Body 6,
 Title 4B, Title 4C all match on size, weight and line-height.
 
 Two notes rather than faults. Figma names the 12/16 Regular style `Title 6A`
@@ -327,28 +382,35 @@ while the local constant is `TITLE_6`. And Figma genuinely reports `Body 4B` and
 `Body 4C` as identical (14/16 Regular); `type.ts` already aliases `BODY_4C` to
 `BODY_4B`, which was the right call.
 
-### Semantic aliases that exist in Figma and not in `tokens.css`
+### Semantic aliases that exist in Figma and not in `tokens.css` — CLOSED 2026-12-04
 
-Each value is already in a ramp, so these are alias lines, not new colours.
-Adding them is what stops the next person hard-coding a hex.
+All seven are in `tokens.css`. Each value was already in a ramp, so these are
+alias lines, not new colours.
 
-| Figma variable | value | ramp step |
-|---|---|---|
-| `surface/neutral/deep` | `#000000` | Black 700 |
-| `icons/neutral/on-color` | `#ffffff` | White |
-| `icons/primary/default-hover` | `#0000b8` | Blue 700 |
-| `icons/secondary/default` | `#ffdd00` | Yellow 600 |
-| `icons/error/default-hover` | `#cc0003` | Error 700 |
-| `icons/success/default-hover` | `#00c310` | Success 700 |
-| `Border/Radius/no` | `0` | n/a |
+| Figma variable | value | ramp step | in use |
+|---|---|---|---|
+| `surface/neutral/deep` | `#000000` | Black 700 | `Link Media`'s subject chip |
+| `icons/neutral/on-color` | `#ffffff` | White | |
+| `icons/primary/default-hover` | `#0000b8` | Blue 700 | a Post action's on state |
+| `icons/secondary/default` | `#ffdd00` | Yellow 600 | `Verified Badge` |
+| `icons/error/default-hover` | `#cc0003` | Error 700 | a Post action's liked state |
+| `icons/success/default-hover` | `#00c310` | Success 700 | |
+| `Border/Radius/no` | `0` | n/a | |
 
-### One new primitive with no CSS counterpart
+`surface/neutral/deep` is Black 700 and must NOT snap to Neutral 900. It is the
+one place the file asks for a true black surface rather than warm ink.
 
-Figma defines **`action-glass`: `Effect(type: GLASS, radius: 4)`**. Nothing in
-the codebase implements it. It needs a decision before any frame that uses it is
-built, because a glass effect is a material, and rule 2 says alpha survives only
-as a material effect. This one qualifies, but it must be registered in
-`redesign.md` as a convention rather than improvised per surface.
+### `action-glass` — ANSWERED 2026-12-04, by the frame rather than by a decision
+
+**`action-glass`: `Effect(type: GLASS, radius: 4)` is `backdrop-filter:
+blur(4px)` behind a `rgba(255,255,255,0.5)` fill.** It needed no judgement in
+the end: `Video Media` 1206:26114 puts it on the play button and reports the
+fill alongside the effect, so both halves are read rather than chosen.
+
+This satisfies rule 2 — alpha here is a material, which is the one thing alpha
+is allowed to be — and rule 4, since it is a named constant (`ACTION_GLASS` in
+`ds/Post.tsx`) rather than a per-surface improvisation. **Still owed:** a line
+in `redesign.md` registering it as a convention.
 
 ### Roughly 30 Figma components are not built, and nearly all are the feed's
 
@@ -356,17 +418,29 @@ The `ds/` folder covers the onboarding and shell components well. What is
 missing is almost exactly the home surface, which is why it reads as a gap only
 now:
 
-- **Post family (14):** `Post`, `User Header`, `Post Media`, `Media Buttons`,
-  `Playback Counter`, `Video Media`, `Photo Media`, `Gif Media`, `Link Media`,
-  `Video Container`, `Gif Container`, `Photo Container`, `Thumbnail Container`,
-  `profile-banner`
+- **Post family (14):** ~~`Post`~~, ~~`User Header`~~, ~~`Post Media`~~,
+  `Media Buttons`, `Playback Counter`, ~~`Video Media`~~, ~~`Photo Media`~~,
+  `Gif Media`, ~~`Link Media`~~, ~~`Video Container`~~, `Gif Container`,
+  ~~`Photo Container`~~, ~~`Thumbnail Container`~~, `profile-banner`
 - **Menus and selections (9):** `Profile Menu` (+ Item), `Time Menu` (+ Item),
   `Tag Menu` (+ Item), `Day Selection`, `Tag Selection`, `Radio Selection`
-- **Others (6):** `Radio`, `Verified Badge`, `Search bar`, `Fields`, `Flags`,
-  `action-icon`
+- **Others (6):** `Radio`, ~~`Verified Badge`~~, ~~`Search bar`~~, `Fields`,
+  `Flags`, `action-icon`
 
 Build these as `ds/` components with their node ids, the same as the rest. Do
 not inline them into a page.
+
+**Struck through: built 2026-12-04, in `ds/Post.tsx`.** Ten of the thirty.
+
+Three of the four left in the Post family are deliberate, not forgotten.
+`Gif Media` and `Gif Container` are the fourth arm of the `Post Media` axis and
+no frame in `home / feed` places one; `Media Buttons` and `Playback Counter`
+belong to the `post` detail frame 1045:15072, not to a feed row. Each waits for
+the frame that asks, the same way `Badge Icon Shape=star` does.
+
+`Search bar` is built where it lives, in `AsideColumn`, rather than as its own
+module — it is one pill with an input in it and has no second call site yet.
+Promote it when a second surface places one.
 
 ---
 

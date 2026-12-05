@@ -74,6 +74,11 @@
   --color-error-100: #ffe6e6;
   --color-error-50:  #fff2f2;
 
+  /* #ff6a00 is NOT a step on this ramp — the 600 is #ff5500. It is what
+     `text/warning/default` reports on `settings / security` 1328:33401 ("Idle"),
+     so it is recorded as its own value rather than snapped to the nearest step
+     and quietly shifted. */
+  --color-warning-650: #ff6a00;
   --color-warning-700: #cc4400;
   --color-warning-600: #ff5500;
   --color-warning-500: #ff7733;
@@ -115,18 +120,60 @@
   --surface-page-beta:       var(--color-neutral-50);
   --surface-neutral-default: var(--color-white);
   --surface-neutral-subtle:  var(--color-neutral-50);
+  /* Neutral 100. The grey tile behind a settings `Compact Icon` 1299:43404,
+     and the SAVE button's rest fill on every `modal-bar`. */
+  --surface-neutral-subtle-hover: var(--color-neutral-100);
+  /* Neutral 100 again, under the name the disabled `Check` on
+     `settings / security` 1328:33236 uses. */
+  --surface-disabled-deep:   var(--color-neutral-100);
+  /* Black 700, not Neutral 900. The one place the file asks for a true black
+     surface rather than warm ink, so it does NOT snap to the neutral ramp. */
+  --surface-neutral-deep:    var(--color-black-700);
   --surface-primary-default: var(--color-blue-600);
   --surface-primary-subtle:  var(--color-blue-50);
   --surface-primary-subtle-hover: var(--color-blue-100); /* a Switch Button track */
+  /* Blue 500. The lit bar on both of Insights' meters — `chart-bars` 1004:4079
+     and the 30-segment `bar-bg` 1007:2984. A FOCUS token carrying a resting
+     fill, which is the file's own choice, not a substitution made here. */
+  --surface-primary-default-focus: var(--color-blue-500);
+  /* Yellow 700, not 600. The Profile Menu's Synthesizer count `Nob`
+     1128:13197 reports #efcf00, which is the 700 step; the 600 is #ffdd00.
+     The only `secondary` SURFACE the file asks for. */
+  --surface-secondary-default-hover: var(--color-yellow-700);
+  /* Yellow 100. Insights' `stat-tile` 1004:4068 at rest. Same story as
+     `surface/primary/default-focus`: a hover step used as a resting fill. */
+  --surface-secondary-subtle-hover: var(--color-yellow-100);
   --border-primary-subtle-hover: var(--color-blue-100); /* a Field Normal's rest border */
+  /* Blue 50, the same value as `surface/primary/subtle`. Figma paints the
+     Insights meter's `tag-chip` 1007:2980 with the BORDER token, so the two
+     are interchangeable on screen; this exists so the chip can name the token
+     the file names rather than quietly swapping to the surface one. */
+  --border-primary-subtle: var(--color-blue-50);
   --surface-success-subtle:  var(--color-success-50);
   --surface-error-subtle:    var(--color-error-50);
+  /* Error 100. The "Turn off all" field on `settings / notifications` uses it
+     as a BORDER (I1328:34126;1280:24527;874:4290) — a surface token on a
+     stroke, which is the file's own and is named as the file names it rather
+     than swapped for `border/error/subtle-hover`, which holds the same value
+     but is not what the node points at. */
+  --surface-error-subtle-hover: var(--color-error-100);
   --surface-warning-subtle:  var(--color-warning-50);
   --surface-success-default: var(--color-success-600);
   --surface-error-default:   var(--color-error-600);
   --surface-warning-default: var(--color-warning-600);
+  /* The availability meter on `matches / upcoming` 1101:15947: Success 200 is
+     the TRACK and Success 700 is a filled segment, so the two sit on top of
+     each other and neither is `surface/success/default`. */
+  --surface-success-on-color-hover: var(--color-success-200);
+  --surface-success-default-hover: var(--color-success-700);
 
   --text-default-heading:     var(--color-neutral-900);
+  /* Success 600 and Blue 300. The CONNECTED and CONNECT pill labels on
+     `settings / account`. Success 600 on Success 50 is a weak contrast and is
+     the file's own choice, not a substitution made here. */
+  --text-success-default:     var(--color-success-600);
+  --text-primary-subtle:      var(--color-blue-300);
+  --text-warning-default:     var(--color-warning-650);
   --text-default-body:        var(--color-neutral-800);
   --text-default-caption:     var(--color-neutral-700);
   --text-default-subtle:      var(--color-neutral-500);
@@ -145,8 +192,21 @@
   --text-primary-default-hover: var(--color-blue-700);
   --text-error-default-hover:   var(--color-error-700);
   --text-warning-default-hover: var(--color-warning-700);
+  /* Success 700. Chip never places it, which is why it was missing — RETRACT
+     on a `disavowed-card` (I1211:52376;1211:47481) is the first thing in the
+     file that does, at #00c310. */
+  --text-success-default-hover: var(--color-success-700);
   --border-primary-subtle-focus:  var(--color-blue-200);
+  /* Blue 200, same value as `border/primary/subtle-focus`. The ring on an
+     Explore `category-sport` card 1019:8123; named as the frame names it. */
+  --border-primary-on-color-focus: var(--color-blue-200);
   --border-success-subtle-hover:  var(--color-success-200);
+  /* The ring on a CONNECTED pill, `settings / account` 1308:43709. */
+  --border-success-subtle-focus:  var(--color-success-300);
+  /* The ring on a DEACTIVATE / DELETE pill, `settings / account` 1309:43924. */
+  --border-error-highlight:       var(--color-error-400);
+  /* Error 500. The unchecked Check inside that same field. */
+  --border-error-default-focus:   var(--color-error-500);
   --border-error-subtle-hover:    var(--color-error-100);
   --border-warning-subtle-hover:  var(--color-warning-100);
   --text-on-color-heading:    var(--color-white);
@@ -156,6 +216,11 @@
   --border-neutral-subtle:  var(--color-neutral-200);
   --border-neutral-deep:    var(--color-neutral-300); /* an unchecked Check box */
   --border-error-default:   var(--color-error-600);
+  /* The DASHED rules on the availability Badge Texts, 1094:12898 / 12938 /
+     12948. Blue 400 is a step lighter than `border/primary/default`, which is
+     what keeps an open window quieter than a booked one. */
+  --border-primary-deep:    var(--color-blue-400);
+  --border-success-default: var(--color-success-600);
   --border-disabled-deep:   var(--color-neutral-100);
   --border-primary-default: var(--color-blue-600);
   --border-primary-highlight: var(--color-white);
@@ -167,6 +232,7 @@
   --border-width-sm: 1px;
   --border-width-md: 1.5px;
   --border-width-lg: 2px;
+  --border-radius-no: 0;
   --border-radius-xs: 2px;
   --border-radius-md: 8px;
   --border-radius-xxl: 32px;
@@ -174,7 +240,19 @@
 
   --icons-neutral-default:   var(--color-neutral-900);
   --icons-neutral-subtle:    var(--color-neutral-250); /* the post separation dot */
+  --icons-neutral-on-color:  var(--color-white);       /* an icon on a blue fill */
   --icons-primary-default:   var(--color-blue-600);
+  --icons-primary-default-hover: var(--color-blue-700);
+  --icons-secondary-default: var(--color-yellow-600);
+  --icons-error-default-hover:   var(--color-error-700);
+  --icons-success-default-hover: var(--color-success-700);
+  /* `Action Icon` 1054:5152 at Status=active. Read off the component set: like
+     takes icons/error/default AND surface/error/default, which is why the
+     active heart is solid rather than a red outline; bookmark the same with
+     secondary. Echo and comment are stroke-only. */
+  --icons-error-default:     var(--color-error-600);
+  --icons-success-default:   var(--color-success-600);
+  --icons-secondary-default-hover: var(--color-yellow-700);
   --icons-disabled-default:  var(--color-neutral-600); /* an action-bar count */
   --icons-disabled-on-color: var(--color-neutral-300);
 

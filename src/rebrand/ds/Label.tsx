@@ -1,13 +1,18 @@
 import type { ReactNode } from 'react';
 import { Icon } from './Icon';
 import { HelpCircleIcon } from '../../assets/system_icons';
-import { TITLE_5 } from './type';
+import { BODY_6B, TITLE_5 } from './type';
 
 /**
- * LABEL — Figma `Label` 771:4946.
+ * LABEL — Figma `Label` 771:4946, and `Label` 1281:25239.
  *
- * `Type=default | required`. A field's title, Title 5 in `text/default/subtle`,
- * with an optional 16px `help-circle` after it at a 6 gap.
+ * TWO NODES, ONE NAME. The original is Title 5 in `text/default/subtle`. The
+ * settings and `Text Input` frames place a different component with the same
+ * name — 12px regular, UPPERCASE, in `text/default/caption`. Rather than guess
+ * which is canonical, both are here: `caps` picks the second.
+ *
+ * `Type=default | required` and an optional 16px `help-circle` at a 6 gap are
+ * common to both.
  *
  * The required marker is an `*` in `text/error/default`, and Figma hangs it in
  * the MARGIN at `left: -7` rather than after the text — so a column of labels
@@ -20,16 +25,24 @@ export function Label({
   type = 'default',
   help,
   htmlFor,
+  caps = false,
 }: {
   children: ReactNode;
   type?: 'default' | 'required';
   /** Renders the `help-circle` affordance. Pass a string for its tooltip. */
   help?: string;
   htmlFor?: string;
+  /** `Label` 1281:25239 — the uppercase settings variant. */
+  caps?: boolean;
 }) {
   return (
     <label htmlFor={htmlFor} className="relative flex w-full items-center gap-[6px]">
-      <span className={'relative min-w-0 flex-1 text-[var(--text-default-subtle)] ' + TITLE_5}>
+      <span
+        className={
+          'relative min-w-0 flex-1 ' +
+          (caps ? 'uppercase text-[var(--text-default-caption)] ' + BODY_6B : 'text-[var(--text-default-subtle)] ' + TITLE_5)
+        }
+      >
         {type === 'required' && (
           <span aria-hidden className="absolute left-[-7px] top-0 text-[var(--text-error-default)]">
             *
@@ -37,8 +50,11 @@ export function Label({
         )}
         {children}
       </span>
+      {/* `flex`, not an inline wrapper. The glyph is `inline-grid`, so inline it
+          sits on the text baseline and the line box grows by the font's descent
+          — a 16 icon in a 16 row measured 24. A flex box blockifies it. */}
       {help !== undefined && (
-        <span className="shrink-0 text-[var(--icons-neutral-default)]" title={help || undefined}>
+        <span className="flex shrink-0 text-[var(--icons-neutral-default)]" title={help || undefined}>
           <Icon as={HelpCircleIcon} size={16} label={help || 'More information'} />
         </span>
       )}

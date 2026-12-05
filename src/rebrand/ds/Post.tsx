@@ -90,16 +90,33 @@ export type PostRecord = {
 };
 
 /**
- * VERIFIED BADGE — `Verified Badge` 1101:16846, Type=tick Size=xs.
+ * VERIFIED BADGE — `Verified Badge` 1101:16847.
  *
- * `checkmark-badge-02` at 16 in `icons/secondary/default`, which is YELLOW 600.
- * Not blue: the badge is the one place the secondary icon role appears in the
+ * `checkmark-badge-02` in `icons/secondary/default`, which is YELLOW 600. Not
+ * blue: the badge is the one place the secondary icon role appears in the
  * post, and it is the only use of `icons/secondary/default` in 1187:23929.
+ *
+ * `SIze` IS AN AXIS AND THE DEFAULT IS NOT THE ONLY ONE PLACED. The set holds
+ * xs 16 (1101:16846), sm 24 (1101:16875) and md 32 (1101:16848). A post's
+ * header takes xs; `profile / others` 1241:55512 takes sm, and rendering 16
+ * there left the name's badge visibly small against a 24 line.
+ *
+ * `Type=star` (1101:16853 / 16877 / 16903) is the other axis. No frame in the
+ * app places one, so it waits for a screen that asks — same rule the rest of
+ * this folder keeps.
  */
-export function VerifiedBadge({ label = 'Verified' }: { label?: string }) {
+const BADGE_SIZE = { xs: 16, sm: 24, md: 32 } as const;
+
+export function VerifiedBadge({
+  label = 'Verified',
+  size = 'xs',
+}: {
+  label?: string;
+  size?: keyof typeof BADGE_SIZE;
+}) {
   return (
     <span className="flex shrink-0 items-center text-[var(--icons-secondary-default)]">
-      <Icon as={CheckmarkBadge02Icon} size={16} label={label} />
+      <Icon as={CheckmarkBadge02Icon} size={BADGE_SIZE[size]} label={label} />
     </span>
   );
 }
@@ -118,9 +135,15 @@ export function VerifiedBadge({ label = 'Verified' }: { label?: string }) {
  */
 export function UserHeader({
   name, handle, time, avatar, avatarSrc, verified,
-  trailing, onMore,
+  trailing, onMore, onProfile,
 }: Pick<PostRecord, 'name' | 'handle' | 'avatar' | 'avatarSrc' | 'verified'> & {
   time?: string;
+  /**
+   * Opens `profile / others` 1241:55466. The AVATAR AND THE NAME BLOCK are the
+   * hit area and the timestamp is not, which is the split Figma draws: the dot
+   * and the time sit outside `user-id`, the layer the prototype links from.
+   */
+  onProfile?: () => void;
   /**
    * The row's trailing control. Figma models this as four sibling layers that
    * are hidden per placement — `more-options`, `Badge Button`, `Button`, and a
@@ -152,11 +175,28 @@ export function UserHeader({
         {/* `avatar-rack` is self-stretch + items-center. At 40 the avatar fills
             the row, so the rack is the avatar; it earns a wrapper only once a
             frame stacks something under it. */}
-        <Avatar name={avatar} src={avatarSrc} person={name} size="lg" />
+        <span
+          className={onProfile ? 'flex shrink-0 cursor-pointer' : 'flex shrink-0'}
+          onClick={onProfile}
+          role={onProfile ? 'link' : undefined}
+          tabIndex={onProfile ? -1 : undefined}
+          aria-hidden={onProfile ? true : undefined}
+        >
+          <Avatar name={avatar} src={avatarSrc} person={name} size="lg" />
+        </span>
         <div className="flex min-w-0 flex-1 items-start gap-[6px]">
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="flex w-full items-center gap-[6px]">
-              <div className="flex min-w-0 items-center justify-center gap-[6px]">
+              <div
+                className={
+                  'flex min-w-0 items-center justify-center gap-[6px] ' +
+                  (onProfile ? 'cursor-pointer hover:underline' : '')
+                }
+                onClick={onProfile}
+                role={onProfile ? 'link' : undefined}
+                tabIndex={onProfile ? 0 : undefined}
+                onKeyDown={onProfile ? (e) => { if (e.key === 'Enter') onProfile(); } : undefined}
+              >
                 <p className={'truncate text-[var(--text-default-heading)] ' + TITLE_4B}>{name}</p>
                 {verified && <VerifiedBadge label={`${name} is verified`} />}
               </div>
@@ -433,6 +473,7 @@ export function Post({
   divided = true,
   onOpen,
   onReply,
+  onProfile,
 }: {
   post: PostRecord;
   divided?: boolean;
@@ -440,6 +481,8 @@ export function Post({
    *  the action bar is not, so a Like does not also navigate. */
   onOpen?: () => void;
   onReply?: () => void;
+  /** Opens `profile / others` 1241:55466 from the author's name or face. */
+  onProfile?: () => void;
 }) {
   const [liked, setLiked] = useState(post.liked ?? false);
   const [echoed, setEchoed] = useState(post.echoed ?? false);
@@ -462,6 +505,7 @@ export function Post({
               avatar={post.avatar}
               avatarSrc={post.avatarSrc}
               verified={post.verified}
+              onProfile={onProfile}
             />
             <div
               className={'flex w-full items-center justify-center ' + (onOpen ? 'cursor-pointer' : '')}
@@ -544,10 +588,13 @@ export function Reply({
   post,
   thread = false,
   divided = true,
+  onProfile,
 }: {
   post: PostRecord;
   thread?: boolean;
   divided?: boolean;
+  /** Opens `profile / others` 1241:55466 from the replier's name or face. */
+  onProfile?: () => void;
 }) {
   const [liked, setLiked] = useState(post.liked ?? false);
   const [echoed, setEchoed] = useState(post.echoed ?? false);
@@ -561,7 +608,13 @@ export function Reply({
       data-node="1212:16079"
     >
       <div className="relative flex w-[40px] shrink-0 flex-col items-center self-stretch" data-node="1173:17291">
-        <Avatar name={post.avatar} src={post.avatarSrc} person={post.name} size="lg" />
+        <span
+          className={onProfile ? 'flex cursor-pointer' : 'flex'}
+          onClick={onProfile}
+          aria-hidden={onProfile ? true : undefined}
+        >
+          <Avatar name={post.avatar} src={post.avatarSrc} person={post.name} size="lg" />
+        </span>
         {thread && (
           <span
             aria-hidden
@@ -575,7 +628,18 @@ export function Reply({
         {/* `user-header` 1183:5471 — one line, so name, handle and time share a
             row instead of the handle dropping under the name. */}
         <div className="flex w-full items-center gap-[6px] overflow-hidden" data-node="1183:5471">
-          <span className={'shrink-0 text-[var(--text-default-heading)] ' + TITLE_4B}>{post.name}</span>
+          <span
+            className={
+              'shrink-0 text-[var(--text-default-heading)] ' + TITLE_4B + ' ' +
+              (onProfile ? 'cursor-pointer hover:underline' : '')
+            }
+            onClick={onProfile}
+            role={onProfile ? 'link' : undefined}
+            tabIndex={onProfile ? 0 : undefined}
+            onKeyDown={onProfile ? (e) => { if (e.key === 'Enter') onProfile(); } : undefined}
+          >
+            {post.name}
+          </span>
           {post.verified && <VerifiedBadge label={`${post.name} is verified`} />}
           <span className={'min-w-0 truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.handle}</span>
           {post.time && (

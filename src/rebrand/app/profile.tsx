@@ -1,0 +1,372 @@
+import { useState } from 'react';
+import {
+  Avatar, AvatarStack, BadgeButton, BadgeIcon, Button, GenderMeta, LocationMeta,
+  Post, Tag, TabBar, ToggleButton, VerifiedBadge,
+  BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6,
+} from '../ds';
+import { MessageAdd01Icon } from '../../assets/system_icons';
+import type { PostRecord } from '../ds';
+import { PROFILE_FEED, PROFILE_OTHER, type ProfileRecord } from './profileData';
+
+/**
+ * PROFILE / OTHERS — `profile / others` 1241:55466.
+ *
+ * THE ONLY PAGE IN THE APP WITH A GRID OF ITS OWN. Everything else is
+ * 248 rail + 424 main + 320 aside inside a 1080 `app-grid`. This one drops the
+ * rail entirely and runs 1200 wide:
+ *
+ *     left-profile-info   1241:55467   x=24    320 x 908
+ *     main-content                     x=364   472
+ *     right-profile-info  1241:55530   x=856   320 x 489
+ *
+ * 24 + 320 + 20 + 472 + 20 + 320 + 24 = 1200. So the view owns its whole grid
+ * area and `AppShell` is handed `wide`, which drops the Sidebar and widens the
+ * container from 1080.
+ *
+ * THE SIDE COLUMNS ARE ONE CARD SPLIT BY RULES, not stacks of cards. The rules
+ * are REAL 1px borders, not inset shadows: the four left sections measure
+ * 337 + 264 + 210 + 94 = 905 against a 908 column, and the three `Divider`
+ * frames are the missing 3. Same on the right, 486 in a 489. When a frame's
+ * stated size exceeds its content sum, the hairline is a border.
+ *
+ * SECTION PADDING IS NOT UNIFORM and is not worth rounding off. Reading down
+ * the left column the vertical padding is 20/20, 20/20, 16/16, 16/20, and the
+ * right column is 20/20, 16/16, 16/16, 16/20. The two trailing sections take
+ * the 20, which is what keeps the bottom of each card from looking tight.
+ */
+
+const CARD = 'flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]';
+
+/** `Divider` — a real 1px row between sections. See the note above on why this
+ *  is a border and not the inset shadow the DS uses for strokes INSIDE a box. */
+const RULE = 'border-b border-[var(--border-neutral-default)]';
+
+/**
+ * `section-label` — Title 6B (12/16 Regular) in `text/default/placeholder`,
+ * uppercase, on a 16 line. Every section in both side columns opens with one.
+ *
+ * NOT `text/default/caption`. The label is the quietest ink on the page and
+ * the caption grey is several steps darker, which made every heading compete
+ * with the answer underneath it.
+ */
+function SectionLabel({ children }: { children: string }) {
+  return (
+    <p className={'w-full uppercase text-[var(--text-default-placeholder)] ' + TITLE_6}>
+      {children}
+    </p>
+  );
+}
+
+/**
+ * The answer / goal card. `ice-breaker` 1522:37907 and `goal-01` 1241:55473 are
+ * the same box on two fills: white inside the tinted ice-breaker block, and
+ * `surface/neutral/subtle` in the goals section, where the block is white.
+ *
+ * `px-6 py-4` ON AN 8 RADIUS, which is tighter than it looks on the frame. The
+ * numbers are the file's: a 68-tall card holds 60 of text, and a 280-wide one
+ * holds 268. Padding it out to 14/12 put the left column 72 over.
+ */
+function AnswerCard({ children, fill }: { children: string; fill: 'white' | 'subtle' }) {
+  return (
+    <p
+      className={
+        'flex w-full gap-[4px] rounded-[8px] px-[6px] py-[4px] text-[var(--text-default-heading)] ' +
+        BODY_4A + ' ' +
+        (fill === 'white'
+          ? 'bg-[var(--surface-neutral-default)]'
+          : 'bg-[var(--surface-neutral-subtle)]')
+      }
+    >
+      {children}
+    </p>
+  );
+}
+
+/**
+ * `left-profile-info` 1241:55467 — 320 x 908.
+ *
+ * `ice-breaker-container` 1522:37902 sits on `surface/primary/subtle` where
+ * every other section is white, which is what separates a person's answers
+ * from their stated facts. It is the only tinted block on the page, and the
+ * reason its cards are white where the goals' cards are grey.
+ */
+function ProfileLeft({ person }: { person: ProfileRecord }) {
+  return (
+    <div className={CARD + ' self-start'} data-node="1241:55467">
+      {/* 337 = 20 + 92 + 20 + 72 + 20 + 92 + 20. */}
+      <div
+        className={
+          'flex w-full flex-col gap-[20px] bg-[var(--surface-primary-subtle)] p-[20px] ' + RULE
+        }
+        data-node="1522:37902"
+      >
+        {person.iceBreakers.map((b) => (
+          <div key={b.label} className="flex w-full flex-col gap-[8px]">
+            <SectionLabel>{b.label}</SectionLabel>
+            <AnswerCard fill="white">{b.answer}</AnswerCard>
+          </div>
+        ))}
+      </div>
+
+      {/* 264 = 20 + 16 + 8 + 200 + 20. The label and the list share the 8. */}
+      <div className={'flex w-full flex-col gap-[8px] p-[20px] ' + RULE} data-node="1241:55469">
+        <SectionLabel>Goals</SectionLabel>
+        <div className="flex w-full flex-col gap-[8px]">
+          {person.goals.map((g) => (
+            <AnswerCard key={g} fill="subtle">{g}</AnswerCard>
+          ))}
+        </div>
+      </div>
+
+      {/* 210 = 16 + 16 + 10 + 152 + 16. Seven `Tag` instances at 32, wrapping
+          to four rows at an 8 gap — NOT the 24-tall chip `InterestTags` draws
+          for `1107:18251`, which belongs to a different frame. */}
+      <div
+        className={'flex w-full flex-col gap-[10px] px-[20px] py-[16px] ' + RULE}
+        data-node="1241:55486"
+      >
+        <SectionLabel>Interests</SectionLabel>
+        <div className="flex w-full flex-wrap gap-[8px]">
+          {person.interests.map((t) => (
+            <Tag key={t} tone="neutral">{t}</Tag>
+          ))}
+        </div>
+      </div>
+
+      {/* 94 = 16 + 16 + 10 + 32 + 20. The format tags are the BLUE Tag; the
+          interests above are the grey one. */}
+      <div
+        className="flex w-full flex-col gap-[10px] px-[20px] pb-[20px] pt-[16px]"
+        data-node="1241:55498"
+      >
+        <SectionLabel>Meeting format</SectionLabel>
+        <div className="flex w-full flex-wrap gap-[8px]">
+          {person.formats.map((f) => (
+            <Tag key={f}>{f}</Tag>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * `profile-card` 1241:55505 — 472 x 286: a 130 banner and a 156 block, with the
+ * avatar hung over the seam between them.
+ *
+ * THE BANNER IS A CROP OF A SQUARE, not a cover fill. `paul_atreides 1` is
+ * 472 x 472 placed at y=-130 inside a 130-tall window, so the band on show is
+ * rows 130..260 of the artwork. `object-cover` alone would centre it and show
+ * a different band. The shift is written as a PERCENTAGE of the image's own
+ * height — 130/472 — so the crop holds at any column width.
+ *
+ * `Suggested-Profile` 1241:55521 is 88 and placed at y=-55 inside
+ * `top-info-block`, so 33 of it overlaps the banner and 55 hangs below the
+ * seam. It is absolute, as is the button stack at y=20, because the block's
+ * own flow starts at the meta-block's 40.
+ */
+function ProfileCard({ person, following, onFollow }: {
+  person: ProfileRecord;
+  following: boolean;
+  onFollow: () => void;
+}) {
+  return (
+    <div className={CARD} data-node="1241:55505">
+      <div className="relative h-[130px] w-full overflow-hidden" data-node="1241:55506">
+        <img
+          src={person.banner}
+          alt=""
+          className="absolute left-0 top-0 aspect-square w-full max-w-none -translate-y-[27.542%] object-cover"
+        />
+      </div>
+
+      {/* 156 = 40 + 100 + 16. */}
+      <div className="relative w-full px-[20px] pb-[16px] pt-[40px]" data-node="1241:55508">
+        <div className="absolute left-[20px] top-[-55px]" data-node="1241:55521">
+          <Avatar name={person.avatar} person={person.name} size="xxxl" />
+        </div>
+
+        <div
+          className="absolute right-[20px] top-[20px] flex items-center gap-[10px]"
+          data-node="1241:56345"
+        >
+          {/* `message-add-01`, not `user-add-02`. */}
+          <BadgeButton
+            label={`Message ${person.name}`}
+            glyph={MessageAdd01Icon}
+            tone="outline"
+          />
+          {/* `md-fill-subtle` 768:3483, with the `Scale/500` padding the FOLLOW
+              instance sets in place of the variant's `Scale/400`. */}
+          <Button tone={following ? 'fill' : 'subtle'} wide onClick={onFollow}>
+            {following ? 'FOLLOWING' : 'FOLLOW'}
+          </Button>
+        </div>
+
+        {/* `meta-block` 1241:55509 — 100 tall: pt-4, then 24 / 32 / 16 at a 12
+            gap. The name row's own 4 is what lifts it clear of the avatar. */}
+        <div className="flex w-full flex-col gap-[12px] pt-[4px]" data-node="1241:55509">
+          <div className="flex w-full items-start gap-[8px]" data-node="1241:55510">
+            <h1 className={'text-[var(--text-default-heading)] ' + TITLE_1}>{person.name}</h1>
+            {/* 24, not 16. A post's badge is `SIze=xs`; this one is `sm`. */}
+            {person.verified && (
+              <VerifiedBadge size="sm" label={`${person.name} is verified`} />
+            )}
+          </div>
+
+          <div className="flex w-full items-start" data-node="1241:55513">
+            <Tag>{person.vocation}</Tag>
+          </div>
+
+          <div className="flex items-center gap-[6px]" data-node="1241:55515">
+            <LocationMeta>{person.location}</LocationMeta>
+            <BadgeIcon size="xs" />
+            <GenderMeta type={person.gender}>{person.pronouns}</GenderMeta>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** `right-profile-info` 1241:55530 — 320 x 489: bio 164, stats 138, endorsed 90
+ *  and socials 94, plus the three rules between them. */
+function ProfileRight({ person }: { person: ProfileRecord }) {
+  return (
+    <div className={CARD + ' self-start'} data-node="1241:55530">
+      {/* 164 = 20 + 16 + 8 + 100 + 20. Body 3A at 16/20, five lines. */}
+      <div className={'flex w-full flex-col gap-[8px] p-[20px] ' + RULE} data-node="1241:55532">
+        <SectionLabel>Bio</SectionLabel>
+        <p className={'w-full text-[var(--text-default-heading)] ' + BODY_3A}>{person.bio}</p>
+      </div>
+
+      {/* `stats-grid` 1241:55539 — 280 x 106 for six tiles: three 88 columns at
+          an 8 gap, two 48 rows at a 10. The row gap is NOT the column gap. */}
+      <div className={'flex w-full flex-col px-[20px] py-[16px] ' + RULE} data-node="1241:55538">
+        <div className="grid w-full grid-cols-3 gap-x-[8px] gap-y-[10px]">
+          {person.stats.map((s) => (
+            <div
+              key={s.label}
+              className="flex flex-col gap-[4px] overflow-hidden rounded-[8px] bg-[var(--surface-neutral-subtle)] px-[6px] py-[4px]"
+            >
+              <span className={'text-[var(--text-default-heading)] ' + TITLE_4B}>{s.value}</span>
+              <span className={'truncate text-[var(--text-default-placeholder)] ' + BODY_5B}>
+                {s.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 90 = 16 + 16 + 10 + 32 + 16. `items-end`, so the names sit on the
+          bottom of the 32 avatar row rather than centred against it. */}
+      <div
+        className={'flex w-full flex-col gap-[10px] px-[20px] py-[16px] ' + RULE}
+        data-node="1241:55573"
+      >
+        <SectionLabel>Endorsed by</SectionLabel>
+        <div className="flex w-full items-end gap-[8px]" data-node="1241:55576">
+          <AvatarStack people={person.endorsers} size="md" />
+          <span className="flex min-w-0 flex-1 items-center gap-[2px]">
+            <span className={'shrink-0 text-[var(--text-default-caption)] ' + TITLE_4B}>
+              {person.endorsers[0].person}
+            </span>
+            <span className={'min-w-0 flex-1 text-[var(--text-default-placeholder)] ' + BODY_5A}>
+              {` and ${person.endorsementCount} others.`}
+            </span>
+          </span>
+        </div>
+      </div>
+
+      {/* 94 = 16 + 16 + 10 + 32 + 20. `Badge Button` `Fill=subtle` at a 12 gap,
+          with NEUTRAL ink — the blue-ink socials row is the one on the
+          suggested card, not this one. */}
+      <div
+        className="flex w-full flex-col gap-[10px] px-[20px] pb-[20px] pt-[16px]"
+        data-node="1241:55584"
+      >
+        <SectionLabel>Socials</SectionLabel>
+        <div className="flex w-full flex-wrap items-center gap-[12px]" data-node="1241:55587">
+          {person.socials.map(({ label, glyph: G, href }) => (
+            <a key={label} href={href} target="_blank" rel="noreferrer noopener" className="flex">
+              <BadgeButton label={label} glyph={G} tone="subtle" />
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const PROFILE_TABS = ['FOR YOU', 'MATCHES', 'COMMUNITIES', 'ECHOES'] as const;
+
+export function ProfileOthersView({
+  person = PROFILE_OTHER,
+  posts = PROFILE_FEED,
+  onOpenPost,
+}: {
+  person?: ProfileRecord;
+  posts?: PostRecord[];
+  onOpenPost?: (p: PostRecord) => void;
+}) {
+  const [tab, setTab] = useState<(typeof PROFILE_TABS)[number]>('FOR YOU');
+  const [following, setFollowing] = useState(false);
+
+  return (
+    /* A GRID, NOT A FLEX ROW. The columns are fixed at 320 and the middle is
+       what is left, which a grid states directly:
+
+           320 + 20 + minmax(0,1fr) + 20 + 320 = 1152, so the middle is 472
+
+       A flex row needed `w-[320px]` on each side column to say the same thing,
+       and `w-[320px]` lost to the `w-full` already inside CARD — two width
+       utilities on one element resolve by stylesheet order, not string order,
+       so all three columns came out 1152 and the middle collapsed to 0. */
+    <div
+      className={
+        'grid w-full grid-cols-[320px_minmax(0,1fr)_320px] items-start gap-[20px] ' +
+        'max-[1180px]:grid-cols-[minmax(0,1fr)]'
+      }
+      data-node="1241:55466"
+    >
+      <ProfileLeft person={person} />
+
+      <div className="flex min-w-0 flex-col gap-[20px]">
+        <ProfileCard
+          person={person}
+          following={following}
+          onFollow={() => setFollowing(!following)}
+        />
+        <div className={CARD}>
+          {/* `profile-nav` 1241:56529 — 64 tall: the Tab Bar is 32 at y=16, so
+              `py-16`, and it is inset by 12 rather than the usual 16. */}
+          <div
+            className={'flex w-full items-center px-[12px] py-[16px] ' + RULE}
+            data-node="1241:56529"
+          >
+            <TabBar label="Profile sections">
+              {PROFILE_TABS.map((t) => (
+                <ToggleButton key={t} fill active={t === tab} onClick={() => setTab(t)}>
+                  {t}
+                </ToggleButton>
+              ))}
+            </TabBar>
+          </div>
+          {/* Every post here is the person whose page this is, so the author is
+              NOT a link: tapping it would reload the page you are already on. */}
+          {posts.map((p, i) => (
+            <Post
+              key={p.handle + i}
+              post={p}
+              divided={i < posts.length - 1}
+              onOpen={onOpenPost && (() => onOpenPost(p))}
+              onReply={onOpenPost && (() => onOpenPost(p))}
+            />
+          ))}
+        </div>
+      </div>
+
+      <ProfileRight person={person} />
+    </div>
+  );
+}

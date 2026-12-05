@@ -24,6 +24,7 @@ import abelKant from './abel-kant.png';
 import anaDuarte from './ana-duarte.png';
 import anikaSharma from './anika-sharma.png';
 import anyaKurosawa from './anya-kurosawa.png';
+import danielHartmann from './daniel-hartmann.png';
 import elenaVoss from './elena-voss.png';
 import georgeTracy from './george-tracy.png';
 import irisMorrow from './iris-morrow.png';
@@ -39,6 +40,7 @@ export const AVATARS = {
   'ana-duarte': anaDuarte,
   'anika-sharma': anikaSharma,
   'anya-kurosawa': anyaKurosawa,
+  'daniel-hartmann': danielHartmann,
   'elena-voss': elenaVoss,
   'george-tracy': georgeTracy,
   'iris-morrow': irisMorrow,

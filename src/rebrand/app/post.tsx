@@ -100,19 +100,27 @@ function ReplyComposer({ onReply }: { onReply?: (text: string) => void }) {
 export function PostPageView({
   post,
   onBack,
+  onOpenProfile,
 }: {
   post: PostRecord;
   onBack?: () => void;
+  /** Any author on the page — the post's or a reply's — opens their profile. */
+  onOpenProfile?: (p: PostRecord) => void;
 }) {
   return (
     <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
       <PostTopBar views="3.2k" onBack={onBack} />
       {/* `main-post` 1208:37995 is the same Post component the feed places. */}
-      <Post post={post} />
+      <Post post={post} onProfile={onOpenProfile && (() => onOpenProfile(post))} />
       <ReplyComposer />
       <div data-node="1208:38071">
         {REPLIES.map((r, i) => (
-          <Reply key={r.handle + i} post={r} divided={i < REPLIES.length - 1} />
+          <Reply
+            key={r.handle + i}
+            post={r}
+            divided={i < REPLIES.length - 1}
+            onProfile={onOpenProfile && (() => onOpenProfile(r))}
+          />
         ))}
       </div>
     </div>

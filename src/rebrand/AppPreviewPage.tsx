@@ -17,6 +17,8 @@ import {
 import { InsightsAside, InsightsView } from './app/insights';
 import { ExploreView } from './app/explore';
 import { PostPageView } from './app/post';
+import { ProfileOthersView } from './app/profile';
+import { PROFILE_OTHER, type ProfileRecord } from './app/profileData';
 import { SettingsAside, SettingsView } from './app/settings';
 import { SETTINGS_TIPS, type SettingsTab } from './app/settingsData';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
@@ -58,6 +60,18 @@ export default function AppPreviewPage() {
   // menu pick does, and Back returns to it. Holding the record rather than an
   // index means a draft the session created opens too.
   const [openPost, setOpenPost] = useState<PostRecord | null>(null);
+  // `profile / others` 1241:55466 opens the same way, from a post author's name
+  // or face. It is a separate slot from `openPost` so that Back out of a post
+  // you reached FROM a profile returns to the profile, not to the feed.
+  const [openProfile, setOpenProfile] = useState<ProfileRecord | null>(null);
+  /**
+   * EVERY AUTHOR OPENS THE ONE PROFILE FIGMA DRAWS. `profile / others` is a
+   * single finished frame — Daniel Hartmann, with his own bio, goals, ice
+   * breakers, stats and six posts — and the file's prototype links every post
+   * to it. Re-skinning it with the clicked person's name and face would be
+   * worse than honest: Abel Kant would be carrying Daniel's research bio.
+   */
+  const showProfile = () => setOpenProfile(PROFILE_OTHER);
 
   const railItems = RAILS[nav] ?? FEED_RAIL;
   const railLabel = railItems[rail] ?? railItems[0];
@@ -70,7 +84,10 @@ export default function AppPreviewPage() {
 
   const SCREENS: Record<string, Screen> = {
     // home
-    'For you': { view: <FeedView onOpenPost={setOpenPost} />, aside: <AsideColumn isFeed /> },
+    'For you': {
+      view: <FeedView onOpenPost={setOpenPost} onOpenProfile={showProfile} />,
+      aside: <AsideColumn isFeed />,
+    },
     Following: { view: <FollowingView />, aside: <FollowingAside /> },
     Insights: { view: <InsightsView />, aside: <InsightsAside /> },
     // `1019:8691` is 764 wide and nests its own right column, so it owns the
@@ -89,11 +106,29 @@ export default function AppPreviewPage() {
     Disavowed: { view: <DisavowedView />, aside: <DisavowedAside /> },
   };
 
+  // A profile opens over everything and owns the whole grid: see `wide`.
+  const profileScreen: Screen | undefined = openProfile
+    ? {
+        view: (
+          <ProfileOthersView
+            person={openProfile}
+            onOpenPost={setOpenPost}
+          />
+        ),
+      }
+    : undefined;
+
   // A post opens over everything, including a menu surface, and keeps the rail
   // underneath for Back.
   const postScreen: Screen | undefined = openPost
     ? {
-        view: <PostPageView post={openPost} onBack={() => setOpenPost(null)} />,
+        view: (
+          <PostPageView
+            post={openPost}
+            onBack={() => setOpenPost(null)}
+            onOpenProfile={showProfile}
+          />
+        ),
         aside: <AsideColumn isFeed />,
       }
     : undefined;
@@ -115,14 +150,17 @@ export default function AppPreviewPage() {
           }
         : undefined;
 
-  const screen = postScreen ?? menuScreen ?? SCREENS[railLabel];
-  const unbuilt = menu || openPost ? undefined : MATCH_PAGES[railLabel];
+  const screen = postScreen ?? profileScreen ?? menuScreen ?? SCREENS[railLabel];
+  const unbuilt = menu || openPost || openProfile ? undefined : MATCH_PAGES[railLabel];
 
   // Two screens own their whole column, including the absence of an aside, so
   // they are rendered outside the `main` wrapper: Suggested because `911:4246`
   // drops the right column entirely, Explore because `1019:8691` spans both and
   // draws its own. Everything else gets the shared 424 `main`.
-  const bare = !menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore');
+  // Only the profile frames widen the container and drop the rail.
+  const wide = openProfile !== null && openPost === null;
+  const bare =
+    wide || (!menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore'));
 
   return (
     <AppShell
@@ -133,14 +171,21 @@ export default function AppPreviewPage() {
         setRail(0);
         setMenu(null);
         setOpenPost(null);
+        setOpenProfile(null);
       }}
       onRail={(i) => {
         setRail(i);
         setMenu(null);
         setOpenPost(null);
+        setOpenProfile(null);
       }}
-      onMenu={setMenu}
+      onMenu={(label) => {
+        setMenu(label);
+        setOpenPost(null);
+        setOpenProfile(null);
+      }}
       aside={screen?.aside}
+      wide={wide}
     >
       {bare ? (
         screen.view

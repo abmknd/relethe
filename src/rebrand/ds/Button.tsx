@@ -42,10 +42,24 @@ const BUTTON_TONE = {
   /** Solid — MATCH (918:8021), and the feed banner's INVITE. Regular, white on
    *  Blue 600. */
   fill: 'font-normal bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)] hover:bg-[var(--color-blue-700)]',
-  /** Tinted — PASS (918:7983). Blue 50 behind `text/default/heading`, NOT blue
-   *  ink: it is the quiet half of the pair and blue-on-blue would read as the
-   *  primary action. */
+  /**
+   * Tinted — `md-fill-subtle` 768:3483, which is Blue 50 behind BLUE ink
+   * (`text/primary/default` #0000f2). FOLLOW on `profile / others` 1241:55522
+   * is this variant, unaltered.
+   */
   subtle:
+    'font-medium bg-[var(--surface-primary-subtle)] text-[var(--text-primary-default)] hover:bg-[var(--color-blue-100)]',
+  /**
+   * PASS (918:7983) — `md-fill-subtle` with the two overrides the file carries
+   * on that one instance: `text/default/heading` in place of the variant's
+   * blue, because it is the quiet half of PASS / MATCH and blue-on-blue would
+   * read as the primary action.
+   *
+   * It is its own tone rather than a flag on `subtle` because it is an
+   * OVERRIDDEN INSTANCE, not a variant of the set. Naming it `subtle` is what
+   * made the canonical variant wrong everywhere else it is placed.
+   */
+  'subtle-dark':
     'font-medium bg-[var(--surface-primary-subtle)] text-[var(--text-default-heading)] hover:bg-[var(--color-blue-100)]',
   /** Quiet grey outline — MESSAGE on a match row (910:24601). A 1px
    *  `border/neutral/subtle`, not the 1.5px blue: it sits beside a name and must
@@ -66,6 +80,7 @@ export function Button({
   children,
   tone = 'outline',
   size = 'md',
+  wide = false,
   onClick,
   type = 'button',
   disabled,
@@ -73,6 +88,15 @@ export function Button({
   children: ReactNode;
   tone?: keyof typeof BUTTON_TONE;
   size?: keyof typeof BUTTON_SIZE;
+  /**
+   * `Scale/500` (16) on `btn-content` in place of the variant's `Scale/400`
+   * (12). FOLLOW on `profile / others` 1241:55522 sets it, which is what makes
+   * that button 91 wide where the variant's own label renders 83.
+   *
+   * A token swap on one instance, so it is a flag rather than a size: the
+   * height, the weight and the leading are all still `md`.
+   */
+  wide?: boolean;
   onClick?: () => void;
   type?: 'button' | 'submit';
   disabled?: boolean;
@@ -86,7 +110,7 @@ export function Button({
         'inline-flex shrink-0 items-center gap-[2px] whitespace-nowrap rounded-[var(--border-radius-round)] transition-colors ' +
         'disabled:cursor-not-allowed disabled:opacity-100 ' +
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
-        BUTTON_SIZE[size] + ' ' + BUTTON_TONE[tone]
+        BUTTON_SIZE[size] + ' ' + BUTTON_TONE[tone] + (wide ? ' px-[16px]' : '')
       }
     >
       {children}

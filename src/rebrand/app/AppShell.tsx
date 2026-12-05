@@ -188,7 +188,10 @@ function Rail({ items, active, onPick }: { items: readonly string[]; active: num
 //         post-header  ·  post-caption  ·  post-media
 //       action-bar     28 tall
 
-function FeedView({ onOpenPost }: { onOpenPost?: (p: PostRecord) => void }) {
+function FeedView({ onOpenPost, onOpenProfile }: {
+  onOpenPost?: (p: PostRecord) => void;
+  onOpenProfile?: (p: PostRecord) => void;
+}) {
   const [composing, setComposing] = useState(false);
   const [drafts, setDrafts] = useState<PostRecord[]>([]);
 
@@ -226,6 +229,7 @@ function FeedView({ onOpenPost }: { onOpenPost?: (p: PostRecord) => void }) {
           post={post}
           onOpen={onOpenPost && (() => onOpenPost(post))}
           onReply={onOpenPost && (() => onOpenPost(post))}
+          onProfile={onOpenProfile && (() => onOpenProfile(post))}
         />
       ))}
 
@@ -534,7 +538,7 @@ function SuggestionsView({
             </div>
           </div>
           <div className="flex items-center gap-[12px]">
-            <Button tone="subtle" onClick={onPass} disabled={busy}>PASS</Button>
+            <Button tone="subtle-dark" onClick={onPass} disabled={busy}>PASS</Button>
             <Button tone="fill" onClick={onMatch} disabled={busy}>MATCH</Button>
           </div>
         </div>
@@ -640,6 +644,7 @@ export function AppShell({
   onRail,
   onMenu,
   aside,
+  wide,
   children,
 }: {
   /** Index into NAV: 0 FEED · 1 MATCHES · 2 COMMUNITIES. */
@@ -652,6 +657,14 @@ export function AppShell({
   onMenu?: (label: string) => void;
   /** The right-hand 320 column. Omit it and the grid becomes two columns. */
   aside?: ReactNode;
+  /**
+   * NO RAIL, AND 1200 RATHER THAN 1080. The profile frames are the only ones
+   * that change the container: `profile / others` 1241:55466 is an app-grid at
+   * x=120 in a 1440 page, so 1200 wide, and it carries no Sidebar at all —
+   * 24 + 320 + 20 + 472 + 20 + 320 + 24 = 1200. The child draws all three of
+   * its own columns, so the shell hands it the whole area.
+   */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const railItems = RAILS[nav] ?? FEED_RAIL;
@@ -673,10 +686,15 @@ export function AppShell({
           short. Columns are not independent of their gaps. */}
       <div
         className={
-          'mx-auto grid max-w-[1080px] items-start gap-[20px] p-[24px] pb-[80px] ' +
-          (aside
-            ? 'grid-cols-[248px_minmax(0,1fr)_320px] max-[1000px]:grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)]'
-            : 'grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)]')
+          'mx-auto grid items-start gap-[20px] p-[24px] pb-[80px] ' +
+          (wide
+            ? 'max-w-[1200px] grid-cols-[minmax(0,1fr)] '
+            : 'max-w-[1080px] ') +
+          (wide
+            ? ''
+            : aside
+              ? 'grid-cols-[248px_minmax(0,1fr)_320px] max-[1000px]:grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)]'
+              : 'grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)]')
         }
       >
         {/* STICKY GOES ON THE GRID ITEM. The grid is `items-start`, so a child
@@ -685,13 +703,15 @@ export function AppShell({
             travel, which is why neither column actually stuck before. A grid
             item's containing block is its GRID AREA, which spans the full row,
             so the sticky has the whole column to move through. */}
-        <div className="sticky top-[88px] max-[740px]:hidden">
-          <Rail items={railItems} active={rail} onPick={onRail} />
-        </div>
+        {!wide && (
+          <div className="sticky top-[88px] max-[740px]:hidden">
+            <Rail items={railItems} active={rail} onPick={onRail} />
+          </div>
+        )}
 
         {children}
 
-        {aside && (
+        {aside && !wide && (
           /* THE CAP IS WHAT STOPS THE JUMP AT THE END OF THE PAGE.
              A sticky element is clamped by the bottom of its containing block,
              so once the grid row ends — which is exactly when the middle column

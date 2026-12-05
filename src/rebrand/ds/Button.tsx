@@ -191,7 +191,12 @@ export function ButtonTextCap({
   onClick?: () => void;
 }) {
   return (
-    <span className="uppercase">
+    // `flex`, NOT a bare `<span>`. An inline wrapper puts the inline-flex
+    // button on a text baseline and the line box grows by the font's descent —
+    // 24 where the button is 16, which ran `footer` 1101:15980 to 78 against
+    // the frame's 70. The same bug the icon wrappers in `Post` carry a note
+    // about. `w-fit` keeps it hugging inside a stretch column.
+    <span className="flex w-fit uppercase">
       <ButtonText color={color} glyph={glyph} onClick={onClick}>
         {children}
       </ButtonText>

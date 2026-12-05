@@ -30,6 +30,10 @@ export const TITLE_4B = 'text-[14px] font-medium leading-[20px]';
 export const TITLE_4C = 'text-[14px] font-medium leading-[16px]';
 /** Title 5 — 13/16 Medium. A field Label. */
 export const TITLE_5 = 'text-[13px] font-medium leading-[16px]';
+/** Title 5B — 13/16 Medium. The TIME half of a `meet-info` date line
+ *  (1085:19215), against the day's Regular. Resolves the same as Title 5; it
+ *  is aliased rather than merged so the frame's style name survives. */
+export const TITLE_5B = TITLE_5;
 /** Title 6 — 12/16 Regular. Section labels, Badge Text. */
 export const TITLE_6 = 'text-[12px] font-normal leading-[16px]';
 

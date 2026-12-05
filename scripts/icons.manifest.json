@@ -103,6 +103,13 @@
       "url": "https://www.figma.com/api/mcp/asset/bd697a46-a1bd-4b7c-8755-8266647771f4.svg"
     },
     {
+      "name": "tick-01",
+      "nodeId": "671:459",
+      "size": 16,
+      "note": "The 12px mark inside a BOOKED availability Badge Text on `matches / upcoming` (I1101:15960;1094:12945). A different glyph from tick-02 (671:457), which is the Check's mark. Figma description: accept, tick, done.",
+      "url": "https://www.figma.com/api/mcp/asset/029cd41c-2128-44bf-a45f-662ed94a7e3f.svg"
+    },
+    {
       "name": "tick-02",
       "nodeId": "671:457",
       "size": 16,

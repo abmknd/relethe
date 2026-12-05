@@ -9,6 +9,7 @@ import {
   UnbuiltView,
   SuggestionsView,
 } from './app/AppShell';
+import { UpcomingAside, UpcomingView } from './app/upcoming';
 import {
   ActivityView, BookmarksView, DisavowedAside, DisavowedView, EndorsedAside,
   EndorsedView, FollowingAside, FollowingView, HomeAside, InvitedAside,
@@ -115,6 +116,7 @@ export default function AppPreviewPage() {
     },
     Endorsed: { view: <EndorsedView />, aside: <EndorsedAside /> },
     Invited: { view: <InvitedView />, aside: <InvitedAside /> },
+    Upcoming: { view: <UpcomingView />, aside: <UpcomingAside /> },
     Disavowed: {
       view: <DisavowedView />,
       aside: <DisavowedAside onReview={showProfile} />,

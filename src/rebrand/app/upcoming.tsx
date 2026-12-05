@@ -1,0 +1,267 @@
+import {
+  AvatarStack, BadgeButton, BadgeText, Button, ButtonTextCap, InfoBanner,
+  PageBar, Panel, SignalBanner, Tag, UserHeader,
+} from '../ds';
+import { MessageAdd01Icon } from '../../assets/system_icons';
+import { BODY_5B, BODY_5C, BODY_6, TITLE_5B, TITLE_6 } from '../ds/type';
+import {
+  MEETINGS, MEETINGS_DONE, MEETINGS_TARGET, WEEK,
+  type Meeting, type WeekRow,
+} from './upcomingData';
+
+/**
+ * MATCHES / UPCOMING — `matches / upcoming` 1085:19187.
+ *
+ * THE PAGE THE BRIEF ASKED FOR BY NAME. The rail has had an Upcoming row since
+ * the first pass and it resolved to nothing, because the four matches pages
+ * were built from `PersonCard` and this one is not a person list. It is a
+ * SCHEDULE: a tag and a date over a bordered meeting box, with an availability
+ * timeline in the right column instead of a search bar and a card.
+ *
+ *     main-content      424x820
+ *     invite-top-bar    424x52        "Your upcoming matches"
+ *     upcoming-next     424x288       20 + 20 + 16 + 164 + 16 + 32 + 20
+ *     upcoming-upcoming 424x240  x2   20 + 20 + 16 + 164 + 20
+ *     right-sidebar     320x670       474 + 20 + 176
+ *
+ * THE FIRST CARD IS THE ONLY ONE WITH BUTTONS. `action-buttons` 1094:12139 is
+ * a child of `upcoming-next` and of neither other card, which is the 48 those
+ * two give back. RESCHEDULE and JOIN CALL are not repeated down the list
+ * because only the next meeting is joinable.
+ */
+
+const CARD = 'rounded-[16px] bg-[var(--surface-neutral-default)]';
+
+/**
+ * MEET INFO — `meet-info` 1085:19209.
+ *
+ * A 20-tall Tag then the date, at a 4 gap. The date's two halves differ in
+ * WEIGHT AND INK and not in size: the day is Regular `text/default/caption`,
+ * the time is Medium `text/default/body`. Both 13/16 uppercase.
+ */
+function MeetInfo({ meeting }: { meeting: Meeting }) {
+  return (
+    <div className="flex w-full items-center gap-[4px]" data-node="1085:19209">
+      <Tag size="sm" tone={meeting.tag.tone}>{meeting.tag.label}</Tag>
+      <div className="flex items-center gap-[6px] uppercase" data-node="1085:19212">
+        <span className={'text-[var(--text-default-caption)] ' + BODY_5C}>{meeting.day}</span>
+        <span className={'text-[var(--text-default-body)] ' + TITLE_5B}>{meeting.time}</span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * MEETING MATCH — `meeting-match` 1094:11916.
+ *
+ * A white box with a 1px `border/neutral/default` on an 8 radius, `p-12`,
+ * `gap-16`: the header and the signal in a container of their own, which is
+ * what makes this page read as a diary entry rather than a profile row.
+ *
+ * THE RULE IS AN INSET RING. 12 + 40 + 16 + 84 + 12 = 164 and the frame says
+ * 164, so the stroke is drawn inside. A CSS border renders 166.
+ *
+ * The header is the 16px-name variant, with a `Badge Text` beside the name and
+ * a `message-add-01` Badge Button trailing.
+ */
+function MeetingMatch({ meeting }: { meeting: Meeting }) {
+  return (
+    <div
+      className={
+        'flex w-full flex-col gap-[16px] rounded-[var(--border-radius-md)] p-[12px] ' +
+        'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
+      }
+      data-node="1094:11916"
+    >
+      <UserHeader
+        name={meeting.name}
+        handle={meeting.handle}
+        avatar={meeting.avatar}
+        verified={meeting.verified}
+        size="lg"
+        status={meeting.badge && <BadgeText tone="primary">{meeting.badge}</BadgeText>}
+        trailing={
+          <BadgeButton label={`Message ${meeting.name}`} glyph={MessageAdd01Icon} tone="outline" />
+        }
+      />
+      <SignalBanner parts={meeting.signal} />
+    </div>
+  );
+}
+
+/** `upcoming-next` 1085:19207 and `upcoming-upcoming` 1094:11917. */
+function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean }) {
+  return (
+    <article
+      className={
+        'flex w-full flex-col gap-[16px] p-[20px] ' +
+        (divided ? 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]' : '')
+      }
+      data-node="1085:19207"
+    >
+      <MeetInfo meeting={meeting} />
+      <MeetingMatch meeting={meeting} />
+      {meeting.actions && (
+        <div className="flex items-center gap-[12px]" data-node="1094:12139">
+          <Button tone="subtle-dark">RESCHEDULE</Button>
+          <Button tone="fill">JOIN CALL</Button>
+        </div>
+      )}
+    </article>
+  );
+}
+
+export function UpcomingView() {
+  return (
+    <div className={'overflow-hidden ' + CARD}>
+      <PageBar title="Your upcoming matches" />
+      {MEETINGS.map((m, i) => (
+        <MeetingCard key={m.handle} meeting={m} divided={i < MEETINGS.length - 1} />
+      ))}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------ right column
+
+/**
+ * PROGRESS STACK — `progress-stack` 1101:15944, 84 tall.
+ *
+ * `px-16 py-12 gap-10`: a 12/16 label, an 8-tall five-segment meter, a 12/16
+ * Light note.
+ *
+ * THE METER'S TRACK AND ITS FILL ARE BOTH GREEN. The bar is
+ * `surface/success/on-color-hover` (Success 200) with `p-2` and a 3 gap; a
+ * filled segment is `surface/success/default-hover` (Success 700) and an empty
+ * one is WHITE, not transparent. So an unmet target reads as a gap in a green
+ * bar rather than as a grey bar, which is the file's own encouragement.
+ */
+function ProgressStack() {
+  return (
+    <div className="flex w-full flex-col gap-[10px] overflow-hidden px-[16px] py-[12px]" data-node="1101:15944">
+      <p className={'text-[var(--text-default-subtle)] ' + TITLE_6}>
+        {`${MEETINGS_DONE}/${MEETINGS_TARGET} MEETINGS THIS WEEK`}
+      </p>
+      <div
+        className="flex h-[8px] w-full items-center gap-[3px] rounded-[var(--border-radius-round)] bg-[var(--surface-success-on-color-hover)] p-[2px]"
+        role="meter"
+        aria-label={`${MEETINGS_DONE} of ${MEETINGS_TARGET} meetings this week`}
+        aria-valuenow={MEETINGS_DONE}
+        aria-valuemin={0}
+        aria-valuemax={MEETINGS_TARGET}
+        data-node="1101:15947"
+      >
+        {Array.from({ length: MEETINGS_TARGET }, (_, i) => (
+          <span
+            key={i}
+            className={
+              'h-[4px] min-w-0 flex-1 rounded-[4px] ' +
+              (i < MEETINGS_DONE
+                ? 'bg-[var(--surface-success-default-hover)]'
+                : 'bg-[var(--surface-neutral-default)]')
+            }
+          />
+        ))}
+      </div>
+      <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_6}>
+        Based on your availability.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * A `week-stack` row — `row-mon` 1101:15955 and its five siblings.
+ *
+ * `py-8 gap-12` on a 20-tall line, so every row is 36 whatever it holds. The
+ * day is a FIXED 32 wide, which is what keeps the badges in a column down the
+ * six rows rather than ragged.
+ */
+function WeekRowItem({ row }: { row: WeekRow }) {
+  return (
+    <div className="flex w-full items-center gap-[12px] py-[8px]" data-node="1101:15955">
+      <span className={'w-[32px] shrink-0 text-[var(--text-default-subtle)] ' + BODY_6}>
+        {row.day}
+      </span>
+      {row.slots.map((s) => (
+        <BadgeText key={s.time} slot={s.state}>{s.time}</BadgeText>
+      ))}
+      {row.people && (
+        <span className="flex min-w-0 flex-1 items-center gap-[4px]" data-node="1101:15961">
+          <AvatarStack
+            size="sm"
+            people={row.people.names.map((n) => ({ name: n, person: n }))}
+          />
+          <span className={'min-w-0 flex-1 text-[var(--text-default-body)] ' + TITLE_6}>
+            {row.people.label}
+          </span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * YOUR AVAILABILITY — `your-faves` 1101:15936, which is a `Panel` whose
+ * `bar-content` is a `timeline` 1101:15943 rather than a list of people.
+ *
+ *     header-row 52 + progress 84 + week 268 + footer 70 = 474
+ *
+ * THE WEEK BLOCK IS RULED TOP AND BOTTOM AND THOSE ARE REAL BORDERS. 1101:15954
+ * carries `border-t` and `border-b`, and `footer` starts at 352 against a
+ * progress-stack that ends at 84 and a week-stack of 268 — 84 + 268 = 352, so
+ * the two rules are inside the 268. Inset shadows, as everywhere else here.
+ *
+ * The header's action is `more-options`, not "See all".
+ */
+function AvailabilityPanel() {
+  return (
+    <Panel title="Your availability" action="more" pad={0}>
+      <div className="flex w-full flex-col" data-node="1101:15943">
+        <ProgressStack />
+        <div
+          className={
+            'flex w-full flex-col gap-[4px] overflow-hidden p-[16px] ' +
+            'shadow-[inset_0_1px_0_0_var(--border-neutral-default),inset_0_-1px_0_0_var(--border-neutral-default)]'
+          }
+          data-node="1101:15954"
+        >
+          {WEEK.map((r) => (
+            <WeekRowItem key={r.day} row={r} />
+          ))}
+        </div>
+        <div className="flex w-full flex-col items-start gap-[6px] p-[16px]" data-node="1101:15980">
+          <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_5B}>
+            All times EST. Windows repeat every week.
+          </p>
+          <ButtonTextCap>Manage in settings</ButtonTextCap>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
+/**
+ * THE RIGHT COLUMN HAS NO SEARCH BAR. `right-sidebar` 1101:15935 is 670 and
+ * holds two children: the availability panel and an `info-banner`. Every other
+ * page in the matches family leads with a search bar, which is why this one
+ * does not use the shared `Aside`.
+ */
+export function UpcomingAside() {
+  return (
+    <aside className="flex w-[320px] flex-col gap-[20px] max-[1000px]:w-auto" data-node="1101:15935">
+      <AvailabilityPanel />
+      <InfoBanner
+        title="Upcoming matches"
+        body={
+          <>
+            You have weekly meetings according to your{' '}
+            <span className="text-[var(--text-default-highlight-blue)]">Settings.</span>
+            {' '}All matches and meeting dates for the week are sent at once and you can
+            reschedule or cancel by messaging your matches ahead.
+          </>
+        }
+      />
+    </aside>
+  );
+}

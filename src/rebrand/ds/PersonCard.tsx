@@ -103,13 +103,45 @@ export function SignalBanner({
   pre,
   link,
   post,
+  parts,
   tone = 'blue',
 }: {
   pre?: string;
   link?: string;
   post?: string;
+  /**
+   * For a banner with MORE THAN ONE highlight. `signal-banner` 1085:19219 on
+   * `matches / upcoming` colours two spans — the person and the city — so
+   * pre/link/post cannot express it. A string is plain; `{ link }` is
+   * highlighted.
+   */
+  parts?: (string | { link: string })[];
   tone?: 'blue' | 'subtle';
 }) {
+  const ink =
+    tone === 'blue'
+      ? 'text-[var(--text-default-highlight-blue)]'
+      : 'text-[var(--text-default-subtle)]';
+  if (parts) {
+    return (
+      <div
+        className="flex w-full items-center rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px]"
+        data-node="908:23131"
+      >
+        <p className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + BODY_4A}>
+          {parts.map((part, i) =>
+            typeof part === 'string' ? (
+              part
+            ) : (
+              <span key={i} className={ink}>
+                {part.link}
+              </span>
+            ),
+          )}
+        </p>
+      </div>
+    );
+  }
   return (
     <div
       className={'flex w-full items-center rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px]'}
@@ -208,6 +240,9 @@ export function PersonCard({
         avatar={person.avatar}
         avatarSrc={person.avatarSrc}
         verified={person.verified}
+        /* Title 3, not Title 4B. A card's name is 16/20 where a 320-column
+           list row's is 14/20 — see the axis on `UserHeader`. */
+        size="lg"
         status={
           person.status && (
             <BadgeText tone={person.status.tone}>{person.status.label}</BadgeText>

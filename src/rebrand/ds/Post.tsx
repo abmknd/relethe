@@ -6,7 +6,7 @@ import {
   Bookmark02Icon, CheckmarkBadge02Icon, FavouriteIcon, KeyframesDoubleIcon,
   MessageMultiple02Icon, MoreHorizontalCircle01Icon, PlayIcon, Share05Icon,
 } from '../../assets/system_icons';
-import { BODY_3A, BODY_4A, BODY_5B, TITLE_4B, TITLE_6 } from './type';
+import { BODY_3A, BODY_4A, BODY_5B, TITLE_3, TITLE_4B, TITLE_6 } from './type';
 
 /**
  * THE POST FAMILY — Figma `Post`, as placed in `home / feed` 750:184.
@@ -135,7 +135,7 @@ export function VerifiedBadge({
  */
 export function UserHeader({
   name, handle, time, avatar, avatarSrc, verified,
-  trailing, onMore, onProfile,
+  trailing, onMore, onProfile, size = 'md', status,
 }: Pick<PostRecord, 'name' | 'handle' | 'avatar' | 'avatarSrc' | 'verified'> & {
   time?: string;
   /**
@@ -167,6 +167,20 @@ export function UserHeader({
    * `follow-profile`, where the row's own note is a Badge Text one level up.
    */
   status?: ReactNode;
+  /**
+   * THE NAME HAS A SIZE AXIS AND THE DEFAULT WAS WRONG ON EVERY CARD.
+   *
+   *     md   Title 4B, 14/20   a `follow-profile` row (I1208:32706;1180:11846)
+   *     lg   Title 3,  16/20   a card (I1211:52376;1211:47471, I1211:48908;1211:47869)
+   *
+   * The handle stays 14/20 in both, the avatar stays 40 in both, and the block
+   * is 40 tall either way — which is exactly why measuring the frame never
+   * caught it. Only `get_design_context` on the header says which.
+   *
+   * `md` is the default because the narrow 320 column places far more of them;
+   * the 424 cards pass `lg`.
+   */
+  size?: 'md' | 'lg';
   onMore?: () => void;
 }) {
   return (
@@ -197,7 +211,14 @@ export function UserHeader({
                 tabIndex={onProfile ? 0 : undefined}
                 onKeyDown={onProfile ? (e) => { if (e.key === 'Enter') onProfile(); } : undefined}
               >
-                <p className={'truncate text-[var(--text-default-heading)] ' + TITLE_4B}>{name}</p>
+                <p
+                  className={
+                    'truncate text-[var(--text-default-heading)] ' +
+                    (size === 'lg' ? TITLE_3 : TITLE_4B)
+                  }
+                >
+                  {name}
+                </p>
                 {verified && <VerifiedBadge label={`${name} is verified`} />}
               </div>
               {time && (

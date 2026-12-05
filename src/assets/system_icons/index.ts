@@ -16,6 +16,7 @@ export { BirthdayCakeIcon } from './birthday-cake';
 export { Notification01Icon } from './notification-01';
 export { Message01Icon } from './message-01';
 export { Message02Icon } from './message-02';
+export { Tick01Icon } from './tick-01';
 export { Tick02Icon } from './tick-02';
 export { HelpCircleIcon } from './help-circle';
 export { Mail01Icon } from './mail-01';

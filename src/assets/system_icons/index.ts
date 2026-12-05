@@ -90,3 +90,5 @@ export { TelephoneIcon } from './telephone';
 export { NotificationCircleIcon } from './notification-circle';
 export { Mic02Icon } from './mic-02';
 export { ArrowUp02SharpIcon } from './arrow-up-02-sharp';
+export { NotificationOff01Icon } from './notification-off-01';
+export { MoonIcon } from './moon';

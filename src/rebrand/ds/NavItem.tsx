@@ -79,6 +79,7 @@ export function NavItem({
   selected,
   shape = 'rounded',
   size = 'md',
+  trailing,
   onClick,
 }: {
   label: string;
@@ -86,6 +87,17 @@ export function NavItem({
   selected?: boolean;
   shape?: 'rounded' | 'straight';
   size?: NavItemSize;
+  /**
+   * A count or mark at the end of the row, after the label.
+   *
+   * `Text Icon Nav` 791:2963 is [glyph] [Item Button Text] and nothing else,
+   * so this is a slot rather than a prop with a shape: the three Sidebars in
+   * the file place no trailing anything, and a filter rail that counts what
+   * it filters needs one. It sits OUTSIDE `TextIconNav` for the same reason
+   * `UserHeader`'s does — the label keeps its own truncation and the count
+   * keeps its width.
+   */
+  trailing?: ReactNode;
   onClick?: () => void;
 }) {
   return (
@@ -104,6 +116,7 @@ export function NavItem({
       }
     >
       <TextIconNav glyph={glyph} selected={selected} size={size}>{label}</TextIconNav>
+      {trailing}
     </button>
   );
 }

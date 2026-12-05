@@ -9,7 +9,7 @@ import {
   type SettingsTab, type TipPart,
 } from './settingsData';
 import cityLights from '../assets/app/networked-city-lights.webp';
-import { NotificationsSettingsView } from './notifications';
+import { NotificationsSettingsView } from './settingsNotifications';
 import {
   AppleIcon, ArrowDown01SharpIcon, Calendar04Icon, CalendarFavorite02Icon,
   Delete02Icon, Edit02Icon, GoogleIcon, HourglassIcon, LaptopIcon, LockedIcon,

@@ -1,123 +1,209 @@
 import type { ComponentType } from 'react';
+import type { AvatarName } from '../../assets/avatars';
 import {
-  AlarmClockIcon, BulbIcon, CalendarUpload02Icon, Comment01Icon, FavouriteIcon,
-  MessageNotification01Icon, MessageUser01Icon, SmartPhone01Icon,
+  Calendar02Icon, CalendarUpload02Icon, UserAdd02Icon, ZapIcon,
 } from '../../assets/system_icons';
 
 /**
- * THE NOTIFICATION SETTINGS, from `settings / notifications` 1323:51522.
+ * NOTIFICATIONS DATA — the list behind the header's bell.
  *
- * Split out of `notifications.tsx` so that file exports components only, the
- * same reason `settingsData.ts` and `upcomingData.ts` exist.
+ * NOT A FIGMA FRAME. The file draws no notifications page; `settings /
+ * notifications` 1323:51522 is its only notification surface, which is where
+ * the bell used to go. This page comes from a prototype the designer supplied
+ * separately, and the job here was to re-express that prototype in the real
+ * kit rather than port its CSS: every colour is a token, every size is a step
+ * on the scale, every glyph is a library icon, and the three columns are the
+ * app's own 248 / 424 / 320.
  *
- * EVERY LABEL, TITLE, SUB-LINE AND GLYPH IS THE FRAME'S, read with
- * `get_design_context` on the four `input-content` nodes. A metadata dump
- * shows these rows as twelve bare `<instance name="Compact Item" 390x64 />`
- * lines with no copy and no icon in them at all.
+ * WHAT CHANGED IN THE TRANSLATION, and why:
  *
- * TWO THINGS IN HERE LOOK LIKE MISTAKES AND ARE THE FILE'S OWN:
+ *   - its `--line` is #E6E6E6; the system's `border/neutral/default` is
+ *     #F2F2F2, and that is the hairline every other surface in the app draws
+ *   - its radii are 18 / 14 / 12 / 10; the system has 16 for a card, 12 for a
+ *     control, `md` 8 and `round`, so the cards are 16
+ *   - its type is 18/600, 13.5/1.6 and 11.5; the scale's nearest are Title 2
+ *     (18/20 Medium), Body 4A (14/20) and Body 6 (12/16 Light)
+ *   - its rail is a bespoke `.rail-card` of 46-tall rows; the app's rail is
+ *     `Sidebar` 907:22811 with `Nav Item` at `lg`, which is 248 x 324 for six
+ *     rows, so the filters are that
+ *   - its toggles, rows and tinted pills are `Switch Button` 800:5678,
+ *     `Compact Item` 1299:43402 and `Badge Text` 860:3043
  *
- *   - The third Engagements row is titled "Likes" where its sub-line is about
- *     echoes (I1328:34063;817:2099). The title is a duplicate of the first
- *     row's.
- *   - "Replies" carries `smart-phone-01`, not a chat glyph
- *     (I1328:33527;817:2103).
- *
- * Both are transcribed rather than corrected. Fixing copy in the build is how
- * the build and the file stop agreeing, and whoever owns the file should be
- * the one to decide.
+ * Split from `notifications.tsx` for the fast-refresh boundary, like the
+ * other three data modules.
  */
 
-type Glyph = ComponentType<{ size?: number }>;
+/** The five buckets the rail filters on, plus the All row that does not. */
+export const NOTIFICATION_FILTERS = [
+  'All', 'Match updates', 'Communities', 'Replies and likes', 'Messages',
+] as const;
 
-export type NotificationRow = {
-  glyph: Glyph;
-  title: string;
-  sub: string;
-  on: boolean;
+export type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number];
+
+/** Which filter a row answers to. `All` is not a kind; it is the absence of
+ *  one, which is why it is not in this union. */
+export type NotificationKind = Exclude<NotificationFilter, 'All'>;
+
+/**
+ * THE ROW'S LEADING MARK IS EITHER A PERSON OR A SYSTEM GLYPH, never both.
+ *
+ * A notification that came from somebody shows their avatar, because the face
+ * is the fastest thing to recognise in a list. One that came from the system
+ * shows a tinted tile with a library icon, and the tint says which bucket it
+ * belongs to without a second label.
+ */
+export type NotificationLead =
+  | { person: string; avatar: AvatarName }
+  | { glyph: ComponentType<{ size?: number }>; tone: 'primary' | 'secondary' | 'success' | 'warning' };
+
+/**
+ * One line of a notification, as a run of parts rather than a string with
+ * markup in it — the same shape `SETTINGS_TIPS` and the synthesizer log use.
+ *
+ * A plain string is `text/default/body`; `{ strong }` is the name or the fact
+ * the line turns on, in `text/default/heading`; `{ link }` is a destination in
+ * `text/default/highlight-blue`.
+ */
+export type NotificationPart = string | { strong: string } | { link: string };
+
+export type NotificationRecord = {
+  id: string;
+  kind: NotificationKind;
+  /** The day group, as the prototype writes it: Today, Yesterday, a date. */
+  day: string;
+  when: string;
+  unread: boolean;
+  lead: NotificationLead;
+  text: NotificationPart[];
+  /** Where it came from, closing the meta line. */
+  from: string;
 };
 
-export type NotificationGroup = {
-  /** The `Label` 1328:33524, uppercase with a `help-circle`. */
-  label: string;
-  rows: NotificationRow[];
-};
-
-/** `input` 1328:33522 / 1328:35136 / 1328:35253 / 1328:35348. Every row in the
- *  frame is CHECKED; the "Turn off all" field below each group is not. */
-export const NOTIFICATION_GROUPS: NotificationGroup[] = [
+/** Newest first, always — which is the page's one rule and why there is no
+ *  sort control on it. */
+export const NOTIFICATIONS: NotificationRecord[] = [
   {
-    label: 'Engagements',
-    rows: [
-      {
-        glyph: FavouriteIcon as Glyph, title: 'Likes', on: true,
-        sub: 'Notify me when someone likes my posts.',
-      },
-      {
-        glyph: SmartPhone01Icon as Glyph, title: 'Replies', on: true,
-        sub: 'Notify me when someone replies to my posts.',
-      },
-      {
-        glyph: FavouriteIcon as Glyph, title: 'Likes', on: true,
-        sub: 'Notify me when someone echoes my post',
-      },
-      {
-        glyph: Comment01Icon as Glyph, title: 'Mentions', on: true,
-        sub: 'Notify me when someone mentions me in a post',
-      },
-    ],
+    id: 'n5', kind: 'Match updates', day: 'Today', when: '12:20 pm', unread: true,
+    lead: { person: 'Marcus Webb', avatar: 'marcus-webb' },
+    text: [{ strong: 'Marcus Webb' }, ' endorsed you after your call. It shows on your profile now.'],
+    from: 'Matching',
   },
   {
-    label: 'Messaging',
-    rows: [
-      {
-        glyph: MessageNotification01Icon as Glyph, title: 'Direct messages', on: true,
-        sub: 'Notify me when someone sends me a message.',
-      },
-      {
-        glyph: MessageUser01Icon as Glyph, title: 'Message requests', on: true,
-        sub: 'Notify me of requests to send me a message.',
-      },
-    ],
+    id: 'n4', kind: 'Replies and likes', day: 'Today', when: '11:05 am', unread: true,
+    lead: { person: 'Theo Lark', avatar: 'theo-lark' },
+    text: [{ strong: 'Theo Lark' }, ' echoed your post in ', { link: 'c/updating-priors' }, '.'],
+    from: 'Communities',
   },
   {
-    label: 'match updates',
-    rows: [
-      {
-        glyph: BulbIcon as Glyph, title: 'New suggestions', on: true,
-        sub: 'Notify me when my weekly suggestions are ready',
-      },
-      {
-        glyph: CalendarUpload02Icon as Glyph, title: 'Introduction set', on: true,
-        sub: 'Notify me when a new meeting is scheduled.',
-      },
-      {
-        glyph: AlarmClockIcon as Glyph, title: 'Meeting reminder', on: true,
-        sub: 'Notify me 24 hours before a scheduled meeting.',
-      },
+    id: 'n3', kind: 'Communities', day: 'Today', when: '10:40 am', unread: true,
+    lead: { person: 'Priya Nair', avatar: 'priya-nair' },
+    text: [
+      { strong: 'Priya Nair' }, ' put your name forward for ', { link: 'Capital Stack' },
+      ', eighteen founders comparing term sheets in the open.',
     ],
+    from: 'Communities',
   },
   {
-    label: 'Community',
-    rows: [
-      {
-        glyph: MessageNotification01Icon as Glyph, title: 'New invites', on: true,
-        sub: 'Notify me when I receive a new invitation.',
-      },
-      {
-        glyph: MessageUser01Icon as Glyph, title: 'Announcements', on: true,
-        sub: 'Notify me when there’s a new announcement.',
-      },
-      {
-        glyph: MessageUser01Icon as Glyph, title: 'Event updates', on: true,
-        sub: 'Notify me when event details change.',
-      },
+    id: 'n2', kind: 'Match updates', day: 'Today', when: '9:12 am', unread: true,
+    lead: { person: 'Iris Morrow', avatar: 'iris-morrow' },
+    text: [
+      { strong: 'Iris Morrow' }, ' accepted blind. Identities are revealed and your call is ',
+      { strong: 'Thursday at 4:00 pm' }, '.',
     ],
+    from: 'Matching',
+  },
+  {
+    id: 'n1', kind: 'Match updates', day: 'Today', when: '7:04 am', unread: true,
+    lead: { glyph: Calendar02Icon, tone: 'primary' },
+    text: ['Your week was drawn. ', { strong: 'Three meetings' }, ' are on your calendar, the first on Thursday.'],
+    from: 'Matching',
+  },
+  {
+    id: 'n6', kind: 'Match updates', day: 'Yesterday', when: '4:48 pm', unread: false,
+    lead: { glyph: CalendarUpload02Icon, tone: 'warning' },
+    text: [
+      { strong: 'Elena Voss' }, ' asked to move Friday to ', { strong: 'Monday at 3:00 pm' },
+      '. Your Monday is open.',
+    ],
+    from: 'Matching',
+  },
+  {
+    id: 'n7', kind: 'Match updates', day: 'Yesterday', when: '9:00 am', unread: false,
+    lead: { glyph: ZapIcon, tone: 'success' },
+    text: [
+      'Your signal is ', { strong: 'eleven days old' },
+      '. A short session sharpens who gets drawn this week.',
+    ],
+    from: 'Synthesizer',
+  },
+  {
+    id: 'n8', kind: 'Replies and likes', day: 'Yesterday', when: '8:15 am', unread: false,
+    lead: { person: 'Sofia Mendes', avatar: 'sofia-mendes' },
+    text: [
+      { strong: 'Sofia Mendes' }, ' and four others replied to your post in ',
+      { link: 'c/climate-capital' }, '.',
+    ],
+    from: 'Communities',
+  },
+  {
+    id: 'n9', kind: 'Communities', day: 'Yesterday', when: '7:00 am', unread: false,
+    lead: { glyph: Calendar02Icon, tone: 'secondary' },
+    text: [
+      { strong: 'Teardown night, pricing pages' }, ' starts in an hour. Nineteen people said they are in.',
+    ],
+    from: 'Events',
+  },
+  {
+    id: 'n10', kind: 'Match updates', day: 'Dec 1', when: '5:30 pm', unread: false,
+    lead: { person: 'Anya Kurosawa', avatar: 'anya-kurosawa' },
+    text: [
+      'Your call with ', { strong: 'Anya Kurosawa' },
+      ' happened. She has left her review and yours is still open.',
+    ],
+    from: 'Matching',
+  },
+  {
+    id: 'n11', kind: 'Replies and likes', day: 'Dec 1', when: '11:20 am', unread: false,
+    lead: { person: 'Jeremy Blunt', avatar: 'jeremy-blunt' },
+    text: [{ strong: 'Jeremy Blunt' }, ' followed you.'],
+    from: 'Profile',
+  },
+  {
+    id: 'n12', kind: 'Messages', day: 'Nov 30', when: '6:05 pm', unread: false,
+    lead: { person: 'Eleanor Hughes', avatar: 'eleanor-hughes' },
+    text: [
+      { strong: 'Eleanor Hughes' }, ' sent you a message. You share ', { link: 'c/design-leads' }, '.',
+    ],
+    from: 'Messages',
+  },
+  {
+    id: 'n13', kind: 'Communities', day: 'Nov 30', when: '9:15 am', unread: false,
+    lead: { glyph: UserAdd02Icon, tone: 'secondary' },
+    text: [
+      { strong: 'Nadia El-Amin' }, ' signed up from your invite. That is ', { strong: 'three karmas' },
+      ', and six more when she takes her first meeting.',
+    ],
+    from: 'Invites',
+  },
+  {
+    id: 'n14', kind: 'Match updates', day: 'Nov 29', when: '2:40 pm', unread: false,
+    lead: { glyph: ZapIcon, tone: 'success' },
+    text: [
+      'A deal breaker you set in March was ', { strong: 'superseded' },
+      ' by something you said on Tuesday.',
+    ],
+    from: 'Signal log',
   },
 ];
 
-/** `signal-banner` 1330:38126 and 1330:38129 in `related-settings`. */
-export const NOTIFICATION_TIPS = [
-  'For a quieter experience, turn off Likes and keep Replies and Messages on.',
-  'To avoid missing important changes, keep Match Updates on.',
+/** The two controls in the Pause panel, and the hours the second one holds. */
+export const QUIET_HOURS = '10:00 pm to 7:00 am';
+
+export const PAUSE_NOTE =
+  'Pausing never holds back a match update. A scheduled call still reaches you, because missing one costs somebody else their week.';
+
+export const LIST_NOTE: NotificationPart[] = [
+  'Newest first, always. Opening one takes you to where it happened, which is where you answer it. What reaches you here at all is set in ',
+  { link: 'Notification settings' },
+  '.',
 ];

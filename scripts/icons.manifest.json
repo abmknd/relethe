@@ -617,6 +617,20 @@
       "size": 16,
       "url": "https://www.figma.com/api/mcp/asset/2bf28880-d303-4ba4-a940-e85df2ab088d.svg",
       "note": "`synthesizer / synthesizer` Prompt Bar — the send control. The library draws it sideways; the component applies the frame's own rotate."
+    },
+    {
+      "name": "notification-off-01",
+      "nodeId": "679:644",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/70cee8c0-81d2-4118-a0cb-2532b5adeb75.svg",
+      "note": "The notifications page — the \"Pause everything\" row in the Pause panel."
+    },
+    {
+      "name": "moon",
+      "nodeId": "679:24505",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/8259cc3f-61a0-4f97-b981-337922f520c7.svg",
+      "note": "The notifications page — the \"Quiet hours\" row in the Pause panel."
     }
   ]
 }

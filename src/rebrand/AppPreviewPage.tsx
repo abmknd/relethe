@@ -21,6 +21,8 @@ import { PostPageView } from './app/post';
 import { MessagesView } from './app/messages';
 import { ProfileOthersView, ProfileYoursView } from './app/profile';
 import { PROFILE_OTHER, type ProfileRecord } from './app/profileData';
+import { NotificationsAside, NotificationsRail, NotificationsView } from './app/notifications';
+import { useNotifications } from './app/useNotifications';
 import { SettingsAside, SettingsRail, SettingsView } from './app/settings';
 import { SynthesizerAside, SynthesizerRail, SynthesizerView } from './app/synthesizer';
 import { type SynthesizerTab } from './app/synthesizerData';
@@ -61,6 +63,7 @@ export default function AppPreviewPage() {
   const [menu, setMenu] = useState<string | null>(null);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('Account');
   const [synthTab, setSynthTab] = useState<SynthesizerTab>('Synthesizer');
+  const notifications = useNotifications();
   // `home / post` 1045:15072 opens OVER whatever is underneath, the same way a
   // menu pick does, and Back returns to it. Holding the record rather than an
   // index means a draft the session created opens too.
@@ -165,6 +168,31 @@ export default function AppPreviewPage() {
           view: <SettingsView tab={settingsTab} />,
           aside: <SettingsAside tab={settingsTab} />,
         }
+      : /* The bell's own page. See `notifications.tsx`: the file draws no
+           such frame, so this one comes from a separate prototype rebuilt in
+           the kit, and `settings / notifications` is still a settings tab. */
+        menu === 'Notifications'
+        ? {
+            view: (
+              <NotificationsView
+                filter={notifications.filter}
+                query={notifications.query}
+                items={notifications.items}
+                onOpen={notifications.open}
+                onMarkAll={notifications.markAll}
+              />
+            ),
+            aside: (
+              <NotificationsAside
+                query={notifications.query}
+                onQuery={notifications.setQuery}
+                pauseAll={notifications.pauseAll}
+                onPauseAll={notifications.setPauseAll}
+                quiet={notifications.quiet}
+                onQuiet={notifications.setQuiet}
+              />
+            ),
+          }
       : /* `Synthesizer` 1124:13062 goes to `synthesizer / synthesizer`
            1361:28066, whose nine siblings the rail names but does not yet
            render. Same narrow 1080 grid as settings, so it is an ordinary
@@ -224,13 +252,14 @@ export default function AppPreviewPage() {
         closeOverlays();
         setMenu(label);
       }}
-      /* There is NO notifications page in the file. `settings / notifications`
-         1323:51522 is the only notification surface it draws, so the bell goes
-         there rather than to a page invented to receive it. */
+      /* The bell opens the notifications page. It used to open
+         `settings / notifications` 1323:51522, because that was the only
+         notification surface the file drew; the rail's last row still goes
+         there, which is where it belongs — one is the list, the other is what
+         reaches the list at all. */
       onBell={() => {
         closeOverlays();
-        setSettingsTab('Notifications');
-        setMenu('Settings');
+        setMenu('Notifications');
       }}
       onChat={() => {
         closeOverlays();
@@ -245,6 +274,16 @@ export default function AppPreviewPage() {
           <SettingsRail tab={settingsTab} onTab={setSettingsTab} />
         ) : menu === 'Synthesizer' ? (
           <SynthesizerRail tab={synthTab} onTab={setSynthTab} />
+        ) : menu === 'Notifications' ? (
+          <NotificationsRail
+            filter={notifications.filter}
+            onFilter={notifications.setFilter}
+            items={notifications.items}
+            onSettings={() => {
+              setSettingsTab('Notifications');
+              setMenu('Settings');
+            }}
+          />
         ) : undefined
       }
       wide={wide}

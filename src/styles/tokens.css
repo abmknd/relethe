@@ -74,6 +74,11 @@
   --color-error-100: #ffe6e6;
   --color-error-50:  #fff2f2;
 
+  /* #ff6a00 is NOT a step on this ramp — the 600 is #ff5500. It is what
+     `text/warning/default` reports on `settings / security` 1328:33401 ("Idle"),
+     so it is recorded as its own value rather than snapped to the nearest step
+     and quietly shifted. */
+  --color-warning-650: #ff6a00;
   --color-warning-700: #cc4400;
   --color-warning-600: #ff5500;
   --color-warning-500: #ff7733;
@@ -115,6 +120,12 @@
   --surface-page-beta:       var(--color-neutral-50);
   --surface-neutral-default: var(--color-white);
   --surface-neutral-subtle:  var(--color-neutral-50);
+  /* Neutral 100. The grey tile behind a settings `Compact Icon` 1299:43404,
+     and the SAVE button's rest fill on every `modal-bar`. */
+  --surface-neutral-subtle-hover: var(--color-neutral-100);
+  /* Neutral 100 again, under the name the disabled `Check` on
+     `settings / security` 1328:33236 uses. */
+  --surface-disabled-deep:   var(--color-neutral-100);
   /* Black 700, not Neutral 900. The one place the file asks for a true black
      surface rather than warm ink, so it does NOT snap to the neutral ramp. */
   --surface-neutral-deep:    var(--color-black-700);
@@ -146,6 +157,12 @@
   --surface-warning-default: var(--color-warning-600);
 
   --text-default-heading:     var(--color-neutral-900);
+  /* Success 600 and Blue 300. The CONNECTED and CONNECT pill labels on
+     `settings / account`. Success 600 on Success 50 is a weak contrast and is
+     the file's own choice, not a substitution made here. */
+  --text-success-default:     var(--color-success-600);
+  --text-primary-subtle:      var(--color-blue-300);
+  --text-warning-default:     var(--color-warning-650);
   --text-default-body:        var(--color-neutral-800);
   --text-default-caption:     var(--color-neutral-700);
   --text-default-subtle:      var(--color-neutral-500);
@@ -169,6 +186,10 @@
      Explore `category-sport` card 1019:8123; named as the frame names it. */
   --border-primary-on-color-focus: var(--color-blue-200);
   --border-success-subtle-hover:  var(--color-success-200);
+  /* The ring on a CONNECTED pill, `settings / account` 1308:43709. */
+  --border-success-subtle-focus:  var(--color-success-300);
+  /* The ring on a DEACTIVATE / DELETE pill, `settings / account` 1309:43924. */
+  --border-error-highlight:       var(--color-error-400);
   --border-error-subtle-hover:    var(--color-error-100);
   --border-warning-subtle-hover:  var(--color-warning-100);
   --text-on-color-heading:    var(--color-white);

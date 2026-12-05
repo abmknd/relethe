@@ -84,7 +84,18 @@ function AppTabBar({ active, onPick }: { active: number; onPick: (i: number) => 
   );
 }
 
-function Header({ nav, onNav }: { nav: number; onNav: (i: number) => void }) {
+function Header({
+  nav,
+  onNav,
+  onMenu,
+}: {
+  nav: number;
+  onNav: (i: number) => void;
+  /** A `Profile Menu` row was picked. The dropdown's five destinations are
+   *  pages in their own right, not rail rows, so routing them is the caller's
+   *  job and the shell only reports the click. */
+  onMenu?: (label: string) => void;
+}) {
   return (
     <header className="sticky top-0 z-40 flex h-[64px] items-center justify-between border-b border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] px-[32px]">
       <div className="flex min-w-0 flex-1 items-center">
@@ -107,7 +118,7 @@ function Header({ nav, onNav }: { nav: number; onNav: (i: number) => void }) {
             why nothing happened on click: the component's `State=opened` holds
             the whole dropdown, and every page frame shows only the 32 closed
             state, so there was nothing on a page to build it from. */}
-        <ProfileMenu name={ME.name} avatar={ME.avatar} />
+        <ProfileMenu name={ME.name} avatar={ME.avatar} onSelect={onMenu} />
       </div>
     </header>
   );
@@ -621,6 +632,7 @@ export function AppShell({
   rail,
   onNav,
   onRail,
+  onMenu,
   aside,
   children,
 }: {
@@ -630,6 +642,8 @@ export function AppShell({
   rail: number;
   onNav: (i: number) => void;
   onRail: (i: number) => void;
+  /** A `Profile Menu` row was picked — "Settings", "Synthesizer", and so on. */
+  onMenu?: (label: string) => void;
   /** The right-hand 320 column. Omit it and the grid becomes two columns. */
   aside?: ReactNode;
   children: ReactNode;
@@ -638,7 +652,7 @@ export function AppShell({
 
   return (
     <div className="rebrand-root min-h-screen bg-[var(--surface-page-beta)] text-[var(--text-default-body)]">
-      <Header nav={nav} onNav={onNav} />
+      <Header nav={nav} onNav={onNav} onMenu={onMenu} />
 
       {/* app-grid 750:201: 1080 wide, 24 padding, and a 20 GAP — not 24.
           Read off the frame's own x-positions rather than assumed: the Sidebar

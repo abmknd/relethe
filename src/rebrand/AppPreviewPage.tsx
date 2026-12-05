@@ -16,6 +16,8 @@ import {
 } from './app/pages';
 import { InsightsAside, InsightsView } from './app/insights';
 import { ExploreView } from './app/explore';
+import { SettingsAside, SettingsView } from './app/settings';
+import { SETTINGS_TIPS, type SettingsTab } from './app/settingsData';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
 
 /**
@@ -45,6 +47,11 @@ export default function AppPreviewPage() {
   const [rail, setRail] = useState(0);
   const [idx, setIdx] = useState(0);
   const [done, setDone] = useState(1);
+  // The `Profile Menu` destinations are not rail rows, so they are their own
+  // bit of state: a menu pick opens a surface OVER the rail's, and the rail
+  // keeps its selection underneath for when you come back.
+  const [menu, setMenu] = useState<string | null>(null);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('Account');
 
   const railItems = RAILS[nav] ?? FEED_RAIL;
   const railLabel = railItems[rail] ?? railItems[0];
@@ -76,14 +83,31 @@ export default function AppPreviewPage() {
     Disavowed: { view: <DisavowedView />, aside: <DisavowedAside /> },
   };
 
-  const screen = SCREENS[railLabel];
-  const unbuilt = MATCH_PAGES[railLabel];
+  const menuScreen: Screen | undefined =
+    menu === 'Settings'
+      ? {
+          view: <SettingsView tab={settingsTab} onTab={setSettingsTab} />,
+          aside: <SettingsAside tips={SETTINGS_TIPS[settingsTab]} />,
+        }
+      : menu
+        ? {
+            view: (
+              <MessageView
+                title={`${menu} is not built yet.`}
+                body="The dropdown row is real and this destination has frames in Figma. It has not been assembled from the kit yet."
+              />
+            ),
+          }
+        : undefined;
+
+  const screen = menuScreen ?? SCREENS[railLabel];
+  const unbuilt = menu ? undefined : MATCH_PAGES[railLabel];
 
   // Two screens own their whole column, including the absence of an aside, so
   // they are rendered outside the `main` wrapper: Suggested because `911:4246`
   // drops the right column entirely, Explore because `1019:8691` spans both and
   // draws its own. Everything else gets the shared 424 `main`.
-  const bare = railLabel === 'Suggested' || railLabel === 'Explore';
+  const bare = !menu && (railLabel === 'Suggested' || railLabel === 'Explore');
 
   return (
     <AppShell
@@ -92,8 +116,13 @@ export default function AppPreviewPage() {
       onNav={(i) => {
         setNav(i);
         setRail(0);
+        setMenu(null);
       }}
-      onRail={setRail}
+      onRail={(i) => {
+        setRail(i);
+        setMenu(null);
+      }}
+      onMenu={setMenu}
       aside={screen?.aside}
     >
       {bare ? (

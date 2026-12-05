@@ -69,6 +69,10 @@ export {
 } from './Post';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';
 export {
+  FieldBadgeButton, FieldChip, PillButton, SaveButton, SettingRow, SettingsBar,
+  SettingsBlock, SettingsField, SettingsList,
+} from './Settings';
+export {
   ColumnChart, KarmaGlyph, MeterRow, MetricCard, Section, StatTile, TrendBadge,
 } from './Stat';
 export { SwitchButton, SwitchToggle } from './Switch';

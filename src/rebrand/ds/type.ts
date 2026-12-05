@@ -48,6 +48,11 @@ export const BODY_5A = 'text-[13px] font-normal leading-[16px]';
 export const BODY_5B = 'text-[13px] font-light leading-[16px]';
 /** Body 5C — 13/16 Regular. Aliased to 5A for the same reason as 4C. */
 export const BODY_5C = BODY_5A;
+/** Body 6B — 12/16 Regular. A settings `Label` 1281:25239, uppercase. Figma
+ *  composes it from P6's size on P5's line height, which both resolve to 16, so
+ *  it differs from Body 6 only in weight. */
+export const BODY_6B = 'text-[12px] font-normal leading-[16px]';
+
 /** Body 6 — 12/16 Light. Hint, Info Text, avatar initials, Number Symbol. */
 export const BODY_6 = 'text-[12px] font-light leading-[16px]';
 

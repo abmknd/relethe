@@ -428,6 +428,90 @@
       "size": 16,
       "note": "The compose modal toolbar 1073:7203. Figma's own description for 671:800 is \"document\".",
       "url": "https://www.figma.com/api/mcp/asset/22c13998-c782-4319-a9c4-04ab287ff353.svg"
+    },
+    {
+      "name": "calendar-04",
+      "nodeId": "671:532",
+      "size": 16,
+      "note": "The Google Calendar row in `connected-accounts` on `settings / account` 1308:43709. Figma describes 671:532 as \"schedule\".",
+      "url": "https://www.figma.com/api/mcp/asset/b728f7bf-1c8b-4a95-a122-9551ef2415d0.svg"
+    },
+    {
+      "name": "apple",
+      "nodeId": "644:16840",
+      "size": 16,
+      "note": "The Apple sign-in row, `settings / account` 1308:43825.",
+      "url": "https://www.figma.com/api/mcp/asset/6f206d45-6565-4892-8e32-cdf4b89ea8d8.svg"
+    },
+    {
+      "name": "google",
+      "nodeId": "644:16705",
+      "size": 16,
+      "note": "The Google sign-in row, `settings / account` 1308:43848.",
+      "url": "https://www.figma.com/api/mcp/asset/41d73e2f-a70e-415a-8c8d-ceecd2b2b755.svg"
+    },
+    {
+      "name": "locked",
+      "nodeId": "671:2087",
+      "size": 16,
+      "note": "`settings / security` 1328:32818, the Text message 2FA row.",
+      "url": "https://www.figma.com/api/mcp/asset/96cd4052-5713-4197-a7f5-563713b2813a.svg"
+    },
+    {
+      "name": "tag-01",
+      "nodeId": "644:14750",
+      "size": 16,
+      "note": "`settings / security` 1328:32819, the Authentication app row.",
+      "url": "https://www.figma.com/api/mcp/asset/01e93834-7af4-4f41-ac77-31a32a2d896a.svg"
+    },
+    {
+      "name": "laptop",
+      "nodeId": "671:545",
+      "size": 16,
+      "note": "`settings / security` 1328:33236, the Web Browser session.",
+      "url": "https://www.figma.com/api/mcp/asset/5d597484-fa28-43b4-a912-bdbbef2273a8.svg"
+    },
+    {
+      "name": "smart-phone-01",
+      "nodeId": "644:18082",
+      "size": 16,
+      "note": "`settings / security` 1328:33401, the Mobile App session.",
+      "url": "https://www.figma.com/api/mcp/asset/776a5238-1ff2-4019-87a4-9b8c44c3283d.svg"
+    },
+    {
+      "name": "edit-02",
+      "nodeId": "671:638",
+      "size": 16,
+      "note": "The 12px glyph in the PASSWORD field`s trailing Badge Button, `settings / account` 1291:28366.",
+      "url": "https://www.figma.com/api/mcp/asset/be066e4d-9de8-4001-b6ea-d782752aaf64.svg"
+    },
+    {
+      "name": "arrow-down-01-sharp",
+      "nodeId": "644:14386",
+      "size": 16,
+      "note": "The select chevron on every `Field Buttoned` that opens a menu — BIRTHDAY and LOCATION on `settings / account`.",
+      "url": "https://www.figma.com/api/mcp/asset/62db67c8-b380-4f2d-ba9e-cbaf5434111b.svg"
+    },
+    {
+      "name": "arrow-left-02-round",
+      "nodeId": "644:13876",
+      "size": 16,
+      "note": "`modal-bar`s back arrow. HIDDEN on all six settings frames and on the modals; exported because the component places it and a back control is the obvious next state.",
+      "url": "https://www.figma.com/api/mcp/asset/eb02f32a-67b5-48f5-9eb2-d3d04cddfdb4.svg"
+    },
+    {
+      "name": "hourglass",
+      "nodeId": "671:501",
+      "size": 16,
+      "note": "`settings / account` 1309:43924, the Deactivate account row.",
+      "url": "https://www.figma.com/api/mcp/asset/a7fac216-fe8a-47f4-8893-c402a5cb41ff.svg"
+    },
+    {
+      "name": "delete-02",
+      "nodeId": "671:137",
+      "size": 16,
+      "note": "`settings / account` 1309:43925, the Delete account row. Figma describes 671:137 as \"trash, bin\".",
+      "url": "https://www.figma.com/api/mcp/asset/1f97a0c6-0510-4390-b07b-d504aaa57010.svg"
     }
   ]
 }

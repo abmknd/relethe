@@ -22,6 +22,8 @@ import { MessagesView } from './app/messages';
 import { ProfileOthersView, ProfileYoursView } from './app/profile';
 import { PROFILE_OTHER, type ProfileRecord } from './app/profileData';
 import { SettingsAside, SettingsRail, SettingsView } from './app/settings';
+import { SynthesizerAside, SynthesizerRail, SynthesizerView } from './app/synthesizer';
+import { type SynthesizerTab } from './app/synthesizerData';
 import { type SettingsTab } from './app/settingsData';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
 import type { PostRecord } from './ds';
@@ -58,6 +60,7 @@ export default function AppPreviewPage() {
   // keeps its selection underneath for when you come back.
   const [menu, setMenu] = useState<string | null>(null);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('Account');
+  const [synthTab, setSynthTab] = useState<SynthesizerTab>('Synthesizer');
   // `home / post` 1045:15072 opens OVER whatever is underneath, the same way a
   // menu pick does, and Back returns to it. Holding the record rather than an
   // index means a draft the session created opens too.
@@ -162,6 +165,15 @@ export default function AppPreviewPage() {
           view: <SettingsView tab={settingsTab} />,
           aside: <SettingsAside tab={settingsTab} />,
         }
+      : /* `Synthesizer` 1124:13062 goes to `synthesizer / synthesizer`
+           1361:28066, whose nine siblings the rail names but does not yet
+           render. Same narrow 1080 grid as settings, so it is an ordinary
+           screen with its own rail and aside. */
+        menu === 'Synthesizer'
+        ? {
+            view: <SynthesizerView tab={synthTab} />,
+            aside: <SynthesizerAside tab={synthTab} />,
+          }
       : /* `View profile` 1124:13060 goes to `profile / yours` 1163:18807. It
            owns its whole 1200 grid, like `profile / others`, so it is handed
            `wide` below rather than dropped into the shared 424 middle. */
@@ -229,7 +241,11 @@ export default function AppPreviewPage() {
          feed places Type=feed, so the settings surface brings its own rail
          rather than leaving whichever match or feed rail was last open. */
       railSlot={
-        menu === 'Settings' ? <SettingsRail tab={settingsTab} onTab={setSettingsTab} /> : undefined
+        menu === 'Settings' ? (
+          <SettingsRail tab={settingsTab} onTab={setSettingsTab} />
+        ) : menu === 'Synthesizer' ? (
+          <SynthesizerRail tab={synthTab} onTab={setSynthTab} />
+        ) : undefined
       }
       wide={wide}
     >

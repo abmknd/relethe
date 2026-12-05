@@ -167,6 +167,22 @@
   --surface-success-on-color-hover: var(--color-success-200);
   --surface-success-default-hover: var(--color-success-700);
 
+  /* THE SYNTHESIZER'S THREE LOG TONES, added for `synthesizer / synthesizer`
+     1361:28066. Each `log-stack` paints its header and its lines with a
+     `subtle` fill and the pills inside them with `on-color-hover`, one step up
+     the same ramp — the pill has to read as a solid against a tinted card.
+     Success already had both; secondary and warning had only one each.
+
+         secondary  subtle Yellow 50     on-color-hover Yellow 200
+         warning    subtle Warning 50    on-color-hover Warning 200
+
+     `surface/secondary/subtle` is NOT `surface-secondary-subtle-hover` above,
+     which is Yellow 100 and is a hover step the Insights tile borrows as a
+     resting fill. Two different values for two different jobs. */
+  --surface-secondary-subtle: var(--color-yellow-50);
+  --surface-secondary-on-color-hover: var(--color-yellow-200);
+  --surface-warning-on-color-hover: var(--color-warning-200);
+
   --text-default-heading:     var(--color-neutral-900);
   /* Success 600 and Blue 300. The CONNECTED and CONNECT pill labels on
      `settings / account`. Success 600 on Success 50 is a weak contrast and is
@@ -252,6 +268,9 @@
      secondary. Echo and comment are stroke-only. */
   --icons-error-default:     var(--color-error-600);
   --icons-success-default:   var(--color-success-600);
+  /* The DEAL BREAKERS dot on the synthesizer log, and the cohort's negative
+     rows. Warning 600, the same step `surface/warning/default` takes. */
+  --icons-warning-default:   var(--color-warning-600);
   --icons-secondary-default-hover: var(--color-yellow-700);
   --icons-disabled-default:  var(--color-neutral-600); /* an action-bar count */
   --icons-disabled-on-color: var(--color-neutral-300);

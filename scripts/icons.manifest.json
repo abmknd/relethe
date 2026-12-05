@@ -603,6 +603,20 @@
       "size": 20,
       "url": "https://www.figma.com/api/mcp/asset/7383e985-590b-4ae8-a8e3-304295d22f21.svg",
       "note": "`Sidebar` Type=settings 1258:22769 / Notifications row. The 20px draw, because every Sidebar is Nav Item `lg`."
+    },
+    {
+      "name": "mic-02",
+      "nodeId": "679:44604",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/b5c20715-2edb-41f5-94be-a8314bf40c6c.svg",
+      "note": "`synthesizer / synthesizer` Prompt Bar — the voice control in the \"In your own words...\" field."
+    },
+    {
+      "name": "arrow-up-02-sharp",
+      "nodeId": "679:12567",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/2bf28880-d303-4ba4-a940-e85df2ab088d.svg",
+      "note": "`synthesizer / synthesizer` Prompt Bar — the send control. The library draws it sideways; the component applies the frame's own rotate."
     }
   ]
 }

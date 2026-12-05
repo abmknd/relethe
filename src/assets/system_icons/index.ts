@@ -88,3 +88,5 @@ export { UserAdd01Icon } from './user-add--01';
 export { MailAtSign01Icon } from './mail-at-sign-01';
 export { TelephoneIcon } from './telephone';
 export { NotificationCircleIcon } from './notification-circle';
+export { Mic02Icon } from './mic-02';
+export { ArrowUp02SharpIcon } from './arrow-up-02-sharp';

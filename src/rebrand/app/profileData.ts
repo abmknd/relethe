@@ -6,7 +6,7 @@ import {
 } from '../../assets/system_icons';
 import analogEra from '../../assets/post_images/nostalgia-loop.png';
 import lateHustle from '../../assets/post_images/late-hustle.png';
-import profileBanner from '../../assets/artworks/books_theme/paul_atreides.png';
+import profileBanner from '../assets/app/paul-atreides.webp';
 
 /**
  * THE PERSON ON `profile / others` 1241:55466, and their posts.

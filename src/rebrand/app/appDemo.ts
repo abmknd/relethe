@@ -456,21 +456,27 @@ export const SYNTH_TILES = [
 
 // ------------------------------------------------------------------- explore
 
-import networkedCityLights from '../../assets/artworks/white_themes/square_art/networked_city_lights.png';
-import modernOlympianWins from '../../assets/artworks/white_themes/square_art/modern_olympian_wins.png';
-import beachgoersRecline from '../../assets/artworks/white_themes/square_art/beachgoers_recline.png';
-import jazzInTown from '../../assets/artworks/white_themes/square_art/jazz_in_town.png';
-import arduaPoesis from '../../assets/artworks/white_themes/square_art/ardua_poesis.png';
-import stippledArtistStudio from '../../assets/artworks/white_themes/square_art/stippled_artist_studio.png';
-import eclipseSkateboarder from '../../assets/artworks/white_themes/square_art/eclipse_skateboarder.png';
-import architecturalStudio from '../../assets/artworks/white_themes/square_art/architectural_studio.png';
-import blueprintPlaytime from '../../assets/artworks/white_themes/square_art/blueprint_playtime.png';
+import networkedCityLights from '../assets/app/networked-city-lights.webp';
+import modernOlympianWins from '../assets/app/modern-olympian-wins.webp';
+import beachgoersRecline from '../assets/app/beachgoers-recline.webp';
+import jazzInTown from '../assets/app/jazz-in-town.webp';
+import arduaPoesis from '../assets/app/ardua-poesis.webp';
+import stippledArtistStudio from '../assets/app/stippled-artist-studio.webp';
+import eclipseSkateboarder from '../assets/app/eclipse-skateboarder.webp';
+import architecturalStudio from '../assets/app/architectural-studio-square.webp';
+import blueprintPlaytime from '../assets/app/blueprint-playtime.webp';
 
 /**
  * `category-stack` 1028:9178. THE IMAGES AND THEIR CROPS ARE THE FRAME'S — the
- * nine layers are named after these exact files, which are already in the repo
- * at `src/assets/artworks/white_themes/square_art`, and `crop` is each one's
- * own y-offset inside its 140-tall window.
+ * nine layers are named after these exact files, and `crop` is each one's own
+ * y-offset inside its 140-tall window.
+ *
+ * They are imported from `src/rebrand/assets/app` and NOT from
+ * `src/assets/artworks`, which is GITIGNORED: it holds the 4MB masters and the
+ * repo does not carry them. Importing from there built here and broke CI and
+ * Vercel, because the file simply is not in the checkout. Each is re-encoded
+ * to webp at 944 square, which is 2x the largest surface that renders one (the
+ * 472 profile banner) and about a tenth of the bytes.
  *
  * THE TITLES ARE NOT. All nine cards carry the SAME placeholder content in
  * Figma — "Featured", "58 posts", "0 new" — so the frame has a shape to read

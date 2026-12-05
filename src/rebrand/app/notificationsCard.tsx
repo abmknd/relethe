@@ -1,4 +1,4 @@
-import cityLights from '../assets/app/networked-city-lights.png';
+import cityLights from '../assets/app/networked-city-lights.webp';
 
 /**
  * The right column's card content, for `SettingsAside`.

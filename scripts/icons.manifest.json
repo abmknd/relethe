@@ -568,6 +568,34 @@
       "size": 16,
       "note": "APPLY on the Recommendations panel header, I1334:38414;1306:7634. A real library icon and NOT `flash`: zap's bolt is open at the tail where flash's is closed.",
       "url": "https://www.figma.com/api/mcp/asset/c4bc1f09-6c4f-4f42-80eb-8b4746b701b4.svg"
+    },
+    {
+      "name": "record",
+      "nodeId": "671:1770",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/3e6b341f-8c99-4646-940e-566fd763fc32.svg",
+      "note": "`settings / privacy` YOUR CALLS / Allow recording (I1328:21717;1299:43404;1278:26741)."
+    },
+    {
+      "name": "user-add--01",
+      "nodeId": "671:2330",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/2e082d7e-4f55-41bd-8846-6e8b03e61e9b.svg",
+      "note": "`settings / privacy` YOUR CALLS / Allow participants. The file spells it with TWO hyphens; the name is the file's, not a typo introduced here. Distinct from user-add-02."
+    },
+    {
+      "name": "mail-at-sign-01",
+      "nodeId": "671:380",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/b88b910b-b021-43ff-b5eb-1a509d94000f.svg",
+      "note": "`settings / privacy` DISCOVERABILITY / find you by email."
+    },
+    {
+      "name": "telephone",
+      "nodeId": "671:301",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/b201ff97-41fc-4432-888c-14d7ff05a015.svg",
+      "note": "`settings / privacy` DISCOVERABILITY / find you by number. Figma description: call, communication."
     }
   ]
 }

@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Button, FieldBadgeButton, FieldChip, IllustratedCard, Label, Panel,
-  PillButton, SaveButton, SettingRow, SettingsBar, SettingsBlock,
+  PillButton, RadioSelection, SaveButton, SettingRow, SettingsBar, SettingsBlock,
   SettingsField, SettingsList, SwitchButton, TabBar, ToggleButton, BODY_4A,
 } from '../ds';
 import {
@@ -12,8 +12,8 @@ import cityLights from '../assets/app/networked-city-lights.webp';
 import { NotificationsSettingsView } from './notifications';
 import {
   AppleIcon, ArrowDown01SharpIcon, Calendar04Icon, Delete02Icon, Edit02Icon,
-  GoogleIcon, HourglassIcon, LaptopIcon, LockedIcon, SmartPhone01Icon, Tag01Icon,
-  ZapIcon,
+  GoogleIcon, HourglassIcon, LaptopIcon, LockedIcon, MailAtSign01Icon, RecordIcon,
+  SmartPhone01Icon, Tag01Icon, TelephoneIcon, UserAdd01Icon, ZapIcon,
 } from '../../assets/system_icons';
 
 /**
@@ -287,12 +287,145 @@ function SessionCheck() {
   );
 }
 
+// ------------------------------------------------------------------ privacy
+
+/** The four `Field Buttoned` choices in the Auto-delete group, in file order. */
+const AUTO_DELETE = ['30 days', '60 days', '1 year', 'Never'] as const;
+
+/**
+ * `settings / privacy` 1323:50302 — `main-content` 1328:21486, 424x924.
+ *
+ *     modal-bar        64
+ *     your content    191   two switch rows
+ *     your calls      191   two switch rows
+ *     your messages   288   a Radio Selection, 227
+ *     discoverability 190   two switch rows, and no rule under it
+ *
+ * ONLY THE FIRST LABEL HAS A HELP-CIRCLE. Account and security give every
+ * block one; here `your calls`, `your messages` and `discoverability` place a
+ * `Label` with nothing but `field-title` in it. The icon does not change the
+ * 16 the Label row measures, so this is not visible in the heights — it was
+ * read off the three Label instances, and `help` is omitted on three blocks
+ * rather than passed empty on four.
+ *
+ * The switches are `Size=xs` — 16 nobs on a 36 track — where security's are
+ * `sm`. One state is on: Post tagging.
+ */
+export function PrivacySettingsView() {
+  const [autoDelete, setAutoDelete] = useState<string>('Never');
+  const [privatePosts, setPrivatePosts] = useState(false);
+  const [tagging, setTagging] = useState(true);
+  const [recording, setRecording] = useState(false);
+  const [participants, setParticipants] = useState(false);
+  const [byEmail, setByEmail] = useState(false);
+  const [byPhone, setByPhone] = useState(false);
+
+  return (
+    <SettingsShell title="Privacy">
+      <SettingsBlock label="your content" help="">
+        <SettingsList>
+          <SettingRow
+            glyph={LockedIcon}
+            title="Private posts"
+            sub="Posts are only visible to people who follow you."
+            trailing={
+              <SwitchButton
+                on={privatePosts}
+                size="xs"
+                label="Private posts"
+                onChange={setPrivatePosts}
+              />
+            }
+          />
+          <SettingRow
+            glyph={Tag01Icon}
+            title="Post tagging"
+            sub="Allow people to tag you in their posts."
+            trailing={<SwitchButton on={tagging} size="xs" label="Post tagging" onChange={setTagging} />}
+            last
+          />
+        </SettingsList>
+      </SettingsBlock>
+
+      <SettingsBlock label="your calls">
+        <SettingsList>
+          <SettingRow
+            glyph={RecordIcon}
+            title="Allow recording"
+            sub="Let other person(s) in call record call."
+            trailing={
+              <SwitchButton on={recording} size="xs" label="Allow recording" onChange={setRecording} />
+            }
+          />
+          <SettingRow
+            glyph={UserAdd01Icon}
+            title="Allow participants"
+            sub="Let others apart from your match to join call."
+            trailing={
+              <SwitchButton
+                on={participants}
+                size="xs"
+                label="Allow participants"
+                onChange={setParticipants}
+              />
+            }
+            last
+          />
+        </SettingsList>
+      </SettingsBlock>
+
+      <SettingsBlock label="your messages">
+        <RadioSelection
+          name="auto-delete"
+          label="Auto-delete messages after"
+          help=""
+          options={AUTO_DELETE}
+          value={autoDelete}
+          onChange={setAutoDelete}
+        />
+      </SettingsBlock>
+
+      <SettingsBlock label="discoverability" last>
+        <SettingsList>
+          <SettingRow
+            glyph={MailAtSign01Icon}
+            title="Allow people with your email find you"
+            sub="Let people who have your email address find you."
+            trailing={
+              <SwitchButton
+                on={byEmail}
+                size="xs"
+                label="Allow people with your email find you"
+                onChange={setByEmail}
+              />
+            }
+          />
+          <SettingRow
+            glyph={TelephoneIcon}
+            title="Allow people with your number find you"
+            sub="Let people who have your phone number find you."
+            trailing={
+              <SwitchButton
+                on={byPhone}
+                size="xs"
+                label="Allow people with your number find you"
+                onChange={setByPhone}
+              />
+            }
+            last
+          />
+        </SettingsList>
+      </SettingsBlock>
+    </SettingsShell>
+  );
+}
+
 /**
  * The settings surface: a tab row over whichever page is picked.
  *
- * Account and Security are built. The other four are named here so the group
- * is navigable and so an unbuilt page says which frame it is missing rather
- * than rendering something else under its name.
+ * Account, Privacy, Security and Notifications are built. The other two are
+ * named here so the group is navigable and so an unbuilt page says which frame
+ * it is missing rather than rendering something else under its name.
  */
 export function SettingsView({
   tab,
@@ -316,6 +449,8 @@ export function SettingsView({
         <SecuritySettingsView />
       ) : tab === 'Notifications' ? (
         <NotificationsSettingsView />
+      ) : tab === 'Privacy' ? (
+        <PrivacySettingsView />
       ) : (
         <SettingsShell title={tab}>
           <div className="flex w-full flex-col gap-[8px] p-[20px]">

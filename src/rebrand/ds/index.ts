@@ -70,8 +70,8 @@ export {
 export { VerifiedBadge } from './VerifiedBadge';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';
 export {
-  FieldBadgeButton, FieldChip, PillButton, SaveButton, SettingRow, SettingsBar,
-  SettingsBlock, SettingsField, SettingsList,
+  FieldBadgeButton, FieldChip, PillButton, RadioSelection, SaveButton, SettingRow,
+  SettingsBar, SettingsBlock, SettingsField, SettingsList,
 } from './Settings';
 export {
   ColumnChart, KarmaGlyph, MeterRow, MetricCard, Section, StatTile, TrendBadge,

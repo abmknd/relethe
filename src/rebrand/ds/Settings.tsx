@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
+import { Check } from './Check';
 import { Icon, type Glyph } from './Icon';
 import { Label } from './Label';
-import { ArrowLeft02RoundIcon, Cancel01Icon } from '../../assets/system_icons';
+import { ArrowLeft02RoundIcon, Cancel01Icon, HelpCircleIcon } from '../../assets/system_icons';
 import { BODY_4A, BODY_5A, BODY_6, BUTTON_2A, TITLE_2, TITLE_5 } from './type';
 
 /**
@@ -154,6 +155,98 @@ export function SettingsList({ children }: { children: ReactNode }) {
       data-node="1328:32817"
     >
       {children}
+    </div>
+  );
+}
+
+/**
+ * `Radio Selection` 1328:33843 — the "Auto-delete messages after" picker on
+ * `settings / privacy`, and the only place in the app that puts a radio group
+ * inside a settings block.
+ *
+ * 392x227, and the three edges are three DIFFERENT things, which is the whole
+ * reason this is its own component rather than a `SettingsList` with rows:
+ *
+ *     2    the container's own border, one pixel each side (REAL)
+ *     33   the head: 32 of content plus its bottom rule (REAL)
+ *     192  four 48 rows, the first three ruled INSET
+ *
+ * The container and the head rule are real borders because the frame's stated
+ * height exceeds its content by exactly those pixels — 227 against 225 of rows
+ * and head content. The row rules are inset because each row is stated at 48
+ * and `px-16 py-8` already sums to 48, so a border would make it 49 and the
+ * block 231. Same test as everywhere else in the kit, three different answers
+ * in one component.
+ *
+ * The head's label is Title 5A in `text/default/caption` — TITLE_5's size on
+ * `Label caps`'s ink, which is neither of the two `Label` variants. Rather
+ * than add a third to a component that already apologises for having two, the
+ * row is written out here; the `help-circle` keeps `Label`'s `flex shrink-0`
+ * wrapper for the line-box reason given there.
+ *
+ * The rows ARE `Field Buttoned` 1328:29080, the same component
+ * `SettingsField` below builds — `px-16 py-8`, `py-4` on `Placeholder`, `py-2`
+ * on `field-placeholder` around a 20 line. But its value is a real `<input>`
+ * and these are fixed choices with a `Check` in the trailing slot, so the
+ * geometry is repeated rather than threaded through a `readOnly` flag.
+ */
+export function RadioSelection({
+  label,
+  help,
+  options,
+  value,
+  onChange,
+  name,
+}: {
+  label: string;
+  help?: string;
+  options: readonly string[];
+  value: string;
+  onChange?: (v: string) => void;
+  /** Groups the radios, so only one of the four can be picked. */
+  name: string;
+}) {
+  return (
+    <div
+      className="flex w-full flex-col items-start overflow-hidden rounded-[var(--border-radius-md)] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)]"
+      data-node="1328:33843"
+    >
+      <div
+        className="flex w-full flex-col items-start border-b border-[var(--border-neutral-default)] bg-[var(--surface-neutral-subtle)] px-[16px] py-[8px]"
+        data-node="1328:28996"
+      >
+        <div className="flex w-full items-center gap-[6px]">
+          <span className={'min-w-0 flex-1 text-[var(--text-default-caption)] ' + TITLE_5}>{label}</span>
+          {help !== undefined && (
+            <span className="flex shrink-0 text-[var(--icons-neutral-default)]" title={help || undefined}>
+              <Icon as={HelpCircleIcon} size={16} label={help || 'More information'} />
+            </span>
+          )}
+        </div>
+      </div>
+      {options.map((option, i) => (
+        <label
+          key={option}
+          className={
+            'flex w-full cursor-pointer items-center gap-[8px] bg-[var(--surface-neutral-default)] px-[16px] py-[8px] ' +
+            (i === options.length - 1 ? '' : 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]')
+          }
+          data-node="1328:29972"
+        >
+          <span className="flex min-w-0 flex-1 items-center gap-[8px] py-[4px]" data-node="1328:29973">
+            <span className="flex min-w-0 flex-1 items-center py-[2px]" data-node="872:14802">
+              <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + BODY_4A}>{option}</span>
+            </span>
+          </span>
+          <Check
+            shape="circle"
+            name={name}
+            value={option}
+            checked={value === option}
+            onChange={() => onChange?.(option)}
+          />
+        </label>
+      ))}
     </div>
   );
 }

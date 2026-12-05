@@ -83,3 +83,7 @@ export { MessageUser01Icon } from './message-user-01';
 export { CalendarUpload02Icon } from './calendar-upload-02';
 export { AlarmClockIcon } from './alarm-clock';
 export { ZapIcon } from './zap';
+export { RecordIcon } from './record';
+export { UserAdd01Icon } from './user-add--01';
+export { MailAtSign01Icon } from './mail-at-sign-01';
+export { TelephoneIcon } from './telephone';

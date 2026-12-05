@@ -188,7 +188,7 @@ function Rail({ items, active, onPick }: { items: readonly string[]; active: num
 //         post-header  ·  post-caption  ·  post-media
 //       action-bar     28 tall
 
-function FeedView() {
+function FeedView({ onOpenPost }: { onOpenPost?: (p: PostRecord) => void }) {
   const [composing, setComposing] = useState(false);
   const [drafts, setDrafts] = useState<PostRecord[]>([]);
 
@@ -221,7 +221,12 @@ function FeedView() {
           keeps it: the component always draws it, the frame's last instance is
           no exception, and the card clips it to its own edge. */}
       {[...drafts, ...POSTS].map((post) => (
-        <Post key={post.handle + post.time} post={post} />
+        <Post
+          key={post.handle + post.time}
+          post={post}
+          onOpen={onOpenPost && (() => onOpenPost(post))}
+          onReply={onOpenPost && (() => onOpenPost(post))}
+        />
       ))}
 
       <ComposePost

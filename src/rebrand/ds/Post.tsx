@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
@@ -58,7 +58,7 @@ import { BODY_3A, BODY_4A, BODY_5B, TITLE_4B, TITLE_6 } from './type';
  *  `Gif Media` is the fourth arm of the axis and no frame in `home / feed`
  *  places one, so it is absent for the same reason `Badge Icon Shape=star` is. */
 export type PostMediaSpec =
-  | { kind: 'video'; poster?: string; aspect?: string }
+  | { kind: 'video'; src?: string; poster?: string; aspect?: string }
   | { kind: 'photo'; photos: { src: string; aspect: string; alt?: string }[] }
   | { kind: 'link'; src: string; aspect: string; subject: string; source: string };
 
@@ -208,24 +208,62 @@ const ACTION_GLASS =
 const MEDIA_SCRIM = 'pointer-events-none absolute inset-0 bg-[rgba(0,0,0,0.15)]';
 
 /** `Video Media` 1206:26114 — a 16:9 frame, the scrim, and the play button. */
-function VideoMedia({ poster, aspect = '1280/720' }: { poster?: string; aspect?: string }) {
+/**
+ * `Video Media` 1206:26114 — the play control over a 12-radius frame.
+ *
+ * IT PLAYS. Figma can only draw the resting state, so the frame shows a poster
+ * and a play button and nothing else; a prototype that stops there is a picture
+ * of a video. `src` mounts a real `<video>`, the button starts it and then gets
+ * out of the way, and controls appear once it is running.
+ *
+ * With no `src` it falls back to the poster alone, so a post whose video has
+ * not been picked yet still draws the frame rather than a hole.
+ */
+function VideoMedia({
+  src, poster, aspect = '1280/720',
+}: {
+  src?: string;
+  poster?: string;
+  aspect?: string;
+}) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
   return (
     <div className="relative w-full overflow-hidden rounded-[12px]" data-node="1206:26114">
       <div className="w-full bg-[var(--surface-neutral-subtle)]" style={{ aspectRatio: aspect }}>
-        {poster && <img src={poster} alt="" className="size-full object-cover" />}
+        {src ? (
+          <video
+            ref={ref}
+            src={src}
+            poster={poster}
+            playsInline
+            controls={playing}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onEnded={() => setPlaying(false)}
+            className="size-full object-cover"
+          />
+        ) : (
+          poster && <img src={poster} alt="" className="size-full object-cover" />
+        )}
       </div>
-      <div className={MEDIA_SCRIM} />
-      <button
-        type="button"
-        aria-label="Play video"
-        className={
-          'absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center ' +
-          'justify-center rounded-[var(--border-radius-round)] p-[8px] ' +
-          'text-[var(--icons-neutral-default)] ' + ACTION_GLASS
-        }
-      >
-        <Icon as={PlayIcon} size={16} />
-      </button>
+      {!playing && (
+        <>
+          <div className={MEDIA_SCRIM} />
+          <button
+            type="button"
+            aria-label="Play video"
+            onClick={() => ref.current?.play()}
+            className={
+              'absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center ' +
+              'justify-center rounded-[var(--border-radius-round)] p-[8px] ' +
+              'text-[var(--icons-neutral-default)] ' + ACTION_GLASS
+            }
+          >
+            <Icon as={PlayIcon} size={16} />
+          </button>
+        </>
+      )}
     </div>
   );
 }
@@ -279,7 +317,7 @@ function LinkMedia({ src, aspect, subject, source }: {
 }
 
 export function PostMedia({ media }: { media: PostMediaSpec }) {
-  if (media.kind === 'video') return <VideoMedia poster={media.poster} aspect={media.aspect} />;
+  if (media.kind === 'video') return <VideoMedia src={media.src} poster={media.poster} aspect={media.aspect} />;
   if (media.kind === 'photo') return <PhotoMedia photos={media.photos} />;
   return <LinkMedia {...media} />;
 }
@@ -455,6 +493,112 @@ export function Post({
               label="Reply"
               onClick={onReply}
             />
+            <Action
+              type="echo"
+              glyph={KeyframesDoubleIcon}
+              count={post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
+              label={echoed ? 'Undo echo' : 'Echo'}
+              active={echoed}
+              onClick={() => setEchoed((v) => !v)}
+            />
+          </div>
+          <div className="flex shrink-0 items-start gap-[6px]">
+            <Action
+              type="bookmark"
+              glyph={Bookmark02Icon}
+              label={saved ? 'Remove bookmark' : 'Bookmark'}
+              active={saved}
+              onClick={() => setSaved((v) => !v)}
+              round
+            />
+            <Action type="share" glyph={Share05Icon} label="Share" round />
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/**
+ * REPLY — `reply-1` 1212:16079 and its five siblings on `home / post`.
+ *
+ * NOT `Post` 1187:23929 with an indent. The two differ in layout, not spacing:
+ *
+ *   Post    avatar INSIDE `user-header`, which is two lines — name row over a
+ *           handle row — and the caption sits below the whole header.
+ *   Reply   avatar in its own full-height `authorship` column, and
+ *           `user-header` 1183:5471 is ONE 20-tall line, so the caption starts
+ *           beside the avatar rather than under it.
+ *
+ *     16 + post-container + 16 + 1 = 197 with a 100 caption, 177 with an 80
+ *
+ * `authorship` is 40 wide and full height so `thread-line` can run down it.
+ * The line is DRAWN AND HIDDEN on all six replies in the file: this is a flat
+ * list, not a tree, and the component is ready for one. `thread` turns it on
+ * rather than leaving dead markup.
+ *
+ * Every reply shows counts on all three left actions, including zeros, where a
+ * feed Post hides a count it does not have. That is the file's, not a default.
+ */
+export function Reply({
+  post,
+  thread = false,
+  divided = true,
+}: {
+  post: PostRecord;
+  thread?: boolean;
+  divided?: boolean;
+}) {
+  const [liked, setLiked] = useState(post.liked ?? false);
+  const [echoed, setEchoed] = useState(post.echoed ?? false);
+  const [saved, setSaved] = useState(post.bookmarked ?? false);
+  return (
+    <article
+      className={
+        'flex w-full items-start gap-[6px] px-[20px] py-[16px] ' +
+        (divided ? 'border-b border-[var(--border-neutral-default)]' : '')
+      }
+      data-node="1212:16079"
+    >
+      <div className="relative flex w-[40px] shrink-0 flex-col items-center self-stretch" data-node="1173:17291">
+        <Avatar name={post.avatar} src={post.avatarSrc} person={post.name} size="lg" />
+        {thread && (
+          <span
+            aria-hidden
+            className="mt-[4px] w-px flex-1 bg-[var(--border-neutral-default)]"
+            data-node="1173:17293"
+          />
+        )}
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-[8px]" data-node="1173:17294">
+        {/* `user-header` 1183:5471 — one line, so name, handle and time share a
+            row instead of the handle dropping under the name. */}
+        <div className="flex w-full items-center gap-[6px] overflow-hidden" data-node="1183:5471">
+          <span className={'shrink-0 text-[var(--text-default-heading)] ' + TITLE_4B}>{post.name}</span>
+          {post.verified && <VerifiedBadge label={`${post.name} is verified`} />}
+          <span className={'min-w-0 truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.handle}</span>
+          {post.time && (
+            <>
+              <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />
+              <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.time}</span>
+            </>
+          )}
+        </div>
+
+        <p className={'w-full text-[var(--text-default-body)] ' + BODY_3A}>{post.body}</p>
+
+        <div className="flex w-full items-center justify-between" data-node="1173:17305">
+          <div className="flex shrink-0 items-start gap-[6px]">
+            <Action
+              type="like"
+              glyph={FavouriteIcon}
+              count={post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
+              label={liked ? 'Unlike' : 'Like'}
+              active={liked}
+              onClick={() => setLiked((v) => !v)}
+            />
+            <Action type="comment" glyph={MessageMultiple02Icon} count={post.replies} label="Reply" />
             <Action
               type="echo"
               glyph={KeyframesDoubleIcon}

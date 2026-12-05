@@ -51,9 +51,29 @@ export const COMMUNITY_RAIL = [
 /** The three rails, indexed by NAV. `RAILS[nav]` is this tab's sidebar. */
 export const RAILS = [FEED_RAIL, MATCH_RAIL, COMMUNITY_RAIL] as const;
 
+/**
+ * POST MEDIA, FROM THE REPO. `src/assets/post_images` and
+ * `src/assets/post_videos` are the exact files the Figma pages use, so the
+ * demo points at those rather than at Unsplash: a remote URL is a different
+ * picture from the one the frame was composed around, and it needs a network.
+ *
+ * Imported, not string paths. Vite fingerprints and bundles an imported asset;
+ * a bare `/src/...` string would 404 in a build.
+ */
+import deskSetup from '../../assets/post_images/desk-setup.png';
+import coffeeLatte from '../../assets/post_images/coffee-latte.png';
+import mountainHike from '../../assets/post_images/mountain-hike.png';
+import bookStack from '../../assets/post_images/book-stack.png';
+import restingCat from '../../assets/post_videos/resting-cat.mp4';
+import eyesGuy from '../../assets/post_videos/eyes-guy.mp4';
+
 const MEDIA = {
-  city: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200',
-  desk: 'https://images.unsplash.com/photo-1517842645767-c639042777db?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200',
+  desk: deskSetup,
+  coffee: coffeeLatte,
+  hike: mountainHike,
+  books: bookStack,
+  videoCat: restingCat,
+  videoEyes: eyesGuy,
 };
 
 /**
@@ -85,7 +105,7 @@ export const POSTS: PostRecord[] = [
   {
     name: 'Monty Wei', handle: '@montywei', time: '5h', likes: 126, replies: 31, echoes: 19,
     avatar: 'monty-wei', verified: true, echoed: true,
-    media: { kind: 'video', poster: MEDIA.desk },
+    media: { kind: 'video', src: MEDIA.videoCat, poster: MEDIA.desk },
     body: 'Six months of independent work, one lesson: the calendar is the design tool. Everything else is downstream of when you let people reach you.',
   },
   {
@@ -98,7 +118,7 @@ export const POSTS: PostRecord[] = [
     avatar: 'marcus-jin', verified: true, liked: true,
     media: {
       kind: 'photo',
-      photos: [{ src: MEDIA.city, aspect: '1478/1064', alt: 'A city street before dawn' }],
+      photos: [{ src: MEDIA.coffee, aspect: '1478/1064', alt: 'A latte on a dark wooden table' }],
     },
     body: "The city before 6am is the only version of it that isn't negotiating with you. Most of what I shipped this quarter was decided on those walks.",
   },
@@ -503,5 +523,46 @@ export const TRENDING: {
       { name: 'anika-sharma', person: 'Anika Sharma' },
       { name: 'george-tracy', person: 'George Tracy' },
     ],
+  },
+];
+
+/**
+ * THE SIX REPLIES ON `home / post` 1045:15072.
+ *
+ * The frame repeats one placeholder caption across all six, the same lorem the
+ * feed instances carry, so the copy is written here for the same reason the
+ * feed's is. The SHAPE is the frame's: six replies, the first with a count on
+ * like and zeros on the other two.
+ */
+export const REPLIES: PostRecord[] = [
+  {
+    name: 'Theo Lark', handle: '@theolark', time: '4h', likes: 3, replies: 0, echoes: 0,
+    avatar: 'theo-lark', verified: true, media: null,
+    body: 'The venue does more than you think, though. Same question in a loud bar gets you a slogan; in a quiet room it gets you the actual answer.',
+  },
+  {
+    name: 'Iris Morrow', handle: '@irismorrow', time: '3h', likes: 1, replies: 0, echoes: 0,
+    avatar: 'iris-morrow', media: null,
+    body: 'I started asking it at the END of a meeting instead of the start. People have warmed up by then and they stop auditioning.',
+  },
+  {
+    name: 'Kai Shore', handle: '@kaishore', time: '3h', likes: 0, replies: 0, echoes: 0,
+    avatar: 'kai-shore', verified: true, media: null,
+    body: 'Worth saying: it only works if you answer it yourself first, and badly.',
+  },
+  {
+    name: 'Ana Duarte', handle: '@anaduarte', time: '2h', likes: 7, replies: 0, echoes: 1,
+    avatar: 'ana-duarte', media: null, liked: true,
+    body: "The failure mode is treating it as a test. Asked warmly it's an invitation, asked flatly it's a quiz, and people can hear which one you're doing.",
+  },
+  {
+    name: 'George Tracy', handle: '@georgetracy', time: '1h', likes: 0, replies: 0, echoes: 0,
+    avatar: 'george-tracy', media: null,
+    body: 'Stealing this for Thursday.',
+  },
+  {
+    name: 'Anya Kurosawa', handle: '@anyakurosawa', time: '32m', likes: 2, replies: 0, echoes: 0,
+    avatar: 'anya-kurosawa', verified: true, media: null,
+    body: 'Four meetings is a small sample and I still believe you, which is its own kind of evidence about the question.',
   },
 ];

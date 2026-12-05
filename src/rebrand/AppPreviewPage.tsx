@@ -16,9 +16,11 @@ import {
 } from './app/pages';
 import { InsightsAside, InsightsView } from './app/insights';
 import { ExploreView } from './app/explore';
+import { PostPageView } from './app/post';
 import { SettingsAside, SettingsView } from './app/settings';
 import { SETTINGS_TIPS, type SettingsTab } from './app/settingsData';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
+import type { PostRecord } from './ds';
 
 /**
  * THE DEMO COMPOSITION, AND THE PROTOTYPE'S ROUTER.
@@ -52,6 +54,10 @@ export default function AppPreviewPage() {
   // keeps its selection underneath for when you come back.
   const [menu, setMenu] = useState<string | null>(null);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('Account');
+  // `home / post` 1045:15072 opens OVER whatever is underneath, the same way a
+  // menu pick does, and Back returns to it. Holding the record rather than an
+  // index means a draft the session created opens too.
+  const [openPost, setOpenPost] = useState<PostRecord | null>(null);
 
   const railItems = RAILS[nav] ?? FEED_RAIL;
   const railLabel = railItems[rail] ?? railItems[0];
@@ -64,7 +70,7 @@ export default function AppPreviewPage() {
 
   const SCREENS: Record<string, Screen> = {
     // home
-    'For you': { view: <FeedView />, aside: <AsideColumn isFeed /> },
+    'For you': { view: <FeedView onOpenPost={setOpenPost} />, aside: <AsideColumn isFeed /> },
     Following: { view: <FollowingView />, aside: <FollowingAside /> },
     Insights: { view: <InsightsView />, aside: <InsightsAside /> },
     // `1019:8691` is 764 wide and nests its own right column, so it owns the
@@ -83,6 +89,15 @@ export default function AppPreviewPage() {
     Disavowed: { view: <DisavowedView />, aside: <DisavowedAside /> },
   };
 
+  // A post opens over everything, including a menu surface, and keeps the rail
+  // underneath for Back.
+  const postScreen: Screen | undefined = openPost
+    ? {
+        view: <PostPageView post={openPost} onBack={() => setOpenPost(null)} />,
+        aside: <AsideColumn isFeed />,
+      }
+    : undefined;
+
   const menuScreen: Screen | undefined =
     menu === 'Settings'
       ? {
@@ -100,14 +115,14 @@ export default function AppPreviewPage() {
           }
         : undefined;
 
-  const screen = menuScreen ?? SCREENS[railLabel];
-  const unbuilt = menu ? undefined : MATCH_PAGES[railLabel];
+  const screen = postScreen ?? menuScreen ?? SCREENS[railLabel];
+  const unbuilt = menu || openPost ? undefined : MATCH_PAGES[railLabel];
 
   // Two screens own their whole column, including the absence of an aside, so
   // they are rendered outside the `main` wrapper: Suggested because `911:4246`
   // drops the right column entirely, Explore because `1019:8691` spans both and
   // draws its own. Everything else gets the shared 424 `main`.
-  const bare = !menu && (railLabel === 'Suggested' || railLabel === 'Explore');
+  const bare = !menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore');
 
   return (
     <AppShell
@@ -117,10 +132,12 @@ export default function AppPreviewPage() {
         setNav(i);
         setRail(0);
         setMenu(null);
+        setOpenPost(null);
       }}
       onRail={(i) => {
         setRail(i);
         setMenu(null);
+        setOpenPost(null);
       }}
       onMenu={setMenu}
       aside={screen?.aside}

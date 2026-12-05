@@ -64,8 +64,8 @@ export {
 export { Placeholder, type PlaceholderSize } from './Placeholder';
 export { ProfileMenu, type ProfileMenuItem } from './ProfileMenu';
 export {
-  Post, PostMedia, UserHeader, VerifiedBadge,
-  type PostMediaSpec, type PostRecord,
+  Post, PostMedia, Reply, UserHeader, VerifiedBadge,
+  type ActionType, type PostMediaSpec, type PostRecord,
 } from './Post';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';
 export {

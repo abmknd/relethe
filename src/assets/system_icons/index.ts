@@ -94,3 +94,4 @@ export { NotificationOff01Icon } from './notification-off-01';
 export { MoonIcon } from './moon';
 export { ViewIcon } from './view';
 export { CircleLock02Icon } from './circle-lock-02';
+export { FireIcon } from './fire';

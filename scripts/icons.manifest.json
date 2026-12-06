@@ -645,6 +645,13 @@
       "size": 16,
       "url": "https://www.figma.com/api/mcp/asset/2797f94c-0a65-462f-a721-aabadc269a54.svg",
       "note": "`synthesizer / goals` — the PRIVATE tag under Your goals."
+    },
+    {
+      "name": "fire",
+      "nodeId": "1342:8615",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/47b93972-ec37-418c-97e7-427a0ab5b560.svg",
+      "note": "`synthesizer / ice breakers` — the \"3 / 5\" written-badge in the panel bar."
     }
   ]
 }

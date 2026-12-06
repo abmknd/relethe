@@ -14,6 +14,7 @@ import {
 } from './synthesizerData';
 import { GoalsAside, GoalsView } from './synthesizerGoals';
 import { IceBreakersAside, IceBreakersView } from './synthesizerIceBreakers';
+import { SignalLogAside, SignalLogView } from './synthesizerSignalLog';
 
 /**
  * SYNTHESIZER — `synthesizer / synthesizer` 1361:28066.
@@ -330,6 +331,7 @@ function PanelBar({ title, action }: { title: string; action?: ReactNode }) {
 export function SynthesizerView({ tab }: { tab: SynthesizerTab }) {
   if (tab === 'Goals') return <GoalsView />;
   if (tab === 'Ice breakers') return <IceBreakersView />;
+  if (tab === 'Signal log') return <SignalLogView />;
   if (tab !== 'Synthesizer') {
     return (
       <div className={CARD}>
@@ -598,6 +600,7 @@ function IntroPartView({ part }: { part: IntroPart }) {
 export function SynthesizerAside({ tab }: { tab: SynthesizerTab }) {
   if (tab === 'Goals') return <GoalsAside />;
   if (tab === 'Ice breakers') return <IceBreakersAside />;
+  if (tab === 'Signal log') return <SignalLogAside />;
   if (tab !== 'Synthesizer') return null;
   return (
     <aside

@@ -101,3 +101,5 @@ export { SecurityIcon } from './security';
 export { Target02Icon } from './target-02';
 export { BookOpen02Icon } from './book-open-02';
 export { MoleculesIcon } from './molecules';
+export { TongueIcon } from './tongue';
+export { SquareLock02Icon } from './square-lock-02';

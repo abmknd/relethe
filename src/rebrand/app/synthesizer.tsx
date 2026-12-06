@@ -388,12 +388,26 @@ export function SynthesizerView({ tab }: { tab: SynthesizerTab }) {
 
 // ------------------------------------------------------------ right column
 
-/** `Badge Text` 860:2826 at `Size=xs` — the cohort delta. `px-8 py-2` on a 6
- *  radius, 12/16 in the tone's deep ink over its subtle fill. */
+/**
+ * `Badge Text` 860:3043 at `Size=sm` — the cohort delta.
+ *
+ * THE SIZE AXIS CHANGES MORE THAN THE PADDING. Between `xs` and `sm` this
+ * component restyles its status as well:
+ *
+ *            xs                              sm
+ *     box    px-8 py-2, radius 6             px-8 py-4, radius md 8
+ *     type   12/16                           13/16, Body 5A
+ *     fill   surface/<status>/subtle         surface/<status>/on-color-hover
+ *     ink    text/<status>/deep              text/default/heading
+ *
+ * So the pill goes from a tinted whisper to a solid chip, and the number
+ * stops carrying the colour — the fill does. Written out because changing
+ * only the padding would have left it half-converted.
+ */
 const DELTA = {
-  success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-deep)]',
-  warning: 'bg-[var(--surface-warning-subtle)] text-[var(--text-warning-default-hover)]',
-  secondary: 'bg-[var(--surface-secondary-subtle)] text-[var(--text-default-caption)]',
+  success: 'bg-[var(--surface-success-on-color-hover)]',
+  warning: 'bg-[var(--surface-warning-on-color-hover)]',
+  secondary: 'bg-[var(--surface-secondary-on-color-hover)]',
 } as const;
 
 function CohortPanel() {
@@ -437,7 +451,8 @@ function CohortPanel() {
               </span>
               <span
                 className={
-                  'shrink-0 rounded-[6px] px-[8px] py-[2px] ' + BODY_6 + ' ' +
+                  'shrink-0 rounded-[var(--border-radius-md)] px-[8px] py-[4px] ' +
+                  'text-[var(--text-default-heading)] ' + BODY_5A + ' ' +
                   /* The PILL follows the sign; the DOT follows the bucket.
                      `Ethical bio-hacking` is the one row where they differ. */
                   DELTA[s.delta.startsWith('-') ? 'warning' : 'success']

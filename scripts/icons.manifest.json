@@ -679,7 +679,7 @@
       "nodeId": "695:75234",
       "size": 20,
       "url": "https://www.figma.com/api/mcp/asset/cf80c75c-6e6a-46a0-aad6-cb4d808fa904.svg",
-      "note": "`Sidebar` Type=synthesizer 1334:39859 / Goals."
+      "note": "`Sidebar` Type=synthesizer 1334:39859 / Goals. ITS ARROW IS A FILL, NOT A STROKE: Figma flattens that element to an outline shape with `fill` and no `stroke`, and emitting it as a stroke drew a solid blob where the arrowhead should be an outline. The generator now follows the source's own paint."
     },
     {
       "name": "book-open-02",
@@ -694,6 +694,20 @@
       "size": 20,
       "url": "https://www.figma.com/api/mcp/asset/3f668b0c-e77b-4131-b29d-09d9fc33465b.svg",
       "note": "`Sidebar` Type=synthesizer 1334:39859 / Synthesizer, the selected row. THE FILE FLIPS IT: the layer carries `rotate(-180) scaleX(-1)`, which composes to a vertical mirror, so the same transform is applied here in the SVG and the path data stays byte-identical to the export."
+    },
+    {
+      "name": "tongue",
+      "nodeId": "694:64970",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/e0bb20ad-60a0-480e-8c75-c683af067d93.svg",
+      "note": "`Sidebar` Type=settings 1323:50315 / Account. The file MIRRORS it: the layer carries `rotate(-180) scaleX(-1)`, which composes to a vertical flip, so the same transform is applied here and the path data stays byte-identical to the export."
+    },
+    {
+      "name": "square-lock-02",
+      "nodeId": "694:56768",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/df5be447-b5fe-4810-b617-6fad4d08bd89.svg",
+      "note": "`Sidebar` Type=settings 1323:50315 / Privacy, the selected row."
     }
   ]
 }

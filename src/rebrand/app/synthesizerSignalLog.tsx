@@ -282,7 +282,16 @@ export function SignalLogAside() {
             <div key={src.label} className="flex h-[36px] w-full items-center gap-[8px] px-[8px]">
               <span aria-hidden className="size-[6px] shrink-0 rounded-full bg-[var(--icons-primary-default)]" />
               <span className={'min-w-0 flex-1 text-[var(--text-default-body)] ' + BODY_4B}>{src.label}</span>
-              <span className={'shrink-0 text-[var(--text-default-caption)] ' + BODY_4B}>{src.count}</span>
+              {/* A `Badge Text`, not a bare number: the frame puts a 29x20
+                  pill here. At `Size=sm` it is `px-8 py-4` on a radius 8. */}
+              <span
+                className={
+                  'shrink-0 rounded-[var(--border-radius-md)] bg-[var(--surface-primary-subtle)] ' +
+                  'px-[8px] py-[4px] text-[var(--text-default-heading)] ' + BODY_5A
+                }
+              >
+                {src.count}
+              </span>
             </div>
           ))}
         </div>

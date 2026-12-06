@@ -11,11 +11,11 @@ import {
 import cityLights from '../assets/app/networked-city-lights.webp';
 import { NotificationsSettingsView } from './settingsNotifications';
 import {
-  AppleIcon, ArrowDown01SharpIcon, Calendar04Icon, CalendarFavorite02Icon,
-  CalendarSetting02Icon, CustomizeIcon, Delete02Icon, Edit02Icon, GoogleIcon,
-  HourglassIcon, LaptopIcon, LockedIcon, MailAtSign01Icon,
-  NotificationCircleIcon, RecordIcon, SecurityIcon, SmartPhone01Icon, Tag01Icon,
-  TelephoneIcon, UserAdd01Icon, UserGroupIcon, ZapIcon,
+  AppleIcon, ArrowDown01SharpIcon, Calendar04Icon, CalendarSetting02Icon,
+  CustomizeIcon, Delete02Icon, Edit02Icon, GoogleIcon, HourglassIcon,
+  LaptopIcon, LockedIcon, MailAtSign01Icon, NotificationCircleIcon, RecordIcon,
+  SecurityIcon, SmartPhone01Icon, SquareLock02Icon, Tag01Icon, TelephoneIcon,
+  TongueIcon, UserAdd01Icon, ZapIcon,
 } from '../../assets/system_icons';
 
 /**
@@ -436,20 +436,23 @@ export function PrivacySettingsView() {
  * the file still carried the communities set here — `mail-open` on
  * Availability, `volleyball` on Preferences, `setting-03` on Security — which
  * was obviously placeholder but was reproduced rather than guessed at. The
- * file has since been finished and three of the six changed:
+ * file has since been finished, in two passes, and five of the six changed:
  *
- *     Availability   mail-open     ->  calendar-setting-02
- *     Preferences    volleyball    ->  customize
- *     Security       setting-03    ->  security
+ *     Account        user-group            ->  tongue
+ *     Availability   mail-open             ->  calendar-setting-02
+ *     Preferences    volleyball            ->  customize
+ *     Privacy        calendar-favorite-02  ->  square-lock-02
+ *     Security       setting-03            ->  security
  *
- * Account, Privacy and Notifications were already right. All six are the
- * 20px draws, because every row is a `Nav Item` at `lg`.
+ * Only Notifications was right from the start. All six are the 20px draws,
+ * because every row is a `Nav Item` at `lg`. `tongue` is mirrored by the
+ * file, the way `molecules` is on the synthesizer rail.
  */
-const SETTINGS_RAIL_ICON: Record<SettingsTab, typeof UserGroupIcon> = {
-  Account: UserGroupIcon,
+const SETTINGS_RAIL_ICON: Record<SettingsTab, typeof TongueIcon> = {
+  Account: TongueIcon,
   Availability: CalendarSetting02Icon,
   Preferences: CustomizeIcon,
-  Privacy: CalendarFavorite02Icon,
+  Privacy: SquareLock02Icon,
   Security: SecurityIcon,
   Notifications: NotificationCircleIcon,
 };

@@ -4,9 +4,9 @@ import {
   BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_3, TITLE_5,
 } from '../ds';
 import {
-  ArrowDown01SharpIcon, ArrowUp02SharpIcon, CalendarFavorite02Icon, Cancel01Icon,
-  MailOpenIcon, Mic02Icon, PlusSignCircleIcon, Setting03Icon, UserGroupIcon,
-  VolleyballIcon, ZapIcon,
+  ArrowDown01SharpIcon, ArrowUp02SharpIcon, BookOpen02Icon, BulbIcon,
+  Cancel01Icon, FireIcon, Mic02Icon, MoleculesIcon, PuzzleIcon, Target02Icon,
+  ZapIcon,
 } from '../../assets/system_icons';
 import {
   COHORT, FLASH_INTROS, LOG_STACKS, PROMPT, SYNTHESIZER_NODE, SYNTHESIZER_TABS,
@@ -619,18 +619,28 @@ export function SynthesizerAside({ tab }: { tab: SynthesizerTab }) {
  * `Sidebar` 1334:39859 at `Type=synthesizer` — the same component the settings
  * group places, with a seventh type.
  *
- * ITS GLYPHS ARE THE COMMUNITIES SET TOO, exactly as the settings type's are:
- * `user-group`, `mail-open`, `volleyball`, `calendar-favorite-02`,
- * `setting-03`, `plus-sign-circle`, in that order. Reproduced rather than
- * replaced; see the note on `SettingsRail`.
+ * ALL SIX GLYPHS WERE THE COMMUNITIES SET and all six have since been
+ * finished in the file. Read live:
+ *
+ *     Synthesizer   user-group           ->  molecules
+ *     Goals         mail-open            ->  target-02
+ *     Interests     volleyball           ->  book-open-02
+ *     Ice breakers  calendar-favorite-02 ->  puzzle
+ *     Signal log    setting-03           ->  bulb
+ *     Subscription  plus-sign-circle     ->  fire
+ *
+ * Every one is the 20px draw, because every row is a `Nav Item` at `lg`.
+ * `fire` is the exception: it is the 16px draw, because its other two
+ * placements — the ice-breaker and signal-log count badges — are 16, and one
+ * component per glyph is the point of `Icon`'s `grid`.
  */
-const RAIL_ICON: Record<SynthesizerTab, typeof UserGroupIcon> = {
-  Synthesizer: UserGroupIcon,
-  Goals: MailOpenIcon,
-  Interests: VolleyballIcon,
-  'Ice breakers': CalendarFavorite02Icon,
-  'Signal log': Setting03Icon,
-  Subscription: PlusSignCircleIcon,
+const RAIL_ICON: Record<SynthesizerTab, typeof MoleculesIcon> = {
+  Synthesizer: MoleculesIcon,
+  Goals: Target02Icon,
+  Interests: BookOpen02Icon,
+  'Ice breakers': PuzzleIcon,
+  'Signal log': BulbIcon,
+  Subscription: FireIcon,
 };
 
 export function SynthesizerRail({

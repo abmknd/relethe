@@ -27,10 +27,10 @@
     },
     {
       "name": "bulb",
-      "nodeId": "671:549",
-      "size": 16,
-      "note": "STALE URL — refresh with download_assets before the next run. The committed bulb.tsx is unaffected; only provenance is stale. Currently unused: the SIGNAL header that carried it was removed in the 956:12189 redesign. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node.",
-      "url": "https://www.figma.com/api/mcp/asset/9cad0070-14ec-4f2a-9089-ddd47d915270.svg"
+      "nodeId": "694:112982",
+      "size": 20,
+      "note": "`Sidebar` Type=synthesizer 1334:39859 / Signal log. Figma description: lamp, idea.",
+      "url": "https://www.figma.com/api/mcp/asset/b94c9551-8105-469c-a362-54d845f09015.svg"
     },
     {
       "name": "cancel-01",
@@ -188,10 +188,10 @@
     },
     {
       "name": "puzzle",
-      "nodeId": "671:1044",
-      "size": 16,
-      "note": "Sidebar matches / Matches. Replaces dashboard-square-01. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node.",
-      "url": "https://www.figma.com/api/mcp/asset/3140c6a9-bfa6-49c6-99ab-be0461c9636c.svg"
+      "nodeId": "695:13662",
+      "size": 20,
+      "note": "Sidebar `matches` / Matches, and `Sidebar` Type=synthesizer 1334:39859 / Ice breakers. The 20px draw: both placements are a Nav Item at `lg`.",
+      "url": "https://www.figma.com/api/mcp/asset/f18e2762-b21f-4850-8292-1fc6f566078d.svg"
     },
     {
       "name": "user-check-02",
@@ -237,38 +237,38 @@
     },
     {
       "name": "mail-open",
-      "nodeId": "671:363",
-      "size": 16,
-      "note": "Sidebar communities / Invites.",
-      "url": "https://www.figma.com/api/mcp/asset/cbea71d9-60bd-4081-bc7b-136d928f38c9.svg"
+      "nodeId": "695:60666",
+      "size": 20,
+      "note": "Sidebar `communities` / Invites, `settings` / Availability, `synthesizer` / Goals. The 20px draw: every placement is a Nav Item at `lg`.",
+      "url": "https://www.figma.com/api/mcp/asset/33f47d82-e514-4d6c-9612-09fe398c659c.svg"
     },
     {
       "name": "volleyball",
-      "nodeId": "671:1020",
-      "size": 16,
-      "note": "Sidebar communities / Open Spaces.",
-      "url": "https://www.figma.com/api/mcp/asset/7cf97cad-4893-44eb-84fb-3a69987f84ef.svg"
+      "nodeId": "695:11982",
+      "size": 20,
+      "note": "Sidebar `communities` / Open Spaces, `settings` / Preferences, `synthesizer` / Interests. The 20px draw.",
+      "url": "https://www.figma.com/api/mcp/asset/9bffeb3e-1bc0-414c-81e9-f4527300b13d.svg"
     },
     {
       "name": "calendar-favorite-02",
-      "nodeId": "671:524",
-      "size": 16,
-      "note": "Sidebar communities / Events. Figma description: schedule.",
-      "url": "https://www.figma.com/api/mcp/asset/1bcafdb7-6b9c-4376-b4b5-875e3c35a45c.svg"
+      "nodeId": "694:21998",
+      "size": 20,
+      "note": "Sidebar `communities` / Events, `settings` / Privacy, `synthesizer` / Ice breakers. The 20px draw. Figma description: schedule.",
+      "url": "https://www.figma.com/api/mcp/asset/7ad15109-67bd-4211-91d4-c3e935b49411.svg"
     },
     {
       "name": "setting-03",
-      "nodeId": "671:2229",
-      "size": 16,
-      "note": "Sidebar communities / Manage. Figma description: gear, tools, configuration.",
-      "url": "https://www.figma.com/api/mcp/asset/14c212ab-8b82-4627-90e1-b6e232eeb7b6.svg"
+      "nodeId": "694:42458",
+      "size": 20,
+      "note": "Sidebar `communities` / Manage, `settings` / Security, `synthesizer` / Signal log. The 20px draw. Figma description: gear, tools, configuration.",
+      "url": "https://www.figma.com/api/mcp/asset/b29a6bd0-e421-4aaf-91bc-6e706e65866d.svg"
     },
     {
       "name": "plus-sign-circle",
-      "nodeId": "671:1859",
-      "size": 16,
-      "note": "Sidebar communities / Start a community.",
-      "url": "https://www.figma.com/api/mcp/asset/238f077c-4a85-4a59-b1d3-6468baf9725b.svg"
+      "nodeId": "695:34482",
+      "size": 20,
+      "note": "Sidebar `communities` / Start a community, and `synthesizer` / Subscription. THE 20px DRAW, and it HAS a circle: what was here before was a bare plus with no ring at all, which is `plus-sign`, a different icon.",
+      "url": "https://www.figma.com/api/mcp/asset/0c0a044c-e85d-4b35-af65-084e63fb8249.svg"
     },
     {
       "name": "more-horizontal",
@@ -652,6 +652,48 @@
       "size": 16,
       "url": "https://www.figma.com/api/mcp/asset/47b93972-ec37-418c-97e7-427a0ab5b560.svg",
       "note": "`synthesizer / ice breakers` — the \"3 / 5\" written-badge in the panel bar."
+    },
+    {
+      "name": "calendar-setting-02",
+      "nodeId": "694:21854",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/f220c4f1-99cf-4e58-9d01-bdf322a2bed4.svg",
+      "note": "`Sidebar` Type=settings 1323:50315 / Availability. Figma description: schedule."
+    },
+    {
+      "name": "customize",
+      "nodeId": "694:42782",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/5c4cc757-a14a-43ed-88f1-745b0ff92327.svg",
+      "note": "`Sidebar` Type=settings 1323:50315 / Preferences."
+    },
+    {
+      "name": "security",
+      "nodeId": "694:56054",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/207fac91-e9fc-4888-bd67-24d0f40224fb.svg",
+      "note": "`Sidebar` Type=settings 1323:50315 / Security."
+    },
+    {
+      "name": "target-02",
+      "nodeId": "695:75234",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/cf80c75c-6e6a-46a0-aad6-cb4d808fa904.svg",
+      "note": "`Sidebar` Type=synthesizer 1334:39859 / Goals."
+    },
+    {
+      "name": "book-open-02",
+      "nodeId": "695:4934",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/64a5229d-179e-4005-8709-2c75326f936f.svg",
+      "note": "`Sidebar` Type=synthesizer 1334:39859 / Interests."
+    },
+    {
+      "name": "molecules",
+      "nodeId": "694:40678",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/3f668b0c-e77b-4131-b29d-09d9fc33465b.svg",
+      "note": "`Sidebar` Type=synthesizer 1334:39859 / Synthesizer, the selected row. THE FILE FLIPS IT: the layer carries `rotate(-180) scaleX(-1)`, which composes to a vertical mirror, so the same transform is applied here in the SVG and the path data stays byte-identical to the export."
     }
   ]
 }

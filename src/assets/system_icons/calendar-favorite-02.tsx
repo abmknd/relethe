@@ -1,11 +1,11 @@
 /**
- * calendar-favorite-02 — GENERATED from Figma node 671:524. Do not edit.
+ * calendar-favorite-02 — GENERATED from Figma node 694:21998. Do not edit.
  *
- * Sidebar communities / Events. Figma description: schedule.
+ * Sidebar `communities` / Events, `settings` / Privacy, `synthesizer` / Ice breakers. The 20px draw. Figma description: schedule.
  *
  * Regenerate: node scripts/import-figma-icons.mjs
  */
-export function CalendarFavorite02Icon({ size = 16, strokeWidth, className }: {
+export function CalendarFavorite02Icon({ size = 20, strokeWidth, className }: {
   size?: number;
   strokeWidth?: number;
   className?: string;
@@ -14,7 +14,7 @@ export function CalendarFavorite02Icon({ size = 16, strokeWidth, className }: {
     <svg
       width={size}
       height={size}
-      viewBox="-1.1666 -0.8334 16 16"
+      viewBox="-1.584 -1.1667 20 20"
       fill="none"
       strokeWidth={strokeWidth}
       strokeLinecap="round"
@@ -22,10 +22,10 @@ export function CalendarFavorite02Icon({ size = 16, strokeWidth, className }: {
       className={className}
       aria-hidden
     >
-      <path d="M10.8333 0.5V1.83333M2.83333 0.5V1.83333" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
-      <path d="M0.833334 4.5H12.8333" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
-      <path d="M0.5 7.32883C0.5 4.42396 0.5 2.97152 1.33475 2.06909C2.16949 1.16667 3.51299 1.16667 6.2 1.16667H7.46667C10.1537 1.16667 11.4972 1.16667 12.3319 2.06909C13.1667 2.97152 13.1667 4.42396 13.1667 7.32883V7.67117C13.1667 10.576 13.1667 12.0285 12.3319 12.9309C11.4972 13.8333 10.1537 13.8333 7.46667 13.8333H6.2C3.51299 13.8333 2.16949 13.8333 1.33475 12.9309C0.5 12.0285 0.5 10.576 0.5 7.67117V7.32883Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
-      <path d="M7.23645 7.17031L7.64707 7.99834C7.70306 8.1136 7.85238 8.22416 7.97837 8.24533L8.72262 8.37001C9.19856 8.44999 9.31055 8.79814 8.96759 9.14158L8.38899 9.72497C8.291 9.82376 8.23734 10.0143 8.26767 10.1507L8.43332 10.8729C8.56397 11.4445 8.263 11.6657 7.76139 11.3669L7.0638 10.9505C6.93782 10.8753 6.73017 10.8753 6.60185 10.9505L5.90426 11.3669C5.40498 11.6657 5.10168 11.4422 5.23234 10.8729L5.39799 10.1507C5.42832 10.0143 5.37465 9.82376 5.27667 9.72497L4.69806 9.14158C4.35743 8.79814 4.46709 8.44999 4.94304 8.37001L5.68729 8.24533C5.81094 8.22416 5.96026 8.1136 6.01625 7.99834L6.42687 7.17031C6.65085 6.72101 7.01481 6.72101 7.23645 7.17031Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M13.4167 0.5V2.16667M3.41667 0.5V2.16667" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"/>
+      <path d="M0.916667 5.5H15.9167" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"/>
+      <path d="M7.625 17.1667H9.20833C12.5671 17.1667 14.2465 17.1667 15.2899 16.0386C16.3333 14.9106 16.3333 13.0951 16.3333 9.46396V9.03604C16.3333 5.40495 16.3333 3.5894 15.2899 2.46137C14.2465 1.33333 12.5671 1.33333 9.20833 1.33333H7.625C4.26624 1.33333 2.58686 1.33333 1.54343 2.46137C0.5 3.5894 0.5 5.40495 0.5 9.03604V9.46396C0.5 13.0951 0.5 14.9106 1.54343 16.0386C2.58686 17.1667 4.26624 17.1667 7.625 17.1667Z" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"/>
+      <path d="M8.92056 8.83789L9.43384 9.87292C9.50383 10.017 9.69048 10.1552 9.84796 10.1817L10.7783 10.3375C11.3732 10.4375 11.5132 10.8727 11.0845 11.302L10.3612 12.0312C10.2387 12.1547 10.1717 12.3929 10.2096 12.5634L10.4166 13.4661C10.58 14.1807 10.2038 14.4571 9.57674 14.0836L8.70475 13.5632C8.54727 13.4691 8.28771 13.4691 8.12732 13.5632L7.25533 14.0836C6.63123 14.4571 6.25211 14.1777 6.41542 13.4661L6.62248 12.5634C6.66039 12.3929 6.59332 12.1547 6.47083 12.0312L5.74758 11.302C5.32179 10.8727 5.45886 10.4375 6.05379 10.3375L6.98411 10.1817C7.13867 10.1552 7.32532 10.017 7.39531 9.87292L7.90859 8.83789C8.18856 8.27626 8.64351 8.27626 8.92056 8.83789Z" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"/>
     </svg>
   );
 }
@@ -33,7 +33,7 @@ export function CalendarFavorite02Icon({ size = 16, strokeWidth, className }: {
 /** The size this icon is DRAWN at in Figma — 16, 20 or 32. One viewBox unit is
  *  one pixel at this size, so Icon only has to rescale when a caller asks for
  *  something else. */
-CalendarFavorite02Icon.grid = 16;
+CalendarFavorite02Icon.grid = 20;
 
 /** Figma's Weight variant, in pixels. The library ships 1px and 2px; this is
  *  the drawn weight, not a target we compute. */

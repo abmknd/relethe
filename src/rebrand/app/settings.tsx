@@ -12,10 +12,10 @@ import cityLights from '../assets/app/networked-city-lights.webp';
 import { NotificationsSettingsView } from './settingsNotifications';
 import {
   AppleIcon, ArrowDown01SharpIcon, Calendar04Icon, CalendarFavorite02Icon,
-  Delete02Icon, Edit02Icon, GoogleIcon, HourglassIcon, LaptopIcon, LockedIcon,
-  MailAtSign01Icon, MailOpenIcon, NotificationCircleIcon, RecordIcon,
-  Setting03Icon, SmartPhone01Icon, Tag01Icon, TelephoneIcon, UserAdd01Icon,
-  UserGroupIcon, VolleyballIcon, ZapIcon,
+  CalendarSetting02Icon, CustomizeIcon, Delete02Icon, Edit02Icon, GoogleIcon,
+  HourglassIcon, LaptopIcon, LockedIcon, MailAtSign01Icon,
+  NotificationCircleIcon, RecordIcon, SecurityIcon, SmartPhone01Icon, Tag01Icon,
+  TelephoneIcon, UserAdd01Icon, UserGroupIcon, ZapIcon,
 } from '../../assets/system_icons';
 
 /**
@@ -432,20 +432,25 @@ export function PrivacySettingsView() {
  * six page names. The file does draw the navigation. The tab row above the
  * card was a second nav for the same six destinations and is gone.
  *
- * THE GLYPHS ARE THE FILE'S, including the ones that look wrong. `user-group`
- * on Account, `mail-open` on Availability, `volleyball` on Preferences,
- * `calendar-favorite-02` on Privacy and `setting-03` on Security are the
- * communities rail's set, and only `notification-circle` is page-specific.
- * They are reproduced rather than replaced with better guesses: the one real
- * slip, a blue `user-group` on an unselected row, has since been corrected in
- * the file, which is how we know the rest is deliberate.
+ * THE GLYPHS ARE READ LIVE, NOT REMEMBERED. This rail was first built when
+ * the file still carried the communities set here — `mail-open` on
+ * Availability, `volleyball` on Preferences, `setting-03` on Security — which
+ * was obviously placeholder but was reproduced rather than guessed at. The
+ * file has since been finished and three of the six changed:
+ *
+ *     Availability   mail-open     ->  calendar-setting-02
+ *     Preferences    volleyball    ->  customize
+ *     Security       setting-03    ->  security
+ *
+ * Account, Privacy and Notifications were already right. All six are the
+ * 20px draws, because every row is a `Nav Item` at `lg`.
  */
 const SETTINGS_RAIL_ICON: Record<SettingsTab, typeof UserGroupIcon> = {
   Account: UserGroupIcon,
-  Availability: MailOpenIcon,
-  Preferences: VolleyballIcon,
+  Availability: CalendarSetting02Icon,
+  Preferences: CustomizeIcon,
   Privacy: CalendarFavorite02Icon,
-  Security: Setting03Icon,
+  Security: SecurityIcon,
   Notifications: NotificationCircleIcon,
 };
 

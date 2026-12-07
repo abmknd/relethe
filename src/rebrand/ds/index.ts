@@ -43,6 +43,7 @@ export { BadgeButton } from './BadgeButton';
 export { BadgeIcon } from './BadgeIcon';
 export { Button, ButtonText, ButtonTextCap } from './Button';
 export { Check } from './Check';
+export { CountNob } from './CountNob';
 export { Chip } from './Chip';
 export { CompactIcon, CompactItem } from './Compact';
 export { EnterButton } from './EnterButton';

@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import {
-  Avatar, Icon, NavItem, SettingRow, SettingsBlock, SettingsField, SettingsList,
-  Sidebar, SwitchButton, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_5,
+  Avatar, CountNob, Icon, NavItem, SearchBar, SettingRow, SettingsBlock,
+  SettingsList, Sidebar, SwitchButton, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_5,
 } from '../ds';
 import {
-  Comment01Icon, Clock03Icon, Message02Icon, MoonIcon, Notification01Icon,
-  NotificationOff01Icon, SearchIcon, Setting01Icon, UserGroupIcon, UserMultipleIcon,
+  Clock03Icon, FavouriteIcon, Message02Icon, MoonIcon, Notification01Icon,
+  NotificationOff01Icon, PuzzleIcon, UserGroupIcon, ZapIcon,
 } from '../../assets/system_icons';
 import {
   LIST_NOTE, NOTIFICATION_FILTERS, PAUSE_NOTE, QUIET_HOURS,
@@ -33,7 +33,13 @@ import {
 const CARD = 'flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]';
 const RULE = 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]';
 
-const LEAD_TILE = {
+/**
+ * A system row's tile is `Compact Icon` 817:2103 at `Type=primary` — a 40 box,
+ * `p-12` on a radius 8 — which is the same tile the Suggested flow and the
+ * settings rows place. The only thing this page adds is the TINT, because a
+ * notification's bucket is worth seeing before you read the line.
+ */
+const LEAD_TINT = {
   primary: 'bg-[var(--surface-primary-subtle)] text-[var(--icons-primary-default)]',
   secondary: 'bg-[var(--surface-secondary-subtle)] text-[var(--icons-secondary-default-hover)]',
   success: 'bg-[var(--surface-success-subtle)] text-[var(--icons-success-default)]',
@@ -70,8 +76,9 @@ function Parts({ parts, dim }: { parts: NotificationPart[]; dim?: boolean }) {
   );
 }
 
-/** The 40 avatar or tinted tile at the head of a row. 40, not the prototype's
- *  36: `Avatar` at `lg` is 40 and so is every other row in the app. */
+/** The head of a row: an `Avatar` at `lg` when a person sent it, a
+ *  `Compact Icon` when the system did. Both are 40, which is what every other
+ *  row in the app leads with — the prototype's 36 was its own number. */
 function Lead({ lead, dim }: { lead: NotificationLead; dim: boolean }) {
   if ('person' in lead) {
     return (
@@ -83,13 +90,14 @@ function Lead({ lead, dim }: { lead: NotificationLead; dim: boolean }) {
   return (
     <span
       className={
-        'grid size-[40px] shrink-0 place-items-center rounded-[12px] ' +
+        'inline-flex shrink-0 items-center overflow-hidden rounded-[8px] p-[12px] ' +
         (dim
           ? 'bg-[var(--surface-neutral-subtle-hover)] text-[var(--icons-neutral-default)]'
-          : LEAD_TILE[lead.tone])
+          : LEAD_TINT[lead.tone])
       }
+      data-node="817:2103"
     >
-      <Icon as={lead.glyph} size={20} />
+      <Icon as={lead.glyph} size={16} />
     </span>
   );
 }
@@ -158,13 +166,19 @@ function NotificationRow({
   );
 }
 
-/** `panel-bar` — `p-16` around a 20 line with the rule inset, so the bar stays
- *  52. The same bar the synthesizer and the settings pages draw. */
-function PanelBar({ title, count, action }: { title: string; count?: ReactNode; action?: ReactNode }) {
+/**
+ * `panel-bar` — a FIXED 52 with the rule inset, the same bar the synthesizer
+ * and the settings pages draw.
+ *
+ * THE COUNT IS A `CountNob`, NOT A NUMBER BESIDE THE TITLE. A bare 5 next to
+ * a heading reads as part of the heading; the nob is the kit's own marker for
+ * a count, and is what the synthesizer puts on every month, goal and tab.
+ */
+function PanelBar({ title, count, action }: { title: string; count?: number; action?: ReactNode }) {
   return (
-    <div className={'flex w-full items-center gap-[8px] p-[16px] ' + RULE}>
+    <div className={'flex h-[52px] w-full items-center gap-[8px] px-[16px] ' + RULE}>
       <h1 className={'min-w-0 truncate text-[var(--text-default-heading)] ' + TITLE_2}>{title}</h1>
-      {count}
+      {count ? <CountNob tone="secondary">{count}</CountNob> : null}
       {action && <span className="ml-auto flex shrink-0">{action}</span>}
     </div>
   );
@@ -198,7 +212,10 @@ export function NotificationsView({
   onOpen: (id: string) => void;
   onMarkAll: () => void;
 }) {
-  const unread = items.filter((n) => n.unread).length;
+  /* The count belongs to what you are LOOKING AT. A global tally on a
+     filtered pane says five when the pane shows one. */
+  const inBucket = items.filter((n) => filter === 'All' || n.kind === filter);
+  const unread = inBucket.filter((n) => n.unread).length;
   const shown = items.filter((n) => {
     if (filter !== 'All' && n.kind !== filter) return false;
     if (!query) return true;
@@ -212,13 +229,7 @@ export function NotificationsView({
     <div className={CARD}>
       <PanelBar
         title={filter === 'All' ? 'Notifications' : filter}
-        count={
-          unread > 0 ? (
-            <span className={'shrink-0 text-[var(--text-default-highlight-blue)] ' + TITLE_2}>
-              {unread}
-            </span>
-          ) : undefined
-        }
+        count={unread}
         action={
           /* The kit's bare action, not a pill. Disabled is a STATE rather than
              the control disappearing, so the bar does not reflow when the last
@@ -276,18 +287,11 @@ export function NotificationsAside({
 }) {
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none">
-      {/* The kit's own field, which is 48 on a radius 8 and a 1px ring — not
-          the 46-tall pill the prototype drew. */}
-      <SettingsField
-        value={query}
-        onChange={onQuery}
-        placeholder="Search notifications"
-        lead={
-          <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
-            <Icon as={SearchIcon} size={16} />
-          </span>
-        }
-      />
+      {/* `SearchBar` 907:22405 — the one the app already uses on the matches
+          rail and in conversations: a 40 pill at `px-12 py-8`, ringed because
+          it sits on the page's grey. Not a settings field with a glyph bolted
+          on, which is what was here. */}
+      <SearchBar placeholder="Search notifications" ring value={query} onChange={onQuery} />
 
       <div className={CARD}>
         <PanelBar title="Pause" />
@@ -340,12 +344,16 @@ export function NotificationsAside({
 
 // ------------------------------------------------------------------- rail
 
+/** Every glyph is the library's, and each is the one the rest of the app
+ *  already uses for that idea: `puzzle` is the matches rail's, `user-group`
+ *  the communities rail's, `message-02` the header's chat mark. */
 const FILTER_ICON: Record<NotificationFilter, typeof Notification01Icon> = {
   All: Notification01Icon,
-  'Match updates': UserMultipleIcon,
+  Matching: PuzzleIcon,
   Communities: UserGroupIcon,
-  'Replies and likes': Comment01Icon,
+  Reactions: FavouriteIcon,
   Messages: Message02Icon,
+  Updates: ZapIcon,
 };
 
 /**
@@ -357,18 +365,15 @@ export function NotificationsRail({
   filter,
   onFilter,
   items,
-  onSettings,
 }: {
   filter: NotificationFilter;
   onFilter: (f: NotificationFilter) => void;
   items: NotificationRecord[];
-  onSettings: () => void;
 }) {
   return (
     <Sidebar>
       {NOTIFICATION_FILTERS.map((f) => {
-        const inBucket = items.filter((n) => f === 'All' || n.kind === f);
-        const unread = inBucket.filter((n) => n.unread).length;
+        const unread = items.filter((n) => (f === 'All' || n.kind === f) && n.unread).length;
         return (
           <NavItem
             key={f}
@@ -377,25 +382,15 @@ export function NotificationsRail({
             selected={f === filter}
             size="lg"
             onClick={() => onFilter(f)}
-            trailing={
-              <span
-                className={
-                  'shrink-0 ' + TITLE_5 + ' ' +
-                  (unread > 0
-                    ? 'text-[var(--text-default-highlight-blue)]'
-                    : 'text-[var(--text-default-placeholder)]')
-                }
-              >
-                {unread > 0 ? unread : inBucket.length}
-              </span>
-            }
+            /* A count is a `CountNob`, like everywhere else in the kit, and a
+               row with nothing unread carries nothing: an inventory number on
+               all six rows makes all six look like work. NO DIVIDER and no
+               settings row either — `Sidebar` 907:22811 is a flat list of
+               `Nav Item`, and the three the file draws have neither. */
+            trailing={unread > 0 ? <CountNob tone="secondary">{unread}</CountNob> : undefined}
           />
         );
       })}
-      {/* `Divider`, inset to the row padding so it reads as a break in the
-          list rather than a line across the card. */}
-      <span aria-hidden className="mx-[14px] my-[8px] h-px bg-[var(--border-neutral-default)]" />
-      <NavItem label="Notification settings" glyph={Setting01Icon} size="lg" onClick={onSettings} />
     </Sidebar>
   );
 }

@@ -45,10 +45,16 @@ const CARD = 'rounded-[16px] bg-[var(--surface-neutral-default)]';
 export function SearchBar({
   placeholder = 'Search',
   ring = false,
+  value,
+  onChange,
 }: {
   placeholder?: string;
   /** 1128:15126: a 1px `border/neutral/default` and the quiet glyph. */
   ring?: boolean;
+  /** Controlled when both are given; uncontrolled, and purely decorative,
+   *  when neither is — which is how the matches rail places it. */
+  value?: string;
+  onChange?: (v: string) => void;
 }) {
   return (
     <div
@@ -69,6 +75,8 @@ export function SearchBar({
       <input
         placeholder={placeholder}
         aria-label={placeholder}
+        value={value}
+        onChange={onChange && ((e) => onChange(e.currentTarget.value))}
         className={
           'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
           'placeholder:text-[var(--text-default-placeholder)] ' + BODY_3A

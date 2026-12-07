@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Icon, BODY_4A, BODY_4B, BODY_5A, BODY_6, BODY_6B, TITLE_2, TITLE_5 } from '../ds';
+import { CountNob, Icon, BODY_4A, BODY_4B, BODY_5A, BODY_6, BODY_6B, TITLE_2, TITLE_5 } from '../ds';
 import {
   ArrowDown01SharpIcon, FireIcon, SearchIcon, ViewIcon,
 } from '../../assets/system_icons';
@@ -91,23 +91,6 @@ function Prose({ parts, className }: { parts: ProsePart[]; className: string }) 
   );
 }
 
-/** The yellow count beside a month. The same `Nob` the goal rows use, on
- *  `surface/secondary/default-hover` with white ink. */
-function CountNob({ n }: { n: number }) {
-  return (
-    <span
-      aria-hidden
-      className={
-        'grid size-[16px] shrink-0 place-items-center rounded-[var(--border-radius-xxl)] ' +
-        'bg-[var(--surface-secondary-default-hover)] text-[10px] font-normal leading-[16px] ' +
-        'text-[var(--text-neutral-heading)]'
-      }
-    >
-      {n}
-    </span>
-  );
-}
-
 export function SignalLogView() {
   const [open, setOpen] = useState<string>(LOG_MONTHS[0].label);
 
@@ -176,7 +159,7 @@ export function SignalLogView() {
                 }
               >
                 <span className={'py-[2px] text-[var(--text-default-heading)] ' + TITLE_2}>{m.label}</span>
-                <CountNob n={m.count} />
+                <CountNob tone="secondary">{m.count}</CountNob>
                 <span
                   className={
                     'ml-auto flex shrink-0 text-[var(--icons-neutral-default)] transition-transform ' +

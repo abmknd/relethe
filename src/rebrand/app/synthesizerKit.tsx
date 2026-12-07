@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Icon, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_3, TITLE_5 } from '../ds';
+import { CountNob, Icon, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_3, TITLE_5 } from '../ds';
 import {
   ArrowDown01SharpIcon, Cancel01Icon, Delete02Icon, Edit02Icon, PlusSignIcon, ViewIcon,
 } from '../../assets/system_icons';
@@ -204,24 +204,6 @@ export function EditorChip({ children, onRemove }: { children: string; onRemove?
   );
 }
 
-/** `Nob` 1449:37012 as a goal's number — 16 round on
- *  `surface/primary/subtle` behind a TEN pixel digit, which is its own step
- *  (`Scale/350`) and not a size on the type scale. */
-export function GoalNumber({ n }: { n: number }) {
-  return (
-    <span
-      aria-hidden
-      className={
-        'grid size-[16px] shrink-0 place-items-center rounded-[var(--border-radius-xxl)] ' +
-        'bg-[var(--surface-primary-subtle)] text-[10px] font-normal leading-[16px] ' +
-        'text-[var(--text-default-subtle)]'
-      }
-    >
-      {n}
-    </span>
-  );
-}
-
 export function GoalRow({ goal, n, open, onToggle, last, hint, tight }: {
   goal: Goal;
   n: number;
@@ -253,7 +235,7 @@ export function GoalRow({ goal, n, open, onToggle, last, hint, tight }: {
       <div className="flex w-full flex-col items-start gap-[10px] p-[16px]">
         <div className="flex w-full items-center justify-between">
           <span className={'flex shrink-0 items-center gap-[6px] ' + (tight ? '' : 'py-[2px]')}>
-            <GoalNumber n={n} />
+            <CountNob>{n}</CountNob>
             {/* `surface/neutral/deep` as INK. A surface token on text is the
                 file's own: it resolves to black, where `text/default/heading`
                 is #100A0A, so the goal title is the one line on the page that

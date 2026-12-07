@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Avatar, Icon, VerifiedBadge, BODY_4A, BODY_6B, TITLE_3, TITLE_5 } from '../ds';
+import { Avatar, CountNob, Icon, VerifiedBadge, BODY_4A, BODY_6B, TITLE_3, TITLE_5 } from '../ds';
 import { FireIcon, PlusSignIcon, ViewIcon } from '../../assets/system_icons';
 import { BarButton, CARD, GoalRow, PanelBar, VisibilityBar } from './synthesizerKit';
 import { ICE_BREAKERS, MATCH_PREVIEW, WRITTEN } from './synthesizerIceBreakersData';
@@ -54,16 +54,7 @@ function EmptyRow({ n }: { n: number }) {
          not filled are not separate entries, they are one empty area. */
       className="flex w-full items-center gap-[8px] p-[16px] text-left"
     >
-      <span
-        aria-hidden
-        className={
-          'grid size-[16px] shrink-0 place-items-center rounded-[var(--border-radius-xxl)] ' +
-          'border border-dashed border-[var(--border-neutral-highlight)] ' +
-          'text-[10px] font-normal leading-[16px] text-[var(--text-default-subtle)]'
-        }
-      >
-        <span className="-mt-px">{n}</span>
-      </span>
+      <CountNob tone="empty">{n}</CountNob>
       <span className={'min-w-0 flex-1 text-[var(--text-default-title)] ' + BODY_4A}>
         Add another ice-breaker
       </span>

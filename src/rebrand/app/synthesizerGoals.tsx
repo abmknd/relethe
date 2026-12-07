@@ -4,6 +4,7 @@ import { CircleLock02Icon, Delete02Icon, Edit02Icon, PlusSignIcon, ViewIcon } fr
 import {
   BarButton, CARD, DroppedOpen, GoalRow, PanelBar, RULE, RowButton, VisibilityBar,
 } from './synthesizerKit';
+import { CountNob } from '../ds';
 import { GOALS, OBJECTIVES, SYNTHESIZED, type SignalPart } from './synthesizerGoalsData';
 
 /**
@@ -88,17 +89,9 @@ export function GoalsView() {
                     }
                   >
                     {t}
-                    <span
-                      className={
-                        'grid size-[16px] place-items-center rounded-[var(--border-radius-xxl)] ' +
-                        'text-[10px] font-normal leading-[16px] ' +
-                        (t === 'Active'
-                          ? 'bg-[var(--surface-secondary-default-hover)] text-[var(--text-neutral-heading)]'
-                          : 'text-[var(--text-default-placeholder)]')
-                      }
-                    >
+                    <CountNob tone={t === 'Active' ? 'secondary' : 'empty'}>
                       {t === 'Active' ? OBJECTIVES.length : 4}
-                    </span>
+                    </CountNob>
                   </button>
                 ))}
               </span>

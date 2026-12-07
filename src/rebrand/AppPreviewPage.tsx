@@ -279,10 +279,6 @@ export default function AppPreviewPage() {
             filter={notifications.filter}
             onFilter={notifications.setFilter}
             items={notifications.items}
-            onSettings={() => {
-              setSettingsTab('Notifications');
-              setMenu('Settings');
-            }}
           />
         ) : undefined
       }

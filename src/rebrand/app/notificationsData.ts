@@ -1,7 +1,8 @@
 import type { ComponentType } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import {
-  Calendar02Icon, CalendarUpload02Icon, UserAdd02Icon, ZapIcon,
+  BulbIcon, Calendar02Icon, CalendarUpload02Icon, SentIcon, UserAdd02Icon,
+  ZapIcon,
 } from '../../assets/system_icons';
 
 /**
@@ -33,9 +34,13 @@ import {
  * other three data modules.
  */
 
-/** The five buckets the rail filters on, plus the All row that does not. */
+/**
+ * The six rows of the rail. `All` is not a bucket, it is the absence of one;
+ * `Updates` is the system's own channel — what the product did, rather than
+ * what a person did.
+ */
 export const NOTIFICATION_FILTERS = [
-  'All', 'Match updates', 'Communities', 'Replies and likes', 'Messages',
+  'All', 'Matching', 'Communities', 'Reactions', 'Messages', 'Updates',
 ] as const;
 
 export type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number];
@@ -83,13 +88,13 @@ export type NotificationRecord = {
  *  sort control on it. */
 export const NOTIFICATIONS: NotificationRecord[] = [
   {
-    id: 'n5', kind: 'Match updates', day: 'Today', when: '12:20 pm', unread: true,
+    id: 'n5', kind: 'Matching', day: 'Today', when: '12:20 pm', unread: true,
     lead: { person: 'Marcus Webb', avatar: 'marcus-webb' },
     text: [{ strong: 'Marcus Webb' }, ' endorsed you after your call. It shows on your profile now.'],
     from: 'Matching',
   },
   {
-    id: 'n4', kind: 'Replies and likes', day: 'Today', when: '11:05 am', unread: true,
+    id: 'n4', kind: 'Reactions', day: 'Today', when: '11:05 am', unread: true,
     lead: { person: 'Theo Lark', avatar: 'theo-lark' },
     text: [{ strong: 'Theo Lark' }, ' echoed your post in ', { link: 'c/updating-priors' }, '.'],
     from: 'Communities',
@@ -104,7 +109,7 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Communities',
   },
   {
-    id: 'n2', kind: 'Match updates', day: 'Today', when: '9:12 am', unread: true,
+    id: 'n2', kind: 'Matching', day: 'Today', when: '9:12 am', unread: true,
     lead: { person: 'Iris Morrow', avatar: 'iris-morrow' },
     text: [
       { strong: 'Iris Morrow' }, ' accepted blind. Identities are revealed and your call is ',
@@ -113,13 +118,13 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Matching',
   },
   {
-    id: 'n1', kind: 'Match updates', day: 'Today', when: '7:04 am', unread: true,
+    id: 'n1', kind: 'Matching', day: 'Today', when: '7:04 am', unread: true,
     lead: { glyph: Calendar02Icon, tone: 'primary' },
     text: ['Your week was drawn. ', { strong: 'Three meetings' }, ' are on your calendar, the first on Thursday.'],
     from: 'Matching',
   },
   {
-    id: 'n6', kind: 'Match updates', day: 'Yesterday', when: '4:48 pm', unread: false,
+    id: 'n6', kind: 'Matching', day: 'Yesterday', when: '4:48 pm', unread: false,
     lead: { glyph: CalendarUpload02Icon, tone: 'warning' },
     text: [
       { strong: 'Elena Voss' }, ' asked to move Friday to ', { strong: 'Monday at 3:00 pm' },
@@ -128,8 +133,8 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Matching',
   },
   {
-    id: 'n7', kind: 'Match updates', day: 'Yesterday', when: '9:00 am', unread: false,
-    lead: { glyph: ZapIcon, tone: 'success' },
+    id: 'n7', kind: 'Matching', day: 'Yesterday', when: '9:00 am', unread: false,
+    lead: { glyph: BulbIcon, tone: 'success' },
     text: [
       'Your signal is ', { strong: 'eleven days old' },
       '. A short session sharpens who gets drawn this week.',
@@ -137,7 +142,7 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Synthesizer',
   },
   {
-    id: 'n8', kind: 'Replies and likes', day: 'Yesterday', when: '8:15 am', unread: false,
+    id: 'n8', kind: 'Reactions', day: 'Yesterday', when: '8:15 am', unread: false,
     lead: { person: 'Sofia Mendes', avatar: 'sofia-mendes' },
     text: [
       { strong: 'Sofia Mendes' }, ' and four others replied to your post in ',
@@ -154,7 +159,7 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Events',
   },
   {
-    id: 'n10', kind: 'Match updates', day: 'Dec 1', when: '5:30 pm', unread: false,
+    id: 'n10', kind: 'Matching', day: 'Dec 1', when: '5:30 pm', unread: false,
     lead: { person: 'Anya Kurosawa', avatar: 'anya-kurosawa' },
     text: [
       'Your call with ', { strong: 'Anya Kurosawa' },
@@ -163,7 +168,7 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Matching',
   },
   {
-    id: 'n11', kind: 'Replies and likes', day: 'Dec 1', when: '11:20 am', unread: false,
+    id: 'n11', kind: 'Reactions', day: 'Dec 1', when: '11:20 am', unread: false,
     lead: { person: 'Jeremy Blunt', avatar: 'jeremy-blunt' },
     text: [{ strong: 'Jeremy Blunt' }, ' followed you.'],
     from: 'Profile',
@@ -186,13 +191,61 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Invites',
   },
   {
-    id: 'n14', kind: 'Match updates', day: 'Nov 29', when: '2:40 pm', unread: false,
-    lead: { glyph: ZapIcon, tone: 'success' },
+    id: 'n14', kind: 'Matching', day: 'Nov 29', when: '2:40 pm', unread: false,
+    lead: { glyph: BulbIcon, tone: 'success' },
     text: [
       'A deal breaker you set in March was ', { strong: 'superseded' },
       ' by something you said on Tuesday.',
     ],
     from: 'Signal log',
+  },
+];
+
+/**
+ * `Updates` — the system's own channel.
+ *
+ * Built from the same `NotificationRecord` the rest of the list uses, with a
+ * system lead on every row rather than a person: an update has no sender, and
+ * giving one an avatar would imply somebody chose to tell you. The copy is
+ * written here rather than transcribed, because the file draws no
+ * notifications page at all and this channel least of all — it is flagged as
+ * invented in `notifications.tsx`.
+ */
+export const UPDATE_NOTIFICATIONS: NotificationRecord[] = [
+  {
+    id: 'u1', kind: 'Updates', day: 'Today', when: '8:30 am', unread: true,
+    lead: { glyph: ZapIcon, tone: 'primary' },
+    text: [
+      { strong: 'Flash Intros' },
+      ' are live. The synthesizer can now offer you an introduction between weekly draws when it is confident enough.',
+    ],
+    from: 'Release',
+  },
+  {
+    id: 'u2', kind: 'Updates', day: 'Yesterday', when: '2:15 pm', unread: true,
+    lead: { glyph: BulbIcon, tone: 'secondary' },
+    text: [
+      'Your ', { link: 'signal log' },
+      ' now shows where each signal came from, and lets you take back anything that was worked out rather than said.',
+    ],
+    from: 'Release',
+  },
+  {
+    id: 'u3', kind: 'Updates', day: 'Dec 2', when: '11:00 am', unread: false,
+    lead: { glyph: SentIcon, tone: 'success' },
+    text: [
+      'Introductions now send on ', { strong: 'your' },
+      ' timezone rather than the other person’s. Nobody gets a 4am invitation again.',
+    ],
+    from: 'Fix',
+  },
+  {
+    id: 'u4', kind: 'Updates', day: 'Nov 28', when: '9:45 am', unread: false,
+    lead: { glyph: CalendarUpload02Icon, tone: 'warning' },
+    text: [
+      'Reschedules keep the original ice breakers. Moving a call no longer resets what the two of you had already agreed to talk about.',
+    ],
+    from: 'Fix',
   },
 ];
 

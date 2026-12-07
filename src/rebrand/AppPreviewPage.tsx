@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router';
 import './rebrand.css';
 import {
   AppShell,
@@ -66,6 +67,7 @@ export default function AppPreviewPage() {
   const [menu, setMenu] = useState<string | null>(null);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('Account');
   const [synthTab, setSynthTab] = useState<SynthesizerTab>('Synthesizer');
+  const navigate = useNavigate();
   // The support page's search sits in its RIGHT column and filters its MIDDLE
   // one, so the query cannot live in either: it is held here and handed to
   // both, the same way the notifications query is.
@@ -282,8 +284,23 @@ export default function AppPreviewPage() {
         setRail(i);
         closeOverlays();
       }}
+      /**
+       * `Logout` is the one row of `Profile Menu` 1128:13310 that is not a
+       * destination inside the app, so it does not become a `menu` value: it
+       * leaves. `/rebrand` is the landing, which is where a signed-out visitor
+       * belongs. NOT `/rebrand/onboarding` — that route mounts `KYCFlow`,
+       * which is identity verification for a NEW account, so sending someone
+       * there on the way out would start them signing up again.
+       *
+       * There is no session on this surface, so nothing is cleared. When there
+       * is one, it is cleared here, before the navigate.
+       */
       onMenu={(label) => {
         closeOverlays();
+        if (label === 'Logout') {
+          navigate('/rebrand');
+          return;
+        }
         setMenu(label);
       }}
       /* The bell opens the notifications page. It used to open

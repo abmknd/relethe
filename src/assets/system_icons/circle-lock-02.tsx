@@ -22,9 +22,9 @@ export function CircleLock02Icon({ size = 16, strokeWidth, className }: {
       className={className}
       aria-hidden
     >
-      <path d="Vector" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"/>
-      <path d="Vector_2" stroke="currentColor"/>
-      <path d="Vector_3" strokeLinecap="round" stroke="currentColor"/>
+      <path d="M5.16667 9.83333V8.5" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"/>
+      <path d="M5.16667 13.8333C2.58934 13.8333 0.5 11.744 0.5 9.16667C0.5 6.58934 2.58934 4.5 5.16667 4.5C7.74399 4.5 9.83333 6.58934 9.83333 9.16667C9.83333 11.744 7.74399 13.8333 5.16667 13.8333Z" stroke="currentColor"/>
+      <path d="M8.16667 5.5V3.5C8.16667 1.84315 6.82352 0.5 5.16667 0.5C3.50981 0.5 2.16667 1.84315 2.16667 3.5V5.5" strokeLinecap="round" stroke="currentColor"/>
     </svg>
   );
 }

@@ -8,7 +8,8 @@ import { PanelBar, RULE, RowButton } from './synthesizerKit';
 import jazzArt from '../assets/app/jazz-in-town.webp';
 import {
   ANSWERS, CATEGORIES, COMPLAINTS, HUMAN, TICKETS, TICKET_STATE, TRIAGE_LEDE,
-  TRIAGE_NOTE, type Category, type Complaint, type Part, type TicketState,
+  TRIAGE_NOTE, type Category, type Complaint, type Part, type Ticket,
+  type TicketState,
 } from './supportData';
 
 /**
@@ -52,7 +53,7 @@ const CARD_ART_CROP = { height: '228.571%', top: '-64.595%' };
 
 /** A run with blue phrases — the shape the settings tips and the notification
  *  lines already use, so a link inside a sentence is one thing everywhere. */
-function Prose({ parts, className }: { parts: Part[]; className: string }) {
+function Parts({ parts, className }: { parts: Part[]; className: string }) {
   return (
     <p className={className}>
       {parts.map((part, i) =>
@@ -84,7 +85,7 @@ function Caret({ open }: { open: boolean }) {
 /** One group of options. `Chip` at `Type=choice`: grey-fill while unpicked,
  *  the blue `State=active` once picked, which is the kit's own pair for this
  *  rather than two fills invented here. */
-function Options({
+function ChipField({
   label, opts, picked, onPick,
 }: {
   label: string;
@@ -122,7 +123,7 @@ function Options({
  * multi-line field, so this is that box with the three stacked paddings
  * collapsed into the 14 they sum to and `rows` in place of a stated height.
  */
-function Say({
+function LongField({
   id, ph, value, onChange,
 }: {
   id: string;
@@ -211,7 +212,7 @@ function AnswerRow({
       {open && (
         <div className="flex w-full flex-col items-start gap-[8px] px-[16px] pb-[16px]">
           {a.body.map((para, i) => (
-            <Prose key={i} parts={para} className={'w-full text-[var(--text-default-subtle)] ' + BODY_4A} />
+            <Parts key={i} parts={para} className={'w-full text-[var(--text-default-subtle)] ' + BODY_4A} />
           ))}
         </div>
       )}
@@ -267,13 +268,14 @@ function CategoryRow({
       {open && !f.sent && (
         <div className="flex w-full flex-col items-start gap-[12px] px-[16px] pb-[16px]">
           {c.route && (
-            <div className="flex w-full flex-col items-start gap-[8px] rounded-[8px] bg-[var(--surface-primary-subtle)] p-[12px]">
+            <div className="flex w-full flex-col items-start gap-[8px] rounded-[var(--border-radius-md)] bg-[var(--surface-primary-subtle)] p-[12px]">
               <p className={'w-full text-[var(--text-default-heading)] ' + BODY_4A}>{c.route.lede}</p>
               {c.route.links.map((l) => (
                 <span
                   key={l.t}
                   className={
-                    'flex w-full items-center gap-[8px] rounded-[8px] bg-[var(--surface-neutral-default)] ' +
+                    'flex w-full items-center gap-[8px] rounded-[var(--border-radius-md)] ' +
+                    'bg-[var(--surface-neutral-default)] ' +
                     'px-[12px] py-[8px]'
                   }
                 >
@@ -289,12 +291,12 @@ function CategoryRow({
             </div>
           )}
 
-          {c.sel && <Options label={c.sel.label} opts={c.sel.opts} picked={f.chosen} onPick={f.choose} />}
-          {c.pick && <Options label={c.pick.label} opts={c.pick.opts} picked={f.picked} onPick={f.pick} />}
+          {c.sel && <ChipField label={c.sel.label} opts={c.sel.opts} picked={f.chosen} onPick={f.choose} />}
+          {c.pick && <ChipField label={c.pick.label} opts={c.pick.opts} picked={f.picked} onPick={f.pick} />}
 
           <div className="flex w-full flex-col items-start gap-[8px]">
             <Label caps htmlFor={id} type="required">In your words</Label>
-            <Say id={id} ph={c.ph} value={f.said} onChange={f.setSaid} />
+            <LongField id={id} ph={c.ph} value={f.said} onChange={f.setSaid} />
           </div>
 
           <SendRow
@@ -327,7 +329,7 @@ export function SupportView({ query }: { query: string }) {
             about the list under it. */}
         <PanelBar title="How can we help?" count={shown.length} />
         {shown.length === 0 ? (
-          <p className={'w-full px-[20px] py-[34px] text-center text-[var(--text-default-subtle)] ' + BODY_4A}>
+          <p className={'w-full px-[16px] py-[32px] text-center text-[var(--text-default-subtle)] ' + BODY_4A}>
             Nothing here matches that. Tell us what happened below, or write to a person.
           </p>
         ) : (
@@ -345,7 +347,7 @@ export function SupportView({ query }: { query: string }) {
 
       <div className={CARD}>
         <PanelBar title="Tell us what happened" />
-        <p className={'w-full px-[16px] pb-[8px] pt-[14px] text-[var(--text-default-subtle)] ' + BODY_4A}>
+        <p className={'w-full px-[16px] pb-[12px] pt-[16px] text-[var(--text-default-subtle)] ' + BODY_4A}>
           {TRIAGE_LEDE}
         </p>
         {CATEGORIES.map((c, i) => (
@@ -357,7 +359,7 @@ export function SupportView({ query }: { query: string }) {
             last={i === CATEGORIES.length - 1}
           />
         ))}
-        <Prose
+        <Parts
           parts={TRIAGE_NOTE}
           className={
             'w-full border-t border-[var(--border-neutral-default)] px-[16px] pb-[20px] pt-[16px] ' +
@@ -439,12 +441,12 @@ function ComplaintModal({ c, onClose }: { c: Complaint; onClose: () => void }) {
             </div>
           )}
 
-          {c.sel && <Options label={c.sel.label} opts={c.sel.opts} picked={f.chosen} onPick={f.choose} />}
-          {c.pick && <Options label={c.pick.label} opts={c.pick.opts} picked={f.picked} onPick={f.pick} />}
+          {c.sel && <ChipField label={c.sel.label} opts={c.sel.opts} picked={f.chosen} onPick={f.choose} />}
+          {c.pick && <ChipField label={c.pick.label} opts={c.pick.opts} picked={f.picked} onPick={f.pick} />}
 
           <div className="flex w-full flex-col items-start gap-[8px]">
             <Label caps htmlFor={id} type="required">In your words</Label>
-            <Say id={id} ph={c.ph} value={f.said} onChange={f.setSaid} />
+            <LongField id={id} ph={c.ph} value={f.said} onChange={f.setSaid} />
           </div>
 
           <SendRow note={c.note} ready={Boolean(f.said.trim())} onSend={() => f.setSent(true)} />
@@ -465,8 +467,17 @@ const TICKET_TONE: Record<TicketState, 'primary' | 'neutral' | 'success'> = {
   closed: 'success',
 };
 
-export function SupportAside({ query, onQuery }: { query: string; onQuery: (v: string) => void }) {
-  const live = TICKETS.filter((t) => t.st !== 'closed').length;
+export function SupportAside({
+  query, onQuery, tickets = TICKETS, onTalk,
+}: {
+  query: string;
+  onQuery: (v: string) => void;
+  /** Live, because the assistant files into this list when it hands a question
+   *  to a person. Defaults to the seed so the aside still renders on its own. */
+  tickets?: Ticket[];
+  onTalk?: () => void;
+}) {
+  const live = tickets.filter((t) => t.st !== 'closed').length;
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none">
       {/* The same `SearchBar` the matches rail and the notifications aside
@@ -482,6 +493,7 @@ export function SupportAside({ query, onQuery }: { query: string; onQuery: (v: s
         art={jazzArt}
         artCrop={CARD_ART_CROP}
         action={HUMAN.go}
+        onAction={onTalk}
         body={
           <>
             {HUMAN.say}
@@ -496,12 +508,12 @@ export function SupportAside({ query, onQuery }: { query: string; onQuery: (v: s
 
       <div className={CARD}>
         <PanelBar title="Your tickets" count={live} />
-        {TICKETS.map((t, i) => (
+        {tickets.map((t, i) => (
           <div
             key={t.ref}
             className={
               'flex w-full flex-col items-start gap-[6px] p-[16px] ' +
-              (i === TICKETS.length - 1 ? '' : RULE)
+              (i === tickets.length - 1 ? '' : RULE)
             }
           >
             {/* `items-start`, because `Badge Text` hugs its label and a stretch

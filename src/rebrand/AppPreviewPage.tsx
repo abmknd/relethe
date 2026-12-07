@@ -26,6 +26,8 @@ import { useNotifications } from './app/useNotifications';
 import { SettingsAside, SettingsRail, SettingsView } from './app/settings';
 import { SynthesizerAside, SynthesizerRail, SynthesizerView } from './app/synthesizer';
 import { SupportAside, SupportComplaints, SupportView } from './app/support';
+import { TICKETS, type Ticket } from './app/supportData';
+import { Assistant } from './app/assistant';
 import { type SynthesizerTab } from './app/synthesizerData';
 import { type SettingsTab } from './app/settingsData';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
@@ -68,6 +70,16 @@ export default function AppPreviewPage() {
   // one, so the query cannot live in either: it is held here and handed to
   // both, the same way the notifications query is.
   const [supportQuery, setSupportQuery] = useState('');
+  /**
+   * `Ask Relethe` floats over every screen, so its state lives here rather
+   * than in any one page. `human` opens it straight into the hand-off line,
+   * which is what the support aside's own button asks for.
+   *
+   * The tickets are here for the same reason: the panel files one when it
+   * hands a question to a person, and the support aside has to show it.
+   */
+  const [assistant, setAssistant] = useState<'ask' | 'human' | null>(null);
+  const [tickets, setTickets] = useState<Ticket[]>(TICKETS);
   const notifications = useNotifications();
   // `home / post` 1045:15072 opens OVER whatever is underneath, the same way a
   // menu pick does, and Back returns to it. Holding the record rather than an
@@ -215,7 +227,14 @@ export default function AppPreviewPage() {
         menu === 'Support'
         ? {
             view: <SupportView query={supportQuery} />,
-            aside: <SupportAside query={supportQuery} onQuery={setSupportQuery} />,
+            aside: (
+              <SupportAside
+                query={supportQuery}
+                onQuery={setSupportQuery}
+                tickets={tickets}
+                onTalk={() => setAssistant('human')}
+              />
+            ),
           }
       : /* `View profile` 1124:13060 goes to `profile / yours` 1163:18807. It
            owns its whole 1200 grid, like `profile / others`, so it is handed
@@ -303,6 +322,25 @@ export default function AppPreviewPage() {
           ) : undefined
       }
       wide={wide}
+      assistant={
+        <Assistant
+          mode={assistant}
+          onOpen={() => setAssistant('ask')}
+          onClose={() => setAssistant(null)}
+          onFileTicket={(text) =>
+            setTickets((xs) => [
+              {
+                ref: Math.max(...xs.map((t) => t.ref)) + 1,
+                t: text.length > 54 ? text.slice(0, 54) + '...' : text,
+                st: 'open',
+                d: 'Handed over by the assistant. Someone will read it and reply to your sign-in address.',
+                m: 'Ask Relethe, just now',
+              },
+              ...xs,
+            ])
+          }
+        />
+      }
     >
       {bare ? (
         screen.view

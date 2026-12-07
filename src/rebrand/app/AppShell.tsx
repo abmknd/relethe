@@ -657,6 +657,7 @@ export function AppShell({
   aside,
   wide,
   railSlot,
+  assistant,
   children,
 }: {
   /** Index into NAV: 0 FEED · 1 MATCHES · 2 COMMUNITIES. */
@@ -690,6 +691,15 @@ export function AppShell({
    * must not move the `nav`/`rail` pair underneath the settings surface.
    */
   railSlot?: ReactNode;
+  /**
+   * A surface that floats OVER the page rather than sitting in a column, and
+   * that every screen can reach: today the "Ask Relethe" panel.
+   *
+   * It is rendered after the grid and outside it, which is what the prototype
+   * means by "lives outside `.page`". A slot rather than a mount here, because
+   * the shell is a layout with no data of its own and the panel files tickets.
+   */
+  assistant?: ReactNode;
   children: ReactNode;
 }) {
   const railItems = RAILS[nav] ?? FEED_RAIL;
@@ -784,6 +794,7 @@ export function AppShell({
           </div>
         )}
       </div>
+      {assistant}
     </div>
   );
 }

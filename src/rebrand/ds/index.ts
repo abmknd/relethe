@@ -42,6 +42,7 @@ export { Avatar, AvatarStack, AVATAR_SIZE, type AvatarSize } from './Avatar';
 export { BadgeButton } from './BadgeButton';
 export { BadgeIcon } from './BadgeIcon';
 export { Button, ButtonText, ButtonTextCap } from './Button';
+export { Bubble, MessageField, MessageMeta } from './Chat';
 export { Check } from './Check';
 export { CountNob } from './CountNob';
 export { Chip } from './Chip';

@@ -33,8 +33,11 @@ export const RULE = 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]';
  * are centred in 52, which a `p-16` box cannot be: the 24 button would make
  * it 56. So the height is stated and the children centre inside it.
  */
-export function PanelBar({ title, count, action, height = 52 }: {
+export function PanelBar({ title, lead, count, action, height = 52 }: {
   title: string;
+  /** Ahead of the title. The assistant's bar puts the `Brandmark` here,
+   *  because the panel is Relethe speaking rather than a section of a page. */
+  lead?: ReactNode;
   /**
    * A `CountNob` after the title. NOT a bare number beside a heading, which
    * reads as part of the heading — the nob is the kit's own marker for a
@@ -52,6 +55,7 @@ export function PanelBar({ title, count, action, height = 52 }: {
       style={{ height }}
       className={'flex w-full items-center gap-[8px] px-[16px] ' + RULE}
     >
+      {lead}
       <p className={'min-w-0 truncate text-[var(--text-default-heading)] ' + TITLE_2}>{title}</p>
       {count ? <CountNob tone="secondary">{count}</CountNob> : null}
       {action && <span className="ml-auto flex shrink-0 items-center gap-[12px]">{action}</span>}

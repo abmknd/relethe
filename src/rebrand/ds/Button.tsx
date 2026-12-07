@@ -82,6 +82,19 @@ const BUTTON_TONE = {
 } as const;
 
 /**
+ * `Status=disabled`, which REPLACES the tone rather than fading it.
+ *
+ * `SaveButton` 1328:32806 is the file's statement of what disabled looks like:
+ * `surface/neutral/subtle-hover` behind `text/default/placeholder`, no ring and
+ * no hover. The component had `disabled:opacity-100` — a no-op that left a
+ * disabled POST and a live one drawn identically, so the only thing telling you
+ * the button was dead was that clicking it did nothing.
+ */
+const BUTTON_DISABLED =
+  'font-medium cursor-not-allowed bg-[var(--surface-neutral-subtle-hover)] ' +
+  'text-[var(--text-default-placeholder)]';
+
+/**
  * `md` is the 32-tall control; `sm` is the 20-tall one on a list row, which
  * drops to Body 5C (13/16) rather than shrinking Button 2A. `xs` is also 20
  * tall and is NOT `sm` — it halves the horizontal padding to `Scale/200` (6) so
@@ -151,9 +164,9 @@ export function Button({
       disabled={disabled}
       className={
         'inline-flex shrink-0 items-center gap-[2px] whitespace-nowrap transition-colors ' +
-        'disabled:cursor-not-allowed disabled:opacity-100 ' +
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
-        BUTTON_STYLE[style] + ' ' + BUTTON_SIZE[size] + ' ' + BUTTON_TONE[tone] + (wide ? ' px-[16px]' : '')
+        BUTTON_STYLE[style] + ' ' + BUTTON_SIZE[size] + ' ' +
+        (disabled ? BUTTON_DISABLED : BUTTON_TONE[tone]) + (wide ? ' px-[16px]' : '')
       }
     >
       {glyph && <Icon as={glyph} size={16} />}

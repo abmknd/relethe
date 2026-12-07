@@ -708,6 +708,48 @@
       "size": 20,
       "url": "https://www.figma.com/api/mcp/asset/df5be447-b5fe-4810-b617-6fad4d08bd89.svg",
       "note": "`Sidebar` Type=settings 1323:50315 / Privacy, the selected row."
+    },
+    {
+      "name": "alert-02",
+      "nodeId": "679:804",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/2750c2a5-717e-43e1-a7f1-242714d8717c.svg",
+      "note": "Support / \"Something is broken\"."
+    },
+    {
+      "name": "credit-card",
+      "nodeId": "679:3927",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/fad3f95e-5993-4139-84e5-9abc0048fd26.svg",
+      "note": "Support / \"Billing or your plan\"."
+    },
+    {
+      "name": "flag-02",
+      "nodeId": "679:42446",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/dd5646f1-576f-42e0-9de4-117927855aa7.svg",
+      "note": "Support / \"Report an account\"."
+    },
+    {
+      "name": "database-01",
+      "nodeId": "679:19352",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/5b28cc0b-88fa-4bc0-b32d-b1e75499128f.svg",
+      "note": "Support / \"Data and privacy\"."
+    },
+    {
+      "name": "layers-01",
+      "nodeId": "679:21666",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/0d002c4e-c5e2-46ba-a070-3316f9526ba0.svg",
+      "note": "Support / \"Your feed or a community\"."
+    },
+    {
+      "name": "customer-service",
+      "nodeId": "679:14270",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/5818f8cc-f6ff-462a-b9e2-15f23946fd39.svg",
+      "note": "Support / the \"Talk to a person\" card."
     }
   ]
 }

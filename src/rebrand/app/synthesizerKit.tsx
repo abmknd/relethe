@@ -33,8 +33,15 @@ export const RULE = 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]';
  * are centred in 52, which a `p-16` box cannot be: the 24 button would make
  * it 56. So the height is stated and the children centre inside it.
  */
-export function PanelBar({ title, action, height = 52 }: {
+export function PanelBar({ title, count, action, height = 52 }: {
   title: string;
+  /**
+   * A `CountNob` after the title. NOT a bare number beside a heading, which
+   * reads as part of the heading — the nob is the kit's own marker for a
+   * count, and it is what the months, the goals and the notification buckets
+   * all put on their bars.
+   */
+  count?: number;
   action?: ReactNode;
   /** 52 everywhere except `profile-preview` 1510:36079, which states 56: its
    *  title sits at y=18 and its button at y=16, both centred in 56. */
@@ -43,10 +50,11 @@ export function PanelBar({ title, action, height = 52 }: {
   return (
     <div
       style={{ height }}
-      className={'flex w-full items-center justify-between px-[16px] ' + RULE}
+      className={'flex w-full items-center gap-[8px] px-[16px] ' + RULE}
     >
       <p className={'min-w-0 truncate text-[var(--text-default-heading)] ' + TITLE_2}>{title}</p>
-      {action && <span className="flex shrink-0 items-center gap-[12px]">{action}</span>}
+      {count ? <CountNob tone="secondary">{count}</CountNob> : null}
+      {action && <span className="ml-auto flex shrink-0 items-center gap-[12px]">{action}</span>}
     </div>
   );
 }

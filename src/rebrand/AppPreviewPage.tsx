@@ -25,6 +25,7 @@ import { NotificationsAside, NotificationsRail, NotificationsView } from './app/
 import { useNotifications } from './app/useNotifications';
 import { SettingsAside, SettingsRail, SettingsView } from './app/settings';
 import { SynthesizerAside, SynthesizerRail, SynthesizerView } from './app/synthesizer';
+import { SupportAside, SupportComplaints, SupportView } from './app/support';
 import { type SynthesizerTab } from './app/synthesizerData';
 import { type SettingsTab } from './app/settingsData';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
@@ -63,6 +64,10 @@ export default function AppPreviewPage() {
   const [menu, setMenu] = useState<string | null>(null);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('Account');
   const [synthTab, setSynthTab] = useState<SynthesizerTab>('Synthesizer');
+  // The support page's search sits in its RIGHT column and filters its MIDDLE
+  // one, so the query cannot live in either: it is held here and handed to
+  // both, the same way the notifications query is.
+  const [supportQuery, setSupportQuery] = useState('');
   const notifications = useNotifications();
   // `home / post` 1045:15072 opens OVER whatever is underneath, the same way a
   // menu pick does, and Back returns to it. Holding the record rather than an
@@ -202,6 +207,16 @@ export default function AppPreviewPage() {
             view: <SynthesizerView tab={synthTab} />,
             aside: <SynthesizerAside tab={synthTab} />,
           }
+      : /* `Support` 1124:13066. The file draws no support page — the
+           designer's own `What's left` note 1576:29436 lists it as
+           outstanding — so like notifications this one comes from a separate
+           prototype rebuilt in the kit. Same narrow 1080 grid, and its left
+           column is a CARD rather than a rail: see `support.tsx`. */
+        menu === 'Support'
+        ? {
+            view: <SupportView query={supportQuery} />,
+            aside: <SupportAside query={supportQuery} onQuery={setSupportQuery} />,
+          }
       : /* `View profile` 1124:13060 goes to `profile / yours` 1163:18807. It
            owns its whole 1200 grid, like `profile / others`, so it is handed
            `wide` below rather than dropped into the shared 424 middle. */
@@ -280,7 +295,12 @@ export default function AppPreviewPage() {
             onFilter={notifications.setFilter}
             items={notifications.items}
           />
-        ) : undefined
+        ) : /* The one rail slot in the app that is not a `Sidebar`. Complaints
+               are six focused tasks, not six destinations, so they sit in a
+               panel and open a modal rather than swapping this column. */
+          menu === 'Support' ? (
+            <SupportComplaints />
+          ) : undefined
       }
       wide={wide}
     >

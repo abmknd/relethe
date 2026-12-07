@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
 import { Button, ButtonText } from './Button';
@@ -73,7 +74,21 @@ export function Modal({
 
   if (!open) return null;
 
-  return (
+  /**
+   * PORTALLED TO `body`, and it has to be.
+   *
+   * `z-[100]` only outranks what shares its stacking context, and the app's
+   * three columns are not all in one: the rail is `position: sticky`, which
+   * creates a stacking context whatever its z-index is. A modal opened from
+   * the rail — the support page's complaint forms — was therefore trapped
+   * inside the rail's own layer and painted UNDER the right column, which
+   * comes later in the DOM. The card was whole and half of it was covered.
+   *
+   * Moving the overlay to `body` is the fix rather than raising the number: no
+   * z-index can lift a box out of its parent's stacking context, and the next
+   * sticky or transformed ancestor anybody adds would break it again.
+   */
+  return createPortal(
     <div
       className="fixed inset-0 z-[100] bg-[var(--surface-neutral-deep)]/20"
       onMouseDown={(e) => {
@@ -96,7 +111,8 @@ export function Modal({
       >
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

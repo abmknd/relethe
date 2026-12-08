@@ -1,5 +1,24 @@
 node_modules
+
+# `dist`, and every sibling a one-off build writes beside it — `dist-before`,
+# `dist-after`, whatever a size comparison needs next.
+#
+# THE GLOB IS NOT TIDINESS. Tailwind v4 detects its own sources by walking the
+# project and skipping what git ignores, and it registers every file it walks as
+# a dependency of the stylesheet. An unignored build directory therefore puts
+# hashed asset copies into that dependency set, and deleting the directory
+# afterwards leaves `rebrand.css` permanently unresolvable: the dev server
+# answers 500, the app renders in Times New Roman, and nothing in the page
+# points at the build that caused it. Ignoring the directory keeps it out of the
+# walk, so a build that comes and goes cannot take the stylesheet with it.
 dist
+dist-*
+
+# Worktrees belong outside the repo for the same reason: one inside it is a
+# second copy of every source file for Tailwind to walk and for ripgrep to
+# match twice.
+.claude/worktrees/
+
 .env.local
 .env*.local
 supabase/.env

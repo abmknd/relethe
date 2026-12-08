@@ -647,15 +647,7 @@ export function SettingRow({
   trailing,
   last = false,
 }: {
-  /**
-   * OMITTING IT DRAWS THE EMPTY TILE. Five glyphs on `settings / availability`
-   * — the video camera, the voice wave, the handshake, the incognito mask and
-   * the gauge — are not in `src/assets/system_icons`, and the Figma MCP is
-   * capped, so they cannot be imported. The box they go in is exact; a
-   * near-enough glyph from the library would not be, and would be invisible to
-   * review once it shipped. The hole is deliberate.
-   */
-  glyph?: Glyph;
+  glyph: Glyph;
   title: ReactNode;
   sub?: ReactNode;
   subTone?: keyof typeof SUB_TONE;
@@ -684,7 +676,7 @@ export function SettingRow({
               (tone === 'blue' ? 'bg-[var(--surface-primary-subtle)]' : 'bg-[var(--surface-neutral-subtle-hover)]')
             }
           >
-            {glyph ? <Icon as={glyph} size={16} /> : <span className="block size-[16px]" />}
+            <Icon as={glyph} size={16} />
           </span>
           <div className="flex min-w-0 flex-1 flex-col justify-center gap-[2px] py-px">
             <span className={'flex w-full items-center py-[2px] text-[var(--text-default-heading)] ' + TITLE_5}>

@@ -4,7 +4,10 @@ import {
   SaveButton, SettingRow, SettingsBanner, SettingsBar, SettingsBlock,
   SettingsList, SwitchButton, TagSelection, BODY_6B,
 } from '../ds';
-import { Location09Icon, PlusSignIcon } from '../../assets/system_icons';
+import {
+  Agreement01Icon, IncognitoIcon, Location09Icon, PlusSignIcon,
+  Timer01Icon, Video02Icon, VoiceIcon,
+} from '../../assets/system_icons';
 
 /**
  * SETTINGS / AVAILABILITY — `settings / availability` 1313:44097.
@@ -39,12 +42,13 @@ import { Location09Icon, PlusSignIcon } from '../../assets/system_icons';
  * bottom cards put their list at y=24. Same split `SettingsBlock` already
  * carries for account against security, so it is the existing `gap` prop.
  *
- * FIVE GLYPHS ARE MISSING and the page ships with their tiles empty. See
- * `SettingRow`'s `glyph` prop: the video camera, the voice wave, the
- * handshake, the incognito mask and the gauge are not in the icon library,
- * the Figma MCP is capped, so they cannot be imported, and substituting a
- * near-enough glyph would be a wrong drawing that review cannot see. Only
- * `location-09` matched, and it matched exactly.
+ * ALL SIX GLYPHS ARE THE FILE'S OWN. Five of them — `video-02`, `voice`,
+ * `agreement-01`, `incognito`, `timer-01` — shipped as empty tiles for one
+ * round, because the Figma MCP's call cap had taken `download_assets` away and
+ * a near-enough substitute is a wrong drawing that review cannot see. They are
+ * in the library now, exported by hand from the same nodes; see the `file`
+ * route in scripts/import-figma-icons.mjs. `location-09` was in the library
+ * all along.
  */
 
 /** `Day Selection` 1317:46147 and its five siblings, in file order. The frame
@@ -69,14 +73,19 @@ const SLOTS = [
 const FREQUENCIES = ['Every week', 'Every two weeks', 'Every month'] as const;
 const LENGTHS = ['15 mins', '30 mins', '45 mins', '60 mins'] as const;
 
-type Row = { title: string; sub: string; on: boolean; glyph?: Glyph };
+type Row = { title: string; sub: string; on: boolean; glyph: Glyph };
 
 /** `Compact Item` x3 in the left card. The sub-lines are reproduced with the
  *  file's own punctuation. */
 const FORMAT: Row[] = [
-  { title: 'Video call', sub: 'Connect face-to-face over video.', on: true },
-  { title: 'Voice call', sub: 'Connect through an audio-only call.', on: false },
-  { title: 'In-person', sub: 'Meet face-to-face in person.', on: true },
+  { title: 'Video call', sub: 'Connect face-to-face over video.', on: true, glyph: Video02Icon },
+  {
+    title: 'Voice call',
+    sub: 'Connect through an audio-only call.',
+    on: false,
+    glyph: VoiceIcon,
+  },
+  { title: 'In-person', sub: 'Meet face-to-face in person.', on: true, glyph: Agreement01Icon },
 ];
 
 /** The right card. TWO OF THESE SUB-LINES HAVE NO FULL STOP — "Only meet
@@ -90,8 +99,13 @@ const STATUS: Row[] = [
     on: false,
     glyph: Location09Icon,
   },
-  { title: 'Go private', sub: 'Stay anonymous before intro', on: true },
-  { title: 'Pause meetings', sub: 'Take a break from introductions.', on: false },
+  { title: 'Go private', sub: 'Stay anonymous before intro', on: true, glyph: IncognitoIcon },
+  {
+    title: 'Pause meetings',
+    sub: 'Take a break from introductions.',
+    on: false,
+    glyph: Timer01Icon,
+  },
 ];
 
 const CARD = 'flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]';

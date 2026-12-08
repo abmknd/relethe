@@ -6,6 +6,11 @@
     "defaultFormat:'svg') before re-running the importer. The committed .tsx",
     "files are the durable artefact; this file records provenance.",
     "",
+    "`file` is the other way in: a repo-relative SVG exported by hand from",
+    "Figma, which is how the set grows once download_assets stops answering.",
+    "It wins over `url` and never expires, so an entry that has one needs no",
+    "refresh. The exports live in scripts/icons/.",
+    "",
     "`nodeId` is the ICON VARIANT node, not the instance on a screen. Where a",
     "glyph appears in a nav item the id is the `Size=20px, Weight=1px` variant;",
     "in a 32px control it is the 16px variant. Colour variants (Neutral vs",
@@ -750,6 +755,97 @@
       "size": 16,
       "url": "https://www.figma.com/api/mcp/asset/5818f8cc-f6ff-462a-b9e2-15f23946fd39.svg",
       "note": "Support / the \"Talk to a person\" card."
+    },
+    {
+      "name": "video-02",
+      "nodeId": "671:1402",
+      "size": 16,
+      "file": "scripts/icons/video-02.svg",
+      "note": "`settings / availability` 1313:44097 — MEETING FORMAT / \"Video call\"."
+    },
+    {
+      "name": "voice",
+      "nodeId": "671:1752",
+      "size": 16,
+      "file": "scripts/icons/voice.svg",
+      "note": "`settings / availability` 1313:44097 — MEETING FORMAT / \"Voice call\". A waveform, not a handset."
+    },
+    {
+      "name": "agreement-01",
+      "nodeId": "644:22523",
+      "size": 16,
+      "file": "scripts/icons/agreement-01.svg",
+      "note": "`settings / availability` 1313:44097 — MEETING FORMAT / \"In-person\". A handshake."
+    },
+    {
+      "name": "incognito",
+      "nodeId": "671:2032",
+      "size": 16,
+      "file": "scripts/icons/incognito.svg",
+      "note": "`settings / availability` 1313:44097 — MEETING STATUS / \"Go private\"."
+    },
+    {
+      "name": "timer-01",
+      "nodeId": "671:490",
+      "size": 16,
+      "file": "scripts/icons/timer-01.svg",
+      "note": "`settings / availability` 1313:44097 — MEETING STATUS / \"Pause meetings\". A stopwatch."
+    },
+    {
+      "name": "x-twitter",
+      "nodeId": "1291:25891",
+      "size": 16,
+      "file": "scripts/icons/x-twitter.svg",
+      "note": "`profile / setting` 1258:23425 — a social link on the edit-profile modal."
+    },
+    {
+      "name": "instagram",
+      "nodeId": "644:16676",
+      "size": 16,
+      "file": "scripts/icons/instagram.svg",
+      "note": "`profile / setting` 1258:23425 — a social link on the edit-profile modal."
+    },
+    {
+      "name": "telegram",
+      "nodeId": "644:16481",
+      "size": 16,
+      "file": "scripts/icons/telegram.svg",
+      "note": "`profile / setting` 1258:23425 — a social link on the edit-profile modal. NOT `sent`, which is a plain hollow plane; this one carries the fold line."
+    },
+    {
+      "name": "camera-02",
+      "nodeId": "671:1460",
+      "size": 16,
+      "file": "scripts/icons/camera-02.svg",
+      "note": "`home / compose-reply` 1071:16541, placed there as 1071:18326."
+    },
+    {
+      "name": "smile",
+      "nodeId": "671:2151",
+      "size": 16,
+      "file": "scripts/icons/smile.svg",
+      "note": "`home / compose-reply` 1071:16541 and `synthesizer / subscription` 1545:51381. The file holds it twice, Neutral and Primary; the paths are identical to 0.001 and one component serves both."
+    },
+    {
+      "name": "chart-radar",
+      "nodeId": "644:15543",
+      "size": 16,
+      "file": "scripts/icons/chart-radar.svg",
+      "note": "`synthesizer / subscription` 1545:51381, placed there as 1585:37809."
+    },
+    {
+      "name": "user-account",
+      "nodeId": "671:2333",
+      "size": 16,
+      "file": "scripts/icons/user-account.svg",
+      "note": "`synthesizer / subscription` 1545:51381."
+    },
+    {
+      "name": "information-diamond",
+      "nodeId": "644:14559",
+      "size": 16,
+      "file": "scripts/icons/information-diamond.svg",
+      "note": "`synthesizer / subscription` 1545:51381 — inside `renewal-type` 1582:37549, which Figma marks hidden, so nothing draws it yet. Imported with the rest of that frame's set rather than left as the one gap."
     }
   ]
 }

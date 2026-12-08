@@ -43,9 +43,19 @@ import { BODY_4A, BODY_5A } from './type';
  *   Style   subtle-fill  the Status ramp below
  *           grey-fill    Neutral 50 behind `border/disabled/deep`, body ink —
  *                        the same drawing with the hue taken out
+ *           dashed-fill  WHITE behind a DASHED `border/primary/deep`, in
+ *                        `text/default/highlight-blue`
  *
  * The Status ramp is deliberately not uniform, and that is the file's doing:
  * success borders on its 200 where error and warning border on their 100.
+ *
+ * `dashed-fill` IS A SECOND CHIP COMPONENT, the way `Label` is two nodes under
+ * one name: `Chip` 872:11371, placed only by `synthesizer / interests`, where
+ * every word of the vocabulary is drawn dashed until you pick it and the file's
+ * own `State=active` (872:11683) is what picking it looks like. It is here and
+ * not on that page because a chip is a chip; the dash is what UNCHOSEN means,
+ * and `GoalTag` already draws the same idea with a neutral dash for a tag the
+ * synthesizer inferred and you have not confirmed.
  */
 
 type Status = 'default' | 'disabled' | 'success' | 'error' | 'warning';
@@ -88,6 +98,21 @@ const GREY = {
   text: 'text-[var(--text-default-body)]',
 } as const;
 
+/**
+ * `Chip` 872:11371 — white behind a DASHED `border/primary/deep`.
+ *
+ * A DASHED RING THAT DOES NOT GROW THE BOX, the same problem `GoalTag` solves
+ * and the same solution: `box-shadow` cannot be dashed, so this is an `outline`
+ * pulled inside with a negative offset. Outlines are not in layout, so the chip
+ * stays 32 and a four-row wrap stays 152. A real border makes every chip 34 and
+ * the wrap 160, and it compounds down a column of ten rows.
+ */
+const DASHED = {
+  bg: 'bg-[var(--surface-neutral-default)]',
+  border: '[outline:1px_dashed_var(--border-primary-deep)] outline-offset-[-1px]',
+  text: 'text-[var(--text-default-highlight-blue)]',
+} as const;
+
 /** `State=active`. The status's own `default` surface, white label, no border. */
 const ACTIVE: Record<Status, string> = {
   default: 'bg-[var(--surface-primary-default)]',
@@ -123,7 +148,7 @@ export function Chip({
   type?: Type;
   size?: 'sm' | 'md';
   status?: Status;
-  style?: 'subtle-fill' | 'grey-fill';
+  style?: 'subtle-fill' | 'grey-fill' | 'dashed-fill';
   active?: boolean;
   onClick?: () => void;
   /** The trailing `cancel-01`. Only `tag`, `input` and `meta` carry one, and
@@ -132,7 +157,9 @@ export function Chip({
 }) {
   const skin = active
     ? { bg: ACTIVE[status], border: '', text: 'text-[var(--text-neutral-heading)]' }
-    : style === 'grey-fill'
+    : style === 'dashed-fill'
+      ? DASHED
+      : style === 'grey-fill'
       ? GREY
       : type === 'input'
         ? { ...SUBTLE[status], bg: 'bg-[var(--surface-primary-subtle-hover)]', text: 'text-[var(--text-primary-default-hover)]' }

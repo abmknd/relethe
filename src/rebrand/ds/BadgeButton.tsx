@@ -32,6 +32,7 @@ export function BadgeButton({
   ink = 'neutral',
   dot = false,
   mirrored = false,
+  glyphSize = 16,
   onClick,
 }: {
   label: string;
@@ -39,6 +40,13 @@ export function BadgeButton({
   tone?: 'outline' | 'subtle';
   ink?: 'neutral' | 'primary';
   dot?: boolean;
+  /**
+   * 16 everywhere except inside a `Fields` 1280:24527, where the add control
+   * draws a 12. The BOX stays 32 either way — it has to, because the field is
+   * 48 and that is `py-8` around a 32 — so this changes the glyph and widens
+   * the padding around it from 8 to 10, rather than shrinking the target.
+   */
+  glyphSize?: 12 | 16;
   /** Figma mirrors a couple of glyphs in place. The flip belongs to the usage,
    *  not to the exported file, so it is applied here. */
   mirrored?: boolean;
@@ -59,7 +67,7 @@ export function BadgeButton({
             'hover:bg-[var(--surface-neutral-subtle)]')
       }
     >
-      <Icon as={glyph} size={16} className={mirrored ? '-scale-x-100' : undefined} />
+      <Icon as={glyph} size={glyphSize} className={mirrored ? '-scale-x-100' : undefined} />
       {dot && (
         <span className="absolute right-[1.5px] top-[1.5px] flex">
           <BadgeIcon size="sm" ring />

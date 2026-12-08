@@ -216,6 +216,78 @@ export function EditorChip({ children, onRemove }: { children: string; onRemove?
   );
 }
 
+/**
+ * `Fields` 1280:24527 — the editor's own text box, which is NOT `FieldNormal`.
+ *
+ * The kit's `Field Normal` is a 1.5px `border/primary/subtle-hover` on a 240
+ * radius. This one is a 1px `border/neutral/default` on a radius 8 at
+ * `px-16 py-8`, and it is 48 rather than 40. It was written inline inside
+ * `GoalRow`; `synthesizer / interests` places the identical box, so it moves
+ * here rather than being typed a second time and drifting by a pixel.
+ *
+ *     48 = 8 + 4 + 2 + 20 + 2 + 4 + 8, and the 1px ring is INSIDE that.
+ *
+ * `trailing` is what the file puts at the end of it: the goals editor a 16
+ * `arrow-down-01-sharp`, the interests editor a `Badge Button`.
+ */
+export function EditorField({
+  placeholder = 'Start typing...',
+  label,
+  value,
+  onChange,
+  onSubmit,
+  trailing,
+}: {
+  placeholder?: string;
+  label: string;
+  value?: string;
+  onChange?: (v: string) => void;
+  onSubmit?: () => void;
+  trailing?: ReactNode;
+}) {
+  return (
+    <div className="flex w-full items-start">
+      <div
+        className={
+          'flex min-w-0 flex-1 items-center gap-[8px] rounded-[var(--border-radius-md)] ' +
+          'bg-[var(--surface-neutral-default)] px-[16px] py-[8px] ' +
+          'shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
+        }
+        data-node="1280:24527"
+      >
+        {/* `Placeholder` 1278:26471 and the trailing control are SIBLINGS
+            inside `field-content`, not nested. The Placeholder is 32 (4 + 2 +
+            20 + 2 + 4) and so is a `Badge Button`, so the box is 8 + 32 + 8 =
+            48 either way. Nested, the 32 button lands inside the Placeholder's
+            own `py-4` and the field measures 56 — which is exactly what it did
+            on the first pass, and it carried 8 into every editor and 16 into
+            every interest row. */}
+        <span className="flex min-w-0 flex-1 items-center gap-[8px] py-[4px]">
+          <span className="flex min-w-0 flex-1 items-center py-[2px]">
+            <input
+              value={value}
+              onChange={(e) => onChange?.(e.currentTarget.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  onSubmit?.();
+                }
+              }}
+              placeholder={placeholder}
+              aria-label={label}
+              className={
+                'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
+                'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
+              }
+            />
+          </span>
+        </span>
+        {trailing}
+      </div>
+    </div>
+  );
+}
+
 export function GoalRow({ goal, n, open, onToggle, last, hint, tight }: {
   goal: Goal;
   n: number;
@@ -281,31 +353,14 @@ export function GoalRow({ goal, n, open, onToggle, last, hint, tight }: {
                 <EditorChip key={t}>{t}</EditorChip>
               ))}
             </div>
-            <div className="flex w-full items-start">
-              <div
-                className={
-                  'flex min-w-0 flex-1 items-center gap-[8px] rounded-[var(--border-radius-md)] ' +
-                  'bg-[var(--surface-neutral-default)] px-[16px] py-[8px] ' +
-                  'shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
-                }
-              >
-                <span className="flex min-w-0 flex-1 items-center gap-[8px] py-[4px]">
-                  <span className="flex min-w-0 flex-1 items-center py-[2px]">
-                    <input
-                      placeholder="Start typing..."
-                      aria-label={goal.prompt}
-                      className={
-                        'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
-                        'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
-                      }
-                    />
-                  </span>
-                  <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
-                    <Icon as={ArrowDown01SharpIcon} size={16} />
-                  </span>
+            <EditorField
+              label={goal.prompt}
+              trailing={
+                <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
+                  <Icon as={ArrowDown01SharpIcon} size={16} />
                 </span>
-              </div>
-            </div>
+              }
+            />
           </DroppedOpen>
         </div>
       )}

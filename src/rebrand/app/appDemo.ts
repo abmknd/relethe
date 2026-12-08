@@ -60,10 +60,10 @@ export const RAILS = [FEED_RAIL, MATCH_RAIL, COMMUNITY_RAIL] as const;
  * Imported, not string paths. Vite fingerprints and bundles an imported asset;
  * a bare `/src/...` string would 404 in a build.
  */
-import deskSetup from '../../assets/post_images/desk-setup.png';
-import coffeeLatte from '../../assets/post_images/coffee-latte.png';
-import mountainHike from '../../assets/post_images/mountain-hike.png';
-import bookStack from '../../assets/post_images/book-stack.png';
+import deskSetup from '../../assets/post_images/desk-setup.webp';
+import coffeeLatte from '../../assets/post_images/coffee-latte.webp';
+import mountainHike from '../../assets/post_images/mountain-hike.webp';
+import bookStack from '../../assets/post_images/book-stack.webp';
 import restingCat from '../../assets/post_videos/resting-cat.mp4';
 import eyesGuy from '../../assets/post_videos/eyes-guy.mp4';
 

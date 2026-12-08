@@ -4,9 +4,9 @@ import type { GenderType, PostRecord } from '../ds';
 import {
   GlobalIcon, Linkedin02Icon, SubstackIcon,
 } from '../../assets/system_icons';
-import analogEra from '../../assets/post_images/nostalgia-loop.png';
-import lateHustle from '../../assets/post_images/late-hustle.png';
-import coffeeLatte from '../../assets/post_images/coffee-latte.png';
+import analogEra from '../../assets/post_images/nostalgia-loop.webp';
+import lateHustle from '../../assets/post_images/late-hustle.webp';
+import coffeeLatte from '../../assets/post_images/coffee-latte.webp';
 import redDressStill from '../../assets/post_images/red-dress-still.webp';
 import profileBanner from '../assets/app/paul-atreides.webp';
 import myBanner from '../assets/app/cat-on-column-capital.webp';

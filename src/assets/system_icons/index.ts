@@ -122,3 +122,4 @@ export { SmileIcon } from './smile';
 export { ChartRadarIcon } from './chart-radar';
 export { UserAccountIcon } from './user-account';
 export { InformationDiamondIcon } from './information-diamond';
+export { WifiLocationIcon } from './wifi-location';

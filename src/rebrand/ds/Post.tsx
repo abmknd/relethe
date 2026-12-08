@@ -4,8 +4,8 @@ import { Avatar } from './Avatar';
 import { Icon } from './Icon';
 import { VerifiedBadge } from './VerifiedBadge';
 import {
-  Bookmark02Icon, FavouriteIcon, KeyframesDoubleIcon,
-  MessageMultiple02Icon, MoreHorizontalCircle01Icon, PlayIcon, Share05Icon,
+  Bookmark02Icon, FavouriteIcon, MessageMultiple02Icon,
+  MoreHorizontalCircle01Icon, PlayIcon, Share05Icon, WifiLocationIcon,
 } from '../../assets/system_icons';
 import { BODY_3A, BODY_4A, BODY_5B, TITLE_3, TITLE_4B, TITLE_6 } from './type';
 
@@ -25,9 +25,12 @@ import { BODY_3A, BODY_4A, BODY_5B, TITLE_3, TITLE_4B, TITLE_6 } from './type';
  *   2. THE INTERNAL GAP IS 12, NOT 16. `post-content` stacks user-header,
  *      caption and media on a 12 gap; `post-container` puts 8 between the body
  *      and the action bar. The old 16 made every post 4px tall per gap.
- *   3. THE ECHO GLYPH IS `keyframes-double`, NOT `approximately-equal-circle`.
- *      `action-icon` Type=echo draws 671:194, whose Figma description is
- *      "animation". The old glyph was the pre-component feed's.
+ *   3. THE ECHO GLYPH IS NOT `approximately-equal-circle`. That was the
+ *      pre-component feed's. `action-icon` Type=echo drew `keyframes-double`
+ *      when this file was written and draws `wifi-location` now — a location
+ *      pin under two signal arcs. Third reading, so the lesson is the glyph
+ *      and not the name: re-read Type=echo from the component rather than
+ *      from whatever the last version of this comment said.
  *   4. BOOKMARK AND SHARE ARE NOT `icons/neutral/default`. Every action in this
  *      component, glyph and count alike, is `icons/disabled/default` #585454.
  *      `icons/neutral/default` #100a0a is not among the node's variables at
@@ -381,13 +384,39 @@ export function PostMedia({ media }: { media: PostMediaSpec }) {
  *                default        hover                    active
  *     like       disabled       error/default-hover      error/default  + FILL
  *     comment    disabled       primary/default-hover    primary/default
- *     echo       disabled       success/default-hover    success/default
+ *     echo       disabled       success/default-hover    success/default + FILL
  *     bookmark   disabled       secondary/default-hover  secondary      + FILL
  *
- * Like and bookmark are the two that also take a `surface/` token, so their
- * active state is a SOLID shape, not a coloured outline. The glyphs ship as
- * `fill="none"` with a `currentColor` stroke, so filling is a CSS override on
- * the path rather than a second icon.
+ * Three of the four fill when active, so the outline-only one is comment. The
+ * glyphs ship `fill="none"` with a `currentColor` stroke, so filling is a CSS
+ * override on the path rather than a second icon.
+ *
+ * ECHO FILLS ONLY ITS CLOSED PATH, WHICH IS WHY IT CANNOT USE `[&_path]`. The
+ * glyph is three paths — two open signal arcs over a closed pin — and `fill` on
+ * an open path fills the region its ends imply, so filling all three turns the
+ * arcs into solid half-discs. `path[d$="Z"]` picks the pin by the thing that
+ * makes it fillable rather than by its position, which matters because the
+ * position is exactly what moved last time.
+ *
+ * THE RULE IS THE COMPONENT'S, NOT THIS DRAWING'S. `rebrand-screens` still
+ * holds frames from before the glyph changed, and the active echo in them is
+ * `keyframes-double` with its DIAMOND solid and its chevron left as an outline.
+ * Closed path filled, open path not, across two different glyphs — so the
+ * selector is the component's behaviour and not a coincidence of the new pin.
+ *
+ * ECHO'S ACTIVE INK IS SUCCESS 700, NOT THE 600 THE TABLE ABOVE NAMES, and this
+ * component has been drawing the wrong one. Measured rather than read: the only
+ * saturated green anywhere in `home / feed`, `profile / yours` or
+ * `home / activity-echoes` is #00c310, over 181, 182 and 1072 sampled pixels,
+ * and the active variant exported from the component is #00c310 on both its
+ * stroke and its pin fill. #00f314 — `icons/success/default` — is drawn
+ * nowhere. The token that carries 700 is `icons/success/default-hover`, which
+ * is the alias the synthesizer's own resting success bars already reach for, so
+ * the odd name is the file's and not this component's.
+ *
+ * That leaves hover and active resolving to the same green. Status=hover was
+ * not among the variants exported, so which step it takes is unread, and
+ * guessing it would be the third wrong reading of this one icon.
  *
  * `hover` is a browser state, so it is CSS here and not a prop, per the
  * folder's rule 4. That leaves `active` as the only argument.
@@ -402,7 +431,7 @@ const ACTION_TONE = {
     off: 'hover:text-[var(--icons-primary-default-hover)]',
   },
   echo: {
-    on: 'text-[var(--icons-success-default)]',
+    on: 'text-[var(--icons-success-default-hover)] [&_path[d$="Z"]]:fill-current',
     off: 'hover:text-[var(--icons-success-default-hover)]',
   },
   bookmark: {
@@ -545,7 +574,7 @@ export function Post({
             />
             <Action
               type="echo"
-              glyph={KeyframesDoubleIcon}
+              glyph={WifiLocationIcon}
               count={post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
               label={echoed ? 'Undo echo' : 'Echo'}
               active={echoed}
@@ -671,7 +700,7 @@ export function Reply({
             <Action type="comment" glyph={MessageMultiple02Icon} count={post.replies} label="Reply" />
             <Action
               type="echo"
-              glyph={KeyframesDoubleIcon}
+              glyph={WifiLocationIcon}
               count={post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
               label={echoed ? 'Undo echo' : 'Echo'}
               active={echoed}

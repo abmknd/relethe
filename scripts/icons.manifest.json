@@ -846,6 +846,13 @@
       "size": 16,
       "file": "scripts/icons/information-diamond.svg",
       "note": "`synthesizer / subscription` 1545:51381 — inside `renewal-type` 1582:37549, which Figma marks hidden, so nothing draws it yet. Imported with the rest of that frame's set rather than left as the one gap."
+    },
+    {
+      "name": "wifi-location",
+      "nodeId": "671:2446",
+      "size": 16,
+      "file": "scripts/icons/wifi-location.svg",
+      "note": "The ECHO action's glyph — `action-icon` 1054:5152 Type=echo — a location pin under two signal arcs. REPLACES `keyframes-double`, which Type=echo drew when the component was first read and does not draw now. Exported by hand from Status=default 1054:5125, so it is stroke-only; Status=active 1054:5135 is the same three paths in `icons/success/default` with a fill on the pin, which is a state rather than a second icon. NAME NOT CONFIRMED against the Figma layer: the export carries the instance's name, not the glyph's, and `wifi-location` is the library entry whose drawing this matches. If the layer says otherwise, rename here and re-run."
     }
   ]
 }

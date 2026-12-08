@@ -265,7 +265,9 @@
   /* `Action Icon` 1054:5152 at Status=active. Read off the component set: like
      takes icons/error/default AND surface/error/default, which is why the
      active heart is solid rather than a red outline; bookmark the same with
-     secondary. Echo and comment are stroke-only. */
+     secondary, and echo the same with success — its pin fills, though the two
+     signal arcs above it stay strokes. Comment is the one that is outline
+     only. */
   --icons-error-default:     var(--color-error-600);
   --icons-success-default:   var(--color-success-600);
   /* The DEAL BREAKERS dot on the synthesizer log, and the cohort's negative

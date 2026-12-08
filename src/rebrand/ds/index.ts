@@ -73,7 +73,7 @@ export { VerifiedBadge } from './VerifiedBadge';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';
 export {
   FieldBadgeButton, FieldChip, PillButton, RadioSelection, SaveButton, SettingRow,
-  SettingsBar, SettingsBlock, SettingsField, SettingsList,
+  SettingsBar, SettingsBlock, SettingsField, SettingsList, TagSelection,
 } from './Settings';
 export {
   ColumnChart, KarmaGlyph, MeterRow, MetricCard, Section, StatTile, TrendBadge,

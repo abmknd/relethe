@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import {
   Button, FieldBadgeButton, FieldChip, IllustratedCard, Label, NavItem, Panel,
   PillButton, RadioSelection, SaveButton, SettingRow, SettingsBar, SettingsBlock,
-  SettingsField, SettingsList, Sidebar, SwitchButton, BODY_4A,
+  SettingsField, SettingsList, Sidebar, SwitchButton, TagSelection, BODY_4A,
 } from '../ds';
 import {
   SETTINGS_CARDS, SETTINGS_NODE, SETTINGS_TABS, SETTINGS_TIPS,
@@ -12,10 +12,11 @@ import cityLights from '../assets/app/networked-city-lights.webp';
 import { NotificationsSettingsView } from './settingsNotifications';
 import {
   AppleIcon, ArrowDown01SharpIcon, Calendar04Icon, CalendarSetting02Icon,
-  CustomizeIcon, Delete02Icon, Edit02Icon, GoogleIcon, HourglassIcon,
-  LaptopIcon, LockedIcon, MailAtSign01Icon, NotificationCircleIcon, RecordIcon,
-  SecurityIcon, SmartPhone01Icon, SquareLock02Icon, Tag01Icon, TelephoneIcon,
-  TongueIcon, UserAdd01Icon, ZapIcon,
+  CheckmarkBadge02Icon, CustomizeIcon, Delete02Icon, Edit02Icon, GoogleIcon,
+  HourglassIcon, LaptopIcon, LockedIcon, MailAtSign01Icon,
+  NotificationCircleIcon, RecordIcon, SecurityIcon, SmartPhone01Icon,
+  SquareLock02Icon, Tag01Icon, TelephoneIcon, TongueIcon, UserAdd01Icon,
+  ViewIcon, ZapIcon,
 } from '../../assets/system_icons';
 
 /**
@@ -422,6 +423,107 @@ export function PrivacySettingsView() {
   );
 }
 
+// -------------------------------------------------------------- preferences
+
+/**
+ * The tags each picker offers. ONLY THE FIRST OF EACH IS IN THE FILE — the
+ * frame draws both pickers collapsed, so "Editorial" and "Chronological" are
+ * the only two values Figma states and the rest are the obvious siblings of
+ * the setting each one names. Flagged with the open state in `TagSelection`.
+ */
+const TIMELINE_MODES = ['Editorial', 'Signal', 'Following'] as const;
+const TIMELINE_RANKINGS = ['Chronological', 'Relevance', 'Reverse chronological'] as const;
+
+/**
+ * SETTINGS / PREFERENCES — `settings / preferences` 1323:49611.
+ *
+ * The shortest page in the kit: one block, and the only one whose `input` is a
+ * list and two `Tag Selection`s rather than a list alone.
+ *
+ *     modal-bar     64    "Preferences" and a disabled SAVE
+ *     feed         364    16 + 332 + 16, and no rule under it
+ *     main-content 428
+ *
+ * The 332 is the Label's 16, a 12 gap, the 114 container, a 12 gap, 83, a 12
+ * gap, 83. `SettingsBlock`'s inner column already gaps 12, so the frame's
+ * second `compact-items-container` — 178 at y=154, holding the two pickers at
+ * y=0 and y=95 — needs no wrapper here: it is a stack with the same gap the
+ * block gives, not a box.
+ *
+ * THE BLOCK TAKES `last`. `input` is 364 and its content is 16 + 332 + 16 =
+ * 364 exactly, with no pixel left for a hairline, which is the same test
+ * `settings / account`'s final block passes.
+ *
+ * THE ROWS ARE 56, NOT 64. Neither has a sub-line, so the 32 icon tile sets
+ * the height rather than the copy; see `SettingRow`. Their switches are
+ * `Size=xs` — the track measures 36 x 20 in the export, where `sm` is 44 x 24.
+ */
+export function PreferencesSettingsView() {
+  const [sensitive, setSensitive] = useState(false);
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [open, setOpen] = useState<'mode' | 'ranking' | null>(null);
+  const [mode, setMode] = useState('');
+  const [ranking, setRanking] = useState('');
+
+  return (
+    <SettingsShell title="Preferences">
+      <SettingsBlock label="feed" help="" last>
+        <SettingsList>
+          <SettingRow
+            glyph={ViewIcon}
+            title="Show sensitive stuff"
+            trailing={
+              <SwitchButton
+                on={sensitive}
+                size="xs"
+                label="Show sensitive stuff"
+                onChange={setSensitive}
+              />
+            }
+          />
+          <SettingRow
+            glyph={CheckmarkBadge02Icon}
+            title="Show only verified"
+            trailing={
+              <SwitchButton
+                on={verifiedOnly}
+                size="xs"
+                label="Show only verified"
+                onChange={setVerifiedOnly}
+              />
+            }
+            last
+          />
+        </SettingsList>
+        <TagSelection
+          title="Timeline mode"
+          placeholder="Editorial"
+          value={mode}
+          options={TIMELINE_MODES}
+          open={open === 'mode'}
+          onToggle={() => setOpen((o) => (o === 'mode' ? null : 'mode'))}
+          onPick={(v) => {
+            setMode(v);
+            setOpen(null);
+          }}
+        />
+        <TagSelection
+          title="Timeline ranking"
+          placeholder="Chronological"
+          value={ranking}
+          options={TIMELINE_RANKINGS}
+          open={open === 'ranking'}
+          onToggle={() => setOpen((o) => (o === 'ranking' ? null : 'ranking'))}
+          onPick={(v) => {
+            setRanking(v);
+            setOpen(null);
+          }}
+        />
+      </SettingsBlock>
+    </SettingsShell>
+  );
+}
+
 /**
  * THE SETTINGS RAIL — `Sidebar` 1258:22763 at `Type=settings`, 248x324.
  *
@@ -483,9 +585,9 @@ export function SettingsRail({
 /**
  * The settings surface: whichever page is picked, with no nav of its own.
  *
- * Account, Privacy, Security and Notifications are built. The other two are
- * named here so an unbuilt page says which frame it is missing rather than
- * rendering something else under its name.
+ * Five of the six are built. `Availability` is not: it is 764 wide and does
+ * not use this shell, so it is named here rather than rendered under a card
+ * the frame does not draw.
  */
 export function SettingsView({ tab }: { tab: SettingsTab }) {
   return (
@@ -498,6 +600,8 @@ export function SettingsView({ tab }: { tab: SettingsTab }) {
         <NotificationsSettingsView />
       ) : tab === 'Privacy' ? (
         <PrivacySettingsView />
+      ) : tab === 'Preferences' ? (
+        <PreferencesSettingsView />
       ) : (
         <SettingsShell title={tab}>
           <div className="flex w-full flex-col gap-[8px] p-[20px]">

@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
 import { Check } from './Check';
+import { Chip } from './Chip';
 import { Icon, type Glyph } from './Icon';
 import { Label } from './Label';
-import { ArrowLeft02RoundIcon, Cancel01Icon, HelpCircleIcon } from '../../assets/system_icons';
+import {
+  ArrowDown01SharpIcon, ArrowLeft02RoundIcon, Cancel01Icon, HelpCircleIcon,
+} from '../../assets/system_icons';
 import { BODY_4A, BODY_5A, BODY_6, BUTTON_2A, TITLE_2, TITLE_5 } from './type';
 
 /**
@@ -252,6 +255,113 @@ export function RadioSelection({
 }
 
 /**
+ * `Tag Selection` — the collapsed picker `settings / preferences` places twice
+ * ("Timeline mode" / Editorial, "Timeline ranking" / Chronological) and
+ * `settings / availability` places beside `Day Selection`.
+ *
+ * 392x83, and like `RadioSelection` its three edges are three different things:
+ *
+ *     2    the container's own border, one pixel each side (REAL)
+ *     33   the head: 32 of content plus its bottom rule (REAL)
+ *     48   the value row
+ *
+ * 1 + 32 + 1 + 48 + 1 = 83, so both rules are borders: the stated height
+ * EXCEEDS the content by exactly the three pixels.
+ *
+ * THE HEAD IS `RadioSelection`'s HEAD, measured independently and landing on
+ * the same numbers: `px-16 py-8` around a 16 line of TITLE_5. Two things
+ * differ, and both were read off the export rather than assumed — the fill is
+ * `surface/neutral/default` where the radio head is `surface/neutral/subtle`,
+ * and the trailing affordance is a 16px `arrow-down-01-sharp` where the radio
+ * head has a `help-circle`. The ink is the same `text/default/caption` #403b3b,
+ * which is NOT `text/default/heading` #100a0a: the two titles in the frame
+ * sample 60 against the 16 of "Preferences" and of the switch rows above them.
+ *
+ * THE CHEVRON IS 16, NOT 20. Its ink measures 9.0 x 4.67 in the 3x export; the
+ * icon is drawn on a 16 grid with its path at x 4..12 and a 1px stroke, which
+ * is 9 x 4.86 at size 16 and 11.25 at size 20. It matters beyond the glyph: a
+ * 20 box would drive the `py-8` head to 36 and the whole box to 87.
+ *
+ * The value row is `Field Buttoned`'s 8 + 4 + 2 + 20 + 2 + 4 + 8 = 48 with the
+ * value in `text/default/placeholder` #9c9c9c — the frame shows both pickers
+ * unset, so what is drawn is the hint, not a chosen value.
+ *
+ * THE OPEN STATE IS NOT DRAWN. Only the collapsed box exists in the file, and
+ * a chevron that does nothing is worse than one that opens something, so
+ * `options` renders as a wrapped row of `Chip type="choice"` — the component
+ * the app already uses to pick from a set, on `synthesizer / interests`. The
+ * padding there (`p-16`, `gap-8`) is the kit's, not Figma's. Pass no options
+ * and the box is exactly the frame.
+ */
+export function TagSelection({
+  title,
+  placeholder,
+  value,
+  options,
+  open = false,
+  onToggle,
+  onPick,
+}: {
+  title: string;
+  /** What the frame draws: the hint, in `text/default/placeholder`. */
+  placeholder: string;
+  /** A chosen tag, which moves the ink to `text/default/body`. */
+  value?: string;
+  options?: readonly string[];
+  open?: boolean;
+  onToggle?: () => void;
+  onPick?: (v: string) => void;
+}) {
+  return (
+    <div
+      className="flex w-full flex-col items-start overflow-hidden rounded-[var(--border-radius-md)] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)]"
+      data-node="1323:49611"
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex w-full items-center gap-[6px] border-b border-[var(--border-neutral-default)] px-[16px] py-[8px] text-left"
+      >
+        <span className={'min-w-0 flex-1 truncate text-[var(--text-default-caption)] ' + TITLE_5}>{title}</span>
+        <span
+          className={
+            'flex shrink-0 text-[var(--icons-neutral-default)] transition-transform duration-150 ' +
+            (open ? 'rotate-180' : '')
+          }
+        >
+          <Icon as={ArrowDown01SharpIcon} size={16} />
+        </span>
+      </button>
+      <div className="flex w-full items-center px-[16px] py-[8px]">
+        <span className="flex min-w-0 flex-1 items-center py-[4px]">
+          <span className="flex min-w-0 flex-1 items-center py-[2px]">
+            <span
+              className={
+                'min-w-0 flex-1 truncate ' +
+                (value ? 'text-[var(--text-default-body)]' : 'text-[var(--text-default-placeholder)]') +
+                ' ' + BODY_4A
+              }
+            >
+              {value || placeholder}
+            </span>
+          </span>
+        </span>
+      </div>
+      {open && options && options.length > 0 && (
+        <div className="flex w-full flex-wrap content-start items-start gap-[8px] px-[16px] pb-[16px]">
+          {options.map((o) => (
+            <Chip key={o} size="md" type="choice" active={o === value} onClick={() => onPick?.(o)}>
+              {o}
+            </Chip>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * `field-content` 1278:26470, inside `Field Buttoned` 1280:24527 — the field
  * the five `settings / account` Text Inputs place.
  *
@@ -427,11 +537,17 @@ const SUB_TONE = {
  * two lines of copy, and whatever control the row needs.
  *
  *     12 + 40 + 12 = 64   with a sub-line
- *     12 + 24 + 12 = 48   without one
+ *     12 + 32 + 12 = 56   without one
  *
  * The 40 is `py-px` around a 20 title line and a 16 sub-line on a 2 gap. That
  * single pixel each side is the difference between 64 and 62, so it is in the
  * markup rather than rounded away.
+ *
+ * WITHOUT A SUB-LINE THE ICON SETS THE HEIGHT, not the copy. The copy block is
+ * 1 + 2 + 20 + 2 + 1 = 26, but the tile beside it is `p-8` around a 16 glyph,
+ * so 32, and the row comes out 56. `settings / preferences` is where this is
+ * visible: its `compact-items-container` is 114, which is two 56 rows inside
+ * the container's own two pixels.
  */
 export function SettingRow({
   glyph,

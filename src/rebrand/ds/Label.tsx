@@ -26,6 +26,7 @@ export function Label({
   help,
   htmlFor,
   caps = false,
+  trailing,
 }: {
   children: ReactNode;
   type?: 'default' | 'required';
@@ -34,6 +35,13 @@ export function Label({
   htmlFor?: string;
   /** `Label` 1281:25239 — the uppercase settings variant. */
   caps?: boolean;
+  /**
+   * The right end of the row, where the `help-circle` otherwise goes.
+   * `settings / availability` puts "0/5 weekly slots" there on MEETING TIMES,
+   * in `text/default/placeholder` — the only Label in the file that carries a
+   * value rather than an affordance, and the two never appear together.
+   */
+  trailing?: ReactNode;
 }) {
   return (
     <label htmlFor={htmlFor} className="relative flex w-full items-center gap-[6px]">
@@ -58,6 +66,7 @@ export function Label({
           <Icon as={HelpCircleIcon} size={16} label={help || 'More information'} />
         </span>
       )}
+      {trailing}
     </label>
   );
 }

@@ -185,7 +185,15 @@ export default function AppPreviewPage() {
     menu === 'Settings'
       ? {
           view: <SettingsView tab={settingsTab} />,
-          aside: <SettingsAside tab={settingsTab} />,
+          /* UNDEFINED, NOT A COMPONENT THAT RENDERS NULL. `settings /
+             availability` is the one settings frame with no right sidebar,
+             and `SettingsAside` already returns null for it — but `AppShell`
+             branches on whether the `aside` NODE exists, not on what it
+             paints, so an element that renders nothing still bought the
+             three-column grid and left the page 424 wide against the frame's
+             764. The width is the grid's own arithmetic either way:
+             1080 - 24 - 248 - 20 - 24 = 764. */
+          aside: settingsTab === 'Availability' ? undefined : <SettingsAside tab={settingsTab} />,
         }
       : /* The bell's own page. See `notifications.tsx`: the file draws no
            such frame, so this one comes from a separate prototype rebuilt in

@@ -2,13 +2,14 @@ import { useState, type ReactNode } from 'react';
 import {
   Button, FieldBadgeButton, FieldChip, IllustratedCard, Label, NavItem, Panel,
   PillButton, RadioSelection, SaveButton, SettingRow, SettingsBar, SettingsBlock,
-  SettingsField, SettingsList, Sidebar, SwitchButton, TagSelection, BODY_4A,
+  SettingsBanner, SettingsField, SettingsList, Sidebar, SwitchButton, TagSelection,
 } from '../ds';
 import {
-  SETTINGS_CARDS, SETTINGS_NODE, SETTINGS_TABS, SETTINGS_TIPS,
+  SETTINGS_CARDS, SETTINGS_TABS, SETTINGS_TIPS,
   type SettingsTab, type TipPart,
 } from './settingsData';
 import cityLights from '../assets/app/networked-city-lights.webp';
+import { AvailabilitySettingsView } from './settingsAvailability';
 import { NotificationsSettingsView } from './settingsNotifications';
 import {
   AppleIcon, ArrowDown01SharpIcon, Calendar04Icon, CalendarSetting02Icon,
@@ -65,25 +66,15 @@ function SettingsShell({ title, children }: { title: string; children: ReactNode
  */
 const CARD_ART_CROP = { height: '228.571%', top: '-64.595%' };
 
-/** One `signal-banner`, with the setting names in blue. */
-function Tip({ parts }: { parts: TipPart[] }) {
-  return (
-    <p
-      className={
-        'w-full rounded-[8px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px] ' +
-        'text-[var(--text-default-heading)] ' + BODY_4A
-      }
-    >
-      {parts.map((part, i) =>
-        typeof part === 'string' ? (
-          part
-        ) : (
-          <span key={i} className="text-[var(--text-default-highlight-blue)]">{part.link}</span>
-        ),
-      )}
-    </p>
-  );
-}
+/**
+ * One `signal-banner`, with the setting names in blue.
+ *
+ * MOVED TO THE DS as `SignalBanner` when `settings / availability` placed the
+ * same node 1317:46939 in a main column rather than an aside. `TipPart` and
+ * `BannerPart` are the same shape, so this is a rename at the call site and
+ * nothing else.
+ */
+const Tip = ({ parts }: { parts: TipPart[] }) => <SettingsBanner parts={parts} />;
 
 export function SettingsAside({ tab }: { tab: SettingsTab }) {
   const card = SETTINGS_CARDS[tab];
@@ -585,9 +576,14 @@ export function SettingsRail({
 /**
  * The settings surface: whichever page is picked, with no nav of its own.
  *
- * Five of the six are built. `Availability` is not: it is 764 wide and does
- * not use this shell, so it is named here rather than rendered under a card
- * the frame does not draw.
+ * ALL SIX ARE BUILT. There used to be a fallback here that named the frame an
+ * unbuilt page was missing; with `Availability` done the union is exhausted,
+ * `tab` narrows to `never` in that branch, and the compiler says so. The
+ * branch is gone rather than cast away, and `SETTINGS_NODE` went with it.
+ *
+ * `Availability` returns its own stack rather than a `SettingsShell`: it is
+ * 764 wide with a second row of cards below the first, so it is the one page
+ * here that is not one card.
  */
 export function SettingsView({ tab }: { tab: SettingsTab }) {
   return (
@@ -603,14 +599,7 @@ export function SettingsView({ tab }: { tab: SettingsTab }) {
       ) : tab === 'Preferences' ? (
         <PreferencesSettingsView />
       ) : (
-        <SettingsShell title={tab}>
-          <div className="flex w-full flex-col gap-[8px] p-[20px]">
-            <p className={'text-[var(--text-default-body)] ' + BODY_4A}>
-              {`settings / ${tab.toLowerCase()} is drawn in Figma and not assembled yet.`}
-            </p>
-            <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>{SETTINGS_NODE[tab]}</p>
-          </div>
-        </SettingsShell>
+        <AvailabilitySettingsView />
       )}
     </div>
   );

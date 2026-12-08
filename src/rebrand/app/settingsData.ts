@@ -143,12 +143,16 @@ export const SETTINGS_CARDS: Record<SettingsTab, SettingsCard | null> = {
   },
 };
 
-/** Which frame each unbuilt tab is waiting on, so the placeholder names it. */
-export const SETTINGS_NODE: Record<SettingsTab, string> = {
-  Account: '1256:21675',
-  Availability: '1313:44097 — 764 wide, with Day Selection and Tag Selection.',
-  Preferences: '1323:49611 — a Feed block over two Tag Selections.',
-  Privacy: '1323:50302 — four blocks, one of them a Radio Selection.',
-  Security: '1323:50912',
-  Notifications: '1323:51522',
-};
+/*
+ * `SETTINGS_NODE` WAS HERE, and it is gone because all six pages are built.
+ * It fed a placeholder that named the frame an unbuilt tab was waiting on;
+ * with the union exhausted that branch narrows to `never`, so the map had no
+ * reader left. Each page's own file carries its node instead. For the record:
+ *
+ *     Account        1256:21675
+ *     Availability   1313:44097      the 764-wide one
+ *     Preferences    1323:49611
+ *     Privacy        1323:50302
+ *     Security       1323:50912
+ *     Notifications  1323:51522
+ */

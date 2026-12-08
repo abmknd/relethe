@@ -106,6 +106,7 @@ export function SaveButton({ onClick, disabled = true }: { onClick?: () => void;
 export function SettingsBlock({
   label,
   help,
+  trailing,
   gap = 12,
   last = false,
   children,
@@ -113,6 +114,9 @@ export function SettingsBlock({
   label: string;
   /** Figma gives nearly every settings Label the `help-circle` affordance. */
   help?: string;
+  /** The Label's right end. `settings / availability` puts "0/5 weekly slots"
+   *  there instead of a `help-circle`. */
+  trailing?: ReactNode;
   /** Label-to-list gap. 12 on `security`, 8 on `account`. */
   gap?: 8 | 12;
   last?: boolean;
@@ -131,7 +135,7 @@ export function SettingsBlock({
           'flex w-full flex-col items-start ' + (gap === 8 ? 'gap-[8px]' : 'gap-[12px]')
         }
       >
-        <Label caps help={help}>{label}</Label>
+        <Label caps help={help} trailing={trailing}>{label}</Label>
         {children}
       </div>
     </div>
@@ -286,6 +290,30 @@ export function RadioSelection({
  * value in `text/default/placeholder` #9c9c9c — the frame shows both pickers
  * unset, so what is drawn is the hint, not a chosen value.
  *
+ * THE VALUE ROW HOLDS TEXT OR A CHIP, and `settings / availability` is where
+ * both appear. Text is the 8 + 4 + 2 + 20 + 2 + 4 + 8 above at `px-16`. A chip
+ * is 8 + 4 + 24 + 4 + 8 — the same 48 — at `px-12`, because the chip carries
+ * its own 12 and 16 from the edge would read as 28. `SettingsField` takes the
+ * identical `tight` dodge for the Languages field, and for the same reason:
+ * the chip's left edge measures 501 in the export against the box's 488, which
+ * is 1 of border and 12 of padding.
+ *
+ * The chip is `Type=choice` at `Size=sm` and ACTIVE: `px-8` on a radius 8, 24
+ * tall, `surface/primary/default` #0000f2 under white. NOT `input`, whose
+ * pill shape it superficially resembles — the export settles both numbers.
+ * The fill reaches the box's left edge 6 rows below its top, where a 240
+ * radius on a 24-tall chip would still be 2.6 short at that row and only
+ * arrive at row 12; and "Every week" measures 82.67 wide against 66.28 of
+ * 13px text, which is 8 a side, not 12.
+ *
+ * `Day Selection` IS THIS COMPONENT WITH A DIFFERENT GLYPH. The six day boxes
+ * on `settings / availability` are 360x83 with the same 33 head over the same
+ * 48 value row, the same `text/default/caption` title and the same
+ * `text/default/placeholder` value ("Select a time"); only the trailing glyph
+ * changes, to a 16px `plus-sign` measuring 11.67 square in the export against
+ * the chevron's 9.0 x 4.67. Two names in Figma, one drawing, so `glyph` is a
+ * prop rather than a second component.
+ *
  * THE OPEN STATE IS NOT DRAWN. Only the collapsed box exists in the file, and
  * a chevron that does nothing is worse than one that opens something, so
  * `options` renders as a wrapped row of `Chip type="choice"` — the component
@@ -297,16 +325,24 @@ export function TagSelection({
   title,
   placeholder,
   value,
+  chip,
+  glyph = ArrowDown01SharpIcon,
   options,
   open = false,
   onToggle,
   onPick,
 }: {
   title: string;
-  /** What the frame draws: the hint, in `text/default/placeholder`. */
+  /** What the frame draws when nothing is chosen: the hint, in
+   *  `text/default/placeholder`. */
   placeholder: string;
-  /** A chosen tag, which moves the ink to `text/default/body`. */
+  /** A chosen value as TEXT, which moves the ink to `text/default/body`. */
   value?: string;
+  /** A chosen value as a CHIP, which is how `meeting-preferences` draws it.
+   *  Takes precedence over `value`. */
+  chip?: string;
+  /** `arrow-down-01-sharp` on a Tag Selection, `plus-sign` on a Day Selection. */
+  glyph?: Glyph;
   options?: readonly string[];
   open?: boolean;
   onToggle?: () => void;
@@ -315,7 +351,7 @@ export function TagSelection({
   return (
     <div
       className="flex w-full flex-col items-start overflow-hidden rounded-[var(--border-radius-md)] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)]"
-      data-node="1323:49611"
+      data-node="1323:48725"
     >
       <button
         type="button"
@@ -327,37 +363,82 @@ export function TagSelection({
         <span
           className={
             'flex shrink-0 text-[var(--icons-neutral-default)] transition-transform duration-150 ' +
-            (open ? 'rotate-180' : '')
+            (open && glyph === ArrowDown01SharpIcon ? 'rotate-180' : '')
           }
         >
-          <Icon as={ArrowDown01SharpIcon} size={16} />
+          <Icon as={glyph} size={16} />
         </span>
       </button>
-      <div className="flex w-full items-center px-[16px] py-[8px]">
+      <div className={'flex w-full items-center py-[8px] ' + (chip ? 'px-[12px]' : 'px-[16px]')}>
         <span className="flex min-w-0 flex-1 items-center py-[4px]">
-          <span className="flex min-w-0 flex-1 items-center py-[2px]">
-            <span
-              className={
-                'min-w-0 flex-1 truncate ' +
-                (value ? 'text-[var(--text-default-body)]' : 'text-[var(--text-default-placeholder)]') +
-                ' ' + BODY_4A
-              }
-            >
-              {value || placeholder}
+          {chip ? (
+            <Chip size="sm" type="choice" active>{chip}</Chip>
+          ) : (
+            <span className="flex min-w-0 flex-1 items-center py-[2px]">
+              <span
+                className={
+                  'min-w-0 flex-1 truncate ' +
+                  (value ? 'text-[var(--text-default-body)]' : 'text-[var(--text-default-placeholder)]') +
+                  ' ' + BODY_4A
+                }
+              >
+                {value || placeholder}
+              </span>
             </span>
-          </span>
+          )}
         </span>
       </div>
       {open && options && options.length > 0 && (
         <div className="flex w-full flex-wrap content-start items-start gap-[8px] px-[16px] pb-[16px]">
           {options.map((o) => (
-            <Chip key={o} size="md" type="choice" active={o === value} onClick={() => onPick?.(o)}>
+            <Chip key={o} size="md" type="choice" active={o === (chip || value)} onClick={() => onPick?.(o)}>
               {o}
             </Chip>
           ))}
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * `signal-banner` 1317:46939 — the blue note `settings / availability` puts
+ * under MEETING TIMES, and the same drawing every settings aside stacks as a
+ * tip.
+ *
+ *     12 + 20 + 12 = 44, at px-14 on a radius 8 over `surface/primary/subtle`
+ *
+ * The 14 is Figma's: the banner's text frame sits at x=14 inside a 732 box.
+ * Named parts render in `text/default/highlight-blue`, which is how "EST."
+ * and "30 mins" read as the two values the sentence is about.
+ *
+ * NOT `SignalBanner` 908:23131 in `ds/PersonCard.tsx`, which takes the same
+ * `parts` and the same `px-14 py-12` and then differs on the one thing that
+ * is not a prop: its radius is 12 where this is 8. Measured, not assumed —
+ * the availability banner's fill reaches its left edge 7 rows below its top,
+ * and 12 would take 11. One pixel of difference in a name would have been
+ * worse than two names, so this is `SettingsBanner`, named for where it is
+ * placed, the way `FieldChip` and `SettingRow` already are.
+ */
+export type BannerPart = string | { link: string };
+
+export function SettingsBanner({ parts }: { parts: readonly BannerPart[] }) {
+  return (
+    <p
+      className={
+        'w-full rounded-[8px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px] ' +
+        'text-[var(--text-default-heading)] ' + BODY_4A
+      }
+      data-node="1317:46939"
+    >
+      {parts.map((part, i) =>
+        typeof part === 'string' ? (
+          part
+        ) : (
+          <span key={i} className="text-[var(--text-default-highlight-blue)]">{part.link}</span>
+        ),
+      )}
+    </p>
   );
 }
 
@@ -548,6 +629,13 @@ const SUB_TONE = {
  * so 32, and the row comes out 56. `settings / preferences` is where this is
  * visible: its `compact-items-container` is 114, which is two 56 rows inside
  * the container's own two pixels.
+ *
+ * THE TILE IS 32 ON THE 424 PAGES AND 40 ON `settings / availability`, where
+ * it is `p-12` on a radius 8 and still GREY. That is a combination
+ * `CompactIcon` cannot make: its `primary` is the 40 geometry under Blue 50
+ * and its `neutral` is the 32 one, so the two axes are welded together there
+ * and split here. Measured, not assumed — the availability tile samples
+ * #f2f2f2 across a 40 box whose corner reaches full width 7 rows down.
  */
 export function SettingRow({
   glyph,
@@ -555,16 +643,27 @@ export function SettingRow({
   sub,
   subTone = 'subtle',
   tone = 'grey',
+  tile = 32,
   trailing,
   last = false,
 }: {
-  glyph: Glyph;
+  /**
+   * OMITTING IT DRAWS THE EMPTY TILE. Five glyphs on `settings / availability`
+   * — the video camera, the voice wave, the handshake, the incognito mask and
+   * the gauge — are not in `src/assets/system_icons`, and the Figma MCP is
+   * capped, so they cannot be imported. The box they go in is exact; a
+   * near-enough glyph from the library would not be, and would be invisible to
+   * review once it shipped. The hole is deliberate.
+   */
+  glyph?: Glyph;
   title: ReactNode;
   sub?: ReactNode;
   subTone?: keyof typeof SUB_TONE;
   /** The icon tile. Grey on most rows, `surface/primary/subtle` on the two
    *  session rows of `settings / security`. */
   tone?: 'grey' | 'blue';
+  /** 32 is `p-8` on a radius 4; 40 is `p-12` on a radius 8. */
+  tile?: 32 | 40;
   trailing?: ReactNode;
   last?: boolean;
 }) {
@@ -580,11 +679,12 @@ export function SettingRow({
         <div className="flex min-w-0 flex-1 items-center gap-[8px]">
           <span
             className={
-              'inline-flex shrink-0 items-center overflow-hidden rounded-[4px] p-[8px] text-[var(--icons-neutral-default)] ' +
+              'inline-flex shrink-0 items-center overflow-hidden text-[var(--icons-neutral-default)] ' +
+              (tile === 40 ? 'rounded-[8px] p-[12px] ' : 'rounded-[4px] p-[8px] ') +
               (tone === 'blue' ? 'bg-[var(--surface-primary-subtle)]' : 'bg-[var(--surface-neutral-subtle-hover)]')
             }
           >
-            <Icon as={glyph} size={16} />
+            {glyph ? <Icon as={glyph} size={16} /> : <span className="block size-[16px]" />}
           </span>
           <div className="flex min-w-0 flex-1 flex-col justify-center gap-[2px] py-px">
             <span className={'flex w-full items-center py-[2px] text-[var(--text-default-heading)] ' + TITLE_5}>

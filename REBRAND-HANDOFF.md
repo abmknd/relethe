@@ -15,8 +15,8 @@ Everything below is deliberately self-contained. Paste it as the first message
 of a new session; it names every file worth reading and the order to read them.
 
 ```text
-We are mid-way through Phase 4 of the Relethe blue/yellow rebrand, on branch
-`front-end-demo-updates`. Read these before touching anything, in this order:
+We are mid-way through Phase 4 of the Relethe blue/yellow rebrand. Read these
+before touching anything, in this order:
 
   1. REBRAND-HANDOFF.md   — state, rules, traps, retired work, sunset. START HERE.
   2. redesign.md          — the design system. Normative. Supersedes design.md,
@@ -58,11 +58,42 @@ Figma file key `d4i3aGDu0mH8BRe5zxmMmA`. Two rules that cost real time:
 `npm run check:frontend` (typecheck -> lint -> build) must pass before any
 commit. `vite build` alone is not a typecheck and has shipped runtime errors.
 
-Conventions: work on `front-end-demo-updates`; "deploy"/"commit" means commit,
-push, and open a PR to main — never push to main. Draft PR review text only,
-never submit to GitHub unless asked. No em-dashes in output. Log every change
-in the "Relethe Changelog" Notion doc the same session it lands. Split flags
-into "In my court" and "In your court".
+WHERE WE ARE RIGHT NOW (9 Dec 2026). Two threads, in this order:
+
+  1. BUILDING THE EMPTY-STATE MARKS. Eleven are specified in Notion's
+     `Empty States: Copy Spec`, in build order, with motion and loop pattern
+     chosen for each. TWO are shipped: `pen.tsx` (#10) and `peeking-cat.tsx`
+     (#1, built then rebuilt the same day). NINE remain. Next is #2 Orbit.
+     Neither shipped mark is PLACED on a surface yet.
+  2. THEN RESUME THE PAGE AUDIT. A punch-list pass over the built pages
+     against their Figma frames. The last two rounds landed as `9db0147`
+     (eleven corrections, two missing screens) and `c7650d0` (seven
+     corrections, the INVITE modal). The remaining list lives in the Figma
+     file's own "What's left" list, which is the tracker, not this doc.
+
+BRANCH AND MECHANICS. These bite in the first five minutes:
+
+  - The main checkout is `C:\Users\Beably\relethe`. This session may be in a
+    WORKTREE at `C:\Users\Beably\relethe-pages` on `front-end-demo-pages`.
+    That branch is kept fast-forwarded onto `front-end-demo-updates`, so
+    PUSH BOTH: `git push origin front-end-demo-pages` and
+    `git push origin front-end-demo-pages:front-end-demo-updates`.
+  - The open PR is #121. It already carries this branch, so a push updates it
+    and a new PR is not needed.
+  - LINE ENDINGS. HEAD stores LF, the worktree has CRLF on disk, and the Edit
+    tool writes LF. Run `python -I scripts/.lf.py` BEFORE EVERY COMMIT; it
+    converts every changed file to LF. That script is untracked on purpose.
+  - A worktree-isolated session REFUSES compound git commands. Commit by
+    writing the message to a file: write `.commitmsg.txt`, then
+    `git commit -q -F .commitmsg.txt`, then delete it.
+  - `git push` through PowerShell fails on credentials ("cannot prompt").
+    Use the Bash tool for pushes.
+
+Conventions: "deploy"/"commit" means commit, push, and open a PR to main,
+never push to main. Draft PR review text only, never submit to GitHub unless
+asked. No em-dashes in output. Log every change in the "Relethe Changelog"
+Notion doc the same session it lands. Split flags into "In my court" and
+"In your court".
 
 Tell me you have read these and what you understand the next step to be.
 ```
@@ -114,19 +145,35 @@ regenerates `src/assets/system_icons/`. Never hand-write a glyph.
 **`/connect` (live) has been migrated** onto AppShell as MATCHES/Suggested. It
 is the first real page on the new shell and the template for the rest.
 
-### Phase 4, part three — spot illustrations (2026-09)
+### Phase 4, part three — spot illustrations (2026-09, resumed 2026-12-09)
 
-**Five animated marks live in `src/assets/spot-illustrations/`**, one file each,
-sharing `prelude.ts` and the `SpotIllustration` host: `empty-box`,
-`broken-ball`, `broken-gear`, `success-monument`, `gavel`. They are GENERATED —
-a raymarched SDF, lit, dithered to one bit — not images.
+**Seven animated marks live in `src/assets/spot-illustrations/`**, one file
+each, sharing `prelude.ts` and the `SpotIllustration` host: `empty-box`,
+`broken-ball`, `broken-gear`, `success-monument`, `gavel`, and, added
+2026-12-09, `pen` and `peeking-cat`. They are GENERATED — a raymarched SDF,
+lit, dithered to one bit — not images.
+
+**Nine more are specified and unbuilt.** `Empty States: Copy Spec` in Notion
+carries the full list of eleven in build order, each with its motion and loop
+pattern already chosen, plus which surfaces it covers and how many of those
+are actually reachable in the demo today. That page is the tracker for this
+work; do not re-derive the order. Next up is **#2 Orbit** (`orbit.tsx`).
+
+**Neither new mark is placed yet.** Both are reviewable on `/rebrand/states`.
+Placing the cat is what closes the live copy bug in `messages.tsx` (see
+section 7).
+
+**`prelude.ts` gained five primitives in December**: `sdCapsuleY` and
+`sdRoundConeY` with the pen; `sdRoundCylY`, `sdTorusY` and `smin` with the
+cat's rebuild. Only a bend is still owed, for the calendar. Orbit and
+Magnifier are unblocked on geometry.
 
 **Read `illustration.md` before touching any of them.** It documents the whole
 technique and every constant that was measured rather than chosen. Reinventing
 the approach produces washed-out mush; this is the third pipeline that worked.
 
-`EmptyState` (`src/rebrand/ds/EmptyState.tsx`) wraps three of them as
-`empty` / `client` / `server`. All five are on `/rebrand/states`.
+`EmptyState` (`src/rebrand/ds/EmptyState.tsx`) wraps them as
+`empty` / `client` / `server` / `success`. All seven are on `/rebrand/states`.
 
 **Verify these by measuring pixels, not by looking.** Render the cycle to an
 offscreen canvas and count: ink bounds, frames touching a border, connected
@@ -249,12 +296,32 @@ build. We'll tell you before anything changes.") and assigns it a new mark,
 `scaffold.tsx`, which must not resemble `SuccessMonument`: no landing, no
 bounce, the frame always visible.
 
-The spec also lists **eight new spot illustrations** to build (`orbit`,
-`calendar`, `door`, `envelope`, `magnifier`, `pen`, `bin`, `scaffold`), each
-with its motion and its loop pattern already chosen. `illustration.md` stays
-normative for how they are made.
+The spec lists **eleven spot illustrations** in build order, each with its
+motion and loop pattern already chosen (reordered twice on 2026-12-09, first
+by live surface coverage and then on direction). **Two are shipped**, `pen`
+at #10 and `peeking-cat` at #1; the order runs `peeking-cat`, `orbit`,
+`envelope`, `envelope-sent`, `calendar`, `magnifier`, `scaffold`, `door`,
+`bin`, `pen`, `handset`. `illustration.md` stays normative for how they are
+made; the Notion page is normative for what they are and in what order.
+
+**Which surfaces the cat takes is still an open question**, recorded under the
+build table on that page. It is provisionally against all five the pen was
+speced for.
 
 ### Next up — in this order
+
+**Updated 2026-12-09.** The two live threads come first; the page list below
+them is the standing backlog, not the current task.
+
+0. **Finish the empty-state marks, then resume the page audit.** Nine of the
+   eleven marks are unbuilt and `#2 Orbit` is next. After that, the audit:
+   a punch-list pass over the built pages against their Figma frames, which
+   last ran as `9db0147` and `c7650d0` on 2026-12-09. The remaining audit
+   items live in the Figma file's own "What's left" list.
+
+   **Note the launch date on record: 2026-12-10**, per `Roadmap to Sanity` in
+   Notion. Everything below this line is larger than one day of work. Ask
+   before assuming the date moved.
 
 1. **`home / feed` `750:184`** — the FOR YOU tab and the first page. `AppShell`
    was already built from this frame, so this is completion and wiring, not a
@@ -587,8 +654,34 @@ npx tsx scripts/verify-diagnostic.mjs    # survey scoring intact
 node scripts/optimize-illustrations.mjs  # masters -> WebP q94 @1280
 ```
 
-`/rebrand/app` is the app-shell preview. `/rebrand/connect` is GONE — it
-previewed the retired design.
+`/rebrand/app` is the app-shell preview. `/rebrand/states` previews every spot
+illustration. `/rebrand/connect` is GONE — it previewed the retired design.
+
+### Committing from a worktree (added 2026-12-09)
+
+Sessions have been running in a git **worktree** at `C:\Users\Beably\relethe-pages`
+on branch `front-end-demo-pages`, with the main checkout at
+`C:\Users\Beably\relethe`. Four things follow from that and all four have cost
+time:
+
+```bash
+python -I scripts/.lf.py     # BEFORE EVERY COMMIT. Converts changed files to LF.
+```
+
+- **Line endings.** HEAD stores LF, the worktree has CRLF on disk, and the
+  editor writes LF, so every touched file shows as wholly rewritten unless
+  `scripts/.lf.py` runs first. That script is deliberately untracked.
+- **Compound git commands are refused** in a worktree-isolated session. Commit
+  by writing the message to `.commitmsg.txt`, running
+  `git commit -q -F .commitmsg.txt`, then deleting the file.
+- **Push both branches.** `front-end-demo-pages` is kept fast-forwarded onto
+  `front-end-demo-updates`:
+  `git push origin front-end-demo-pages` and
+  `git push origin front-end-demo-pages:front-end-demo-updates`.
+- **Push from Bash, not PowerShell.** PowerShell cannot prompt for credentials
+  and fails with "could not read Username for 'https://github.com'".
+
+The open PR is **#121**; a push updates it, so do not open another.
 
 ---
 
@@ -700,10 +793,15 @@ rebuild is `f780263`; the blue version is in the history before it.
   and reviewable on `/rebrand/states`, but no screen has asked for one yet, so
   the surface was not invented for them. Wiring either in is a few lines once
   the destination is known — the gavel is for a match request being accepted.
-- **Eight spot illustrations to build**, specified in `Empty States: Copy Spec`:
-  `orbit`, `calendar`, `door`, `envelope`, `magnifier`, `pen`, `bin`,
-  `scaffold`. Motion and loop pattern are already chosen for each. Follow
-  `illustration.md`; verify by pixel count, not by eye.
+- **Nine spot illustrations left to build** of eleven specified in
+  `Empty States: Copy Spec`. `pen` and `peeking-cat` shipped 2026-12-09;
+  **`#2 orbit` is next**. Motion and loop pattern are already chosen for each.
+  Follow `illustration.md`; verify by pixel count, not by eye.
+- **Neither `Pen` nor `PeekingCat` is placed on a surface.** Both are built and
+  reviewable on `/rebrand/states`. Placing the cat is what closes the
+  `messages.tsx` copy bug below.
+- **`messages.tsx` renders "turn on matches"**, the exact phrase the copy spec's
+  first rule forbids. It is a one-line fix and it is live.
 - ~~The Synthesizer card on the Matches screen is wrong.~~ CLOSED 2026-12-01:
   the body now reads "weekly five". The label was already `ACTIVATE`, resolved
   earlier when Figma's `INVITE` was confirmed as stale copy. Grepped the rest of
@@ -733,10 +831,21 @@ rebuild is `f780263`; the blue version is in the history before it.
   Its `illustration.md` row now reads "a decision landing" rather than naming
   the accept step. Its destination surface is still unassigned, which is the
   standing flag below, not a new one.
-- **Two empty-state arts disagree.** Figma's empty states draw the spirograph
-  flower (`SpirographFlower` in `brand.tsx`); the coded `EmptyState` uses
-  `EmptyBox`. Pick one before the empty states are implemented, because every
-  page in the spec inherits the choice.
+- ~~Two empty-state arts disagree.~~ **CLOSED 2026-12-09: the spec wins and the
+  spirograph flower is not used.** Measured first, because the frames and the
+  spec disagreed: all three drawn empty states place the *same* mark at
+  136 × 137 with 6909 inked pixels, pixel-identical, so it is one component
+  instance placed three times, which is a stand-in rather than an intent. A
+  pinwheel cannot distinguish "the engine is working on this" from "nothing
+  arrived" from "this part is not finished", which is the whole job of the set.
+  `SpirographFlower` stays the Survey pinwheel in `brand.tsx` on the marketing
+  page. **The build deviates from those three frames knowingly.**
+- **Which surfaces `PeekingCat` takes is an assumption, not a decision.** It is
+  recorded against all five surfaces the pen was speced for (Synthesizer, Ice
+  breakers, Goals, Messages, Your profile) because that is the only reading in
+  which demoting the pen to #10 leaves no gap. If the cat was meant for the
+  Synthesizer alone, four surfaces go back to needing the pen and it returns to
+  the top of the build list.
 - **Confirm the direct-message rule before launch.** Messages are limited to
   people who share a community or a match, which makes a brand-new user's "New
   chat" picker empty. The spec covers the copy; the rule itself is unconfirmed.

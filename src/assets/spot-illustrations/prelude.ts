@@ -123,6 +123,53 @@ float opExtrude(vec3 p, float d2, float h, float r){
 }
 
 /**
+ * CAPPED CYLINDER ALONG Y WITH A BEVELLED RIM — 'sdCylY' with its two sharp
+ * rims eased by 'b'.
+ *
+ * The sharp version is still the right call when a rim should read as a hard
+ * mechanical edge. It is the wrong call for anything soft, for two reasons:
+ * a true edge has no normal for the marcher to resolve and tends to sparkle,
+ * and the grazing term inks it at full density whatever the lighting, so a
+ * cushion comes out hooped in black.
+ *
+ * A bevel of about 0.012 is the sweet spot at spot scale. It is large enough
+ * for the normal to turn through it over two or three pixels, and small enough
+ * that the end still reads FLAT, which is the whole difference between a
+ * bolster and a sausage.
+ */
+float sdRoundCylY(vec3 p, float h, float r, float b){
+  vec2 d = vec2(length(p.xz) - r + b, abs(p.y) - h + b);
+  return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)) - b;
+}
+
+/**
+ * TORUS AROUND THE Y AXIS — major radius R, tube radius r.
+ *
+ * Earns its place three times over: the piping seam on a cushion, the ring an
+ * orbiting body runs on, and the rim of a magnifier.
+ */
+float sdTorusY(vec3 p, float R, float r){
+  return length(vec2(length(p.xz) - R, p.y)) - r;
+}
+
+/**
+ * SMOOTH MINIMUM — a union that blends instead of creasing, over a width k.
+ *
+ * 'min' is the right union when two parts should read as two parts, and the
+ * crease it leaves is what the AO pools in. It is the wrong one when two parts
+ * are the same piece of flesh: a cheek unioned to a jaw with 'min' shows the
+ * seam, and a seam across a face reads as a join in a toy.
+ *
+ * Polynomial form, so it stays cheap and keeps the distance field sane. k is a
+ * blend WIDTH, so it must stay small relative to the parts or the union starts
+ * inflating them.
+ */
+float smin(float a, float b, float k){
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+/**
  * CAPSULE ALONG Y — a segment from y=-h to y=+h with radius r, hemispherical
  * at both ends.
  *

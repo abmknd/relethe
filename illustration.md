@@ -42,7 +42,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `success-monument.tsx` | three solids stack themselves, then take a bow |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
 | `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
-| `peeking-cat.tsx` | a cat rises from behind a bolster to look, bobs once, flicks an ear, waits |
+| `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
 | `index.ts` | the barrel |
 
 Every asset is `PRELUDE + its own map() + its own main()`. An asset file should
@@ -478,6 +478,67 @@ not: an ellipsoid muzzle instead of a ball stops a cat being a bear, and a cone
 squashed 2.1x in z becomes the flat triangular flap that stops two ears being
 horns. Always divide the result by the largest scale factor; an overestimated
 distance is what lets a marcher step through a surface.
+
+**A rounded end is a different object.** `peeking-cat.tsx` first built its
+bolster from `sdCapsuleY`, and the review it got was "hotdog". It was right: a
+capsule's hemispherical ends are a pill, and nothing about the rest of the
+drawing could argue with them. A cushion needs FLAT circular ends — now
+`sdRoundCylY` with a 0.012 bevel — and, more than that, it needs the **piping
+seam** set in from each end. One torus a side is what makes the thing read as
+sewn rather than extruded. When a mark is not reading, suspect the silhouette's
+ends before you touch the shading.
+
+**A hollow is a shape, and this pipeline is built for it.** The cat's ears were
+cones, which are horns, and then flattened cones, which are fins. What made
+them ears was carving a second cone out of the front: `max(outer, -inner)`. The
+AO radii run 0.006 to 0.061, so a concavity of about that size pools dark while
+the rim stays crisp, and that contrast IS the ear. Adding geometry reads pale
+here; subtracting it is the only way to get a dark mark on a lit surface. Reach
+for the carve first.
+
+**Falling through to default shading cannot close an eye.** The blink was built
+as a lid LINE rather than a lid solid (the right call — a lid solid parked open
+has nowhere to hide that is not either outside the skull or too big for it),
+but the first version let points above the line fall through to ordinary
+shading, assuming the lit eyeball would render as a pale lid. The render said
+the blink frame was indistinguishable from the hold. The eyeball sits in a
+carved socket, the socket pools AO, so the fallback there was already dark.
+**Falling back to the default only works if you know what the default looks
+like at that point.** The lid now authors its own density, pale with a hard
+crease at the edge, and the crease is the part that reads.
+
+**Authored density is allowed, and must stay narrow.** Every other mark here is
+a shape and a timeline with the density falling out of the geometry. The cat's
+eyes are not: after the march the hit point is mapped back into head space and,
+on the front hemisphere of two small spheres, the density is written directly —
+near-solid iris, zero on a catchlight. The reason is that a catchlight is not
+lighting, it is what makes an eye look wet, it is about three pixels at 180,
+and no arrangement of geometry and AO produces three white pixels inside a dark
+disc. Adding a specular term to `shadeDensity` for this would have changed
+every asset in the set to fix one. **Prefer the local override to the global
+one, and keep it confined to geometry you can name.**
+
+**The dither sets the smallest detail you are allowed.** The cat's ducked pose
+was first set so the ear tips cleared the cushion by seven rows. Measured, that
+was two to ten pixels PER ROW: a cone tip is thin, the density there is pale,
+and what survived the dither was crumbs that read as a rendering fault. The
+fix was not more contrast, it was more ear — about 60% of each one now stands
+clear. **A detail that is correct and sub-threshold is worse than one you left
+out**, because the viewer reads it as breakage rather than as absence.
+
+**Check the sign of a rotation in mirrored space.** `c.x = abs(c.x)` is the
+cheap way to build a symmetric pair from one set of numbers, and it silently
+redefines which way is out: `+x` is now OUTWARD for both. `rotZ(+a)` therefore
+leans the pair TOWARD the midline. The cat's ears were pinned back for three
+passes because of it. Same family as the yaw sign above; mirror first, then
+re-derive your directions.
+
+**Texture was considered and declined.** The reference for the cat is an
+engraved tabby, markings and whiskers included. Neither is here: whiskers are
+sub-pixel at this size, and forehead striping would have made this the only
+mark in the set carrying surface pattern. The four things that were actually
+wrong were all FORM — ends, ears, eyes, muzzle. Fix the form; do not reach for
+texture to cover a shape that is not reading.
 
 **Prove it before you measure it.** `pen.tsx` had one requirement — the nib may
 never touch the sheet — and the first instinct was to check the gap frame by

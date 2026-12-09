@@ -122,6 +122,45 @@ float opExtrude(vec3 p, float d2, float h, float r){
   return min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - r;
 }
 
+/**
+ * CAPSULE ALONG Y — a segment from y=-h to y=+h with radius r, hemispherical
+ * at both ends.
+ *
+ * This is 'sdCylY with the ends rounded', and the rounding is the reason it is
+ * here rather than being faked with a short cylinder. A cylinder's rim is a
+ * circular EDGE, and an edge is exactly where the grazing term in
+ * 'shadeDensity' forces full ink: a barrel capped with cylinders gets two hard
+ * black rings around it that read as joints in the object. A capsule has no rim
+ * at all.
+ */
+float sdCapsuleY(vec3 p, float h, float r){
+  p.y -= clamp(p.y, -h, h);
+  return length(p) - r;
+}
+
+/**
+ * ROUND CONE ALONG +Y — radius r1 at y=0 tapering to r2 at y=h, with a
+ * spherical cap at each end. iq's construction.
+ *
+ * TAPER AND CAP IN ONE PRIMITIVE, which matters because the alternative is a
+ * cone unioned with a sphere and that union leaves a crease where the two
+ * surfaces cross at a shallow angle. The crease grazes, the grazing inks, and a
+ * nib ends up with a black band across it.
+ *
+ * 'b' is the slope of the taper and 'a' its horizontal component, so the three
+ * branches are: below the fat cap, above the thin cap, and on the cone wall
+ * itself, where the distance is the dot with the wall's own normal.
+ */
+float sdRoundConeY(vec3 p, float r1, float r2, float h){
+  vec2 q = vec2(length(p.xz), p.y);
+  float b = (r1 - r2) / h;
+  float a = sqrt(max(1.0 - b * b, 0.0));
+  float k = dot(q, vec2(-b, a));
+  if(k < 0.0) return length(q) - r1;
+  if(k > a * h) return length(q - vec2(0.0, h)) - r2;
+  return dot(q, vec2(a, b)) - r1;
+}
+
 /* GLSL ES 1.0 has no round(). */
 float rnd1(float x){ return floor(x + 0.5); }
 

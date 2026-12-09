@@ -1,6 +1,6 @@
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { Gavel, SuccessMonument } from '../assets/spot-illustrations';
+import { Gavel, Pen, SuccessMonument } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -47,7 +47,20 @@ export default function StatesPreviewPage() {
           </p>
         </div>
 
-        {/* 5 — a decision landed. Same reason as the monument: no state
+        {/* 5 — nothing written yet. The copy is the Synthesizer row from the
+            empty-state spec, so the mark is judged against the line it will
+            actually run under rather than a placeholder. */}
+        <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
+          <Pen size={180} />
+          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            No sessions yet
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            One deep session tells the engine more than a month of scrolling.
+          </p>
+        </div>
+
+        {/* 6 — a decision landed. Same reason as the monument: no state
             component yet, because no screen has asked for one. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
           <Gavel size={180} />

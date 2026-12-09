@@ -41,6 +41,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
 | `success-monument.tsx` | three solids stack themselves, then take a bow |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
+| `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
 | `index.ts` | the barrel |
 
 Every asset is `PRELUDE + its own map() + its own main()`. An asset file should
@@ -448,12 +449,30 @@ offscreen and counting pixels, not by looking: the overlap, the edge clipping,
 the `PX` scale, the reversal, the drop-and-return. Screenshots confirm; numbers
 prove.
 
+**Prove it before you measure it.** `pen.tsx` had one requirement — the nib may
+never touch the sheet — and the first instinct was to check the gap frame by
+frame. The better move was to make the clearance a consequence of the
+arithmetic: the tip is a sphere of known radius at the point the gap is measured
+from, and the gap is built so it cannot fall below its floor, so no frame can be
+the exception and none has to be checked. Sweep for things that *vary* (the ink
+bounds, the edges); prove the things that must never happen.
+
 **A useful offscreen harness** creates its own canvas with
 `preserveDrawingBuffer: true`, compiles the shader, sets `u_time` explicitly and
 reads pixels back. `readPixels` returns zeros on a normally-composited canvas,
 which is why the flag matters. If you build several programs on one context,
 **`useProgram` before every draw** — uniforms otherwise land on whichever was
 last bound.
+
+**HMR wipes `window`.** The harness is convenient to hang off `window` while
+iterating, but re-importing the asset module after an edit tears the page's
+globals down with it and the next call dies on `__harness is not a function`.
+Define it inside each call instead of trusting it to survive.
+
+**`PX` is per-camera, not per-asset.** `pen.tsx` moves the camera and comes out
+at 230.5 px per world unit, so `PX` is 0.00434 there against the 0.00428 the
+earlier assets use. Measure it by translating something a known distance and
+counting the travel; do not inherit it.
 
 ---
 

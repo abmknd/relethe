@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import { BadgeButton } from './BadgeButton';
 import { BadgeText } from './Tag';
@@ -37,42 +37,57 @@ const CARD = 'rounded-[16px] bg-[var(--surface-neutral-default)]';
  * A 40 pill: `px-12 py-8` around a 24 box, not `py-10`. The glyph is MIRRORED
  * in the file, so the handle points the other way from the library's `search`.
  *
- * THE MESSAGES ONE IS RINGED AND QUIETER. 1128:15126 adds a 1px
- * `border/neutral/default` and drops the glyph to `icons/disabled/on-color`,
- * because it sits inside a white panel rather than on the page's grey and
- * would otherwise have no edge at all. Same component, one axis.
+ * ONE DRAWING, EVERYWHERE. There used to be a `ring` axis: 907:22405 has no
+ * stroke and `icons/neutral/default` for its glyph, 1128:15126 adds a 1px
+ * `border/neutral/default` and drops the glyph to `icons/disabled/on-color`.
+ * Six call sites split three and three, and they do NOT split by surface — the
+ * notifications and support asides sit on the page's grey and took the ringed
+ * one, the feed aside sits on the same grey and did not. So the axis was
+ * producing two different search bars on two pages that are otherwise
+ * identical, which is the thing a component is supposed to prevent.
+ *
+ * The ringed drawing is the one kept, for two reasons:
+ *
+ *   - it is the only one that works on BOTH surfaces. A white pill with no
+ *     edge on a white panel is not a field, it is a gap with text in it.
+ *   - its glyph is `icons/disabled/on-color`, which resolves to the same
+ *     Neutral 300 as `text/default/placeholder`. The mark and the word
+ *     "Search" are one piece of placeholder, at one weight of grey, and they
+ *     stop competing with the value once there is one.
+ *
+ * `icons/neutral/default` is Neutral 900 — full-strength ink on a control
+ * holding nothing. That is what the other half of the call sites were drawing.
  */
 export function SearchBar({
   placeholder = 'Search',
-  ring = false,
   value,
   onChange,
+  inputRef,
 }: {
   placeholder?: string;
-  /** 1128:15126: a 1px `border/neutral/default` and the quiet glyph. */
-  ring?: boolean;
   /** Controlled when both are given; uncontrolled, and purely decorative,
    *  when neither is — which is how the matches rail places it. */
   value?: string;
   onChange?: (v: string) => void;
+  /** The field itself, for a caller that needs to put the caret in it.
+   *  `messages`' NEW CHAT does: starting a chat is finding the person. */
+  inputRef?: Ref<HTMLInputElement>;
 }) {
   return (
     <div
       className={
         'flex w-full items-center gap-[6px] rounded-[40px] px-[12px] py-[8px] ' + CARD +
-        (ring ? ' shadow-[inset_0_0_0_1px_var(--border-neutral-default)]' : '')
+        ' shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
       }
       data-node="907:22405"
     >
       <span
-        className={
-          'grid size-[24px] shrink-0 place-items-center rounded-[36px] p-[4px] ' +
-          (ring ? 'text-[var(--icons-disabled-on-color)]' : 'text-[var(--icons-neutral-default)]')
-        }
+        className="grid size-[24px] shrink-0 place-items-center rounded-[36px] p-[4px] text-[var(--icons-disabled-on-color)]"
       >
         <Icon as={SearchIcon} size={16} className="-scale-x-100" />
       </span>
       <input
+        ref={inputRef}
         placeholder={placeholder}
         aria-label={placeholder}
         value={value}
@@ -347,6 +362,39 @@ export function IllustratedCard({
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * THE INVITE CARD — `card-playful-illustrated` 877:18748, the Blue 50 one.
+ *
+ * It is the most-placed card in the file and it was written out at four call
+ * sites, three of them with the body duplicated verbatim. Now it is one thing.
+ *
+ * ITS MIDDLE CLAUSE IS HIGHLIGHTED, which is why the body is a node rather
+ * than a string: `3 karma` is `text/default/highlight-blue` at Medium inside a
+ * `text/default/subtle` paragraph (1116:19198). Singular `karma`, as 877:18753
+ * writes it.
+ *
+ * FOUR LINES AT 280 WIDE is what makes `text-group` 108 and the card 340. A
+ * shorter body renders three lines and the card comes out 20 short, so the
+ * copy is part of the geometry and is not a per-caller prop.
+ */
+export function InviteCard({ onAction }: { onAction?: () => void }) {
+  return (
+    <IllustratedCard
+      variant="light"
+      title="Invite someone"
+      action="INVITE"
+      onAction={onAction}
+      body={
+        <>
+          Help grow the Relethe community by inviting someone. Earn{' '}
+          <span className="font-medium text-[var(--text-default-highlight-blue)]">3 karma</span>
+          {' '}when they sign up, and earn 6 more when they take their first meeting.
+        </>
+      }
+    />
   );
 }
 

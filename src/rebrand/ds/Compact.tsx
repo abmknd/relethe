@@ -9,14 +9,29 @@ import { BODY_6, TITLE_5 } from './type';
  * A glyph in a tinted rounded square: `surface/primary/subtle`, `p-12` around a
  * 16 glyph on a radius 8 — a 40 box at `Size=sm`, 48 at `md`.
  *
- * `Type=selected` is the axis that matters; `Status` is hover and disabled,
- * which the browser knows, so it is not a prop.
+ * `Status` is hover and disabled, which the browser knows, so it is not a prop.
+ *
+ * THE TILE DOES NOT REACT TO SELECTION, and it used to. There was a `selected`
+ * axis that filled the tile with `surface/primary/default` and inverted the
+ * glyph to white, which produced the one thing the icon set does not contain:
+ * a compact icon with a solid blue fill. Nowhere in the file does one exist.
+ * Every tile in settings is a quiet tint behind a Neutral 900 glyph — the 32
+ * grey one on `settings / notifications`, the 32 Blue 50 one on the social
+ * rows, the 40 Blue 50 one on `settings / account` — and the blue-filled
+ * version made the notifications tab the only page in the kit whose icons
+ * changed colour when you flipped a switch. Four rows on, four blue blocks
+ * down the left edge, reading like four errors.
+ *
+ * Selection is already said twice in that row, by the `Check` on the right and
+ * by the switch the row controls. The tile is the row's subject, not its
+ * state, so it holds still. With this gone, `tone="neutral"` is byte-identical
+ * to the tile `SettingRow` draws at `tile={32}`, which is the point: one
+ * drawing for the same object across every settings surface.
  */
 export function CompactIcon({
   glyph,
   size = 'sm',
   tone = 'primary',
-  selected = false,
 }: {
   glyph: Glyph;
   size?: 'sm' | 'md';
@@ -29,18 +44,10 @@ export function CompactIcon({
    * variant rather than a tint.
    */
   tone?: 'primary' | 'neutral';
-  selected?: boolean;
 }) {
   if (tone === 'neutral') {
     return (
-      <span
-        className={
-          'inline-flex shrink-0 items-center overflow-hidden rounded-[4px] p-[8px] ' +
-          (selected
-            ? 'bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]'
-            : 'bg-[var(--surface-neutral-subtle-hover)] text-[var(--icons-neutral-default)]')
-        }
-      >
+      <span className="inline-flex shrink-0 items-center overflow-hidden rounded-[4px] bg-[var(--surface-neutral-subtle-hover)] p-[8px] text-[var(--icons-neutral-default)]">
         <Icon as={glyph} size={16} />
       </span>
     );
@@ -49,10 +56,8 @@ export function CompactIcon({
   return (
     <span
       className={
-        'inline-flex shrink-0 items-center overflow-hidden rounded-[8px] ' + pad + ' ' +
-        (selected
-          ? 'bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]'
-          : 'bg-[var(--surface-primary-subtle)] text-[var(--icons-neutral-default)]')
+        'inline-flex shrink-0 items-center overflow-hidden rounded-[8px] ' + pad +
+        ' bg-[var(--surface-primary-subtle)] text-[var(--icons-neutral-default)]'
       }
     >
       <Icon as={glyph} size={16} />
@@ -115,7 +120,9 @@ export function CompactItem({
     >
       <div className="flex min-w-0 flex-1 items-start gap-[24px]">
         <div className="flex min-w-0 flex-1 items-center gap-[8px]">
-          <CompactIcon glyph={glyph} size={size} tone={tone} selected={selected} />
+          {/* The tile takes no `selected`: see `CompactIcon`. The `Check` and
+              the switch say it, and the tile is the row's subject. */}
+          <CompactIcon glyph={glyph} size={size} tone={tone} />
           {/* `py-px` IS LOAD-BEARING. `Copy` I1328:33526;817:2097 carries it,
               and 1 + 20 + 2 + 16 + 1 = 40 is what makes the row 64 with its
               `p-12`. Without it the row is 62 and a four-row list comes out 8

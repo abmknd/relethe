@@ -2,10 +2,10 @@ import { useState, type ReactNode } from 'react';
 import { Brandmark } from '../brand';
 import {
   Avatar, AvatarStack, BadgeButton, BODY_3A, BODY_4A, BODY_5A,
-  Button, ComposePost, Divider, Icon, IllustratedCard, NavItem,
-  PageBar, PeopleCard, PersonCard, Post, ProfileMenu, SearchBar, SectionLabel,
-  SignalBanner, Sidebar, SuggestedProfile, TabBar as TabBarRow, Tag,
-  TITLE_4B, TITLE_6,
+  Button, ComposePost, Divider, EmptyState, Icon, IllustratedCard, InviteCard,
+  NavItem, PageBar, PeopleCard, PersonCard, Post, ProfileMenu, SearchBar,
+  SectionLabel, SignalBanner, Sidebar, SuggestedProfile, TabBar as TabBarRow,
+  Tag, TITLE_4B, TITLE_6,
   ToggleButton, type PostRecord,
 } from '../ds';
 import studioArt from '../assets/app/architectural-studio.webp';
@@ -377,6 +377,41 @@ function PromptBanner() {
   );
 }
 
+/**
+ * THE END OF THE RUN — `matches / suggested` once every card is spent.
+ *
+ * THE FRAME DOES NOT DRAW THIS AND THE PREVIOUS BUILD HID IT: the demo took
+ * `PROFILES[idx % PROFILES.length]`, so the deck wrapped round forever and the
+ * last decision looked exactly like the first. A weekly batch that never ends
+ * is the one claim this surface must not make — the daily-goal dots along the
+ * bottom bar spend down to ten and then say nothing, which is worse than
+ * saying nothing at all.
+ *
+ * It is `EmptyState` at `success`, not at `empty`. The open box means nothing
+ * arrived; here ten things arrived and you dealt with all of them, which is
+ * the `success-monument` — the mark that builds itself and then keeps
+ * dancing, because the build is an arrival rather than a collapse.
+ *
+ * The copy carries over from the old brand's own run-out card, which said the
+ * right thing: what just happened, when the next one comes, and the one place
+ * worth going instead.
+ */
+function SuggestionsDone({ onMatches }: { onMatches?: () => void }) {
+  return (
+    <div className="flex min-w-0 flex-col">
+      <div className={CARD}>
+        <EmptyState
+          kind="success"
+          title="That’s all for this week."
+          body="Come by next week for the next batch of suggestions. Anyone you matched with is waiting in your matches."
+          action={onMatches && 'MY MATCHES'}
+          onAction={onMatches}
+        />
+      </div>
+    </div>
+  );
+}
+
 function SuggestionsView({
   profile, done, onPass, onMatch, busy = false,
 }: {
@@ -583,19 +618,7 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
 
       {isFeed ? (
         <>
-          <IllustratedCard
-            variant="light"
-            title="Invite someone"
-            action="INVITE"
-            body={
-              <>
-                Help grow the Relethe community by inviting someone. Earn{' '}
-                {/* "3 karma", singular, which is what 877:18753 says. */}
-                <span className="font-medium text-[var(--text-default-highlight-blue)]">3 karma</span> when they sign
-                up, and earn 6 more when they take their first meeting.
-              </>
-            }
-          />
+          <InviteCard />
           <PeopleCard
             title="Who to follow"
             people={FOLLOW}
@@ -816,4 +839,6 @@ export function MessageView({ title, body }: { title: string; body: string }) {
   );
 }
 
-export { FeedView, MatchesView, UnbuiltView, SuggestionsView, AsideColumn };
+export {
+  FeedView, MatchesView, UnbuiltView, SuggestionsDone, SuggestionsView, AsideColumn,
+};

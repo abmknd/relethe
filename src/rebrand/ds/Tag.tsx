@@ -119,16 +119,55 @@ const BADGE_SLOT = {
     'text-[var(--text-default-heading)]',
 } as const;
 
+/**
+ * THE SUBSCRIPTION PAGE'S BADGES ARE ROUND, and that is the one thing they
+ * change. `synthesizer / subscription` 1545:51381 places six of them —
+ * ACTIVE, FREE, CURRENT, VISA, 5 payments, PAID — all 20 tall, all `px-8 py-2`
+ * on a Title 6 label, and all on `border/radius/round` rather than the 6 every
+ * other Badge Text in the file carries.
+ *
+ * Measured, not assumed: a radius 6 corner is inset 2.7 one pixel down from
+ * the top edge and these are inset 5.3, which is a 10 — a full pill on a 20
+ * box. It holds for all six, including the two greys and greens that have
+ * radius-6 twins elsewhere in the product.
+ *
+ * So it is a flag on the component rather than a new one, and the page sets it
+ * once per badge instead of the component guessing from its tone.
+ */
+const BADGE_TONE = {
+  neutral: 'bg-[var(--surface-neutral-subtle)] text-[var(--text-default-caption)]',
+  primary: 'bg-[var(--surface-primary-subtle)] text-[var(--text-default-highlight-blue)]',
+  success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-deep)]',
+  /**
+   * WHITE behind `text/primary/default` — FREE on the Basic plan card and the
+   * "Go annual, save $20" flag beside the price, both of which sit on Blue 50.
+   * The same inversion `Button`'s `on-color` makes: on a tinted block the
+   * quiet surface is the lighter one, and `primary` would be a Blue 50 chip on
+   * a Blue 50 block.
+   */
+  'on-color': 'bg-[var(--surface-neutral-default)] text-[var(--text-primary-default)]',
+  /**
+   * BLUE 600 behind white — the VISA mark on the payment row, the one badge in
+   * the file that is a logo plate rather than a status. It is the only solid
+   * fill in the set, and it is solid because a card network's mark is the one
+   * thing on that row that is not Relethe's own voice.
+   */
+  'primary-solid': 'bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]',
+} as const;
+
 export function BadgeText({
   children,
   tone = 'neutral',
   slot,
+  round = false,
   dot = false,
   second,
   onRemove,
 }: {
   children: ReactNode;
-  tone?: 'neutral' | 'primary' | 'success';
+  tone?: keyof typeof BADGE_TONE;
+  /** `border/radius/round` in place of the 6. See the note above. */
+  round?: boolean;
   /** One of the three dashed availability variants. Replaces `tone`. */
   slot?: keyof typeof BADGE_SLOT;
   /** `dotShow`. A 4px Badge Icon between the two labels. */
@@ -141,15 +180,11 @@ export function BadgeText({
   return (
     <span
       className={
-        'inline-flex shrink-0 items-center whitespace-nowrap rounded-[6px] px-[8px] ' + TITLE_6 + ' ' +
+        'inline-flex shrink-0 items-center whitespace-nowrap px-[8px] ' + TITLE_6 + ' ' +
+        (round ? 'rounded-[var(--border-radius-round)] ' : 'rounded-[6px] ') +
         (slot
           ? 'gap-[2px] border py-[1px] ' + BADGE_SLOT[slot]
-          : 'gap-[8px] py-[2px] ' +
-            {
-              neutral: 'bg-[var(--surface-neutral-subtle)] text-[var(--text-default-caption)]',
-              primary: 'bg-[var(--surface-primary-subtle)] text-[var(--text-default-highlight-blue)]',
-              success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-deep)]',
-            }[tone])
+          : 'gap-[8px] py-[2px] ' + BADGE_TONE[tone])
       }
     >
       {slot === 'booked' && <Icon as={Tick01Icon} size={12} />}

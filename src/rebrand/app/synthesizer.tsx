@@ -9,13 +9,14 @@ import {
   ZapIcon,
 } from '../../assets/system_icons';
 import {
-  COHORT, FLASH_INTROS, LOG_STACKS, PROMPT, SYNTHESIZER_NODE, SYNTHESIZER_TABS,
+  COHORT, FLASH_INTROS, LOG_STACKS, PROMPT, SYNTHESIZER_TABS,
   type IntroPart, type LogTone, type SignalPart, type SynthesizerTab,
 } from './synthesizerData';
 import { GoalsAside, GoalsView } from './synthesizerGoals';
 import { IceBreakersAside, IceBreakersView } from './synthesizerIceBreakers';
 import { InterestsAside, InterestsView } from './synthesizerInterests';
 import { SignalLogAside, SignalLogView } from './synthesizerSignalLog';
+import { SubscriptionView } from './subscription';
 
 /**
  * SYNTHESIZER — `synthesizer / synthesizer` 1361:28066.
@@ -331,22 +332,17 @@ function PanelBar({ title, action }: { title: string; action?: ReactNode }) {
 
 export function SynthesizerView({ tab }: { tab: SynthesizerTab }) {
   if (tab === 'Goals') return <GoalsView />;
+  // `synthesizer / subscription` 1545:51381 — 764 wide with no aside, which
+  // `SynthesizerAside` already answers by returning null for this tab.
+  if (tab === 'Subscription') return <SubscriptionView />;
   if (tab === 'Ice breakers') return <IceBreakersView />;
   if (tab === 'Interests') return <InterestsView />;
   if (tab === 'Signal log') return <SignalLogView />;
-  if (tab !== 'Synthesizer') {
-    return (
-      <div className={CARD}>
-        <PanelBar title={tab} />
-        <div className="flex w-full flex-col gap-[8px] p-[20px]">
-          <p className={'text-[var(--text-default-body)] ' + BODY_4A}>
-            {`synthesizer / ${tab.toLowerCase()} is drawn in Figma and not assembled yet.`}
-          </p>
-          <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>{SYNTHESIZER_NODE[tab]}</p>
-        </div>
-      </div>
-    );
-  }
+  // THE "NOT ASSEMBLED YET" CARD IS GONE, because every row of the rail now
+  // renders its own frame: Subscription was the last one standing on it, and
+  // a placeholder that no tab can reach is a placeholder that rots.
+  // `SYNTHESIZER_NODE` stays in the data as the record of which node each tab
+  // came from.
 
   return (
     /* The 16 is the frame's: `signal-logs` sits at y=240 under a 224 Prompt
@@ -619,6 +615,8 @@ export function SynthesizerAside({ tab }: { tab: SynthesizerTab }) {
   if (tab === 'Ice breakers') return <IceBreakersAside />;
   if (tab === 'Interests') return <InterestsAside />;
   if (tab === 'Signal log') return <SignalLogAside />;
+  // `subscription` has no right column, like `settings / availability`, so
+  // returning null here is what drops the shell's grid to the full 764.
   if (tab !== 'Synthesizer') return null;
   return (
     <aside

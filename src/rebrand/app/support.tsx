@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   BadgeText, Button, Chip, CompactIcon, Hint, Icon, IllustratedCard, InfoBanner,
-  Label, Modal, SearchBar, BODY_4A, BODY_6, TITLE_5,
+  Label, Modal, SearchBar, BODY_3A, BODY_4A, BODY_6, TITLE_3, TITLE_5,
 } from '../ds';
 import { ArrowDown01SharpIcon, ArrowRight01SharpIcon, Cancel01Icon } from '../../assets/system_icons';
 import { PanelBar, RULE, RowButton } from './synthesizerKit';
@@ -206,7 +206,11 @@ function AnswerRow({
           'hover:bg-[var(--surface-neutral-subtle)]'
         }
       >
-        <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + BODY_4A}>{a.t}</span>
+        {/* TITLE 3, not Body 4A. A question is the heading of the answer that
+            drops out from under it, and `how-can-we-help` is a list of
+            headings; at Body 4A it was the same size and weight as the answer
+            prose, so an open row read as one undifferentiated paragraph. */}
+        <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_3}>{a.t}</span>
         <Caret open={open} />
       </button>
       {open && (
@@ -390,7 +394,14 @@ export function SupportComplaints() {
             }
           >
             <CompactIcon glyph={c.glyph} />
-            <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_5}>{c.t}</span>
+            {/* BODY 3A, which is what a `Nav Item` at `lg` sets an unselected
+                row in. This column stands where every other page puts a
+                `Sidebar`, so it has to read at the same size as one: at Title
+                5 it was 13px against their 16, and the support page looked
+                like it had been built to a smaller grid than the rest of the
+                product. Nothing here is ever selected, so BODY 3A throughout
+                and no Title 3 counterpart. */}
+            <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + BODY_3A}>{c.t}</span>
           </button>
         ))}
       </div>
@@ -481,29 +492,35 @@ export function SupportAside({
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none">
       {/* The same `SearchBar` the matches rail and the notifications aside
-          place, ringed because it sits on the page's grey. It filters the
-          answers in the middle column, which is why the query is held above
-          both and handed down. */}
-      <SearchBar placeholder="Search help" ring value={query} onChange={onQuery} />
+          place. It filters the answers in the middle column, which is why the
+          query is held above both and handed down. */}
+      <SearchBar placeholder="Search help" value={query} onChange={onQuery} />
 
+      {/* BLUE 50, which is `card-playful-illustrated`'s own default and what
+          every other instance of this card in the file is filled with. It was
+          carrying `surface="neutral"` — white on the page's grey — on the
+          theory that a support surface should stay quiet, which got it exactly
+          backwards: white is what the two panels around it already are, so the
+          one card in the column that is an OFFER rather than a list looked
+          like a third list. Blue 50 is the fill that marks it as the thing to
+          reach for.
+
+          THE FOOTNOTE IS GONE. "Usually answered within a day. Anything filed
+          as a complaint is answered sooner." was a service-level promise in
+          12px placeholder grey under a button, which is the worst place in the
+          product to put one: too small to be read as a commitment, too
+          specific to be safe if it slips, and it pushed the card past its
+          `text-group` so the art band and the action no longer sat where the
+          other five instances put them. The card asks; the ticket list below
+          reports. */}
       <IllustratedCard
         variant="light"
-        surface="neutral"
         title={HUMAN.title}
         art={jazzArt}
         artCrop={CARD_ART_CROP}
         action={HUMAN.go}
         onAction={onTalk}
-        body={
-          <>
-            {HUMAN.say}
-            {/* A `span`, not a second paragraph: `IllustratedCard`'s body is
-                one `<p>`, and a block element inside it is invalid markup. */}
-            <span className={'mt-[8px] block text-[var(--text-default-placeholder)] ' + BODY_6}>
-              {HUMAN.foot}
-            </span>
-          </>
-        }
+        body={HUMAN.say}
       />
 
       <div className={CARD}>
@@ -519,7 +536,10 @@ export function SupportAside({
             {/* `items-start`, because `Badge Text` hugs its label and a stretch
                 column would pull it to the full 288. */}
             <div className="flex w-full items-start gap-[8px]">
-              <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_5}>{t.t}</span>
+              {/* TITLE 3. A ticket's subject is the heading of the three
+                  lines under it — summary, then reference and date — and at
+                  Title 5 it was SMALLER than the Body 4A summary it heads. */}
+              <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_3}>{t.t}</span>
               <BadgeText tone={TICKET_TONE[t.st]}>{TICKET_STATE[t.st]}</BadgeText>
             </div>
             <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_4A}>{t.d}</p>

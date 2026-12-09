@@ -33,7 +33,9 @@ export const RULE = 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]';
  * are centred in 52, which a `p-16` box cannot be: the 24 button would make
  * it 56. So the height is stated and the children centre inside it.
  */
-export function PanelBar({ title, lead, count, action, height = 52 }: {
+export function PanelBar({
+  title, lead, count, action, height = 52, tone = 'default', border = false,
+}: {
   title: string;
   /** Ahead of the title. The assistant's bar puts the `Brandmark` here,
    *  because the panel is Relethe speaking rather than a section of a page. */
@@ -46,14 +48,44 @@ export function PanelBar({ title, lead, count, action, height = 52 }: {
    */
   count?: number;
   action?: ReactNode;
-  /** 52 everywhere except `profile-preview` 1510:36079, which states 56: its
-   *  title sits at y=18 and its button at y=16, both centred in 56. */
-  height?: 52 | 56;
+  /**
+   * 52 everywhere except `profile-preview` 1510:36079, which states 56 — its
+   * title sits at y=18 and its button at y=16, both centred in 56 — and the
+   * Billing history bar on `synthesizer / subscription` 1545:51381, which
+   * states 60 and pads to 20 all round rather than 16. Same model either way:
+   * the height is stated and the children centre inside it.
+   */
+  height?: 52 | 56 | 60;
+  /**
+   * `Your plan` 1545:51381 fills its bar with `surface/primary/subtle` and
+   * draws no rule under it, because a Blue 50 block against the card's white
+   * is already the division a hairline would be making. Every other bar in the
+   * kit is white on a rule.
+   */
+  tone?: 'default' | 'primary';
+  /**
+   * THE RULE AS A BORDER rather than the usual inset shadow, for a bar whose
+   * frame states ONE MORE PIXEL than its content: `billing-history`
+   * 1545:51476 is 321 against a 60 bar and five 52 rows, so the hairline under
+   * it occupies a row of its own. Same test the whole kit uses, opposite
+   * answer, so it is a flag rather than a second component.
+   */
+  border?: boolean;
 }) {
   return (
     <div
-      style={{ height }}
-      className={'flex w-full items-center gap-[8px] px-[16px] ' + RULE}
+      // A border is INSIDE the box, so a bordered bar is stated one taller to
+      // keep its content at `height` and put the hairline in its own row.
+      style={{ height: border ? height + 1 : height }}
+      className={
+        'flex w-full shrink-0 items-center gap-[8px] ' +
+        (height === 60 ? 'px-[20px] ' : 'px-[16px] ') +
+        (tone === 'primary'
+          ? 'bg-[var(--surface-primary-subtle)]'
+          : border
+            ? 'border-b border-[var(--border-neutral-default)]'
+            : RULE)
+      }
     >
       {lead}
       <p className={'min-w-0 truncate text-[var(--text-default-heading)] ' + TITLE_2}>{title}</p>

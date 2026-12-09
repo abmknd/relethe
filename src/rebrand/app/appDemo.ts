@@ -495,50 +495,6 @@ export const CATEGORIES = [
   { src: blueprintPlaytime, crop: -31, title: 'Design Ethics', posts: '175 posts', fresh: '2 new' },
 ];
 
-/** `trending-list` 1031:4438 — verbatim, including the curly apostrophe in the
- *  panel's own title. */
-export const TRENDING: {
-  subject: string; when: string; topic: string; posts: string;
-  faces: { name: AvatarName; person: string }[];
-}[] = [
-  {
-    subject: 'Mbappe earns a Golden Boot and fans argue over who was the better contender',
-    when: '30m ago', topic: 'Sports', posts: '520 posts',
-    faces: [
-      { name: 'abel-kant', person: 'Abel Kant' },
-      { name: 'monty-wei', person: 'Monty Wei' },
-      { name: 'maya-frost', person: 'Maya Frost' },
-    ],
-  },
-  {
-    subject: 'New study reveals AI is reshaping how newsrooms cover breaking stories worldwide',
-    when: '45m ago', topic: 'Technology', posts: '340 posts',
-    faces: [
-      { name: 'anya-kurosawa', person: 'Anya Kurosawa' },
-      { name: 'river-castellano', person: 'River Castellano' },
-      { name: 'theo-lark', person: 'Theo Lark' },
-    ],
-  },
-  {
-    subject: 'Fans rally behind underdog team after historic comeback in Champions League semifinal',
-    when: '1h ago', topic: 'Sports', posts: '89 posts',
-    faces: [
-      { name: 'kai-shore', person: 'Kai Shore' },
-      { name: 'marcus-jin', person: 'Marcus Jin' },
-      { name: 'iris-morrow', person: 'Iris Morrow' },
-    ],
-  },
-  {
-    subject: 'Musicians push back on streaming royalties as major labels announce new payout models',
-    when: '3h ago', topic: 'Music', posts: '175 posts',
-    faces: [
-      { name: 'ana-duarte', person: 'Ana Duarte' },
-      { name: 'anika-sharma', person: 'Anika Sharma' },
-      { name: 'george-tracy', person: 'George Tracy' },
-    ],
-  },
-];
-
 /**
  * THE SIX REPLIES ON `home / post` 1045:15072.
  *

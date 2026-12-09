@@ -8,6 +8,7 @@ import {
   FeedView,
   MatchesView,
   UnbuiltView,
+  SuggestionsDone,
   SuggestionsView,
 } from './app/AppShell';
 import { UpcomingAside, UpcomingView } from './app/upcoming';
@@ -29,6 +30,7 @@ import { SynthesizerAside, SynthesizerRail, SynthesizerView } from './app/synthe
 import { SupportAside, SupportComplaints, SupportView } from './app/support';
 import { TICKETS, type Ticket } from './app/supportData';
 import { Assistant } from './app/assistant';
+import { EditProfileModal } from './app/editProfile';
 import { type SynthesizerTab } from './app/synthesizerData';
 import { type SettingsTab } from './app/settingsData';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
@@ -102,6 +104,10 @@ export default function AppPreviewPage() {
   // The header's chat mark opens `messages / default` 1163:17419. Like a
   // profile it owns the whole 1200 grid, so it rides the same `wide` path.
   const [messages, setMessages] = useState(false);
+  // `profile / setting` 1258:23425 — the Edit Profile modal, which opens OVER
+  // `profile / yours` rather than replacing it. A modal, so it is a boolean
+  // beside the page rather than another entry in the screen table.
+  const [editing, setEditing] = useState(false);
 
   /** Everything the header or the rail can close. */
   const closeOverlays = () => {
@@ -109,15 +115,34 @@ export default function AppPreviewPage() {
     setOpenPost(null);
     setOpenProfile(null);
     setMessages(false);
+    setEditing(false);
+    // The assistant is mounted on Support alone now, so leaving Support
+    // unmounts it. Clearing the mode here means coming back opens the bubble
+    // rather than whatever was on screen when you left.
+    setAssistant(null);
   };
 
   const railItems = RAILS[nav] ?? FEED_RAIL;
   const railLabel = railItems[rail] ?? railItems[0];
-  const profile = PROFILES[idx % PROFILES.length];
+  /**
+   * NO WRAP-AROUND. This was `PROFILES[idx % PROFILES.length]`, which dealt
+   * the same deck forever: the run never ended, so the success state at the
+   * bottom of it could never be reached and the daily-goal dots spent down to
+   * ten against a card that kept coming. `undefined` past the end is what
+   * lets `SuggestionsDone` take the column.
+   */
+  const profile = PROFILES[idx];
 
   const decide = () => {
     setIdx((i) => i + 1);
     setDone((d) => Math.min(10, d + 1));
+  };
+
+  /** MY MATCHES, from the end of the suggestion run: MATCHES tab, first row. */
+  const goToMatches = () => {
+    closeOverlays();
+    setNav(1);
+    setRail(0);
   };
 
   const SCREENS: Record<string, Screen> = {
@@ -137,7 +162,11 @@ export default function AppPreviewPage() {
     Matches: { view: <MatchesView />, aside: <MatchesAside /> },
     // `911:4246` has no right-hand column and the grid drops to two to match.
     Suggested: {
-      view: <SuggestionsView profile={profile} done={done} onPass={decide} onMatch={decide} />,
+      view: profile ? (
+        <SuggestionsView profile={profile} done={done} onPass={decide} onMatch={decide} />
+      ) : (
+        <SuggestionsDone onMatches={goToMatches} />
+      ),
     },
     Endorsed: { view: <EndorsedView />, aside: <EndorsedAside /> },
     Invited: { view: <InvitedView />, aside: <InvitedAside /> },
@@ -227,7 +256,12 @@ export default function AppPreviewPage() {
         menu === 'Synthesizer'
         ? {
             view: <SynthesizerView tab={synthTab} />,
-            aside: <SynthesizerAside tab={synthTab} />,
+            /* UNDEFINED FOR SUBSCRIPTION, for the reason spelled out on
+               `settings / availability` above: 1545:51381 has no right
+               sidebar, `SynthesizerAside` already returns null for it, and
+               the shell branches on whether the `aside` NODE exists rather
+               than on what it paints. Same 764. */
+            aside: synthTab === 'Subscription' ? undefined : <SynthesizerAside tab={synthTab} />,
           }
       : /* `Support` 1124:13066. The file draws no support page — the
            designer's own `What's left` note 1576:29436 lists it as
@@ -250,7 +284,7 @@ export default function AppPreviewPage() {
            owns its whole 1200 grid, like `profile / others`, so it is handed
            `wide` below rather than dropped into the shared 424 middle. */
         menu === 'View profile'
-        ? { view: <ProfileYoursView onOpenPost={setOpenPost} /> }
+        ? { view: <ProfileYoursView onOpenPost={setOpenPost} onEdit={() => setEditing(true)} /> }
       : menu
         ? {
             view: (
@@ -280,6 +314,7 @@ export default function AppPreviewPage() {
     wide || (!menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore'));
 
   return (
+    <>
     <AppShell
       nav={nav}
       rail={rail}
@@ -347,7 +382,21 @@ export default function AppPreviewPage() {
           ) : undefined
       }
       wide={wide}
+      /**
+       * SUPPORT ONLY, FOR NOW.
+       *
+       * `Ask Relethe` is built to float over every screen and the shell still
+       * takes it as a slot for that reason — nothing about the panel changed.
+       * What changed is where it is MOUNTED: a help bubble sitting over the
+       * feed, the matches list and every settings tab reads as a product-wide
+       * commitment the demo is not making yet, and it competes with the one
+       * surface that is actually about getting help. So the slot is filled on
+       * `Support` and left empty everywhere else.
+       *
+       * Widening it later is one condition here, not a rebuild.
+       */
       assistant={
+        menu !== 'Support' ? undefined : (
         <Assistant
           mode={assistant}
           onOpen={() => setAssistant('ask')}
@@ -365,6 +414,7 @@ export default function AppPreviewPage() {
             ])
           }
         />
+        )
       }
     >
       {bare ? (
@@ -384,5 +434,11 @@ export default function AppPreviewPage() {
         </main>
       )}
     </AppShell>
+    {/* `profile / setting` 1258:23425 — a modal over `profile / yours`, so it
+        is mounted BESIDE the shell rather than inside the main column. It
+        portals to the body anyway; placing it here keeps the shell's own
+        children to the page the modal is covering. */}
+    {editing && <EditProfileModal onClose={() => setEditing(false)} />}
+    </>
   );
 }

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import {
   Button, EmptyState, FollowRow, IllustratedCard, InfoBanner, InterestTags,
-  PageBar, Panel, PeopleCard, PersonCard, Post, SearchBar, SignalBanner,
-  TabBar, ToggleButton,
+  InviteCard, PageBar, Panel, PeopleCard, PersonCard, Post, SearchBar,
+  SignalBanner, TabBar, ToggleButton,
 } from '../ds';
 import { MessageAdd01Icon, PlusSignIcon, SearchIcon } from '../../assets/system_icons';
 import {
@@ -70,32 +70,10 @@ export function FollowingView() {
   );
 }
 
-/**
- * THE INVITE CARD, which five pages place and which highlights ITS MIDDLE
- * CLAUSE. `3 karma` is `text/default/highlight-blue` at Medium inside a
- * `text/default/subtle` paragraph (1116:19198), so the body is a node rather
- * than a string, and it is written once here rather than at each call site.
- *
- * Four lines at 280 wide is what makes `text-group` 108 and the card 340. A
- * shorter body renders three lines and the card comes out 20 short.
- */
-const INVITE_BODY = (
-  <>
-    Help grow the Relethe community by inviting someone. Earn{' '}
-    <span className="font-medium text-[var(--text-default-highlight-blue)]">3 karma</span>
-    {' '}when they sign up, and earn 6 more when they take their first meeting.
-  </>
-);
-
 export function FollowingAside() {
   return (
     <Aside>
-      <IllustratedCard
-        variant="light"
-        title="Invite someone"
-        action="INVITE"
-        body={INVITE_BODY}
-      />
+      <InviteCard />
       <PeopleCard title="Who to follow" people={FOLLOW} action={PlusSignIcon} actionLabel={(n) => `Follow ${n}`} />
     </Aside>
   );
@@ -173,12 +151,7 @@ export function ActivityView() {
 export function HomeAside() {
   return (
     <Aside>
-      <IllustratedCard
-        variant="light"
-        title="Invite someone"
-        action="INVITE"
-        body={INVITE_BODY}
-      />
+      <InviteCard />
       <PeopleCard title="Who to follow" people={FOLLOW} action={PlusSignIcon} actionLabel={(n) => `Follow ${n}`} />
     </Aside>
   );
@@ -326,12 +299,7 @@ export function DisavowedAside({ onReview }: { onReview?: () => void }) {
           action is the 69-wide INVITE. The page had a bespoke "Second chances"
           card here, which is not in the frame and rendered 20 short because
           its body was three lines rather than four. */}
-      <IllustratedCard
-        variant="light"
-        title="Invite someone"
-        action="INVITE"
-        body={INVITE_BODY}
-      />
+      <InviteCard />
       {/* `review-past-matches` 1116:19201 — `bar-content` starts at y=0 here,
           not y=6 as on `your-faves`, so the panel's padding is 0. */}
       <Panel title="Review matches" pad={0}>

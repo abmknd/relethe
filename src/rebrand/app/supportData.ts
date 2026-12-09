@@ -345,5 +345,4 @@ export const HUMAN = {
   title: 'Talk to a person',
   say: 'Skip the categories. Write to someone who can see your account and answer for it.',
   go: 'Start a message',
-  foot: 'Usually answered within a day. Anything filed as a complaint is answered sooner.',
 };

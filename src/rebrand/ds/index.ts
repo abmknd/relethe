@@ -57,8 +57,8 @@ export { BirthdayMeta, GenderMeta, LocationMeta, MetaRow, type GenderType } from
 export { Divider, NavItem, SectionLabel, Sidebar, TextIconNav, ItemButtonText } from './NavItem';
 export { Nob } from './Nob';
 export {
-  FollowRow, IllustratedCard, InfoBanner, Panel, PeopleCard, SearchBar,
-  type PersonRow,
+  FollowRow, IllustratedCard, InfoBanner, InviteCard, Panel, PeopleCard,
+  SearchBar, type PersonRow,
 } from './Panel';
 export {
   InterestTags, PageBar, PersonCard, SignalBanner, type PersonRecord,

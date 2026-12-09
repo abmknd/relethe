@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import type { Ref } from 'react';
 import {
   Avatar, AvatarStack, BadgeButton, BadgeIcon, Bubble, Chip, EmptyState,
   FieldBadgeButton, Icon, MessageField, MessageMeta, SearchBar, TabBar, Tag,
@@ -6,7 +7,7 @@ import {
   BODY_4A, BODY_5A, TITLE_2, TITLE_4B, TITLE_6,
 } from '../ds';
 import {
-  Calendar02Icon, MessageAdd01Icon, MoreHorizontalCircle01Icon,
+  Calendar02Icon, MessageAdd01Icon, MoreHorizontalCircle01Icon, PlusSignIcon,
 } from '../../assets/system_icons';
 import { Brandmark } from '../brand';
 import {
@@ -112,12 +113,15 @@ const CONV_TABS = ['ALL', 'DIRECT', 'UNREAD'] as const;
  *     messages-nav        128    16 + 40 + 16 + 40 + 16
  */
 function ConversationsPanel({
-  active, onPick, tab, onTab,
+  active, onPick, tab, onTab, searchRef, onNewChat,
 }: {
   active: number;
   onPick: (i: number) => void;
   tab: string;
   onTab: (t: string) => void;
+  /** The panel's own search field, so NEW CHAT can put the caret in it. */
+  searchRef?: Ref<HTMLInputElement>;
+  onNewChat?: () => void;
 }) {
   const list = tab === 'UNREAD' ? CONVERSATIONS.filter((c) => c.unread) : CONVERSATIONS;
   return (
@@ -139,7 +143,7 @@ function ConversationsPanel({
 
         {/* 128 = 16 + 40 + 16 + 40 + 16. */}
         <div className="flex w-full flex-col gap-[16px] p-[16px]" data-node="1128:15164">
-          <SearchBar ring />
+          <SearchBar inputRef={searchRef} />
           <div className="flex w-full items-center justify-between" data-node="1163:14257">
             {/* 234 x 40 — the TRACKED Tab Bar, and ALL carries the unread dot. */}
             <TabBar label="Conversation filter" track>
@@ -155,7 +159,12 @@ function ConversationsPanel({
                 </ToggleButton>
               ))}
             </TabBar>
-            <BadgeButton label="New chat" glyph={MessageAdd01Icon} tone="outline" />
+            <BadgeButton
+              label="New chat"
+              glyph={MessageAdd01Icon}
+              tone="outline"
+              onClick={onNewChat}
+            />
           </div>
         </div>
       </div>
@@ -396,6 +405,26 @@ export function MessagesView({ empty = false }: { empty?: boolean }) {
   const list = empty ? [] : CONVERSATIONS;
   const showThread = !empty && open >= 0;
 
+  /**
+   * NEW CHAT — the blue button the empty column is missing.
+   *
+   * `empty-state-content` 1163:18786 draws it and the build left it off, which
+   * made the one screen in the product whose entire job is "pick someone or
+   * start one" offer no way to start one. It is `Button` at `Style=with-icon`
+   * carrying `plus-sign`, which `EmptyState` now passes through.
+   *
+   * WHAT IT DOES, since there is no compose-a-new-thread frame to open: it
+   * puts the caret in the conversations search, because starting a chat on
+   * Relethe is finding the person. The panel's own `New chat` badge button in
+   * the header had no handler either, so both now do the same thing — one
+   * action, two places, which is what they looked like already.
+   */
+  const searchRef = useRef<HTMLInputElement>(null);
+  const newChat = () => {
+    setOpen(-1);
+    searchRef.current?.focus();
+  };
+
   return (
     <div
       className={
@@ -411,6 +440,8 @@ export function MessagesView({ empty = false }: { empty?: boolean }) {
         onPick={setOpen}
         tab={tab}
         onTab={setTab}
+        searchRef={searchRef}
+        onNewChat={newChat}
       />
 
       <div className={CARD} data-node="1145:10351">
@@ -450,6 +481,9 @@ export function MessagesView({ empty = false }: { empty?: boolean }) {
                 ? 'Start a fireside conversation with someone. Or turn on matches to get the convo automatically rolling.'
                 : 'Choose from your existing conversations, or start a new one.'
             }
+            action="NEW CHAT"
+            glyph={PlusSignIcon}
+            onAction={newChat}
           />
         )}
       </div>

@@ -477,6 +477,7 @@ export function SettingsField({
   /** `field-content` 874:4324 — the Languages field, whose padding drops to 12
    *  so a chip's own 12 does not read as 28 from the edge. */
   tight = false,
+  rows,
   children,
 }: {
   value?: string;
@@ -489,9 +490,50 @@ export function SettingsField({
   action?: ReactNode;
   id?: string;
   tight?: boolean;
+  /**
+   * THE BIO FIELD, and the height of its text area in pixels.
+   *
+   * `profile / setting` 1258:23425 draws one multi-line field among five
+   * single-line ones, and it is the same box: radius 8, the same 1px
+   * `border/neutral/default`, the same `px-16`. Only two things change, and
+   * both are what a text area needs rather than new design:
+   *
+   *   - the two INNER wrappers go. `py-4` and `py-2` exist to centre one 20px
+   *     line inside 48; a block of lines centres itself, and the frame agrees
+   *     — its first baseline sits 9 below the box edge, not 14.
+   *   - the area takes a stated height. 132 total in the file, which is this
+   *     116 inside the `py-8`.
+   *
+   * A prop rather than a second component, because everything that makes a
+   * settings field a settings field is shared, and a `SettingsTextArea` would
+   * be the same forty characters of ring and radius waiting to drift.
+   */
+  rows?: number;
   /** Replaces the input, for the Languages field's `Chips` 1297:35909. */
   children?: ReactNode;
 }) {
+  if (rows !== undefined) {
+    return (
+      <div className="flex w-full items-start" data-node="1280:24544">
+        <div
+          className="flex min-w-0 flex-1 rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] px-[16px] py-[8px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)]"
+          data-node="1278:26470"
+        >
+          <textarea
+            id={id}
+            value={value}
+            placeholder={placeholder}
+            onChange={(e) => onChange?.(e.currentTarget.value)}
+            style={{ height: rows }}
+            className={
+              'min-w-0 flex-1 resize-none bg-transparent text-[var(--text-default-body)] outline-none ' +
+              'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
+            }
+          />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex w-full items-start" data-node="1280:24544">
       <div
@@ -541,14 +583,24 @@ export function SettingsField({
  * `border/neutral/default` resolve to Neutral 100, so this is almost certainly
  * the wrong token picked off a list with the right value; it is reproduced as
  * the file has it rather than quietly corrected, and flagged instead.
+ *
+ * TWO FILLS, the same pair `BadgeButton` carries at 32 — white on a ring, or
+ * `surface/primary/subtle` with none. `profile / setting` 1258:23425 places
+ * both at this size: the three controls over the cover banner are `outline`
+ * (white, so they read against the blue artwork) and the camera on the avatar
+ * is `subtle` (Blue 50, because it sits on the white row and a ring there
+ * would be a second edge beside the avatar's own). The axis is named as
+ * `BadgeButton` names it so the two components answer to one vocabulary.
  */
 export function FieldBadgeButton({
   glyph,
   label,
+  tone = 'outline',
   onClick,
 }: {
   glyph: Glyph;
   label: string;
+  tone?: 'outline' | 'subtle';
   onClick?: () => void;
 }) {
   return (
@@ -556,7 +608,14 @@ export function FieldBadgeButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="grid shrink-0 place-items-center rounded-[var(--border-radius-round)] bg-[var(--surface-neutral-default)] p-[4px] text-[var(--icons-neutral-default)] shadow-[inset_0_0_0_1px_var(--text-neutral-deep)]"
+      className={
+        'grid shrink-0 place-items-center rounded-[var(--border-radius-round)] p-[4px] ' +
+        'text-[var(--icons-neutral-default)] transition-colors ' +
+        (tone === 'subtle'
+          ? 'bg-[var(--surface-primary-subtle)] hover:bg-[var(--color-blue-100)]'
+          : 'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--text-neutral-deep)] ' +
+            'hover:bg-[var(--surface-neutral-subtle)]')
+      }
       data-node="1278:26474"
     >
       <Icon as={glyph} size={12} />

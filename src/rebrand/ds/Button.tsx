@@ -79,6 +79,21 @@ const BUTTON_TONE = {
   neutral:
     'font-normal shadow-[inset_0_0_0_1px_var(--border-neutral-subtle)] ' +
     'text-[var(--text-default-body)] hover:bg-[var(--surface-neutral-subtle)]',
+  /**
+   * SWITCH TO BASIC on `synthesizer / subscription` 1545:51381 — white behind
+   * `text/primary/default`, and NO RING.
+   *
+   * `outline-on-color` is the same two tokens with a 1.5px blue stroke, and
+   * that stroke is there because that button sits on a BLUE 600 banner where
+   * a white pill needs its own edge to stop reading as a hole. This one sits
+   * on Blue 50, where white already separates, and the file draws no stroke.
+   *
+   * It is the pattern the whole subscription page runs on: on a tinted block
+   * the quiet surface is the one a step LIGHTER, not the one a step darker.
+   */
+  'on-color':
+    'font-medium bg-[var(--surface-neutral-default)] text-[var(--text-primary-default)] ' +
+    'hover:bg-[var(--surface-primary-subtle)]',
 } as const;
 
 /**
@@ -93,6 +108,22 @@ const BUTTON_TONE = {
 const BUTTON_DISABLED =
   'font-medium cursor-not-allowed bg-[var(--surface-neutral-subtle-hover)] ' +
   'text-[var(--text-default-placeholder)]';
+
+/**
+ * Disabled ON a coloured block — CURRENT PLAN on 1545:51381, which is the
+ * same control as the SWITCH TO BASIC beside it in the state that says you
+ * already have this one.
+ *
+ * It stays on the blue ramp: `surface/primary/subtle` behind
+ * `text/primary/subtle`, Blue 50 on Blue 300. The grey pair above is correct
+ * on white and wrong here — a Neutral 100 slab on a Blue 600 card reads as a
+ * rendering fault, not as a disabled button, and it is the only grey on the
+ * card. Dropping the ink one ramp step says the same thing in the card's own
+ * colour.
+ */
+const BUTTON_DISABLED_ON_COLOR =
+  'font-medium cursor-not-allowed bg-[var(--surface-primary-subtle)] ' +
+  'text-[var(--text-primary-subtle)]';
 
 /**
  * `md` is the 32-tall control; `sm` is the 20-tall one on a list row, which
@@ -128,6 +159,7 @@ export function Button({
   style = 'rounded',
   glyph,
   wide = false,
+  block = false,
   onClick,
   type = 'button',
   disabled,
@@ -153,6 +185,17 @@ export function Button({
    * height, the weight and the leading are all still `md`.
    */
   wide?: boolean;
+  /**
+   * FULL WIDTH, label centred — the plan buttons on
+   * `synthesizer / subscription` 1545:51381, which stretch to the plan card's
+   * 325 rather than hugging their labels.
+   *
+   * It has to be a prop rather than a `w-full` from the caller, because the
+   * component is `inline-flex shrink-0`: a parent that stretches it has to
+   * defeat both, and a button that hugs in one place and stretches in another
+   * should say so in one word.
+   */
+  block?: boolean;
   onClick?: () => void;
   type?: 'button' | 'submit';
   disabled?: boolean;
@@ -163,10 +206,14 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       className={
-        'inline-flex shrink-0 items-center gap-[2px] whitespace-nowrap transition-colors ' +
+        'inline-flex items-center gap-[2px] whitespace-nowrap transition-colors ' +
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
+        (block ? 'w-full justify-center ' : 'shrink-0 ') +
         BUTTON_STYLE[style] + ' ' + BUTTON_SIZE[size] + ' ' +
-        (disabled ? BUTTON_DISABLED : BUTTON_TONE[tone]) + (wide ? ' px-[16px]' : '')
+        (disabled
+          ? tone === 'on-color' ? BUTTON_DISABLED_ON_COLOR : BUTTON_DISABLED
+          : BUTTON_TONE[tone]) +
+        (wide ? ' px-[16px]' : '')
       }
     >
       {glyph && <Icon as={glyph} size={16} />}

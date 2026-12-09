@@ -1,31 +1,43 @@
 import type { ReactNode } from 'react';
-import { BrokenBall, BrokenGear, EmptyBox } from '../../assets/spot-illustrations';
+import {
+  BrokenBall, BrokenGear, EmptyBox, SuccessMonument,
+} from '../../assets/spot-illustrations';
 import { Button } from './Button';
+import type { Glyph } from './Icon';
 import { BODY_3A } from './type';
 
 /**
- * EMPTY STATE — one component, three kinds of nothing.
+ * EMPTY STATE — one component, four kinds of end-of-the-road.
  *
- * The three are not interchangeable and the distinction is the whole point:
+ * The four are not interchangeable and the distinction is the whole point:
  *
  *   `empty`   the page works, there is simply nothing in it yet. The user's
  *             move. An open box turning slowly, because nothing is wrong.
  *   `client`  the request did not arrive — offline, flaky, a bad route. Their
  *             end. A ball built from bricks that stops holding together.
  *   `server`  we broke it. Ours. A gear that rolls, cracks and snaps.
+ *   `success` you finished the thing. Ours to celebrate, yours to leave. A
+ *             monument that builds itself and then dances, and keeps dancing:
+ *             `success-monument` is the one spot illustration that does not
+ *             reverse, because its event is an arrival rather than a
+ *             collapse.
  *
- * Getting these backwards is the failure mode worth guarding: telling someone
- * their connection is bad when our server is down sends them to reboot their
- * router, and apologising for an outage when their wifi dropped makes us look
- * like we do not know what is happening. Hence three variants rather than one
- * with a swappable string.
+ * Getting the first three backwards is the failure mode worth guarding:
+ * telling someone their connection is bad when our server is down sends them
+ * to reboot their router, and apologising for an outage when their wifi
+ * dropped makes us look like we do not know what is happening. `success` is
+ * the fourth because reaching the bottom of a queue is NOT an empty state:
+ * the open box says "nothing arrived", and the whole point of the suggestion
+ * run is that ten things arrived and you dealt with all of them.
  *
- * COPY IS BAKED IN for `client` and `server` and overridable for `empty`. The
- * two error states say the same thing everywhere they appear, and a per-caller
- * override is how a hundred slightly different apologies get written.
+ * COPY IS BAKED IN for `client` and `server` and overridable for `empty` and
+ * `success`. The two error states say the same thing everywhere they appear,
+ * and a per-caller override is how a hundred slightly different apologies get
+ * written. A success is per-surface by nature — what you just finished is
+ * different every time.
  */
 
-export type EmptyStateKind = 'empty' | 'client' | 'server';
+export type EmptyStateKind = 'empty' | 'client' | 'server' | 'success';
 
 /** Each illustration owns its own natural width and still frame, so this only
  *  picks which mark belongs to which kind of nothing. */
@@ -45,6 +57,11 @@ const PRESET: Record<EmptyStateKind, { Art: (p: { size?: number }) => JSX.Elemen
     title: 'Don’t worry, this is on us.',
     body: 'We’re currently looking into the issue and will fix it asap. Sorry 😬',
   },
+  success: {
+    Art: SuccessMonument,
+    title: 'That’s all for this week.',
+    body: 'Come by next week for the next batch of suggestions.',
+  },
 };
 
 export function EmptyState({
@@ -53,25 +70,32 @@ export function EmptyState({
   body,
   action,
   onAction,
+  glyph,
 }: {
   kind: EmptyStateKind;
-  /** `empty` is per-page and expected to override. The error copy is fixed. */
+  /** `empty` and `success` are per-page and expected to override. The error
+   *  copy is fixed. */
   title?: string;
   body?: ReactNode;
   action?: string;
   onAction?: () => void;
-  /* NO ICON ON THE ACTION YET. The mock shows a glyph inside the button and
-     Figma has a `Style=with-icon` Button variant for it, but our `Button` does
-     not take one. Adding a prop to a shared component to satisfy one caller is
-     how a component set drifts; it wants doing as its own change. */
+  /**
+   * The glyph inside the action, which is `Button` at `Style=with-icon`.
+   *
+   * This used to be a note saying it could not be done because `Button` took
+   * no glyph. `Button` takes one now — 16px at the set's base gap of 2 — so
+   * the note is a prop, and the mock's NEW CHAT button can carry its plus.
+   */
+  glyph?: Glyph;
 }) {
   const preset = PRESET[kind];
-  const isError = kind !== 'empty';
+  const isError = kind === 'client' || kind === 'server';
 
   return (
     <div
-      // `status` for the empty case, `alert` for a failure: a screen reader
-      // should interrupt for a broken page and not for an empty one.
+      // `status` for the empty and success cases, `alert` for a failure: a
+      // screen reader should interrupt for a broken page, and not for an
+      // empty one or for good news.
       role={isError ? 'alert' : 'status'}
       className="flex flex-col items-center px-[32px] py-[56px] text-center"
     >
@@ -84,7 +108,7 @@ export function EmptyState({
       </p>
       {action && (
         <span className="mt-[24px]">
-          <Button tone="fill" onClick={onAction}>
+          <Button tone="fill" glyph={glyph} onClick={onAction}>
             {action}
           </Button>
         </span>

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import {
   Avatar, CountNob, Icon, NavItem, SearchBar, SettingRow, SettingsBlock,
-  SettingsList, Sidebar, SwitchButton, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_5,
+  SettingsList, Sidebar, SwitchButton,
+  BODY_3A, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_3, TITLE_5,
 } from '../ds';
 import {
   Clock03Icon, FavouriteIcon, Message02Icon, MoonIcon, Notification01Icon,
@@ -291,7 +292,7 @@ export function NotificationsAside({
           rail and in conversations: a 40 pill at `px-12 py-8`, ringed because
           it sits on the page's grey. Not a settings field with a glyph bolted
           on, which is what was here. */}
-      <SearchBar placeholder="Search notifications" ring value={query} onChange={onQuery} />
+      <SearchBar placeholder="Search notifications" value={query} onChange={onQuery} />
 
       <div className={CARD}>
         <PanelBar title="Pause" />
@@ -357,9 +358,27 @@ const FILTER_ICON: Record<NotificationFilter, typeof Notification01Icon> = {
 };
 
 /**
- * NO PILLS IN THE RAIL. The number itself carries the tier, which is the
- * prototype's rule and a good one: blue is unread and is asking for you, grey
- * is inventory and is not. A badge would make both look like work.
+ * NO PILLS IN THE RAIL, AND NOW NO NOB EITHER.
+ *
+ * The count was a `CountNob` at `secondary` — a 16 round of Yellow 700 with
+ * white digits — which is the right marker for the TITLE BAR, where a number
+ * beside a heading would otherwise read as part of the heading. It is the
+ * wrong one for a rail, and the reason is that it says the same loud thing on
+ * all six rows: six yellow coins down the left edge is six alarms, and the
+ * rail is a filter, not an inbox.
+ *
+ * So the number is the number. No fill, no padding, no box — and no ink of
+ * its own either: it INHERITS the row's, which is `text/default/highlight-
+ * blue` on the selected row and `text/default/body` on the rest. That is the
+ * same pair the glyph and the label already resolve, so a row reads as one
+ * piece of type rather than a label with a badge stuck to it, and the
+ * selected row's count goes blue with everything else in it for free.
+ *
+ * It takes the row's own type too — Title 3 selected, Body 3A at rest — which
+ * is `Nav Item` at `lg`. A count set at a second size would be a third thing
+ * in a two-thing row.
+ *
+ * The title bar's `CountNob` is untouched. Two different jobs, two markers.
  */
 export function NotificationsRail({
   filter,
@@ -382,12 +401,22 @@ export function NotificationsRail({
             selected={f === filter}
             size="lg"
             onClick={() => onFilter(f)}
-            /* A count is a `CountNob`, like everywhere else in the kit, and a
-               row with nothing unread carries nothing: an inventory number on
-               all six rows makes all six look like work. NO DIVIDER and no
-               settings row either — `Sidebar` 907:22811 is a flat list of
-               `Nav Item`, and the three the file draws have neither. */
-            trailing={unread > 0 ? <CountNob tone="secondary">{unread}</CountNob> : undefined}
+            /* A row with nothing unread still carries nothing: an inventory
+               number on all six rows makes all six look like work. NO DIVIDER
+               and no settings row either — `Sidebar` 907:22811 is a flat list
+               of `Nav Item`, and the three the file draws have neither. */
+            trailing={
+              unread > 0 ? (
+                <span
+                  aria-hidden
+                  className={
+                    'shrink-0 tabular-nums ' + (f === filter ? TITLE_3 : BODY_3A)
+                  }
+                >
+                  {unread}
+                </span>
+              ) : undefined
+            }
           />
         );
       })}

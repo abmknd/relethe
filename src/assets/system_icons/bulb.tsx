@@ -1,11 +1,11 @@
 /**
- * bulb — GENERATED from Figma node 712:313. Do not edit.
+ * bulb — GENERATED from Figma node 694:112982. Do not edit.
  *
- * SIGNAL. Figma description: lamp, idea.
+ * `Sidebar` Type=synthesizer 1334:39859 / Signal log. Figma description: lamp, idea.
  *
  * Regenerate: node scripts/import-figma-icons.mjs
  */
-export function BulbIcon({ size = 16, strokeWidth, className }: {
+export function BulbIcon({ size = 20, strokeWidth, className }: {
   size?: number;
   strokeWidth?: number;
   className?: string;
@@ -14,7 +14,7 @@ export function BulbIcon({ size = 16, strokeWidth, className }: {
     <svg
       width={size}
       height={size}
-      viewBox="0 0 16 16"
+      viewBox="-2.834 -1.1667 20 20"
       fill="none"
       strokeWidth={strokeWidth}
       strokeLinecap="round"
@@ -22,11 +22,11 @@ export function BulbIcon({ size = 16, strokeWidth, className }: {
       className={className}
       aria-hidden
     >
-      <path d="M3.42871 9.33264C2.94504 8.53808 2.66681 7.60715 2.66681 6.61188C2.66681 3.69624 5.05462 1.33264 8.00014 1.33264C10.9457 1.33264 13.3335 3.69624 13.3335 6.61188C13.3335 7.60715 13.0552 8.53808 12.5716 9.33264" stroke="currentColor" strokeLinecap="round"/>
-      <path d="M9.3335 6.66597C8.92519 7.09477 8.47423 7.33264 8.00016 7.33264C7.52609 7.33264 7.07514 7.09477 6.66683 6.66597" stroke="currentColor" strokeLinecap="round"/>
-      <path d="M4.92208 11.3982C4.86083 11.2138 4.83021 11.1216 4.83378 11.0469C4.84132 10.8889 4.94092 10.7502 5.08788 10.693C5.15736 10.666 5.2542 10.666 5.44788 10.666L10.5524 10.666C10.7461 10.666 10.843 10.666 10.9124 10.693C11.0594 10.7502 11.159 10.8889 11.1666 11.0469C11.1701 11.1216 11.1395 11.2138 11.0782 11.3982C10.9651 11.739 10.9085 11.9094 10.8212 12.0474C10.6383 12.3364 10.3516 12.5438 10.0205 12.6265C9.8625 12.666 9.68353 12.666 9.32559 12.666H6.67474C6.3168 12.666 6.13783 12.666 5.97979 12.6265C5.64872 12.5438 5.36204 12.3364 5.17916 12.0474C5.09186 11.9094 5.03527 11.739 4.92208 11.3982Z" stroke="currentColor"/>
-      <path d="M10.0002 12.666L9.91394 13.0971C9.81967 13.5685 9.77253 13.8041 9.6669 13.9904C9.50359 14.2784 9.23898 14.4953 8.92456 14.599C8.72121 14.666 8.48085 14.666 8.00015 14.666C7.51945 14.666 7.2791 14.666 7.07574 14.599C6.76132 14.4953 6.49671 14.2784 6.3334 13.9904C6.22778 13.8041 6.18064 13.5685 6.08637 13.0971L6.00015 12.666" stroke="currentColor"/>
-      <path d="M8.00015 10.3326V7.33264" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M1.45238 10.5C0.847791 9.5068 0.5 8.34313 0.5 7.09905C0.5 3.4545 3.48477 0.5 7.16667 0.5C10.8486 0.5 13.8333 3.4545 13.8333 7.09905C13.8333 8.34313 13.4855 9.5068 12.881 10.5" strokeLinecap="round" stroke="currentColor"/>
+      <path d="M8.83333 7.16667C8.32295 7.70266 7.75925 8 7.16667 8C6.57408 8 6.01039 7.70266 5.5 7.16667" strokeLinecap="round" stroke="currentColor"/>
+      <path d="M5.50989 14.6667H8.82345C9.27087 14.6667 9.49458 14.6667 9.69213 14.6173C10.106 14.5139 10.4643 14.2547 10.6929 13.8934C10.802 13.7209 10.8728 13.5079 11.0143 13.0819C11.0908 12.8514 11.1291 12.7361 11.1247 12.6427C11.1152 12.4452 10.9907 12.2719 10.807 12.2004C10.7202 12.1667 10.5991 12.1667 10.357 12.1667H3.97631C3.73421 12.1667 3.61316 12.1667 3.52631 12.2004C3.34262 12.2719 3.21812 12.4452 3.20868 12.6427C3.20422 12.7361 3.2425 12.8514 3.31906 13.0819C3.46055 13.5079 3.53129 13.7209 3.64041 13.8934C3.86901 14.2547 4.22736 14.5139 4.6412 14.6173C4.83875 14.6667 5.06246 14.6667 5.50989 14.6667Z" stroke="currentColor"/>
+      <path d="M9.66667 14.6667L9.5589 15.2055C9.44106 15.7947 9.38214 16.0893 9.25011 16.3221C9.04597 16.6821 8.7152 16.9533 8.32218 17.0829C8.06798 17.1667 7.76754 17.1667 7.16667 17.1667C6.56579 17.1667 6.26535 17.1667 6.01115 17.0829C5.61813 16.9533 5.28737 16.6821 5.08323 16.3221C4.9512 16.0893 4.89228 15.7947 4.77443 15.2055L4.66667 14.6667" stroke="currentColor"/>
+      <path d="M7.16667 11.75V8" strokeLinecap="round" strokeLinejoin="round" stroke="currentColor"/>
     </svg>
   );
 }
@@ -34,7 +34,7 @@ export function BulbIcon({ size = 16, strokeWidth, className }: {
 /** The size this icon is DRAWN at in Figma — 16, 20 or 32. One viewBox unit is
  *  one pixel at this size, so Icon only has to rescale when a caller asks for
  *  something else. */
-BulbIcon.grid = 16;
+BulbIcon.grid = 20;
 
 /** Figma's Weight variant, in pixels. The library ships 1px and 2px; this is
  *  the drawn weight, not a target we compute. */

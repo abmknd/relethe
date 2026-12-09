@@ -34,3 +34,5 @@ export { BrokenBall, BALL_SOURCE } from './broken-ball';
 export { BrokenGear, GEAR_SOURCE } from './broken-gear';
 export { SuccessMonument, MONUMENT_SOURCE } from './success-monument';
 export { Gavel, GAVEL_SOURCE } from './gavel';
+export { Pen, PEN_SOURCE } from './pen';
+export { PeekingCat, CAT_SOURCE } from './peeking-cat';

@@ -41,6 +41,8 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
 | `success-monument.tsx` | three solids stack themselves, then take a bow |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
+| `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
+| `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
 | `index.ts` | the barrel |
 
 Every asset is `PRELUDE + its own map() + its own main()`. An asset file should
@@ -448,12 +450,120 @@ offscreen and counting pixels, not by looking: the overlap, the edge clipping,
 the `PX` scale, the reversal, the drop-and-return. Screenshots confirm; numbers
 prove.
 
+**Give an entrance something to come out from.** The rule that nothing may
+cross a frame edge has, until now, been paid for by shortening the move: every
+arrival starts inside the frame, so it is never as long as it wants to be.
+`peeking-cat.tsx` does not pay it. The cat rises from BEHIND the bolster, so at
+the start it is occluded rather than off-screen, and the travel can be longer
+than the subject is tall while the frame never sees any of it. When a mark
+needs a real entrance, put a second solid in front of where it starts.
+
+**Gate a gesture with `clamp`, not a branch.** The house pattern is now
+
+```glsl
+float bob    = sin(PI * clamp(phase, 0.0, 1.0));
+float twitch = sin(PI * clamp((phase - 2.0) / 0.5, 0.0, 1.0));
+```
+
+Outside its window the argument pins at 0 or PI and the sine is exactly zero,
+so each gesture leaves and returns to rest with no conditional and no step.
+Verified by rendering with each gesture forced off and diffing: at a rest beat
+both change **exactly 0 pixels**. `pen.tsx` uses a ternary for the same job and
+should move to this when it is next touched.
+
+**A non-uniform scale is a modelling tool, not just a cheat.** Squashing the
+sample point before a primitive turns one primitive into a different shape, and
+twice in `peeking-cat.tsx` that was the difference between the thing reading and
+not: an ellipsoid muzzle instead of a ball stops a cat being a bear, and a cone
+squashed 2.1x in z becomes the flat triangular flap that stops two ears being
+horns. Always divide the result by the largest scale factor; an overestimated
+distance is what lets a marcher step through a surface.
+
+**A rounded end is a different object.** `peeking-cat.tsx` first built its
+bolster from `sdCapsuleY`, and the review it got was "hotdog". It was right: a
+capsule's hemispherical ends are a pill, and nothing about the rest of the
+drawing could argue with them. A cushion needs FLAT circular ends — now
+`sdRoundCylY` with a 0.012 bevel — and, more than that, it needs the **piping
+seam** set in from each end. One torus a side is what makes the thing read as
+sewn rather than extruded. When a mark is not reading, suspect the silhouette's
+ends before you touch the shading.
+
+**A hollow is a shape, and this pipeline is built for it.** The cat's ears were
+cones, which are horns, and then flattened cones, which are fins. What made
+them ears was carving a second cone out of the front: `max(outer, -inner)`. The
+AO radii run 0.006 to 0.061, so a concavity of about that size pools dark while
+the rim stays crisp, and that contrast IS the ear. Adding geometry reads pale
+here; subtracting it is the only way to get a dark mark on a lit surface. Reach
+for the carve first.
+
+**Falling through to default shading cannot close an eye.** The blink was built
+as a lid LINE rather than a lid solid (the right call — a lid solid parked open
+has nowhere to hide that is not either outside the skull or too big for it),
+but the first version let points above the line fall through to ordinary
+shading, assuming the lit eyeball would render as a pale lid. The render said
+the blink frame was indistinguishable from the hold. The eyeball sits in a
+carved socket, the socket pools AO, so the fallback there was already dark.
+**Falling back to the default only works if you know what the default looks
+like at that point.** The lid now authors its own density, pale with a hard
+crease at the edge, and the crease is the part that reads.
+
+**Authored density is allowed, and must stay narrow.** Every other mark here is
+a shape and a timeline with the density falling out of the geometry. The cat's
+eyes are not: after the march the hit point is mapped back into head space and,
+on the front hemisphere of two small spheres, the density is written directly —
+near-solid iris, zero on a catchlight. The reason is that a catchlight is not
+lighting, it is what makes an eye look wet, it is about three pixels at 180,
+and no arrangement of geometry and AO produces three white pixels inside a dark
+disc. Adding a specular term to `shadeDensity` for this would have changed
+every asset in the set to fix one. **Prefer the local override to the global
+one, and keep it confined to geometry you can name.**
+
+**The dither sets the smallest detail you are allowed.** The cat's ducked pose
+was first set so the ear tips cleared the cushion by seven rows. Measured, that
+was two to ten pixels PER ROW: a cone tip is thin, the density there is pale,
+and what survived the dither was crumbs that read as a rendering fault. The
+fix was not more contrast, it was more ear — about 60% of each one now stands
+clear. **A detail that is correct and sub-threshold is worse than one you left
+out**, because the viewer reads it as breakage rather than as absence.
+
+**Check the sign of a rotation in mirrored space.** `c.x = abs(c.x)` is the
+cheap way to build a symmetric pair from one set of numbers, and it silently
+redefines which way is out: `+x` is now OUTWARD for both. `rotZ(+a)` therefore
+leans the pair TOWARD the midline. The cat's ears were pinned back for three
+passes because of it. Same family as the yaw sign above; mirror first, then
+re-derive your directions.
+
+**Texture was considered and declined.** The reference for the cat is an
+engraved tabby, markings and whiskers included. Neither is here: whiskers are
+sub-pixel at this size, and forehead striping would have made this the only
+mark in the set carrying surface pattern. The four things that were actually
+wrong were all FORM — ends, ears, eyes, muzzle. Fix the form; do not reach for
+texture to cover a shape that is not reading.
+
+**Prove it before you measure it.** `pen.tsx` had one requirement — the nib may
+never touch the sheet — and the first instinct was to check the gap frame by
+frame. The better move was to make the clearance a consequence of the
+arithmetic: the tip is a sphere of known radius at the point the gap is measured
+from, and the gap is built so it cannot fall below its floor, so no frame can be
+the exception and none has to be checked. Sweep for things that *vary* (the ink
+bounds, the edges); prove the things that must never happen.
+
 **A useful offscreen harness** creates its own canvas with
 `preserveDrawingBuffer: true`, compiles the shader, sets `u_time` explicitly and
 reads pixels back. `readPixels` returns zeros on a normally-composited canvas,
 which is why the flag matters. If you build several programs on one context,
 **`useProgram` before every draw** — uniforms otherwise land on whichever was
 last bound.
+
+**HMR wipes `window`.** The harness is convenient to hang off `window` while
+iterating, but re-importing the asset module after an edit tears the page's
+globals down with it and the next call dies on `__harness is not a function`.
+Define it inside each call instead of trusting it to survive.
+
+**`PX` is per-camera, not per-asset.** `pen.tsx` moves the camera and comes out
+at 230.5 px per world unit, so `PX` is 0.00434 there against the 0.00428 the
+earlier assets use. Measure it by translating something a known distance and
+counting the travel; do not inherit it.
 
 ---
 

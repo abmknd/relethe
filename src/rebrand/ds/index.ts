@@ -42,19 +42,43 @@ export { Avatar, AvatarStack, AVATAR_SIZE, type AvatarSize } from './Avatar';
 export { BadgeButton } from './BadgeButton';
 export { BadgeIcon } from './BadgeIcon';
 export { Button, ButtonText, ButtonTextCap } from './Button';
+export { Bubble, MessageField, MessageMeta } from './Chat';
 export { Check } from './Check';
+export { CountNob } from './CountNob';
 export { Chip } from './Chip';
 export { CompactIcon, CompactItem } from './Compact';
 export { EnterButton } from './EnterButton';
 export { FieldNormal, FieldButtoned, type FieldStatus } from './Field';
 export { Hint, InfoText } from './Hint';
 export { Input, TextInput, TextField } from './Input';
-export { Label } from './Label';
+export { Label, LabelNote } from './Label';
+export { ComposePost, Modal } from './Modal';
 export { BirthdayMeta, GenderMeta, LocationMeta, MetaRow, type GenderType } from './Meta';
 export { Divider, NavItem, SectionLabel, Sidebar, TextIconNav, ItemButtonText } from './NavItem';
 export { Nob } from './Nob';
+export {
+  FollowRow, IllustratedCard, InfoBanner, InviteCard, Panel, PeopleCard,
+  SearchBar, type PersonRow,
+} from './Panel';
+export {
+  InterestTags, PageBar, PersonCard, SignalBanner, type PersonRecord,
+} from './PersonCard';
 export { Placeholder, type PlaceholderSize } from './Placeholder';
+export { ProfileMenu, type ProfileMenuItem } from './ProfileMenu';
+export {
+  Post, PostMedia, Reply, UserHeader,
+  type ActionType, type PostMediaSpec, type PostRecord,
+} from './Post';
+export { VerifiedBadge } from './VerifiedBadge';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';
+export {
+  FieldBadgeButton, FieldChip, PillButton, RadioSelection, SaveButton, SettingRow,
+  SettingsBanner, SettingsBar, SettingsBlock, SettingsField, SettingsList,
+  TagSelection, type BannerPart,
+} from './Settings';
+export {
+  ColumnChart, KarmaGlyph, MeterRow, MetricCard, Section, StatTile, TrendBadge,
+} from './Stat';
 export { SwitchButton, SwitchToggle } from './Switch';
 export { NumberSymbol, Symbols } from './Symbols';
 export { NavButtonText, TabBar, ToggleButton, type NavButtonColor } from './TabBar';

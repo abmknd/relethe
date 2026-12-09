@@ -228,7 +228,7 @@ export function SuggestionCard({
 
         <div className="flex h-[56px] items-center justify-center px-[24px] py-[12px]">
           <div className="flex w-full max-w-[240px] gap-[10px]">
-            <Button tone="subtle" onClick={onPass} disabled={busy}>PASS</Button>
+            <Button tone="subtle-dark" onClick={onPass} disabled={busy}>PASS</Button>
             <Button tone="fill" onClick={onMatch} disabled={busy}>MATCH</Button>
           </div>
         </div>

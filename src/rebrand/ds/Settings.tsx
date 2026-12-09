@@ -1,0 +1,760 @@
+import type { ReactNode } from 'react';
+import { BadgeButton } from './BadgeButton';
+import { Check } from './Check';
+import { Chip } from './Chip';
+import { CompactIcon } from './Compact';
+import { Icon, type Glyph } from './Icon';
+import { Label } from './Label';
+import {
+  ArrowDown01SharpIcon, ArrowLeft02RoundIcon, Cancel01Icon, HelpCircleIcon,
+} from '../../assets/system_icons';
+import { BODY_4A, BODY_5A, BODY_6, BUTTON_2A, TITLE_2, TITLE_5 } from './type';
+
+/**
+ * THE SETTINGS KIT — what all six `settings / *` frames are made of.
+ *
+ * ONE SHELL, SIX PAGES. Every settings frame is the same three things:
+ *
+ *     modal-bar               64, a title and a SAVE button
+ *     input  x N              p-16, a Label over a bordered list, a rule below
+ *     right-sidebar           an illustrated card over Recommendations
+ *
+ * Which is why these are components and the six pages are data. The frames
+ * differ in how many blocks they have and what is inside the lists, and in
+ * nothing else — except `settings / availability`, which is 764 wide and does
+ * not use this shell.
+ *
+ * THE ROW HERE IS NOT `Compact Item` 817:2126. Settings places 1299:43402,
+ * whose icon tile is `p-8` on a radius 4 over a GREY fill, against 817:2126's
+ * `p-12` on a radius 8 over blue. The trailing control also varies — a Switch,
+ * a Check, or a pill — where 817:2126 always draws a circular Check. Same
+ * name in Figma, different component; kept separate rather than overloading
+ * the one the Suggested flow already uses.
+ */
+
+/** `modal-bar` 1328:32806 — 64 tall: `p-16` and a rule, inset per the stroke
+ *  rule. The back arrow is drawn on all six frames and `hidden` on all six. */
+export function SettingsBar({
+  title,
+  onBack,
+  action,
+}: {
+  title: string;
+  /** Shows `arrow-left-02-round`. Figma hides it everywhere; passing a handler
+   *  is what turns it on, so the hidden state stays the default. */
+  onBack?: () => void;
+  action?: ReactNode;
+}) {
+  return (
+    <div
+      className="flex w-full items-center justify-between bg-[var(--surface-neutral-default)] p-[16px] shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]"
+      data-node="1328:32806"
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-[8px]">
+        {onBack && (
+          <button type="button" onClick={onBack} aria-label="Back" className="shrink-0 text-[var(--icons-neutral-default)]">
+            <Icon as={ArrowLeft02RoundIcon} size={20} />
+          </button>
+        )}
+        <h1 className={'min-w-0 flex-1 truncate text-[var(--text-default-heading)] ' + TITLE_2}>{title}</h1>
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/**
+ * The SAVE control on every `modal-bar` — `Button` at `Status=disabled`, which
+ * is what "nothing has changed yet" looks like. `px-16 py-8` on a round radius
+ * over `surface/neutral/subtle-hover`, label in `text/default/placeholder`.
+ */
+export function SaveButton({ onClick, disabled = true }: { onClick?: () => void; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={
+        'shrink-0 rounded-[var(--border-radius-round)] bg-[var(--surface-neutral-subtle-hover)] px-[16px] py-[8px] ' +
+        (disabled ? 'text-[var(--text-default-placeholder)]' : 'text-[var(--text-default-heading)]') + ' ' + BUTTON_2A
+      }
+    >
+      Save
+    </button>
+  );
+}
+
+/**
+ * `input` 1328:32814 — `p-16` with a rule below, holding a Label over one list.
+ *
+ *     16 + 16 (label) + gap + list + 16 + 1 = the frame's height
+ *
+ * THE GAP IS NOT THE SAME ON EVERY FRAME. `settings / security` puts its list
+ * at y=28 under a 16-tall Label, so 12; `settings / account` puts both of its
+ * lists at y=24, so 8. Nothing else about the two differs, so the gap is a prop
+ * rather than two components.
+ *
+ * The rule is a BORDER, not the inset shadow `modal-bar` takes, by the same
+ * test: `modal-bar` is 64 and its content sums to 64, while every ruled `input`
+ * is 1 MORE than its content, so the hairline is part of the box.
+ *
+ * `last` drops the rule for the same reason `Section` does: the blocks sit in
+ * one rounded card and the bottom one would draw over its edge. `settings /
+ * account` agrees — its final block is 170, with no pixel for a rule — while
+ * `settings / security` keeps the rule on its last block and is 191 twice.
+ * Account is the one followed here; security's bottom block is 1px short of the
+ * frame as a result, and that pixel is the hairline being dropped.
+ */
+export function SettingsBlock({
+  label,
+  help,
+  trailing,
+  gap = 12,
+  last = false,
+  children,
+}: {
+  label: string;
+  /** Figma gives nearly every settings Label the `help-circle` affordance. */
+  help?: string;
+  /** The Label's right end. `settings / availability` puts "0/5 weekly slots"
+   *  there instead of a `help-circle`. */
+  trailing?: ReactNode;
+  /** Label-to-list gap. 12 on `security`, 8 on `account`. */
+  gap?: 8 | 12;
+  last?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={
+        'flex w-full flex-col items-start p-[16px] ' +
+        (last ? '' : 'border-b border-[var(--border-neutral-default)]')
+      }
+      data-node="1328:32814"
+    >
+      <div
+        className={
+          'flex w-full flex-col items-start ' + (gap === 8 ? 'gap-[8px]' : 'gap-[12px]')
+        }
+      >
+        <Label caps help={help} trailing={trailing}>{label}</Label>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * `compact-items-container` 1328:32817 — a white box with a 1px edge on a
+ * radius 8, clipping its rows so their rules stop at the corner.
+ *
+ * A REAL BORDER, not the inset ring the rest of the kit uses. The rule is that
+ * a frame whose stated size already equals its content takes an inset shadow,
+ * because a border would grow it. Here the size EXCEEDS the content by exactly
+ * 2: three 56 rows at y=1, 57 and 113 inside a 170 box, two 64 rows at y=1 and
+ * 65 inside a 130 box. That is border-box layout — content 168 or 128 plus a
+ * pixel each side — and an inset shadow would leave the block 2 short and paint
+ * over the first and last row instead of beside them. The 392 width is no
+ * evidence either way: the container fills its parent.
+ */
+export function SettingsList({ children }: { children: ReactNode }) {
+  return (
+    <div
+      className="flex w-full flex-col items-start overflow-hidden rounded-[8px] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)]"
+      data-node="1328:32817"
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * `Radio Selection` 1328:33843 — the "Auto-delete messages after" picker on
+ * `settings / privacy`, and the only place in the app that puts a radio group
+ * inside a settings block.
+ *
+ * 392x227, and the three edges are three DIFFERENT things, which is the whole
+ * reason this is its own component rather than a `SettingsList` with rows:
+ *
+ *     2    the container's own border, one pixel each side (REAL)
+ *     33   the head: 32 of content plus its bottom rule (REAL)
+ *     192  four 48 rows, the first three ruled INSET
+ *
+ * The container and the head rule are real borders because the frame's stated
+ * height exceeds its content by exactly those pixels — 227 against 225 of rows
+ * and head content. The row rules are inset because each row is stated at 48
+ * and `px-16 py-8` already sums to 48, so a border would make it 49 and the
+ * block 231. Same test as everywhere else in the kit, three different answers
+ * in one component.
+ *
+ * The head's label is Title 5A in `text/default/caption` — TITLE_5's size on
+ * `Label caps`'s ink, which is neither of the two `Label` variants. Rather
+ * than add a third to a component that already apologises for having two, the
+ * row is written out here; the `help-circle` keeps `Label`'s `flex shrink-0`
+ * wrapper for the line-box reason given there.
+ *
+ * The rows ARE `Field Buttoned` 1328:29080, the same component
+ * `SettingsField` below builds — `px-16 py-8`, `py-4` on `Placeholder`, `py-2`
+ * on `field-placeholder` around a 20 line. But its value is a real `<input>`
+ * and these are fixed choices with a `Check` in the trailing slot, so the
+ * geometry is repeated rather than threaded through a `readOnly` flag.
+ */
+export function RadioSelection({
+  label,
+  help,
+  options,
+  value,
+  onChange,
+  name,
+}: {
+  label: string;
+  help?: string;
+  options: readonly string[];
+  value: string;
+  onChange?: (v: string) => void;
+  /** Groups the radios, so only one of the four can be picked. */
+  name: string;
+}) {
+  return (
+    <div
+      className="flex w-full flex-col items-start overflow-hidden rounded-[var(--border-radius-md)] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)]"
+      data-node="1328:33843"
+    >
+      <div
+        className="flex w-full flex-col items-start border-b border-[var(--border-neutral-default)] bg-[var(--surface-neutral-subtle)] px-[16px] py-[8px]"
+        data-node="1328:28996"
+      >
+        <div className="flex w-full items-center gap-[6px]">
+          <span className={'min-w-0 flex-1 text-[var(--text-default-caption)] ' + TITLE_5}>{label}</span>
+          {help !== undefined && (
+            <span className="flex shrink-0 text-[var(--icons-neutral-default)]" title={help || undefined}>
+              <Icon as={HelpCircleIcon} size={16} label={help || 'More information'} />
+            </span>
+          )}
+        </div>
+      </div>
+      {options.map((option, i) => (
+        <label
+          key={option}
+          className={
+            'flex w-full cursor-pointer items-center gap-[8px] bg-[var(--surface-neutral-default)] px-[16px] py-[8px] ' +
+            (i === options.length - 1 ? '' : 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]')
+          }
+          data-node="1328:29972"
+        >
+          <span className="flex min-w-0 flex-1 items-center gap-[8px] py-[4px]" data-node="1328:29973">
+            <span className="flex min-w-0 flex-1 items-center py-[2px]" data-node="872:14802">
+              <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + BODY_4A}>{option}</span>
+            </span>
+          </span>
+          <Check
+            shape="circle"
+            name={name}
+            value={option}
+            checked={value === option}
+            onChange={() => onChange?.(option)}
+          />
+        </label>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * `Tag Selection` — the collapsed picker `settings / preferences` places twice
+ * ("Timeline mode" / Editorial, "Timeline ranking" / Chronological) and
+ * `settings / availability` places beside `Day Selection`.
+ *
+ * 392x83, and like `RadioSelection` its three edges are three different things:
+ *
+ *     2    the container's own border, one pixel each side (REAL)
+ *     33   the head: 32 of content plus its bottom rule (REAL)
+ *     48   the value row
+ *
+ * 1 + 32 + 1 + 48 + 1 = 83, so both rules are borders: the stated height
+ * EXCEEDS the content by exactly the three pixels.
+ *
+ * THE HEAD IS `RadioSelection`'s HEAD, measured independently and landing on
+ * the same numbers: `px-16 py-8` around a 16 line of TITLE_5. Two things
+ * differ, and both were read off the export rather than assumed — the fill is
+ * `surface/neutral/default` where the radio head is `surface/neutral/subtle`,
+ * and the trailing affordance is a 16px `arrow-down-01-sharp` where the radio
+ * head has a `help-circle`. The ink is the same `text/default/caption` #403b3b,
+ * which is NOT `text/default/heading` #100a0a: the two titles in the frame
+ * sample 60 against the 16 of "Preferences" and of the switch rows above them.
+ *
+ * THE CHEVRON IS 16, NOT 20. Its ink measures 9.0 x 4.67 in the 3x export; the
+ * icon is drawn on a 16 grid with its path at x 4..12 and a 1px stroke, which
+ * is 9 x 4.86 at size 16 and 11.25 at size 20. It matters beyond the glyph: a
+ * 20 box would drive the `py-8` head to 36 and the whole box to 87.
+ *
+ * The value row is `Field Buttoned`'s 8 + 4 + 2 + 20 + 2 + 4 + 8 = 48 with the
+ * value in `text/default/placeholder` #9c9c9c — the frame shows both pickers
+ * unset, so what is drawn is the hint, not a chosen value.
+ *
+ * THE VALUE ROW HOLDS TEXT OR A CHIP, and `settings / availability` is where
+ * both appear. Text is the 8 + 4 + 2 + 20 + 2 + 4 + 8 above at `px-16`. A chip
+ * is 8 + 4 + 24 + 4 + 8 — the same 48 — at `px-12`, because the chip carries
+ * its own 12 and 16 from the edge would read as 28. `SettingsField` takes the
+ * identical `tight` dodge for the Languages field, and for the same reason:
+ * the chip's left edge measures 501 in the export against the box's 488, which
+ * is 1 of border and 12 of padding.
+ *
+ * The chip is `Type=choice` at `Size=sm` and ACTIVE: `px-8` on a radius 8, 24
+ * tall, `surface/primary/default` #0000f2 under white. NOT `input`, whose
+ * pill shape it superficially resembles — the export settles both numbers.
+ * The fill reaches the box's left edge 6 rows below its top, where a 240
+ * radius on a 24-tall chip would still be 2.6 short at that row and only
+ * arrive at row 12; and "Every week" measures 82.67 wide against 66.28 of
+ * 13px text, which is 8 a side, not 12.
+ *
+ * `Day Selection` IS THIS COMPONENT WITH A DIFFERENT GLYPH. The six day boxes
+ * on `settings / availability` are 360x83 with the same 33 head over the same
+ * 48 value row, the same `text/default/caption` title and the same
+ * `text/default/placeholder` value ("Select a time"); only the trailing glyph
+ * changes, to a 16px `plus-sign` measuring 11.67 square in the export against
+ * the chevron's 9.0 x 4.67. Two names in Figma, one drawing, so `glyph` is a
+ * prop rather than a second component.
+ *
+ * THE OPEN STATE IS NOT DRAWN. Only the collapsed box exists in the file, and
+ * a chevron that does nothing is worse than one that opens something, so
+ * `options` renders as a wrapped row of `Chip type="choice"` — the component
+ * the app already uses to pick from a set, on `synthesizer / interests`. The
+ * padding there (`p-16`, `gap-8`) is the kit's, not Figma's. Pass no options
+ * and the box is exactly the frame.
+ */
+export function TagSelection({
+  title,
+  placeholder,
+  value,
+  chip,
+  glyph = ArrowDown01SharpIcon,
+  options,
+  open = false,
+  onToggle,
+  onPick,
+}: {
+  title: string;
+  /** What the frame draws when nothing is chosen: the hint, in
+   *  `text/default/placeholder`. */
+  placeholder: string;
+  /** A chosen value as TEXT, which moves the ink to `text/default/body`. */
+  value?: string;
+  /** A chosen value as a CHIP, which is how `meeting-preferences` draws it.
+   *  Takes precedence over `value`. */
+  chip?: string;
+  /** `arrow-down-01-sharp` on a Tag Selection, `plus-sign` on a Day Selection. */
+  glyph?: Glyph;
+  options?: readonly string[];
+  open?: boolean;
+  onToggle?: () => void;
+  onPick?: (v: string) => void;
+}) {
+  return (
+    <div
+      className="flex w-full flex-col items-start overflow-hidden rounded-[var(--border-radius-md)] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)]"
+      data-node="1323:48725"
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex w-full items-center gap-[6px] border-b border-[var(--border-neutral-default)] px-[16px] py-[8px] text-left"
+      >
+        <span className={'min-w-0 flex-1 truncate text-[var(--text-default-caption)] ' + TITLE_5}>{title}</span>
+        <span
+          className={
+            'flex shrink-0 text-[var(--icons-neutral-default)] transition-transform duration-150 ' +
+            (open && glyph === ArrowDown01SharpIcon ? 'rotate-180' : '')
+          }
+        >
+          <Icon as={glyph} size={16} />
+        </span>
+      </button>
+      <div className={'flex w-full items-center py-[8px] ' + (chip ? 'px-[12px]' : 'px-[16px]')}>
+        <span className="flex min-w-0 flex-1 items-center py-[4px]">
+          {chip ? (
+            <Chip size="sm" type="choice" active>{chip}</Chip>
+          ) : (
+            <span className="flex min-w-0 flex-1 items-center py-[2px]">
+              <span
+                className={
+                  'min-w-0 flex-1 truncate ' +
+                  (value ? 'text-[var(--text-default-body)]' : 'text-[var(--text-default-placeholder)]') +
+                  ' ' + BODY_4A
+                }
+              >
+                {value || placeholder}
+              </span>
+            </span>
+          )}
+        </span>
+      </div>
+      {open && options && options.length > 0 && (
+        <div className="flex w-full flex-wrap content-start items-start gap-[8px] px-[16px] pb-[16px]">
+          {options.map((o) => (
+            <Chip key={o} size="md" type="choice" active={o === (chip || value)} onClick={() => onPick?.(o)}>
+              {o}
+            </Chip>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * `signal-banner` 1317:46939 — the blue note `settings / availability` puts
+ * under MEETING TIMES, and the same drawing every settings aside stacks as a
+ * tip.
+ *
+ *     12 + 20 + 12 = 44, at px-14 on a radius 8 over `surface/primary/subtle`
+ *
+ * The 14 is Figma's: the banner's text frame sits at x=14 inside a 732 box.
+ * Named parts render in `text/default/highlight-blue`, which is how "EST."
+ * and "30 mins" read as the two values the sentence is about.
+ *
+ * NOT `SignalBanner` 908:23131 in `ds/PersonCard.tsx`, which takes the same
+ * `parts` and the same `px-14 py-12` and then differs on the one thing that
+ * is not a prop: its radius is 12 where this is 8. Measured, not assumed —
+ * the availability banner's fill reaches its left edge 7 rows below its top,
+ * and 12 would take 11. One pixel of difference in a name would have been
+ * worse than two names, so this is `SettingsBanner`, named for where it is
+ * placed, the way `FieldChip` and `SettingRow` already are.
+ */
+export type BannerPart = string | { link: string };
+
+export function SettingsBanner({ parts }: { parts: readonly BannerPart[] }) {
+  return (
+    <p
+      className={
+        'w-full rounded-[8px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px] ' +
+        'text-[var(--text-default-heading)] ' + BODY_4A
+      }
+      data-node="1317:46939"
+    >
+      {parts.map((part, i) =>
+        typeof part === 'string' ? (
+          part
+        ) : (
+          <span key={i} className="text-[var(--text-default-highlight-blue)]">{part.link}</span>
+        ),
+      )}
+    </p>
+  );
+}
+
+/**
+ * `field-content` 1278:26470, inside `Field Buttoned` 1280:24527 — the field
+ * the five `settings / account` Text Inputs place.
+ *
+ * NOT `Field Normal` 771:5115, which `ds/Field.tsx` already has. That one is 40
+ * tall, round, and ringed in 1.5px `border/primary/subtle-hover` — the blue
+ * hairline that makes a form read as part of the blue system. This one is 48,
+ * radius 8, and ringed in 1px `border/neutral/default`. Three differences on
+ * the same axis is a different component, not a variant, so it is here rather
+ * than a sixth size on `FieldNormal`.
+ *
+ *     8 + 4 + 2 + 20 + 2 + 4 + 8 = 48
+ *
+ * py-8 on the box, py-4 on `Placeholder` 1278:26471, py-2 on `field-placeholder`
+ * 872:14802, around a 20 line of Body 4A. The box equals that sum, so the ring
+ * is inset per the folder's rule 3 — unlike `SettingsList` above, whose box
+ * exceeds its rows by 2.
+ *
+ * THE TRAILING SLOTS ARE AT TWO DEPTHS, and the file is deliberate about it:
+ * `iconRight` sits inside `Placeholder`, so it rides with the value, while
+ * `action` sits beside it inside `field-content`. A dropdown arrow belongs to
+ * the value; a button does not.
+ */
+export function SettingsField({
+  value,
+  onChange,
+  placeholder,
+  type = 'text',
+  lead,
+  iconRight,
+  action,
+  id,
+  /** `field-content` 874:4324 — the Languages field, whose padding drops to 12
+   *  so a chip's own 12 does not read as 28 from the edge. */
+  tight = false,
+  rows,
+  children,
+}: {
+  value?: string;
+  onChange?: (v: string) => void;
+  placeholder?: string;
+  type?: 'text' | 'email' | 'password';
+  /** Ahead of the value, inside `placeholder-content` 872:14800. */
+  lead?: ReactNode;
+  iconRight?: Glyph;
+  action?: ReactNode;
+  id?: string;
+  tight?: boolean;
+  /**
+   * THE BIO FIELD, and the height of its text area in pixels.
+   *
+   * `profile / setting` 1258:23425 draws one multi-line field among five
+   * single-line ones, and it is the same box: radius 8, the same 1px
+   * `border/neutral/default`, the same `px-16`. Only two things change, and
+   * both are what a text area needs rather than new design:
+   *
+   *   - the two INNER wrappers go. `py-4` and `py-2` exist to centre one 20px
+   *     line inside 48; a block of lines centres itself, and the frame agrees
+   *     — its first baseline sits 9 below the box edge, not 14.
+   *   - the area takes a stated height. 132 total in the file, which is this
+   *     116 inside the `py-8`.
+   *
+   * A prop rather than a second component, because everything that makes a
+   * settings field a settings field is shared, and a `SettingsTextArea` would
+   * be the same forty characters of ring and radius waiting to drift.
+   */
+  rows?: number;
+  /** Replaces the input, for the Languages field's `Chips` 1297:35909. */
+  children?: ReactNode;
+}) {
+  if (rows !== undefined) {
+    return (
+      <div className="flex w-full items-start" data-node="1280:24544">
+        <div
+          className="flex min-w-0 flex-1 rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] px-[16px] py-[8px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)]"
+          data-node="1278:26470"
+        >
+          <textarea
+            id={id}
+            value={value}
+            placeholder={placeholder}
+            onChange={(e) => onChange?.(e.currentTarget.value)}
+            style={{ height: rows }}
+            className={
+              'min-w-0 flex-1 resize-none bg-transparent text-[var(--text-default-body)] outline-none ' +
+              'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
+            }
+          />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="flex w-full items-start" data-node="1280:24544">
+      <div
+        className={
+          'flex min-w-0 flex-1 items-center gap-[8px] rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] py-[8px] ' +
+          (tight ? 'px-[12px] ' : 'px-[16px] ') +
+          'shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
+        }
+        data-node="1278:26470"
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-[8px] py-[4px]" data-node="1278:26471">
+          <div className="flex min-w-0 flex-1 items-center gap-[8px]" data-node="872:14800">
+            {lead}
+            {children ?? (
+              <div className="flex min-w-0 flex-1 items-center py-[2px]" data-node="872:14802">
+                <input
+                  id={id}
+                  type={type}
+                  value={value}
+                  placeholder={placeholder}
+                  onChange={(e) => onChange?.(e.currentTarget.value)}
+                  className={
+                    'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
+                    'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
+                  }
+                />
+              </div>
+            )}
+          </div>
+          {iconRight && (
+            <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
+              <Icon as={iconRight} size={16} />
+            </span>
+          )}
+        </div>
+        {action}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * `Badge Button` at `Size=sm` — `p-4` round around a 12px glyph, so 20 — which
+ * is what the Password field on `settings / security` places (1278:26474) and
+ * what the camera on the Edit Profile avatar is.
+ *
+ * IT IS NO LONGER A SECOND DRAWING. `BadgeButton` carries the size axis now,
+ * and this is the name the settings surfaces already call it by: the two
+ * components had the same radius, the same two fills and the same two inks,
+ * which is one object with a smaller box, and keeping two copies of it is how
+ * a ring or a hover ends up on one and not the other.
+ *
+ * The ring is `text/neutral/deep`, a TEXT token used as a border. Both it and
+ * `border/neutral/default` resolve to Neutral 100, so this is almost certainly
+ * the wrong token picked off a list with the right value; it is reproduced as
+ * the file has it rather than quietly corrected, and flagged instead.
+ */
+export function FieldBadgeButton({
+  glyph,
+  label,
+  tone = 'outline',
+  onClick,
+}: {
+  glyph: Glyph;
+  label: string;
+  tone?: 'outline' | 'subtle';
+  onClick?: () => void;
+}) {
+  return <BadgeButton size="sm" glyph={glyph} label={label} tone={tone} onClick={onClick} />;
+}
+
+/**
+ * `Chip` 872:15946 inside `Chips` 1297:35909 — the Languages field's chips.
+ *
+ * NOT `Chip` 863:4043, which `ds/Chip.tsx` builds out of five axes. This one
+ * reads closest to that component's `Type=input`, and then disagrees with it on
+ * four things at once: radius 8 where input is round, fill
+ * `surface/primary/subtle-hover`, border `border/primary/subtle-focus`, ink
+ * `text/primary/default`. Rather than add a fifth value to an axis to describe
+ * one field, it is its own small component, named for where it is placed.
+ *
+ *     4 + 16 + 4 = 24, which is what makes the Languages field 48 like its
+ *     siblings — a 24 chip row and a 24 text line come to the same thing.
+ *
+ * `Chips` 1297:35909 carries a hand-set `h-44` in the file. Both chips fit on
+ * one line at this width, so 44 matches neither one row (24) nor two (58), and
+ * honouring it would make the field 68 inside a frame Figma states as 72. The
+ * row is left to size itself; see the note in `app/settings.tsx`.
+ */
+export function FieldChip({ children, onRemove }: { children: ReactNode; onRemove?: () => void }) {
+  return (
+    <span
+      className={
+        'inline-flex shrink-0 items-center gap-[4px] rounded-[var(--border-radius-md)] bg-[var(--surface-primary-subtle-hover)] px-[12px] py-[4px] ' +
+        'text-[var(--text-primary-default)] shadow-[inset_0_0_0_1px_var(--border-primary-subtle-focus)] ' + BODY_5A
+      }
+      data-node="872:15946"
+    >
+      {children}
+      {onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove ${typeof children === 'string' ? children : 'item'}`}
+          className="flex shrink-0"
+        >
+          <Icon as={Cancel01Icon} size={12} />
+        </button>
+      )}
+    </span>
+  );
+}
+
+/** The sub-line's three inks, as the frames use them. */
+const SUB_TONE = {
+  subtle: 'text-[var(--text-default-subtle)]',
+  active: 'text-[var(--text-default-highlight-blue)]',
+  idle: 'text-[var(--text-warning-default)]',
+} as const;
+
+/**
+ * `Compact Item` 1299:43402 as settings places it — `p-12`, a 32 icon tile,
+ * two lines of copy, and whatever control the row needs.
+ *
+ *     12 + 40 + 12 = 64   with a sub-line
+ *     12 + 32 + 12 = 56   without one
+ *
+ * The 40 is `py-px` around a 20 title line and a 16 sub-line on a 2 gap. That
+ * single pixel each side is the difference between 64 and 62, so it is in the
+ * markup rather than rounded away.
+ *
+ * WITHOUT A SUB-LINE THE ICON SETS THE HEIGHT, not the copy. The copy block is
+ * 1 + 2 + 20 + 2 + 1 = 26, but the tile beside it is `p-8` around a 16 glyph,
+ * so 32, and the row comes out 56. `settings / preferences` is where this is
+ * visible: its `compact-items-container` is 114, which is two 56 rows inside
+ * the container's own two pixels.
+ *
+ * THE TILE IS 32 ON THE 424 PAGES AND 40 ON `settings / availability`, where
+ * it is `p-12` on a radius 8 and still GREY. Measured, not assumed — the
+ * availability tile samples #f2f2f2 across a 40 box whose corner reaches full
+ * width 7 rows down. `CompactIcon` could not make that combination while its
+ * box and its fill were one axis, which is why this row used to draw its own
+ * span; the axes are split now and the row calls the component.
+ */
+export function SettingRow({
+  glyph,
+  title,
+  sub,
+  subTone = 'subtle',
+  tone = 'grey',
+  tile = 32,
+  trailing,
+  last = false,
+}: {
+  glyph: Glyph;
+  title: ReactNode;
+  sub?: ReactNode;
+  subTone?: keyof typeof SUB_TONE;
+  /** The icon tile. Grey on most rows, `surface/primary/subtle` on the two
+   *  session rows of `settings / security`. */
+  tone?: 'grey' | 'blue';
+  /** 32 is `p-8` on a radius 4; 40 is `p-12` on a radius 8. */
+  tile?: 32 | 40;
+  trailing?: ReactNode;
+  last?: boolean;
+}) {
+  return (
+    <div
+      className={
+        'flex w-full items-center bg-[var(--surface-neutral-default)] p-[12px] ' +
+        (last ? '' : 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]')
+      }
+      data-node="1299:43402"
+    >
+      <div className="flex min-w-0 flex-1 items-start gap-[24px]">
+        <div className="flex min-w-0 flex-1 items-center gap-[8px]">
+          {/* `CompactIcon`, not a second copy of it. The two drawings were
+              identical once that component's box and fill stopped being one
+              axis, and two copies of a tile is how a radius ends up on one
+              surface and not the next. */}
+          <CompactIcon glyph={glyph} tile={tile} tone={tone === 'blue' ? 'primary' : 'neutral'} />
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-[2px] py-px">
+            <span className={'flex w-full items-center py-[2px] text-[var(--text-default-heading)] ' + TITLE_5}>
+              {title}
+            </span>
+            {sub && <span className={'flex w-full items-center ' + SUB_TONE[subTone] + ' ' + BODY_6}>{sub}</span>}
+          </div>
+        </div>
+        {trailing}
+      </div>
+    </div>
+  );
+}
+
+/** The four pill tones a settings row's trailing Button takes. `px-12 py-8` on
+ *  a radius 8 with a 1px ring — NOT the round radius `Button` uses elsewhere. */
+const PILL = {
+  success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-default)] shadow-[inset_0_0_0_1px_var(--border-success-subtle-focus)]',
+  primary: 'bg-[var(--surface-primary-subtle)] text-[var(--text-primary-subtle)] shadow-[inset_0_0_0_1px_var(--border-primary-subtle-hover)]',
+  danger: 'bg-[var(--surface-error-subtle)] text-[var(--text-error-default)] shadow-[inset_0_0_0_1px_var(--border-error-highlight)]',
+  neutral: 'bg-[var(--surface-neutral-subtle-hover)] text-[var(--text-default-placeholder)]',
+} as const;
+
+export function PillButton({
+  children,
+  tone = 'neutral',
+  onClick,
+}: {
+  children: ReactNode;
+  tone?: keyof typeof PILL;
+  onClick?: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={'shrink-0 whitespace-nowrap rounded-[8px] px-[12px] py-[8px] ' + BUTTON_2A + ' ' + PILL[tone]}
+    >
+      {children}
+    </button>
+  );
+}

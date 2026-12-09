@@ -44,12 +44,11 @@ export function TextIconNav({
 /**
  * NAV ITEM — Figma `Nav Item` 792:3012.
  *
- * `Size` is a REAL AXIS and `md` is what the app places. It was added to the
- * component after this was first built, and the sidebars moved onto it — which
- * is why the rail was reading a size too large. The difference is not only
- * padding:
+ * `Size` is a REAL AXIS and EVERY SIDEBAR IN THE FILE IS `lg`. Read live off
+ * `Sidebar` 795:3438: six rows of 48 at y=8, 60, 112, 164, 216, 268, so 324
+ * tall, each row `p-14` around a 20 glyph and a 20 line.
  *
- *              md (the app)        lg (was the only size)
+ *              md                  lg (every Sidebar)
  *   height     40                  48
  *   padding    12                  14
  *   glyph      16                  20
@@ -57,10 +56,13 @@ export function TextIconNav({
  *   selected   Title 4C            Title 3
  *   rest       Body 4B             Body 3A
  *
- * A six-item `Sidebar` is therefore 276, not 324 — 8 + 6x40 + 5x4 + 8.
+ * This was built as `md` off a saved metadata dump that reported every Sidebar
+ * instance as 276. The dump was taken before `Nav Item` changed, and a change
+ * to the component moves all 36 placements at once, so every instance in it is
+ * wrong by the same 48. A height queried live is the authority; a height from a
+ * cached whole-canvas dump is a snapshot and can be stale.
  *
- * `md` is the default because every rail in the product is md; a caller that
- * wants the larger row has to say so.
+ * `md` stays because the axis is real, but nothing places it yet.
  *
  * ONE INCONSISTENCY IN THE FILE, left alone deliberately. In `Sidebar`, the
  * selected row places a true `Size=16px` glyph while the other five place the
@@ -77,6 +79,7 @@ export function NavItem({
   selected,
   shape = 'rounded',
   size = 'md',
+  trailing,
   onClick,
 }: {
   label: string;
@@ -84,6 +87,17 @@ export function NavItem({
   selected?: boolean;
   shape?: 'rounded' | 'straight';
   size?: NavItemSize;
+  /**
+   * A count or mark at the end of the row, after the label.
+   *
+   * `Text Icon Nav` 791:2963 is [glyph] [Item Button Text] and nothing else,
+   * so this is a slot rather than a prop with a shape: the three Sidebars in
+   * the file place no trailing anything, and a filter rail that counts what
+   * it filters needs one. It sits OUTSIDE `TextIconNav` for the same reason
+   * `UserHeader`'s does — the label keeps its own truncation and the count
+   * keeps its width.
+   */
+  trailing?: ReactNode;
   onClick?: () => void;
 }) {
   return (
@@ -102,6 +116,7 @@ export function NavItem({
       }
     >
       <TextIconNav glyph={glyph} selected={selected} size={size}>{label}</TextIconNav>
+      {trailing}
     </button>
   );
 }
@@ -114,8 +129,8 @@ export function NavItem({
  * `Status` axis (item-01..06) is which one is selected, which is state rather
  * than a variant here.
  *
- * 276 tall with six `md` rows: 8 + 6x40 + 5x4 + 8. It was 324 when the rows
- * were `lg`.
+ * 324 tall with six `lg` rows: 8 + 6x48 + 5x4 + 8, which is what 795:3438
+ * reports live.
  */
 export function Sidebar({ children }: { children: ReactNode }) {
   return (

@@ -122,6 +122,92 @@ float opExtrude(vec3 p, float d2, float h, float r){
   return min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - r;
 }
 
+/**
+ * CAPPED CYLINDER ALONG Y WITH A BEVELLED RIM — 'sdCylY' with its two sharp
+ * rims eased by 'b'.
+ *
+ * The sharp version is still the right call when a rim should read as a hard
+ * mechanical edge. It is the wrong call for anything soft, for two reasons:
+ * a true edge has no normal for the marcher to resolve and tends to sparkle,
+ * and the grazing term inks it at full density whatever the lighting, so a
+ * cushion comes out hooped in black.
+ *
+ * A bevel of about 0.012 is the sweet spot at spot scale. It is large enough
+ * for the normal to turn through it over two or three pixels, and small enough
+ * that the end still reads FLAT, which is the whole difference between a
+ * bolster and a sausage.
+ */
+float sdRoundCylY(vec3 p, float h, float r, float b){
+  vec2 d = vec2(length(p.xz) - r + b, abs(p.y) - h + b);
+  return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)) - b;
+}
+
+/**
+ * TORUS AROUND THE Y AXIS — major radius R, tube radius r.
+ *
+ * Earns its place three times over: the piping seam on a cushion, the ring an
+ * orbiting body runs on, and the rim of a magnifier.
+ */
+float sdTorusY(vec3 p, float R, float r){
+  return length(vec2(length(p.xz) - R, p.y)) - r;
+}
+
+/**
+ * SMOOTH MINIMUM — a union that blends instead of creasing, over a width k.
+ *
+ * 'min' is the right union when two parts should read as two parts, and the
+ * crease it leaves is what the AO pools in. It is the wrong one when two parts
+ * are the same piece of flesh: a cheek unioned to a jaw with 'min' shows the
+ * seam, and a seam across a face reads as a join in a toy.
+ *
+ * Polynomial form, so it stays cheap and keeps the distance field sane. k is a
+ * blend WIDTH, so it must stay small relative to the parts or the union starts
+ * inflating them.
+ */
+float smin(float a, float b, float k){
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+/**
+ * CAPSULE ALONG Y — a segment from y=-h to y=+h with radius r, hemispherical
+ * at both ends.
+ *
+ * This is 'sdCylY with the ends rounded', and the rounding is the reason it is
+ * here rather than being faked with a short cylinder. A cylinder's rim is a
+ * circular EDGE, and an edge is exactly where the grazing term in
+ * 'shadeDensity' forces full ink: a barrel capped with cylinders gets two hard
+ * black rings around it that read as joints in the object. A capsule has no rim
+ * at all.
+ */
+float sdCapsuleY(vec3 p, float h, float r){
+  p.y -= clamp(p.y, -h, h);
+  return length(p) - r;
+}
+
+/**
+ * ROUND CONE ALONG +Y — radius r1 at y=0 tapering to r2 at y=h, with a
+ * spherical cap at each end. iq's construction.
+ *
+ * TAPER AND CAP IN ONE PRIMITIVE, which matters because the alternative is a
+ * cone unioned with a sphere and that union leaves a crease where the two
+ * surfaces cross at a shallow angle. The crease grazes, the grazing inks, and a
+ * nib ends up with a black band across it.
+ *
+ * 'b' is the slope of the taper and 'a' its horizontal component, so the three
+ * branches are: below the fat cap, above the thin cap, and on the cone wall
+ * itself, where the distance is the dot with the wall's own normal.
+ */
+float sdRoundConeY(vec3 p, float r1, float r2, float h){
+  vec2 q = vec2(length(p.xz), p.y);
+  float b = (r1 - r2) / h;
+  float a = sqrt(max(1.0 - b * b, 0.0));
+  float k = dot(q, vec2(-b, a));
+  if(k < 0.0) return length(q) - r1;
+  if(k > a * h) return length(q - vec2(0.0, h)) - r2;
+  return dot(q, vec2(a, b)) - r1;
+}
+
 /* GLSL ES 1.0 has no round(). */
 float rnd1(float x){ return floor(x + 0.5); }
 

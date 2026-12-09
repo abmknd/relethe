@@ -42,30 +42,124 @@ const BUTTON_TONE = {
   /** Solid — MATCH (918:8021), and the feed banner's INVITE. Regular, white on
    *  Blue 600. */
   fill: 'font-normal bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)] hover:bg-[var(--color-blue-700)]',
-  /** Tinted — PASS (918:7983). Blue 50 behind `text/default/heading`, NOT blue
-   *  ink: it is the quiet half of the pair and blue-on-blue would read as the
-   *  primary action. */
+  /**
+   * Tinted — `md-fill-subtle` 768:3483, which is Blue 50 behind BLUE ink
+   * (`text/primary/default` #0000f2). FOLLOW on `profile / others` 1241:55522
+   * is this variant, unaltered.
+   */
   subtle:
+    'font-medium bg-[var(--surface-primary-subtle)] text-[var(--text-primary-default)] hover:bg-[var(--color-blue-100)]',
+  /**
+   * PASS (918:7983) — `md-fill-subtle` with the two overrides the file carries
+   * on that one instance: `text/default/heading` in place of the variant's
+   * blue, because it is the quiet half of PASS / MATCH and blue-on-blue would
+   * read as the primary action.
+   *
+   * It is its own tone rather than a flag on `subtle` because it is an
+   * OVERRIDDEN INSTANCE, not a variant of the set. Naming it `subtle` is what
+   * made the canonical variant wrong everywhere else it is placed.
+   */
+  'subtle-dark':
     'font-medium bg-[var(--surface-primary-subtle)] text-[var(--text-default-heading)] hover:bg-[var(--color-blue-100)]',
+  /**
+   * GREEN TINT — RETRACT on a `disavowed-card` (I1211:52376;1211:47481).
+   * `surface/success/subtle` behind `text/success/default-hover`.
+   *
+   * The same drawing as `subtle` on the success ramp, and it only ever appears
+   * at `sm`: undoing a disavowal is the one affirmative action on that page,
+   * and the file gives it green rather than the blue the REVIEW button beside
+   * it in the right column carries.
+   */
+  'success-subtle':
+    'font-medium bg-[var(--surface-success-subtle)] text-[var(--text-success-default-hover)] ' +
+    'hover:bg-[var(--color-success-100)]',
   /** Quiet grey outline — MESSAGE on a match row (910:24601). A 1px
    *  `border/neutral/subtle`, not the 1.5px blue: it sits beside a name and must
    *  not out-shout it. */
   neutral:
     'font-normal shadow-[inset_0_0_0_1px_var(--border-neutral-subtle)] ' +
     'text-[var(--text-default-body)] hover:bg-[var(--surface-neutral-subtle)]',
+  /**
+   * SWITCH TO BASIC on `synthesizer / subscription` 1545:51381 — white behind
+   * `text/primary/default`, and NO RING.
+   *
+   * `outline-on-color` is the same two tokens with a 1.5px blue stroke, and
+   * that stroke is there because that button sits on a BLUE 600 banner where
+   * a white pill needs its own edge to stop reading as a hole. This one sits
+   * on Blue 50, where white already separates, and the file draws no stroke.
+   *
+   * It is the pattern the whole subscription page runs on: on a tinted block
+   * the quiet surface is the one a step LIGHTER, not the one a step darker.
+   */
+  'on-color':
+    'font-medium bg-[var(--surface-neutral-default)] text-[var(--text-primary-default)] ' +
+    'hover:bg-[var(--surface-primary-subtle)]',
 } as const;
 
-/** `md` is the 32-tall control; `sm` is the 20-tall one on a list row, which
- *  drops to Body 5C (13/16) rather than shrinking Button 2A. */
+/**
+ * `Status=disabled`, which REPLACES the tone rather than fading it.
+ *
+ * `SaveButton` 1328:32806 is the file's statement of what disabled looks like:
+ * `surface/neutral/subtle-hover` behind `text/default/placeholder`, no ring and
+ * no hover. The component had `disabled:opacity-100` — a no-op that left a
+ * disabled POST and a live one drawn identically, so the only thing telling you
+ * the button was dead was that clicking it did nothing.
+ */
+const BUTTON_DISABLED =
+  'font-medium cursor-not-allowed bg-[var(--surface-neutral-subtle-hover)] ' +
+  'text-[var(--text-default-placeholder)]';
+
+/**
+ * Disabled ON a coloured block — CURRENT PLAN on 1545:51381, which is the
+ * same control as the SWITCH TO BASIC beside it in the state that says you
+ * already have this one.
+ *
+ * It stays on the blue ramp: `surface/primary/subtle` behind
+ * `text/primary/subtle`, Blue 50 on Blue 300. The grey pair above is correct
+ * on white and wrong here — a Neutral 100 slab on a Blue 600 card reads as a
+ * rendering fault, not as a disabled button, and it is the only grey on the
+ * card. Dropping the ink one ramp step says the same thing in the card's own
+ * colour.
+ */
+const BUTTON_DISABLED_ON_COLOR =
+  'font-medium cursor-not-allowed bg-[var(--surface-primary-subtle)] ' +
+  'text-[var(--text-primary-subtle)]';
+
+/**
+ * `md` is the 32-tall control; `sm` is the 20-tall one on a list row, which
+ * drops to Body 5C (13/16) rather than shrinking Button 2A. `xs` is also 20
+ * tall and is NOT `sm` — it halves the horizontal padding to `Scale/200` (6) so
+ * a 16px glyph and a cap label fit a panel header in 71px
+ * (`xs-fill-subtle` 1306:7628, 78x20 at its widest variant label).
+ */
 const BUTTON_SIZE = {
   md: 'px-[12px] py-[8px] text-[14px] uppercase leading-[16px] tracking-[0px]',
   sm: 'px-[12px] py-[2px] text-[13px] uppercase leading-[16px] tracking-[0px]',
+  xs: 'px-[6px] py-[2px] text-[13px] uppercase leading-[16px] tracking-[0px]',
+} as const;
+
+/**
+ * Figma's `Style` axis, which is the RADIUS and nothing else: `rounded` is
+ * `border/radius/round` (240) and `straight` is a flat 4.
+ *
+ * It had been missing, and the component defaulted every button to the pill.
+ * APPLY on `Recommendations` 1334:38689 is `Style=straight`, so substituting a
+ * pill there was wrong twice over — wrong radius and, with the 32-tall
+ * `PillButton` standing in for it, wrong height.
+ */
+const BUTTON_STYLE = {
+  rounded: 'rounded-[var(--border-radius-round)]',
+  straight: 'rounded-[4px]',
 } as const;
 
 export function Button({
   children,
   tone = 'outline',
   size = 'md',
+  style = 'rounded',
+  glyph,
+  wide = false,
+  block = false,
   onClick,
   type = 'button',
   disabled,
@@ -73,6 +167,35 @@ export function Button({
   children: ReactNode;
   tone?: keyof typeof BUTTON_TONE;
   size?: keyof typeof BUTTON_SIZE;
+  /** Figma's `Style` axis. Named as Figma names it, like `Chip`'s. */
+  style?: keyof typeof BUTTON_STYLE;
+  /**
+   * `right-btn-stack`'s leading `icon-container` — a 16px glyph at the base
+   * gap of 2. Figma models it as `Style=with-icon` on `Nav Button Text`; here
+   * it is the presence of a glyph, so a call site cannot set one without the
+   * other.
+   */
+  glyph?: Glyph;
+  /**
+   * `Scale/500` (16) on `btn-content` in place of the variant's `Scale/400`
+   * (12). FOLLOW on `profile / others` 1241:55522 sets it, which is what makes
+   * that button 91 wide where the variant's own label renders 83.
+   *
+   * A token swap on one instance, so it is a flag rather than a size: the
+   * height, the weight and the leading are all still `md`.
+   */
+  wide?: boolean;
+  /**
+   * FULL WIDTH, label centred — the plan buttons on
+   * `synthesizer / subscription` 1545:51381, which stretch to the plan card's
+   * 325 rather than hugging their labels.
+   *
+   * It has to be a prop rather than a `w-full` from the caller, because the
+   * component is `inline-flex shrink-0`: a parent that stretches it has to
+   * defeat both, and a button that hugs in one place and stretches in another
+   * should say so in one word.
+   */
+  block?: boolean;
   onClick?: () => void;
   type?: 'button' | 'submit';
   disabled?: boolean;
@@ -83,12 +206,17 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       className={
-        'inline-flex shrink-0 items-center gap-[2px] whitespace-nowrap rounded-[var(--border-radius-round)] transition-colors ' +
-        'disabled:cursor-not-allowed disabled:opacity-100 ' +
+        'inline-flex items-center gap-[2px] whitespace-nowrap transition-colors ' +
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
-        BUTTON_SIZE[size] + ' ' + BUTTON_TONE[tone]
+        (block ? 'w-full justify-center ' : 'shrink-0 ') +
+        BUTTON_STYLE[style] + ' ' + BUTTON_SIZE[size] + ' ' +
+        (disabled
+          ? tone === 'on-color' ? BUTTON_DISABLED_ON_COLOR : BUTTON_DISABLED
+          : BUTTON_TONE[tone]) +
+        (wide ? ' px-[16px]' : '')
       }
     >
+      {glyph && <Icon as={glyph} size={16} />}
       {children}
     </button>
   );
@@ -155,7 +283,12 @@ export function ButtonTextCap({
   onClick?: () => void;
 }) {
   return (
-    <span className="uppercase">
+    // `flex`, NOT a bare `<span>`. An inline wrapper puts the inline-flex
+    // button on a text baseline and the line box grows by the font's descent —
+    // 24 where the button is 16, which ran `footer` 1101:15980 to 78 against
+    // the frame's 70. The same bug the icon wrappers in `Post` carry a note
+    // about. `w-fit` keeps it hugging inside a stretch column.
+    <span className="flex w-fit uppercase">
       <ButtonText color={color} glyph={glyph} onClick={onClick}>
         {children}
       </ButtonText>

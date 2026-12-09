@@ -17,6 +17,10 @@
 
 /** Title 1 — 20/24 Medium. Card headings, the prompt banner. */
 export const TITLE_1 = 'text-[20px] font-medium leading-[24px]';
+/** Title 2 — 18/20 Medium, on P2. The feed's own page heading. The only style
+ *  on an 18 size, which is why it reads as an odd one out: P2 exists in Figma
+ *  and nothing before the home surface placed it. */
+export const TITLE_2 = 'text-[18px] font-medium leading-[20px]';
 /** Title 3 — 16/20 Medium. The active nav item, a card's own title row. */
 export const TITLE_3 = 'text-[16px] font-medium leading-[20px]';
 /** Title 4B — 14/20 Medium. A person's name in a list row or a post header. */
@@ -26,6 +30,15 @@ export const TITLE_4B = 'text-[14px] font-medium leading-[20px]';
 export const TITLE_4C = 'text-[14px] font-medium leading-[16px]';
 /** Title 5 — 13/16 Medium. A field Label. */
 export const TITLE_5 = 'text-[13px] font-medium leading-[16px]';
+/** Title 5A — 13/16 Medium. Figma's own name for the plain Title 5 wherever a
+ *  frame spells the letter out, as the Pause rows' titles do. Aliased, not
+ *  merged, for the same reason 5B is: a style name in the file and a constant
+ *  here should be the same fact. */
+export const TITLE_5A = TITLE_5;
+/** Title 5B — 13/16 Medium. The TIME half of a `meet-info` date line
+ *  (1085:19215), against the day's Regular. Resolves the same as Title 5; it
+ *  is aliased rather than merged so the frame's style name survives. */
+export const TITLE_5B = TITLE_5;
 /** Title 6 — 12/16 Regular. Section labels, Badge Text. */
 export const TITLE_6 = 'text-[12px] font-normal leading-[16px]';
 
@@ -44,6 +57,11 @@ export const BODY_5A = 'text-[13px] font-normal leading-[16px]';
 export const BODY_5B = 'text-[13px] font-light leading-[16px]';
 /** Body 5C — 13/16 Regular. Aliased to 5A for the same reason as 4C. */
 export const BODY_5C = BODY_5A;
+/** Body 6B — 12/16 Regular. A settings `Label` 1281:25239, uppercase. Figma
+ *  composes it from P6's size on P5's line height, which both resolve to 16, so
+ *  it differs from Body 6 only in weight. */
+export const BODY_6B = 'text-[12px] font-normal leading-[16px]';
+
 /** Body 6 — 12/16 Light. Hint, Info Text, avatar initials, Number Symbol. */
 export const BODY_6 = 'text-[12px] font-light leading-[16px]';
 

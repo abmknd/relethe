@@ -34,9 +34,13 @@
  *
  * USAGE
  *   1. Add entries to icons.manifest.json: { name, nodeId, size }
- *   2. Get fresh URLs — Figma asset URLs expire in about seven days:
- *        download_assets(fileKey, nodeId, defaultFormat: 'svg')  -> export.url
- *      and put the url on the entry.
+ *   2. Give each entry its SVG, either way round:
+ *        url  — download_assets(fileKey, nodeId, defaultFormat: 'svg').url
+ *               Figma asset URLs expire in about seven days, and the tool
+ *               stops answering once a plan's call cap is spent.
+ *        file — a repo-relative path to an SVG exported by hand from Figma
+ *               (select the icon instance, export SVG at 1x). Wins over
+ *               `url`, and is the route that works on a capped plan.
  *   3. node scripts/import-figma-icons.mjs
  *
  * Everything under src/assets/system_icons is GENERATED. Never hand-edit it;
@@ -90,13 +94,28 @@ const centredViewBox = (w, h, size) => {
   return `${trim(-(size - w) / 2)} ${trim(-(size - h) / 2)} ${size} ${size}`;
 };
 
-export function extractGlyph(svg, name, size) {
+export function extractGlyph(svg, name, size, { wholeDocument = false } = {}) {
   // The icon's geometry is exactly the contents of the `elements` group. What
   // sits outside it is ancestor chrome: `location-09` once came through with the
   // profile card's rounded rectangle attached, a path running from -112 to 488
   // inside a 20px icon.
   const group = /<g\b[^>]*\bid="elements"[^>]*>([\s\S]*?)<\/g>/.exec(svg)?.[1];
-  if (!group) {
+
+  let body;
+  if (group) {
+    body = group;
+  } else if (wholeDocument) {
+    // A FILE WITH NOTHING TO SEPARATE. An export of the icon instance alone
+    // carries no ancestor chrome, so there is no `elements` group and the whole
+    // document is the glyph — minus `defs`, which is the one real hazard here:
+    // Figma writes a clip as `<clipPath><rect width="16" height="16"
+    // fill="white"/></clipPath>`, and that rect matches SHAPES exactly like a
+    // real one. Kept, it becomes `fill="currentColor"` and paints a solid
+    // square over the icon. Dropping `defs` is not a loosening — a definition
+    // is by construction not drawn content — and the clip itself is a no-op,
+    // since the rect it clips to IS the viewport.
+    body = svg.replace(/<defs\b[\s\S]*?<\/defs>/g, '');
+  } else {
     throw new Error(
       `${name}: no <g id="elements"> in the export. Either the node is not an ` +
         `icon from this library or its structure changed — check it in Figma ` +
@@ -106,10 +125,10 @@ export function extractGlyph(svg, name, size) {
 
   // Self-closing and paired forms both appear.
   const shapes =
-    group.match(new RegExp(`<(?:${SHAPES})\\b[^>]*(?:/>|>[\\s\\S]*?</(?:${SHAPES})>)`, 'g')) ?? [];
+    body.match(new RegExp(`<(?:${SHAPES})\\b[^>]*(?:/>|>[\\s\\S]*?</(?:${SHAPES})>)`, 'g')) ?? [];
 
   if (shapes.length === 0) {
-    throw new Error(`${name}: the elements group is empty.`);
+    throw new Error(`${name}: ${group ? 'the elements group is' : 'the export is'} empty.`);
   }
 
   const glyph = shapes
@@ -161,22 +180,47 @@ const built = [];
 const skipped = [];
 
 for (const entry of manifest.icons) {
-  const { name, size = 16, weight = 1, url, note } = entry;
-  if (!url) {
-    skipped.push(`${name} (no url — re-run download_assets)`);
-    continue;
-  }
+  const { name, size = 16, weight = 1, url, file: localFile, note } = entry;
 
-  const res = await fetch(url);
-  if (!res.ok) {
-    skipped.push(`${name} (${res.status} — url probably expired)`);
-    continue;
+  /**
+   * `file` IS A LOCAL SVG, AND IT WINS OVER `url`. The URL route needs
+   * `download_assets`, which the Figma MCP refuses once a plan's tool-call
+   * cap is spent — and a capped plan is not a reason the library cannot
+   * grow. An SVG exported by hand from Figma is the same bytes the MCP
+   * would have served, so the entry carries a repo-relative path instead
+   * and nothing downstream changes.
+   *
+   * Hand exports come out CLEANER than the MCP's: selecting the icon
+   * instance exports its geometry alone, with no ancestor backgrounds —
+   * and so with no `elements` group, because there is nothing to separate
+   * the geometry FROM. That is why `wholeDocument` is tied to this branch
+   * and not offered as a manifest flag: it is a property of how the file
+   * was produced, not a choice.
+   */
+  let raw;
+  if (localFile) {
+    const abs = path.join(ROOT, localFile);
+    if (!existsSync(abs)) {
+      skipped.push(`${name} (file not found: ${localFile})`);
+      continue;
+    }
+    raw = readFileSync(abs, 'utf8');
+  } else {
+    if (!url) {
+      skipped.push(`${name} (no url or file — re-run download_assets)`);
+      continue;
+    }
+    const res = await fetch(url);
+    if (!res.ok) {
+      skipped.push(`${name} (${res.status} — url probably expired)`);
+      continue;
+    }
+    raw = await res.text();
   }
-  const raw = await res.text();
 
   let glyph, viewBox;
   try {
-    ({ glyph, viewBox } = extractGlyph(raw, name, size));
+    ({ glyph, viewBox } = extractGlyph(raw, name, size, { wholeDocument: Boolean(localFile) }));
   } catch (err) {
     skipped.push(err.message);
     continue;

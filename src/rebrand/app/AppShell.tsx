@@ -1,28 +1,28 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Brandmark } from '../brand';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeText, BODY_3A, BODY_4A, BODY_5A, BODY_5B,
-  Button, ButtonText, Divider, Icon, NavItem,
-  SectionLabel, Sidebar, SuggestedProfile, TabBar as TabBarRow, Tag, TITLE_1, TITLE_3,
-  TITLE_4B, TITLE_6,
-  ToggleButton,
+  Avatar, AvatarStack, BadgeButton, BODY_3A, BODY_4A, BODY_5A,
+  Button, ComposePost, Divider, EmptyState, Icon, IllustratedCard, InviteCard,
+  NavItem, PageBar, PeopleCard, PersonCard, Post, ProfileMenu, SearchBar,
+  SectionLabel, SignalBanner, Sidebar, SuggestedProfile, TabBar as TabBarRow,
+  Tag, TITLE_4B, TITLE_6,
+  ToggleButton, type PostRecord,
 } from '../ds';
-import adamArt from '../assets/app/creation-of-adam.webp';
-import cafeArt from '../assets/app/cafe-illustration.webp';
 import studioArt from '../assets/app/architectural-studio.webp';
 import {
-  ApproximatelyEqualCircleIcon, Bookmark01Icon, Bookmark02Icon,
+  Bookmark01Icon,
   Calendar03Icon, CalendarFavorite02Icon, ChartRelationshipIcon, CheckmarkBadge02Icon,
-  Clock03Icon, FavouriteIcon, GlobalIcon, Home01Icon, Linkedin02Icon, MailOpenIcon,
-  Message01Icon, Message02Icon, MessageMultiple02Icon, MoreHorizontalCircle01Icon,
-  Notification01Icon, PlusSignCircleIcon, PlusSignIcon, PuzzleIcon, SearchIcon,
-  SearchingIcon, SentIcon, Setting03Icon, Share05Icon, SubstackIcon, UserAdd02Icon,
+  Clock03Icon, GlobalIcon, Home01Icon, Linkedin02Icon, MailOpenIcon,
+  Message01Icon, MessageAdd01Icon,
+  Notification01Icon, PlusSignCircleIcon, PlusSignIcon, PuzzleIcon,
+  SearchingIcon, SentIcon, Setting03Icon, SubstackIcon, UserAdd02Icon,
   UserCheck02Icon, UserGroupIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
 } from '../../assets/system_icons';
 import {
   FAVES, FEED_RAIL, FOLLOW, MATCHES, ME, NAV, POSTS, RAILS,
-  type PersonRow, type Post, type Profile,
+  type Profile,
 } from './appDemo';
+import { useInvite } from './useInvite';
 
 /**
  * THE APP SHELL — `relethe-feed` 907:22311 (Matches) and 911:4246 (Suggested).
@@ -85,7 +85,31 @@ function AppTabBar({ active, onPick }: { active: number; onPick: (i: number) => 
   );
 }
 
-function Header({ nav, onNav }: { nav: number; onNav: (i: number) => void }) {
+function Header({
+  nav,
+  onNav,
+  onMenu,
+  onBell,
+  onChat,
+}: {
+  nav: number;
+  onNav: (i: number) => void;
+  /** A `Profile Menu` row was picked. The dropdown's five destinations are
+   *  pages in their own right, not rail rows, so routing them is the caller's
+   *  job and the shell only reports the click. */
+  onMenu?: (label: string) => void;
+  /** The bell. `settings / notifications` 1323:51522 is the ONLY notification
+   *  surface the file draws — there is no notifications page — so the caller
+   *  routes this to that settings tab rather than to a page that does not
+   *  exist. */
+  onBell?: () => void;
+  /** The chat mark, which opens `messages / default` 1163:17419. */
+  onChat?: () => void;
+}) {
+  // The header's INVITE, from the context rather than a prop: the shell would
+  // otherwise carry a handler all the way through for one pill. See
+  // `inviteModal` for why the opener is a context at all.
+  const invite = useInvite();
   return (
     <header className="sticky top-0 z-40 flex h-[64px] items-center justify-between border-b border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] px-[32px]">
       <div className="flex min-w-0 flex-1 items-center">
@@ -98,22 +122,17 @@ function Header({ nav, onNav }: { nav: number; onNav: (i: number) => void }) {
       </div>
       <div className="flex flex-1 shrink-0 items-center justify-end gap-[14px]">
         <span className="max-[560px]:hidden">
-          <Button tone="outline">INVITE</Button>
+          <Button tone="outline" onClick={invite}>INVITE</Button>
         </span>
         {/* Bell first, chat second, and the dot is on the chat — which is the
             order and the placement the frame draws, not the reverse. */}
-        <BadgeButton label="Notifications" glyph={Notification01Icon} />
-        <BadgeButton label="Messages" glyph={Message01Icon} dot />
-        <button
-          type="button"
-          aria-label="Your profile"
-          // `flex`, not `block`: an inline-block Avatar inside a block button
-          // sits on a line box, and the baseline descender made a 32 control
-          // measure 39.
-          className="flex shrink-0 rounded-[var(--border-radius-round)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)]"
-        >
-          <Avatar name={ME.avatar} person={ME.name} size="sm" />
-        </button>
+        <BadgeButton label="Notifications" glyph={Notification01Icon} onClick={onBell} />
+        <BadgeButton label="Messages" glyph={Message01Icon} dot onClick={onChat} />
+        {/* `Profile Menu` 1124:13151. It was a static avatar button, which is
+            why nothing happened on click: the component's `State=opened` holds
+            the whole dropdown, and every page frame shows only the 32 closed
+            state, so there was nothing on a page to build it from. */}
+        <ProfileMenu name={ME.name} avatar={ME.avatar} onSelect={onMenu} />
       </div>
     </header>
   );
@@ -159,6 +178,7 @@ function Rail({ items, active, onPick }: { items: readonly string[]; active: num
             label={label}
             glyph={RAIL_ICON[label]}
             selected={i === active}
+            size="lg"
             onClick={() => onPick(i)}
           />
         ))}
@@ -182,38 +202,25 @@ function Rail({ items, active, onPick }: { items: readonly string[]; active: num
 //         post-header  ·  post-caption  ·  post-media
 //       action-bar     28 tall
 
-function PostActions({ post }: { post: Post }) {
-  // Every action is p-6 around a 16 glyph — a 28 control, not 32 or 36 — and
-  // the count is Body 5B (13/16 Light) in `icons/disabled/default`.
-  const act =
-    'flex items-center gap-[6px] rounded-[40px] p-[6px] text-[var(--icons-disabled-default)] ' +
-    'transition-colors hover:bg-[var(--surface-neutral-subtle)] ' + BODY_5B;
-  const round =
-    'grid size-[28px] place-items-center rounded-[36px] text-[var(--icons-neutral-default)] ' +
-    'transition-colors hover:bg-[var(--surface-neutral-subtle)]';
-  return (
-    <div className="flex w-full items-center justify-between gap-[16px]">
-      <div className="flex items-start gap-[6px]">
-        <button type="button" aria-label="Like" className={act}><Icon as={FavouriteIcon} size={16} />{post.likes}</button>
-        <button type="button" aria-label="Reply" className={act}><Icon as={MessageMultiple02Icon} size={16} />{post.replies}</button>
-        <button type="button" aria-label="Echo" className={act}><Icon as={ApproximatelyEqualCircleIcon} size={16} />{post.echoes}</button>
-      </div>
-      <div className="flex items-start gap-[6px]">
-        <button type="button" aria-label="Bookmark" className={round}><Icon as={Bookmark02Icon} size={16} /></button>
-        <button type="button" aria-label="Share" className={round}><Icon as={Share05Icon} size={16} /></button>
-      </div>
-    </div>
-  );
-}
+function FeedView({ onOpenPost, onOpenProfile }: {
+  onOpenPost?: (p: PostRecord) => void;
+  onOpenProfile?: (p: PostRecord) => void;
+}) {
+  const [composing, setComposing] = useState(false);
+  const [drafts, setDrafts] = useState<PostRecord[]>([]);
 
-function FeedView() {
   return (
     <div className={'overflow-hidden ' + CARD}>
       {/* composer-bar 750:222: px-16 py-12 around a 40 avatar — 64 tall — with
           its own bottom rule, an 18px placeholder, and a 20 `sent` centred in a
-          24 box. */}
+          24 box.
+
+          IT OPENS `home / compose-post` 1071:17294. The bar was a button with
+          no handler, which is why clicking it did nothing: the modal is a
+          separate frame and was never built. */}
       <button
         type="button"
+        onClick={() => setComposing(true)}
         className="flex w-full items-center justify-between px-[16px] py-[12px] text-left shadow-[inset_0_-1px_0_0_var(--border-neutral-default)] transition-colors hover:bg-[var(--surface-primary-subtle)]"
       >
         <span className="flex min-w-0 items-center gap-[12px]">
@@ -227,121 +234,102 @@ function FeedView() {
         </span>
       </button>
 
-      {POSTS.map((post, i) => (
-        <article
+      {/* The rows are `ds/Post`, which carries its own bottom rule. The last one
+          keeps it: the component always draws it, the frame's last instance is
+          no exception, and the card clips it to its own edge. */}
+      {[...drafts, ...POSTS].map((post) => (
+        <Post
           key={post.handle + post.time}
-          className={
-            'flex flex-col gap-[8px] p-[20px] ' +
-            // The rule belongs to the row, as an inset ring — a Divider as a
-            // sibling would add its 1px to the row's height and push a 212
-            // frame to 213.
-            (i < POSTS.length - 1 ? 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]' : '')
-          }
-        >
-          <div className="flex w-full flex-col gap-[16px]">
-            {/* post-header 750:229 */}
-            <div className="flex w-full items-start justify-between gap-[12px]">
-              <div className="flex min-w-0 items-center gap-[6px]">
-                <Avatar name={post.avatar} person={post.name} size="lg" />
-                <div className="flex min-w-0 flex-col">
-                  {/* authorship: name and time on ONE line, separated by a 4px
-                      `icons/neutral/subtle` dot. The handle goes underneath. */}
-                  <div className="flex items-center gap-[6px]">
-                    <span className={'truncate text-[var(--text-default-heading)] ' + TITLE_4B}>{post.name}</span>
-                    <span aria-hidden className="size-[4px] shrink-0 rounded-[6px] bg-[var(--icons-neutral-subtle)]" />
-                    <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.time}</span>
-                  </div>
-                  <span className={'truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.handle}</span>
-                </div>
-              </div>
-              <button
-                type="button"
-                aria-label="More"
-                className="flex shrink-0 items-center justify-center text-[var(--icons-neutral-default)]"
-              >
-                <Icon as={MoreHorizontalCircle01Icon} size={16} />
-              </button>
-            </div>
-
-            {/* post-caption 762:2474 — Body 3A in `text/default/body`. */}
-            <p className={'w-full text-[var(--text-default-body)] ' + BODY_3A}>{post.body}</p>
-
-            {post.media && (
-              <img src={post.media} alt="" className="block h-[300px] w-full rounded-[12px] object-cover" />
-            )}
-          </div>
-
-          <PostActions post={post} />
-        </article>
+          post={post}
+          onOpen={onOpenPost && (() => onOpenPost(post))}
+          onReply={onOpenPost && (() => onOpenPost(post))}
+          onProfile={onOpenProfile && (() => onOpenProfile(post))}
+        />
       ))}
+
+      <ComposePost
+        open={composing}
+        onClose={() => setComposing(false)}
+        name={ME.name}
+        handle={ME.handle}
+        avatar={ME.avatar}
+        /* The prototype has no backend, so a post lands at the top of the
+           column and lives for the session. That is what a pitch build needs
+           it to do; nothing here pretends to persist. */
+        onPost={(body) =>
+          setDrafts((d) => [
+            {
+              name: ME.name, handle: ME.handle, time: 'now', body,
+              avatar: ME.avatar, verified: true,
+              likes: 0, replies: 0, echoes: 0,
+            },
+            ...d,
+          ])
+        }
+      />
     </div>
   );
 }
 
 // ---------------------------------------------------------------- matches
 //
-// `main-content` 908:23113. invite-top-bar, then one `post-N` per row: p-20,
-// a `Divider` beneath, and a signal banner that is TEXT ONLY — the bulb I had
-// in there is not in the frame.
+// `main-content` 908:23113 — `PageBar` over a list of `PersonCard`.
+//
+// THIS REPLACED `MatchListView`, WHICH WAS WRONG FOR FOUR OF ITS FIVE RAILS.
+// That component rendered one layout for Matches, Upcoming, Endorsed, Invited
+// and Disavowed, differing only by a `status` filter on Upcoming. Figma draws
+// five separate pages. What the old code got wrong, per 907:22311:
+//
+//   the bar      `p-16` + Title 2, not `px-22 py-16` + Title 3
+//   the card     IS `User Header` — the Post's own component — with the status
+//                `Badge Text` inside `user-meta` and a `Badge Button` trailing.
+//                It was a hand-rolled avatar + name + handle + message pill,
+//                which is how it drifted from the component in the first place.
+//   the glyph    `message-add-01`, not `message-02`
+//   the heights  212 / 212 / 192, set by the banner's line count. The old card
+//                had `pb-18 pt-14` around the bio and no fixed relationship to
+//                the frame at all.
+//   the aside    `your-faves` FIRST at y=60, then `card-playful-illustrated` at
+//                y=488. It rendered the promo first.
+//
+// Only `matches / matches` is built. The other four rails say so rather than
+// drawing this page under their name — see MATCH_PAGES in appDemo.
 
-function MatchListView({ rail }: { rail: string }) {
-  const list = rail === 'Upcoming' ? MATCHES.filter((m) => m.status === 'Upcoming') : MATCHES;
+function MatchesView() {
   return (
-    <div className={'overflow-hidden ' + CARD}>
-      <button
-        type="button"
-        className="flex w-full items-center justify-between gap-[16px] px-[22px] py-[16px] text-left transition-colors hover:bg-[var(--surface-primary-subtle)]"
-      >
-        <span className={'text-[var(--text-default-heading)] ' + TITLE_3}>Invite someone</span>
-        <Icon as={PlusSignIcon} size={16} className="text-[var(--icons-neutral-default)]" />
-      </button>
-      <Divider />
-
-      {list.map((m, i) => (
-        <article
-          key={m.handle}
-          className={
-            // `post-N` 908:23117 carries its own border-b. As an inset ring so
-            // the row stays 216 rather than 217.
-            'flex flex-col p-[20px] ' +
-            (i < list.length - 1 ? 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]' : '')
-          }
-        >
-          <div className="flex items-start justify-between gap-[12px]">
-            <div className="flex min-w-0 items-center gap-[12px]">
-              <Avatar name={m.avatar} person={m.name} size="lg" />
-              <div className="flex min-w-0 flex-col">
-                <div className="flex items-center gap-[6px]">
-                  <span className={'truncate text-[var(--text-default-heading)] ' + TITLE_3}>{m.name}</span>
-                  {/* Upcoming is `status=default` (Blue 50 / Blue 600) in the
-                      frame; Met reads green there, so it is the success
-                      status. */}
-                  <BadgeText tone={m.status === 'Upcoming' ? 'primary' : 'success'}>{m.status}</BadgeText>
-                </div>
-                <span className={'truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{m.handle}</span>
-              </div>
-            </div>
-            {/* The same control `your-faves` uses: `Badge Button` `outline`
-                with `message-02`. It was a text pill reading "message". */}
-            <BadgeButton label={`Message ${m.name}`} glyph={Message02Icon} tone="outline" />
-          </div>
-
-          <p className={'pb-[18px] pt-[14px] text-[var(--text-default-heading)] ' + BODY_3A}>{m.about}</p>
-
-          <div className="flex items-center rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px]">
-            {/* The date reads as a link inside the sentence, which is why
-                `signal` is three pieces rather than one string. */}
-            <p className={'flex-1 text-[var(--text-default-heading)] ' + BODY_4A}>
-              {m.signal.pre}
-              <span className="text-[var(--text-default-highlight-blue)]">{m.signal.link}</span>
-              {m.signal.post}
-            </p>
-          </div>
-        </article>
+    <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
+      {/* The plus IS the invite action — the bar is titled "Invite
+          someone" and the frame gives it nothing else to do. */}
+      <PageBar title="Invite someone" trailing="plus" onAction={useInvite()} />
+      {MATCHES.map((m, i) => (
+        <PersonCard key={m.handle} person={m} divided={i < MATCHES.length - 1}>
+          <SignalBanner pre={m.signal.pre} link={m.signal.link} post={m.signal.post} tone={m.signal.tone} />
+        </PersonCard>
       ))}
     </div>
   );
 }
+
+/**
+ * A rail row whose page IS drawn in Figma and is NOT built here.
+ *
+ * It names the frame, because the alternative is what this replaced: the
+ * matches list rendered under four other titles, which looks finished and is
+ * not. A demo that admits a gap is worth more than one that hides it behind the
+ * wrong screen.
+ */
+function UnbuiltView({ title, node, what }: { title: string; node: string; what: string }) {
+  return (
+    <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
+      <PageBar title={title} />
+      <div className="flex flex-col gap-[12px] px-[20px] py-[32px]">
+        <p className={'text-[var(--text-default-heading)] ' + BODY_3A}>{what}</p>
+        <p className={'text-[var(--text-default-placeholder)] ' + BODY_4A}>Figma {node}</p>
+      </div>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- suggestions
 //
 // `relethe-feed` 956:12189 — A COMPLETE REDESIGN of the Suggested card, not a
@@ -392,6 +380,41 @@ function PromptBanner() {
   return (
     <div className="h-[130px] w-full shrink-0 overflow-hidden border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default-hover)]">
       <img src={studioArt} alt="" className="size-full object-cover" />
+    </div>
+  );
+}
+
+/**
+ * THE END OF THE RUN — `matches / suggested` once every card is spent.
+ *
+ * THE FRAME DOES NOT DRAW THIS AND THE PREVIOUS BUILD HID IT: the demo took
+ * `PROFILES[idx % PROFILES.length]`, so the deck wrapped round forever and the
+ * last decision looked exactly like the first. A weekly batch that never ends
+ * is the one claim this surface must not make — the daily-goal dots along the
+ * bottom bar spend down to ten and then say nothing, which is worse than
+ * saying nothing at all.
+ *
+ * It is `EmptyState` at `success`, not at `empty`. The open box means nothing
+ * arrived; here ten things arrived and you dealt with all of them, which is
+ * the `success-monument` — the mark that builds itself and then keeps
+ * dancing, because the build is an arrival rather than a collapse.
+ *
+ * The copy carries over from the old brand's own run-out card, which said the
+ * right thing: what just happened, when the next one comes, and the one place
+ * worth going instead.
+ */
+function SuggestionsDone({ onMatches }: { onMatches?: () => void }) {
+  return (
+    <div className="flex min-w-0 flex-col">
+      <div className={CARD}>
+        <EmptyState
+          kind="success"
+          title="That’s all for this week."
+          body="Come by next week for the next batch of suggestions. Anyone you matched with is waiting in your matches."
+          action={onMatches && 'MY MATCHES'}
+          onAction={onMatches}
+        />
+      </div>
     </div>
   );
 }
@@ -566,7 +589,7 @@ function SuggestionsView({
             </div>
           </div>
           <div className="flex items-center gap-[12px]">
-            <Button tone="subtle" onClick={onPass} disabled={busy}>PASS</Button>
+            <Button tone="subtle-dark" onClick={onPass} disabled={busy}>PASS</Button>
             <Button tone="fill" onClick={onMatch} disabled={busy}>MATCH</Button>
           </div>
         </div>
@@ -577,150 +600,33 @@ function SuggestionsView({
 
 // ---------------------------------------------------------------- aside
 //
-// `right-sidebar` 907:22404 — 320 wide, gap 20 between its three cards.
-
-/**
- * `card-playful-illustrated` — TWO DIFFERENT CARDS, not one reused.
- *
- * The previous pass drew the Matches card in both places. They share a skeleton
- * (a 140 image, then gap-16 / px-20 / pt-16 / pb-24 content, then an action row)
- * and agree on nothing else:
- *
- *              feed 877:18748              matches 907:22465
- *   surface    Blue 50                     Blue 600
- *   artwork    cafe, plain                 fresco, `mix-blend-lighten`
- *   heading    text/default/heading        text/neutral/heading (white)
- *   body       text/default/subtle         text/neutral/hover (Blue 200)
- *   action     Button `fill`               Button `outline-on-color`
- *
- * The blue card gets `isolate` so its blend resolves against its own Blue 600
- * and stops there, rather than reaching down to the page behind it. The light
- * card has no blend and does not need it.
- */
-function PromoCard({
-  variant, title, body, action,
-}: {
-  variant: 'light' | 'blue';
-  title: string;
-  body: ReactNode;
-  action: string;
-}) {
-  const blue = variant === 'blue';
-  return (
-    <div
-      className={
-        // The card's 1px `border/neutral/default` is an INSIDE stroke: a real
-        // border pushes 340 to 342. Inset ring, same as every other stroke here.
-        'flex w-full flex-col overflow-hidden rounded-[16px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
-        (blue ? 'isolate bg-[var(--surface-primary-default)]' : 'bg-[var(--surface-primary-subtle)]')
-      }
-    >
-      {blue ? (
-        <div className="relative h-[140px] w-full overflow-hidden mix-blend-lighten">
-          <img src={adamArt} alt="" className="absolute left-0 top-[-52.55%] h-[227.84%] w-full max-w-none object-cover" />
-        </div>
-      ) : (
-        <img src={cafeArt} alt="" className="block h-[140px] w-full object-cover" />
-      )}
-      <div className="flex flex-col gap-[16px] px-[20px] pb-[24px] pt-[16px]">
-        <div className="flex flex-col gap-[8px]">
-          <p className={(blue ? 'text-[var(--text-neutral-heading)] ' : 'text-[var(--text-default-heading)] ') + TITLE_1}>
-            {title}
-          </p>
-          <p className={(blue ? 'text-[var(--text-neutral-hover)] ' : 'text-[var(--text-default-subtle)] ') + BODY_3A}>
-            {body}
-          </p>
-        </div>
-        <div className="flex items-center justify-between">
-          <Button tone={blue ? 'outline-on-color' : 'fill'}>{action}</Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
- * `who-to-follow` 750:284 and `your-faves` 936:8392 — the same shape, and the
- * glyph in the action is the only thing that differs: `plus-sign` to follow,
- * `message-02` to message.
- *
- * `items-start` on the row column is load-bearing. Without it the flex default
- * `align-items: stretch` pulls the Badge Text to the full 288, and the note
- * reads as a bar rather than a badge. Every `follow-profile` in the file sets
- * it.
- *
- * The action is a `Badge Button` `outline` with NEUTRAL ink — white with a 1px
- * `text/neutral/deep` ring, the same skin as the header controls. It was the
- * `subtle` Blue 50 fill; outline is what these two lists take.
- */
-function PeopleCard({
-  title, people, action, actionLabel,
-}: {
-  title: string;
-  people: PersonRow[];
-  action: typeof Message02Icon;
-  actionLabel: (name: string) => string;
-}) {
-  return (
-    <div className={'flex w-full flex-col ' + CARD}>
-      <div className="flex items-center justify-between px-[16px] py-[20px]">
-        <span className={'text-[var(--text-default-heading)] ' + TITLE_1}>{title}</span>
-        <ButtonText>See all</ButtonText>
-      </div>
-      <div className="flex flex-col pb-[12px]">
-        {people.map((p) => (
-          <div key={p.handle} className="flex flex-col items-start gap-[8px] px-[16px] py-[8px]">
-            <div className="flex w-full items-start justify-between gap-[8px]">
-              <div className="flex min-w-0 items-center gap-[6px]">
-                <Avatar name={p.avatar} person={p.name} size="lg" />
-                <span className="flex min-w-0 flex-col">
-                  <span className={'truncate text-[var(--text-default-heading)] ' + TITLE_4B}>{p.name}</span>
-                  <span className={'truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{p.handle}</span>
-                </span>
-              </div>
-              <BadgeButton label={actionLabel(p.name)} glyph={action} tone="outline" />
-            </div>
-            <BadgeText>{p.note}</BadgeText>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+// `right-sidebar` 907:22404 — 320 wide, gap 20 between its cards.
+//
+// `PromoCard` AND `PeopleCard` MOVED TO `ds/Panel.tsx` as `IllustratedCard` and
+// `PeopleCard`. They were inline here while the feed was the only screen that
+// used them; `card-playful-illustrated` is on 17 of the 42 page frames and the
+// panel shape on 27, so an inline copy was going to be re-derived once per
+// page. Their internals are unchanged — the blue card's crop percentages in
+// particular are the designer's manual crop off 918:8050, not a computation.
+//
+// `card-playful-illustrated` IS TWO DIFFERENT CARDS, not one reused:
+//
+//              feed 877:18748              matches 907:22465
+//   surface    Blue 50                     Blue 600
+//   artwork    cafe, plain                 fresco, `mix-blend-lighten`
+//   heading    text/default/heading        text/neutral/heading (white)
+//   body       text/default/subtle         text/neutral/hover (Blue 200)
+//   action     Button `fill`               Button `outline-on-color`
 
 function AsideColumn({ isFeed }: { isFeed: boolean }) {
+  const invite = useInvite();
   return (
-    <aside className="flex w-[320px] flex-col gap-[20px] max-[1000px]:w-auto">
-      {/* search-bar 907:22405: a 44 pill, px-12 py-10, and the glyph is MIRRORED
-          in the file — the handle points the other way. */}
-      <div className={'flex items-center gap-[6px] rounded-[40px] px-[12px] py-[10px] ' + CARD}>
-        <span className="grid size-[24px] shrink-0 place-items-center rounded-[36px] p-[4px] text-[var(--icons-neutral-default)]">
-          <Icon as={SearchIcon} size={16} className="-scale-x-100" />
-        </span>
-        <input
-          placeholder="Search"
-          aria-label="Search"
-          className={
-            'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
-            'placeholder:text-[var(--text-default-placeholder)] ' + BODY_3A
-          }
-        />
-      </div>
+    <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none">
+      <SearchBar />
 
       {isFeed ? (
         <>
-          <PromoCard
-            variant="light"
-            title="Invite someone"
-            action="INVITE"
-            body={
-              <>
-                Help grow the Relethe community by inviting someone. Earn{' '}
-                <span className="font-medium text-[var(--text-default-highlight-blue)]">3 karmas</span> when they sign
-                up, and earn 6 more when they take their first meeting.
-              </>
-            }
-          />
+          <InviteCard onAction={invite} />
           <PeopleCard
             title="Who to follow"
             people={FOLLOW}
@@ -730,22 +636,27 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
         </>
       ) : (
         <>
-          <PromoCard
-            variant="blue"
-            title="Activate Superconnector"
-            /* The frame reads INVITE here; that is stale copy in Figma, and
-               the label is ACTIVATE. Confirmed rather than assumed. */
-            action="ACTIVATE"
-            /* FIVE, not ten. The weekly cap is five introductions and the
-               Empty States copy spec makes any copy implying more a defect,
-               not a preference. */
-            body="Set your own standards for who reaches you, meet beyond your weekly five, and let the engine work a wider circle on your behalf."
-          />
+          {/* YOUR FAVES COMES FIRST. 936:8392 sits at y=60, directly under the
+              search bar, and `card-playful-illustrated` at y=488. The promo was
+              rendered first here, which put the only blue card in the column
+              above the list it is meant to follow. */}
           <PeopleCard
             title="Your faves"
             people={FAVES}
-            action={Message02Icon}
+            action={MessageAdd01Icon}
             actionLabel={(n) => `Message ${n}`}
+          />
+          <IllustratedCard
+            variant="blue"
+            title="Activate Superconnector"
+            /* The frame reads INVITE here and titles the card "Activate
+               Synthesizer"; both are stale copy in Figma. The label is ACTIVATE
+               and the feature is the Superconnector. Confirmed, not assumed. */
+            action="ACTIVATE"
+            /* FIVE, not ten. The frame says "weekly ten"; the weekly cap is
+               five introductions and the Empty States copy spec makes any copy
+               implying more a defect, not a preference. */
+            body="Set your own standards for who reaches you, meet beyond your weekly five, and let the engine work a wider circle on your behalf."
           />
         </>
       )}
@@ -771,7 +682,13 @@ export function AppShell({
   rail,
   onNav,
   onRail,
+  onMenu,
+  onBell,
+  onChat,
   aside,
+  wide,
+  railSlot,
+  assistant,
   children,
 }: {
   /** Index into NAV: 0 FEED · 1 MATCHES · 2 COMMUNITIES. */
@@ -780,24 +697,86 @@ export function AppShell({
   rail: number;
   onNav: (i: number) => void;
   onRail: (i: number) => void;
+  /** A `Profile Menu` row was picked — "Settings", "Synthesizer", and so on. */
+  onMenu?: (label: string) => void;
+  /** The header's bell and chat mark. See `Header` for where each goes. */
+  onBell?: () => void;
+  onChat?: () => void;
   /** The right-hand 320 column. Omit it and the grid becomes two columns. */
   aside?: ReactNode;
+  /**
+   * NO RAIL, AND 1200 RATHER THAN 1080. The profile frames are the only ones
+   * that change the container: `profile / others` 1241:55466 is an app-grid at
+   * x=120 in a 1440 page, so 1200 wide, and it carries no Sidebar at all —
+   * 24 + 320 + 20 + 472 + 20 + 320 + 24 = 1200. The child draws all three of
+   * its own columns, so the shell hands it the whole area.
+   */
+  wide?: boolean;
+  /**
+   * A rail OTHER than the three `Sidebar` types, for a surface that brings its
+   * own. `Sidebar` 1258:22763 has a fourth type, `settings`, and the six
+   * `settings / *` frames place it where the feed places `Type=feed`.
+   *
+   * It is a slot rather than a fourth entry in `RAILS` because its selection
+   * is a page name, not an index into this tab's rail, and because picking one
+   * must not move the `nav`/`rail` pair underneath the settings surface.
+   */
+  railSlot?: ReactNode;
+  /**
+   * A surface that floats OVER the page rather than sitting in a column, and
+   * that every screen can reach: today the "Ask Relethe" panel.
+   *
+   * It is rendered after the grid and outside it, which is what the prototype
+   * means by "lives outside `.page`". A slot rather than a mount here, because
+   * the shell is a layout with no data of its own and the panel files tickets.
+   */
+  assistant?: ReactNode;
   children: ReactNode;
 }) {
   const railItems = RAILS[nav] ?? FEED_RAIL;
 
   return (
     <div className="rebrand-root min-h-screen bg-[var(--surface-page-beta)] text-[var(--text-default-body)]">
-      <Header nav={nav} onNav={onNav} />
+      <Header nav={nav} onNav={onNav} onMenu={onMenu} onBell={onBell} onChat={onChat} />
 
-      {/* app-grid: 1080 with 24 padding and 24 gaps. 248 + 416 + 320 is what
-          those numbers leave for the three columns at full width. */}
+      {/* app-grid 750:201: 1080 wide, 24 padding, and a 20 GAP — not 24.
+          Read off the frame's own x-positions rather than assumed: the Sidebar
+          is x=24 w=248 so it ends at 272, and main-content starts at 292. Same
+          20 on the other side, 736 against 716.
+
+              24 + 248 + 20 + 424 + 20 + 320 + 24 = 1080
+
+          The 24 that used to be here left the middle column at 416, and a
+          416 column wraps the first post's caption to four lines, which made a
+          185-tall Post measure 205. The component was right; the grid was 8
+          short. Columns are not independent of their gaps. */}
       <div
         className={
-          'mx-auto grid max-w-[1080px] items-start gap-[24px] p-[24px] pb-[80px] ' +
-          (aside
-            ? 'grid-cols-[248px_minmax(0,1fr)_320px] max-[1000px]:grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)]'
-            : 'grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)]')
+          'mx-auto grid items-start gap-[20px] p-[24px] pb-[80px] ' +
+          (wide
+            ? 'max-w-[1200px] grid-cols-[minmax(0,1fr)] '
+            : 'max-w-[1080px] ') +
+          (wide
+            ? ''
+            : aside
+              /* THE TWO FLEXIBLE COLUMNS SHARE A SQUEEZE, in the frame's own
+                 ratio. With the aside pinned at 320 and the middle at `1fr`,
+                 every pixel below 1080 came off the middle while the aside
+                 held 320 beside a narrower card — the panel looked bolted on
+                 and its content stopped filling it.
+
+                 CAPPING BOTH IN PIXELS DOES NOT FIX IT. Grid maximises tracks
+                 by handing out free space EQUALLY and freezing each one as it
+                 reaches its limit, so at 1040 the 704 available split 352/352,
+                 the aside froze at its 320 cap, and the whole 384 remainder
+                 went to the middle — the same behaviour, spelled differently.
+
+                 Fractions are what distribute proportionally. 424/320 is
+                 1.325, so at the full 1080 the tracks resolve to exactly 424
+                 and 320 — 24 + 248 + 20 + 424 + 20 + 320 + 24 — and below it
+                 both give way together. */
+              ? 'grid-cols-[248px_minmax(0,1.325fr)_minmax(0,1fr)] max-[1000px]:grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)]'
+              : 'grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)]')
         }
       >
         {/* STICKY GOES ON THE GRID ITEM. The grid is `items-start`, so a child
@@ -806,35 +785,40 @@ export function AppShell({
             travel, which is why neither column actually stuck before. A grid
             item's containing block is its GRID AREA, which spans the full row,
             so the sticky has the whole column to move through. */}
-        <div className="sticky top-[88px] max-[740px]:hidden">
-          <Rail items={railItems} active={rail} onPick={onRail} />
-        </div>
+        {!wide && (
+          <div className="sticky top-[88px] max-[740px]:hidden">
+            {railSlot ?? <Rail items={railItems} active={rail} onPick={onRail} />}
+          </div>
+        )}
 
         {children}
 
-        {aside && (
-          /* THE CAP IS WHAT STOPS THE JUMP AT THE END OF THE PAGE.
-             A sticky element is clamped by the bottom of its containing block,
-             so once the grid row ends — which is exactly when the middle column
-             stops scrolling — a panel taller than the available headroom gets
-             pushed upward. Capping it to that headroom means it is never taller
-             than the space it sticks in, so there is nothing left to push.
-             THE 168 IS ARITHMETIC, not a round number. At full scroll the row
-             bottom sits `pb-[80px]` above the viewport bottom, and the panel
-             starts 88 below the top, so it fits without being pushed only
-             while its height stays under `100vh - 88 - 80`. Capping at
-             `100vh - 112` looks reasonable and still leaves a 56px shove.
-             If the container's bottom padding changes, this changes with it.
-
-             On a tall viewport the panel fits and this is a no-op; it only
-             engages on the short ones where the shift actually happened.
-             `rebrand-scroll` gives it the thin 8px bar rather than the
-             suppressed one, so the overflow stays discoverable. */
-          <div className="sticky top-[88px] max-h-[calc(100vh-168px)] overflow-y-auto max-[1000px]:hidden rebrand-scroll">
-            {aside}
-          </div>
+        {aside && !wide && (
+          /**
+           * THE RIGHT COLUMN IS NOT CAPPED AND NOT STUCK. It is an ordinary
+           * grid item that runs to whatever height its cards come to, and the
+           * page scroll is what reaches the bottom of it.
+           *
+           * It used to be `sticky` under a `max-h-[calc(100vh-168px)]` with
+           * its own `overflow-y-auto`, which was a fix for the wrong problem.
+           * A pinned panel has to be shorter than the window or it gets
+           * shoved at the end of the scroll, so the cap was there to keep it
+           * shorter — and the cost of that is a column with a cut bottom edge
+           * and a second, hidden scroller inside the page's own. On the
+           * matches and support columns, which are genuinely taller than a
+           * laptop window, the last card simply ended mid-air and the only
+           * way to it was to find the invisible scroll region and use it.
+           *
+           * Nothing is lost by letting it flow. The two columns stop at
+           * different heights, which is what two columns of different content
+           * do, and the whole page scrolls as one surface. The rail opposite
+           * is the thing that should stay put — it is navigation, and it is
+           * short enough to pin without any of this.
+           */
+          <div className="max-[1000px]:hidden">{aside}</div>
         )}
       </div>
+      {assistant}
     </div>
   );
 }
@@ -856,4 +840,6 @@ export function MessageView({ title, body }: { title: string; body: string }) {
   );
 }
 
-export { FeedView, MatchListView, SuggestionsView, AsideColumn };
+export {
+  FeedView, MatchesView, UnbuiltView, SuggestionsDone, SuggestionsView, AsideColumn,
+};

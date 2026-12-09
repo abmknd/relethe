@@ -1,10 +1,15 @@
 {
   "$comment": [
     "Every icon the product uses, and where it comes from in Figma.",
-    "`url` is a Figma asset URL and EXPIRES IN ABOUT SEVEN DAYS \u2014 it is a fetch",
+    "`url` is a Figma asset URL and EXPIRES IN ABOUT SEVEN DAYS — it is a fetch",
     "token, not a permanent address. Refresh it with download_assets(nodeId,",
     "defaultFormat:'svg') before re-running the importer. The committed .tsx",
     "files are the durable artefact; this file records provenance.",
+    "",
+    "`file` is the other way in: a repo-relative SVG exported by hand from",
+    "Figma, which is how the set grows once download_assets stops answering.",
+    "It wins over `url` and never expires, so an entry that has one needs no",
+    "refresh. The exports live in scripts/icons/.",
     "",
     "`nodeId` is the ICON VARIANT node, not the instance on a screen. Where a",
     "glyph appears in a nav item the id is the `Size=20px, Weight=1px` variant;",
@@ -12,7 +17,7 @@
     "Primary) are the same paths and the importer rewrites stroke to",
     "currentColor, so only one of the pair is ever listed.",
     "",
-    "`size` is Figma's Size variant (16, 20 or 32 \u2014 this library has no 24) and",
+    "`size` is Figma's Size variant (16, 20 or 32 — this library has no 24) and",
     "`weight` is its Weight variant in pixels (1 or 2, default 1). Both are the",
     "DRAWN values, not targets: the icon renders at the weight Figma gives it."
   ],
@@ -22,15 +27,15 @@
       "name": "flash",
       "nodeId": "671:1438",
       "size": 16,
-      "note": "The Compact Item demo glyph. Back after being deleted with the wrong batch \u2014 `flash` is a real library icon, it was simply never the Activity rail glyph.",
+      "note": "The Compact Item demo glyph. Back after being deleted with the wrong batch — `flash` is a real library icon, it was simply never the Activity rail glyph.",
       "url": "https://www.figma.com/api/mcp/asset/611ecb99-527d-476b-9e16-33b6dd5d8755.svg"
     },
     {
       "name": "bulb",
-      "nodeId": "712:313",
-      "size": 16,
-      "note": "STALE URL \u2014 refresh with download_assets before the next run. The committed bulb.tsx is unaffected; only provenance is stale. Currently unused: the SIGNAL header that carried it was removed in the 956:12189 redesign.",
-      "url": "https://www.figma.com/api/mcp/asset/9cad0070-14ec-4f2a-9089-ddd47d915270.svg"
+      "nodeId": "694:112982",
+      "size": 20,
+      "note": "`Sidebar` Type=synthesizer 1334:39859 / Signal log. Figma description: lamp, idea.",
+      "url": "https://www.figma.com/api/mcp/asset/b94c9551-8105-469c-a362-54d845f09015.svg"
     },
     {
       "name": "cancel-01",
@@ -41,45 +46,45 @@
     },
     {
       "name": "linkedin-02",
-      "nodeId": "679:7555",
+      "nodeId": "644:16644",
       "size": 16,
       "url": "https://www.figma.com/api/mcp/asset/2ad5e531-a522-4047-a1ea-7f4cfae71f85.svg",
-      "note": "socials-section Badge Button. Node id is the `elements` group of the 16px Primary variant."
+      "note": "socials-section Badge Button. Node id is the `elements` group of the 16px Primary variant. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node."
     },
     {
       "name": "global",
-      "nodeId": "679:42403",
+      "nodeId": "671:1673",
       "size": 16,
       "url": "https://www.figma.com/api/mcp/asset/accfbe7e-1a03-4390-82f3-3214060d4ab7.svg",
-      "note": "socials-section Badge Button."
+      "note": "socials-section Badge Button. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node."
     },
     {
       "name": "substack",
-      "nodeId": "707:3",
+      "nodeId": "705:40",
       "size": 16,
-      "note": "socials-section Badge Button. HugeIcons pro \u2014 absent from the free package. Exactly why these are local.",
+      "note": "socials-section Badge Button. HugeIcons pro — absent from the free package. Exactly why these are local. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node.",
       "url": "https://www.figma.com/api/mcp/asset/611bcf0a-3c8c-45ba-968d-43fbf976b7e8.svg"
     },
     {
       "name": "location-09",
-      "nodeId": "872:14536",
+      "nodeId": "671:1645",
       "size": 16,
-      "note": "`location-meta` draws it at 16, not 20.",
+      "note": "`location-meta` draws it at 16, not 20. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node.",
       "url": "https://www.figma.com/api/mcp/asset/a31c7b3c-aaf5-4149-8ee9-08fa12467b08.svg"
     },
     {
       "name": "female-symbol",
-      "nodeId": "767:2841",
+      "nodeId": "717:67",
       "size": 16,
       "url": "https://www.figma.com/api/mcp/asset/40e4b13b-3683-48e0-9bcc-de900710a8e4.svg",
-      "note": "`gender` Type=Woman. The component places 16, not 20."
+      "note": "`gender` Type=Woman. The component places 16, not 20. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node."
     },
     {
       "name": "birthday-cake",
-      "nodeId": "767:2846",
+      "nodeId": "671:914",
       "size": 16,
       "url": "https://www.figma.com/api/mcp/asset/ec111ed9-dbea-4f90-a930-adceec928761.svg",
-      "note": "`birthday` meta row. The component places 16, not 20."
+      "note": "`birthday` meta row. The component places 16, not 20. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node."
     },
     {
       "name": "notification-01",
@@ -97,10 +102,17 @@
     },
     {
       "name": "message-02",
-      "nodeId": "671:331",
+      "nodeId": "671:315",
       "size": 16,
-      "note": "The `Your faves` Badge Button. A SECOND chat glyph \u2014 Figma describes 671:331 and 671:336 both as `chat` and the two are drawn differently, so they are kept apart. The suffix is ours; the node id is the fact.",
-      "url": "https://www.figma.com/api/mcp/asset/393635f9-cd7e-4484-be0c-1d20a49f1a0c.svg"
+      "note": "WRONG GLYPH until 2026-12-04. The entry carried nodeId 671:331, which Figma reports as `message-add-01`, so the generated file drew a message bubble with a PLUS. Caught by comparing committed path data against both nodes: 671:315 is the three-dot bubble, 671:331 the plus. Repointed at 671:315 and re-exported.",
+      "url": "https://www.figma.com/api/mcp/asset/bd697a46-a1bd-4b7c-8755-8266647771f4.svg"
+    },
+    {
+      "name": "tick-01",
+      "nodeId": "671:459",
+      "size": 16,
+      "note": "The 12px mark inside a BOOKED availability Badge Text on `matches / upcoming` (I1101:15960;1094:12945). A different glyph from tick-02 (671:457), which is the Check's mark. Figma description: accept, tick, done.",
+      "url": "https://www.figma.com/api/mcp/asset/029cd41c-2128-44bf-a45f-662ed94a7e3f.svg"
     },
     {
       "name": "tick-02",
@@ -118,9 +130,9 @@
     },
     {
       "name": "mail-01",
-      "nodeId": "771:5079",
+      "nodeId": "671:383",
       "size": 16,
-      "note": "The Placeholder component's default leading glyph. Back after being deleted with the wrong `-01` batch \u2014 Placeholder genuinely places an envelope; only the app header did not.",
+      "note": "The Placeholder component's default leading glyph. Back after being deleted with the wrong `-01` batch — Placeholder genuinely places an envelope; only the app header did not. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node.",
       "url": "https://www.figma.com/api/mcp/asset/511a467d-676a-49f0-87e8-1ea87aeaa91d.svg"
     },
     {
@@ -139,9 +151,9 @@
     },
     {
       "name": "home-01",
-      "nodeId": "795:3099",
+      "nodeId": "671:1176",
       "size": 16,
-      "note": "Sidebar feed / For you. Figma description: house.",
+      "note": "Sidebar feed / For you. Figma description: house. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node.",
       "url": "https://www.figma.com/api/mcp/asset/3d3e49b4-1737-4c9a-9c73-3ca8c01487de.svg"
     },
     {
@@ -181,10 +193,10 @@
     },
     {
       "name": "puzzle",
-      "nodeId": "667:16915",
-      "size": 16,
-      "note": "Sidebar matches / Matches. Replaces dashboard-square-01.",
-      "url": "https://www.figma.com/api/mcp/asset/3140c6a9-bfa6-49c6-99ab-be0461c9636c.svg"
+      "nodeId": "695:13662",
+      "size": 20,
+      "note": "Sidebar `matches` / Matches, and `Sidebar` Type=synthesizer 1334:39859 / Ice breakers. The 20px draw: both placements are a Nav Item at `lg`.",
+      "url": "https://www.figma.com/api/mcp/asset/f18e2762-b21f-4850-8292-1fc6f566078d.svg"
     },
     {
       "name": "user-check-02",
@@ -230,38 +242,38 @@
     },
     {
       "name": "mail-open",
-      "nodeId": "671:363",
-      "size": 16,
-      "note": "Sidebar communities / Invites.",
-      "url": "https://www.figma.com/api/mcp/asset/cbea71d9-60bd-4081-bc7b-136d928f38c9.svg"
+      "nodeId": "695:60666",
+      "size": 20,
+      "note": "Sidebar `communities` / Invites, `settings` / Availability, `synthesizer` / Goals. The 20px draw: every placement is a Nav Item at `lg`.",
+      "url": "https://www.figma.com/api/mcp/asset/33f47d82-e514-4d6c-9612-09fe398c659c.svg"
     },
     {
       "name": "volleyball",
-      "nodeId": "671:1020",
-      "size": 16,
-      "note": "Sidebar communities / Open Spaces.",
-      "url": "https://www.figma.com/api/mcp/asset/7cf97cad-4893-44eb-84fb-3a69987f84ef.svg"
+      "nodeId": "695:11982",
+      "size": 20,
+      "note": "Sidebar `communities` / Open Spaces, `settings` / Preferences, `synthesizer` / Interests. The 20px draw.",
+      "url": "https://www.figma.com/api/mcp/asset/9bffeb3e-1bc0-414c-81e9-f4527300b13d.svg"
     },
     {
       "name": "calendar-favorite-02",
-      "nodeId": "671:524",
-      "size": 16,
-      "note": "Sidebar communities / Events. Figma description: schedule.",
-      "url": "https://www.figma.com/api/mcp/asset/1bcafdb7-6b9c-4376-b4b5-875e3c35a45c.svg"
+      "nodeId": "694:21998",
+      "size": 20,
+      "note": "Sidebar `communities` / Events, `settings` / Privacy, `synthesizer` / Ice breakers. The 20px draw. Figma description: schedule.",
+      "url": "https://www.figma.com/api/mcp/asset/7ad15109-67bd-4211-91d4-c3e935b49411.svg"
     },
     {
       "name": "setting-03",
-      "nodeId": "671:2229",
-      "size": 16,
-      "note": "Sidebar communities / Manage. Figma description: gear, tools, configuration.",
-      "url": "https://www.figma.com/api/mcp/asset/14c212ab-8b82-4627-90e1-b6e232eeb7b6.svg"
+      "nodeId": "694:42458",
+      "size": 20,
+      "note": "Sidebar `communities` / Manage, `settings` / Security, `synthesizer` / Signal log. The 20px draw. Figma description: gear, tools, configuration.",
+      "url": "https://www.figma.com/api/mcp/asset/b29a6bd0-e421-4aaf-91bc-6e706e65866d.svg"
     },
     {
       "name": "plus-sign-circle",
-      "nodeId": "671:1859",
-      "size": 16,
-      "note": "Sidebar communities / Start a community.",
-      "url": "https://www.figma.com/api/mcp/asset/238f077c-4a85-4a59-b1d3-6468baf9725b.svg"
+      "nodeId": "695:34482",
+      "size": 20,
+      "note": "Sidebar `communities` / Start a community, and `synthesizer` / Subscription. THE 20px DRAW, and it HAS a circle: what was here before was a bare plus with no ring at all, which is `plus-sign`, a different icon.",
+      "url": "https://www.figma.com/api/mcp/asset/0c0a044c-e85d-4b35-af65-084e63fb8249.svg"
     },
     {
       "name": "more-horizontal",
@@ -307,7 +319,7 @@
       "nodeId": "694:112976",
       "size": 32,
       "weight": 2,
-      "note": "`signal-header` places the 32px variant, which Figma draws at Weight=2px \u2014 the only icon in the app on the 32 grid, and the only one not on the 1px weight. Figma description: lamp.",
+      "note": "`signal-header` places the 32px variant, which Figma draws at Weight=2px — the only icon in the app on the 32 grid, and the only one not on the 1px weight. Figma description: lamp.",
       "url": "https://www.figma.com/api/mcp/asset/8db15eee-f9a4-4deb-8157-8b9ca29d89cb.svg"
     },
     {
@@ -319,10 +331,10 @@
     },
     {
       "name": "approximately-equal-circle",
-      "nodeId": "667:20300",
+      "nodeId": "671:1851",
       "size": 16,
       "url": "https://www.figma.com/api/mcp/asset/99e0b507-7aea-4f4b-8bb3-bb78574f9d83.svg",
-      "note": "post action-bar / Echo. Node id is the `elements` group of the 16px variant."
+      "note": "post action-bar / Echo. Node id is the `elements` group of the 16px variant. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node."
     },
     {
       "name": "bookmark-02",
@@ -333,30 +345,30 @@
     },
     {
       "name": "share-05",
-      "nodeId": "667:18841",
+      "nodeId": "671:1557",
       "size": 16,
       "url": "https://www.figma.com/api/mcp/asset/f5fc9484-fb9b-4914-bbe1-d0018a044c3f.svg",
-      "note": "post action-bar / Share. Node id is the `elements` group of the 16px variant."
+      "note": "post action-bar / Share. Node id is the `elements` group of the 16px variant. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node."
     },
     {
       "name": "more-horizontal-circle-01",
-      "nodeId": "667:20107",
+      "nodeId": "671:1813",
       "size": 16,
       "url": "https://www.figma.com/api/mcp/asset/5840c6a9-b6bd-4a49-9300-dd2ea37754bb.svg",
-      "note": "post-header / more-options, placed at 16."
+      "note": "post-header / more-options, placed at 16. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node."
     },
     {
       "name": "male-symbol",
-      "nodeId": "872:14559",
+      "nodeId": "717:2",
       "size": 16,
-      "note": "`gender` Type=Man.",
+      "note": "`gender` Type=Man. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node.",
       "url": "https://www.figma.com/api/mcp/asset/76d9dc8b-98f8-4bfd-8d50-0d169838f213.svg"
     },
     {
       "name": "non-binary",
-      "nodeId": "872:14578",
+      "nodeId": "717:116",
       "size": 16,
-      "note": "`gender` Type=Non-binary.",
+      "note": "`gender` Type=Non-binary. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node.",
       "url": "https://www.figma.com/api/mcp/asset/865e9d7a-5ea7-4972-87e3-1fbc2f17d116.svg"
     },
     {
@@ -365,6 +377,482 @@
       "size": 12,
       "note": "The trailing affordance on `birthday`. Drawn at 12, the only glyph in the set below 16.",
       "url": "https://www.figma.com/api/mcp/asset/6ac75b55-d4be-45af-a151-798c79b62e97.svg"
+    },
+    {
+      "name": "keyframes-double",
+      "nodeId": "671:194",
+      "size": 16,
+      "note": "The ECHO action's glyph, from `action-icon` Type=echo. Figma description: animation. NOT `approximately-equal-circle` — that is what the pre-component feed used, and the Post component replaced it.",
+      "url": "https://www.figma.com/api/mcp/asset/3dbb16cb-f9f4-43df-9da1-2888a20c7a9f.svg"
+    },
+    {
+      "name": "play",
+      "nodeId": "671:1775",
+      "size": 16,
+      "note": "Centred in `Video Media`'s glass play-button. Listed at its `elements` node, as `share-05` and `approximately-equal-circle` already are. Provenance corrected 2026-12-04 from scripts/icons.figma-index.json: the recorded nodeId was not this icon's 16px/Neutral symbol. Artwork NOT yet re-exported from the corrected node.",
+      "url": "https://www.figma.com/api/mcp/asset/4565557c-9858-4e99-b416-2594fcc43e1d.svg"
+    },
+    {
+      "name": "message-add-01",
+      "nodeId": "671:331",
+      "size": 16,
+      "note": "The glyph on every `Badge Button` that messages a person — the match cards and the `your-faves` rows both resolve to it (Badge Button icon slot 865:6479). The app rendered it under the name `message-02` until 2026-12-04.",
+      "url": "https://www.figma.com/api/mcp/asset/f9f1a4d0-b44c-4072-a20f-c18e8850d96c.svg"
+    },
+    {
+      "name": "setting-01",
+      "nodeId": "671:2231",
+      "size": 16,
+      "note": "Settings, in the Profile Menu dropdown 1124:13067. Figma names this one in its own component description for 671:2231 (\"gear, tools, configuration\").",
+      "url": "https://www.figma.com/api/mcp/asset/7920d585-14d5-44f8-8209-fc5c21dd984d.svg"
+    },
+    {
+      "name": "menu-support",
+      "nodeId": "1124:13098",
+      "size": 16,
+      "note": "Support, in the Profile Menu dropdown. LIBRARY NAME UNRESOLVED: the row swaps its icon instance, so the component name is not exposed through the instance path, and `elements` 667:12553 does not appear in the Brand page dump (it truncates at 7.2M of 8.1M chars). The ARTWORK is Figma's own export of this node, not a drawing. To resolve the name, dump the icon-library category that holds it and match 667:12553.",
+      "url": "https://www.figma.com/api/mcp/asset/667f12e2-fcb6-44b9-b485-69e7b9e74e67.svg"
+    },
+    {
+      "name": "menu-logout",
+      "nodeId": "1124:13110",
+      "size": 16,
+      "note": "Logout, in the Profile Menu dropdown. LIBRARY NAME UNRESOLVED, same reason as menu-support; its `elements` is 667:18950. Checked against logout-03 671:1582 and it is NOT that glyph.",
+      "url": "https://www.figma.com/api/mcp/asset/e67b5a4d-94fd-4b02-b583-f1aa17e327b5.svg"
+    },
+    {
+      "name": "menu-synthesizer",
+      "nodeId": "1124:13078",
+      "size": 16,
+      "note": "Synthesizer, in the Profile Menu dropdown. LIBRARY NAME UNRESOLVED; `elements` is 667:22162. Figma draws it rotated 180 and flipped on X, which is a net vertical flip — applied at the call site, not baked in, per the repo rule that a mirror belongs to the usage.",
+      "url": "https://www.figma.com/api/mcp/asset/39785721-1496-423c-b83b-ca92bec19dba.svg"
+    },
+    {
+      "name": "image-02",
+      "nodeId": "671:1429",
+      "size": 16,
+      "note": "The compose modal toolbar 1073:7203. Figma's own description for 671:1429 is \"gallery\".",
+      "url": "https://www.figma.com/api/mcp/asset/78e46665-9364-41e1-8c91-6fd823c69886.svg"
+    },
+    {
+      "name": "file-attachment",
+      "nodeId": "671:800",
+      "size": 16,
+      "note": "The compose modal toolbar 1073:7203. Figma's own description for 671:800 is \"document\".",
+      "url": "https://www.figma.com/api/mcp/asset/22c13998-c782-4319-a9c4-04ab287ff353.svg"
+    },
+    {
+      "name": "calendar-04",
+      "nodeId": "671:532",
+      "size": 16,
+      "note": "The Google Calendar row in `connected-accounts` on `settings / account` 1308:43709. Figma describes 671:532 as \"schedule\".",
+      "url": "https://www.figma.com/api/mcp/asset/b728f7bf-1c8b-4a95-a122-9551ef2415d0.svg"
+    },
+    {
+      "name": "apple",
+      "nodeId": "644:16840",
+      "size": 16,
+      "note": "The Apple sign-in row, `settings / account` 1308:43825.",
+      "url": "https://www.figma.com/api/mcp/asset/6f206d45-6565-4892-8e32-cdf4b89ea8d8.svg"
+    },
+    {
+      "name": "google",
+      "nodeId": "644:16705",
+      "size": 16,
+      "note": "The Google sign-in row, `settings / account` 1308:43848.",
+      "url": "https://www.figma.com/api/mcp/asset/41d73e2f-a70e-415a-8c8d-ceecd2b2b755.svg"
+    },
+    {
+      "name": "locked",
+      "nodeId": "671:2087",
+      "size": 16,
+      "note": "`settings / security` 1328:32818, the Text message 2FA row.",
+      "url": "https://www.figma.com/api/mcp/asset/96cd4052-5713-4197-a7f5-563713b2813a.svg"
+    },
+    {
+      "name": "tag-01",
+      "nodeId": "644:14750",
+      "size": 16,
+      "note": "`settings / security` 1328:32819, the Authentication app row.",
+      "url": "https://www.figma.com/api/mcp/asset/01e93834-7af4-4f41-ac77-31a32a2d896a.svg"
+    },
+    {
+      "name": "laptop",
+      "nodeId": "671:545",
+      "size": 16,
+      "note": "`settings / security` 1328:33236, the Web Browser session.",
+      "url": "https://www.figma.com/api/mcp/asset/5d597484-fa28-43b4-a912-bdbbef2273a8.svg"
+    },
+    {
+      "name": "smart-phone-01",
+      "nodeId": "644:18082",
+      "size": 16,
+      "note": "`settings / security` 1328:33401, the Mobile App session.",
+      "url": "https://www.figma.com/api/mcp/asset/776a5238-1ff2-4019-87a4-9b8c44c3283d.svg"
+    },
+    {
+      "name": "edit-02",
+      "nodeId": "671:638",
+      "size": 16,
+      "note": "The 12px glyph in the PASSWORD field`s trailing Badge Button, `settings / account` 1291:28366.",
+      "url": "https://www.figma.com/api/mcp/asset/be066e4d-9de8-4001-b6ea-d782752aaf64.svg"
+    },
+    {
+      "name": "arrow-down-01-sharp",
+      "nodeId": "644:14386",
+      "size": 16,
+      "note": "The select chevron on every `Field Buttoned` that opens a menu — BIRTHDAY and LOCATION on `settings / account`.",
+      "url": "https://www.figma.com/api/mcp/asset/62db67c8-b380-4f2d-ba9e-cbaf5434111b.svg"
+    },
+    {
+      "name": "arrow-left-02-round",
+      "nodeId": "644:13876",
+      "size": 16,
+      "note": "`modal-bar`s back arrow. HIDDEN on all six settings frames and on the modals; exported because the component places it and a back control is the obvious next state.",
+      "url": "https://www.figma.com/api/mcp/asset/eb02f32a-67b5-48f5-9eb2-d3d04cddfdb4.svg"
+    },
+    {
+      "name": "hourglass",
+      "nodeId": "671:501",
+      "size": 16,
+      "note": "`settings / account` 1309:43924, the Deactivate account row.",
+      "url": "https://www.figma.com/api/mcp/asset/a7fac216-fe8a-47f4-8893-c402a5cb41ff.svg"
+    },
+    {
+      "name": "delete-02",
+      "nodeId": "671:137",
+      "size": 16,
+      "note": "`settings / account` 1309:43925, the Delete account row. Figma describes 671:137 as \"trash, bin\".",
+      "url": "https://www.figma.com/api/mcp/asset/1f97a0c6-0510-4390-b07b-d504aaa57010.svg"
+    },
+    {
+      "name": "calendar-02",
+      "nodeId": "671:534",
+      "size": 16,
+      "note": "`messages / messages` 1163:16224, the schedule button inside the reply field. Figma describes 671:534 as \"schedule\".",
+      "url": "https://www.figma.com/api/mcp/asset/2357a719-dc31-4964-9432-b7f4ea7385d8.svg"
+    },
+    {
+      "name": "comment-01",
+      "nodeId": "671:437",
+      "size": 16,
+      "note": "`Compact Item` Mentions on `settings / notifications` (I1328:34064;817:2103). Figma description: chat, message.",
+      "url": "https://www.figma.com/api/mcp/asset/e013b0b7-906a-4f83-b4e0-dcfb84637370.svg"
+    },
+    {
+      "name": "message-notification-01",
+      "nodeId": "671:334",
+      "size": 16,
+      "note": "`Compact Item` Direct messages and New invites on `settings / notifications`. Figma description: chat.",
+      "url": "https://www.figma.com/api/mcp/asset/cbd443a2-ec96-477c-ab4f-27513de79897.svg"
+    },
+    {
+      "name": "message-user-01",
+      "nodeId": "671:320",
+      "size": 16,
+      "note": "`Compact Item` Message requests, Announcements and Event updates on `settings / notifications`. Figma description: chat.",
+      "url": "https://www.figma.com/api/mcp/asset/6a845c9c-cf02-4fb6-bd29-74e304a9ec82.svg"
+    },
+    {
+      "name": "calendar-upload-02",
+      "nodeId": "671:510",
+      "size": 16,
+      "note": "`Compact Item` Introduction set on `settings / notifications`. Figma description: schedule.",
+      "url": "https://www.figma.com/api/mcp/asset/55d075f2-131e-4f59-8265-adedcb050c57.svg"
+    },
+    {
+      "name": "alarm-clock",
+      "nodeId": "671:536",
+      "size": 16,
+      "note": "`Compact Item` Meeting reminder on `settings / notifications`. Figma description: time, clock.",
+      "url": "https://www.figma.com/api/mcp/asset/e3296983-a403-432c-a30f-f67ae332aa03.svg"
+    },
+    {
+      "name": "zap",
+      "nodeId": "671:2345",
+      "size": 16,
+      "note": "APPLY on the Recommendations panel header, I1334:38414;1306:7634. A real library icon and NOT `flash`: zap's bolt is open at the tail where flash's is closed.",
+      "url": "https://www.figma.com/api/mcp/asset/c4bc1f09-6c4f-4f42-80eb-8b4746b701b4.svg"
+    },
+    {
+      "name": "record",
+      "nodeId": "671:1770",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/3e6b341f-8c99-4646-940e-566fd763fc32.svg",
+      "note": "`settings / privacy` YOUR CALLS / Allow recording (I1328:21717;1299:43404;1278:26741)."
+    },
+    {
+      "name": "user-add--01",
+      "nodeId": "671:2330",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/2e082d7e-4f55-41bd-8846-6e8b03e61e9b.svg",
+      "note": "`settings / privacy` YOUR CALLS / Allow participants. The file spells it with TWO hyphens; the name is the file's, not a typo introduced here. Distinct from user-add-02."
+    },
+    {
+      "name": "mail-at-sign-01",
+      "nodeId": "671:380",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/b88b910b-b021-43ff-b5eb-1a509d94000f.svg",
+      "note": "`settings / privacy` DISCOVERABILITY / find you by email."
+    },
+    {
+      "name": "telephone",
+      "nodeId": "671:301",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/b201ff97-41fc-4432-888c-14d7ff05a015.svg",
+      "note": "`settings / privacy` DISCOVERABILITY / find you by number. Figma description: call, communication."
+    },
+    {
+      "name": "notification-circle",
+      "nodeId": "694:1762",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/7383e985-590b-4ae8-a8e3-304295d22f21.svg",
+      "note": "`Sidebar` Type=settings 1258:22769 / Notifications row. The 20px draw, because every Sidebar is Nav Item `lg`."
+    },
+    {
+      "name": "mic-02",
+      "nodeId": "679:44604",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/b5c20715-2edb-41f5-94be-a8314bf40c6c.svg",
+      "note": "`synthesizer / synthesizer` Prompt Bar — the voice control in the \"In your own words...\" field."
+    },
+    {
+      "name": "arrow-up-02-sharp",
+      "nodeId": "679:12567",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/2bf28880-d303-4ba4-a940-e85df2ab088d.svg",
+      "note": "`synthesizer / synthesizer` Prompt Bar — the send control. The library draws it sideways; the component applies the frame's own rotate."
+    },
+    {
+      "name": "notification-off-01",
+      "nodeId": "679:644",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/70cee8c0-81d2-4118-a0cb-2532b5adeb75.svg",
+      "note": "The notifications page — the \"Pause everything\" row in the Pause panel."
+    },
+    {
+      "name": "moon",
+      "nodeId": "679:24505",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/8259cc3f-61a0-4f97-b981-337922f520c7.svg",
+      "note": "The notifications page — the \"Quiet hours\" row in the Pause panel."
+    },
+    {
+      "name": "view",
+      "nodeId": "679:20375",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/7f673957-3664-4848-8216-5c540e80e36a.svg",
+      "note": "`synthesizer / goals` — \"View source\" on a Synthesized card, and the SHOWN ON PROFILE tag."
+    },
+    {
+      "name": "circle-lock-02",
+      "nodeId": "679:49708",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/2797f94c-0a65-462f-a721-aabadc269a54.svg",
+      "note": "`synthesizer / goals` — the PRIVATE tag under Your goals."
+    },
+    {
+      "name": "fire",
+      "nodeId": "1342:8615",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/47b93972-ec37-418c-97e7-427a0ab5b560.svg",
+      "note": "`synthesizer / ice breakers` — the \"3 / 5\" written-badge in the panel bar."
+    },
+    {
+      "name": "calendar-setting-02",
+      "nodeId": "694:21854",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/f220c4f1-99cf-4e58-9d01-bdf322a2bed4.svg",
+      "note": "`Sidebar` Type=settings 1323:50315 / Availability. Figma description: schedule."
+    },
+    {
+      "name": "customize",
+      "nodeId": "694:42782",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/5c4cc757-a14a-43ed-88f1-745b0ff92327.svg",
+      "note": "`Sidebar` Type=settings 1323:50315 / Preferences."
+    },
+    {
+      "name": "security",
+      "nodeId": "694:56054",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/207fac91-e9fc-4888-bd67-24d0f40224fb.svg",
+      "note": "`Sidebar` Type=settings 1323:50315 / Security."
+    },
+    {
+      "name": "target-02",
+      "nodeId": "695:75234",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/cf80c75c-6e6a-46a0-aad6-cb4d808fa904.svg",
+      "note": "`Sidebar` Type=synthesizer 1334:39859 / Goals. ITS ARROW IS A FILL, NOT A STROKE: Figma flattens that element to an outline shape with `fill` and no `stroke`, and emitting it as a stroke drew a solid blob where the arrowhead should be an outline. The generator now follows the source's own paint."
+    },
+    {
+      "name": "book-open-02",
+      "nodeId": "695:4934",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/64a5229d-179e-4005-8709-2c75326f936f.svg",
+      "note": "`Sidebar` Type=synthesizer 1334:39859 / Interests."
+    },
+    {
+      "name": "molecules",
+      "nodeId": "694:40678",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/3f668b0c-e77b-4131-b29d-09d9fc33465b.svg",
+      "note": "`Sidebar` Type=synthesizer 1334:39859 / Synthesizer, the selected row. THE FILE FLIPS IT: the layer carries `rotate(-180) scaleX(-1)`, which composes to a vertical mirror, so the same transform is applied here in the SVG and the path data stays byte-identical to the export."
+    },
+    {
+      "name": "tongue",
+      "nodeId": "694:64970",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/e0bb20ad-60a0-480e-8c75-c683af067d93.svg",
+      "note": "`Sidebar` Type=settings 1323:50315 / Account. The file MIRRORS it: the layer carries `rotate(-180) scaleX(-1)`, which composes to a vertical flip, so the same transform is applied here and the path data stays byte-identical to the export."
+    },
+    {
+      "name": "square-lock-02",
+      "nodeId": "694:56768",
+      "size": 20,
+      "url": "https://www.figma.com/api/mcp/asset/df5be447-b5fe-4810-b617-6fad4d08bd89.svg",
+      "note": "`Sidebar` Type=settings 1323:50315 / Privacy, the selected row."
+    },
+    {
+      "name": "alert-02",
+      "nodeId": "679:804",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/2750c2a5-717e-43e1-a7f1-242714d8717c.svg",
+      "note": "Support / \"Something is broken\"."
+    },
+    {
+      "name": "credit-card",
+      "nodeId": "679:3927",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/fad3f95e-5993-4139-84e5-9abc0048fd26.svg",
+      "note": "Support / \"Billing or your plan\"."
+    },
+    {
+      "name": "flag-02",
+      "nodeId": "679:42446",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/dd5646f1-576f-42e0-9de4-117927855aa7.svg",
+      "note": "Support / \"Report an account\"."
+    },
+    {
+      "name": "database-01",
+      "nodeId": "679:19352",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/5b28cc0b-88fa-4bc0-b32d-b1e75499128f.svg",
+      "note": "Support / \"Data and privacy\"."
+    },
+    {
+      "name": "layers-01",
+      "nodeId": "679:21666",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/0d002c4e-c5e2-46ba-a070-3316f9526ba0.svg",
+      "note": "Support / \"Your feed or a community\"."
+    },
+    {
+      "name": "customer-service",
+      "nodeId": "679:14270",
+      "size": 16,
+      "url": "https://www.figma.com/api/mcp/asset/5818f8cc-f6ff-462a-b9e2-15f23946fd39.svg",
+      "note": "Support / the \"Talk to a person\" card."
+    },
+    {
+      "name": "video-02",
+      "nodeId": "671:1402",
+      "size": 16,
+      "file": "scripts/icons/video-02.svg",
+      "note": "`settings / availability` 1313:44097 — MEETING FORMAT / \"Video call\"."
+    },
+    {
+      "name": "voice",
+      "nodeId": "671:1752",
+      "size": 16,
+      "file": "scripts/icons/voice.svg",
+      "note": "`settings / availability` 1313:44097 — MEETING FORMAT / \"Voice call\". A waveform, not a handset."
+    },
+    {
+      "name": "agreement-01",
+      "nodeId": "644:22523",
+      "size": 16,
+      "file": "scripts/icons/agreement-01.svg",
+      "note": "`settings / availability` 1313:44097 — MEETING FORMAT / \"In-person\". A handshake."
+    },
+    {
+      "name": "incognito",
+      "nodeId": "671:2032",
+      "size": 16,
+      "file": "scripts/icons/incognito.svg",
+      "note": "`settings / availability` 1313:44097 — MEETING STATUS / \"Go private\"."
+    },
+    {
+      "name": "timer-01",
+      "nodeId": "671:490",
+      "size": 16,
+      "file": "scripts/icons/timer-01.svg",
+      "note": "`settings / availability` 1313:44097 — MEETING STATUS / \"Pause meetings\". A stopwatch."
+    },
+    {
+      "name": "x-twitter",
+      "nodeId": "1291:25891",
+      "size": 16,
+      "file": "scripts/icons/x-twitter.svg",
+      "note": "`profile / setting` 1258:23425 — a social link on the edit-profile modal."
+    },
+    {
+      "name": "instagram",
+      "nodeId": "644:16676",
+      "size": 16,
+      "file": "scripts/icons/instagram.svg",
+      "note": "`profile / setting` 1258:23425 — a social link on the edit-profile modal."
+    },
+    {
+      "name": "telegram",
+      "nodeId": "644:16481",
+      "size": 16,
+      "file": "scripts/icons/telegram.svg",
+      "note": "`profile / setting` 1258:23425 — a social link on the edit-profile modal. NOT `sent`, which is a plain hollow plane; this one carries the fold line."
+    },
+    {
+      "name": "camera-02",
+      "nodeId": "671:1460",
+      "size": 16,
+      "file": "scripts/icons/camera-02.svg",
+      "note": "`home / compose-reply` 1071:16541, placed there as 1071:18326."
+    },
+    {
+      "name": "smile",
+      "nodeId": "671:2151",
+      "size": 16,
+      "file": "scripts/icons/smile.svg",
+      "note": "`home / compose-reply` 1071:16541 and `synthesizer / subscription` 1545:51381. The file holds it twice, Neutral and Primary; the paths are identical to 0.001 and one component serves both."
+    },
+    {
+      "name": "chart-radar",
+      "nodeId": "644:15543",
+      "size": 16,
+      "file": "scripts/icons/chart-radar.svg",
+      "note": "`synthesizer / subscription` 1545:51381, placed there as 1585:37809."
+    },
+    {
+      "name": "user-account",
+      "nodeId": "671:2333",
+      "size": 16,
+      "file": "scripts/icons/user-account.svg",
+      "note": "`synthesizer / subscription` 1545:51381."
+    },
+    {
+      "name": "information-diamond",
+      "nodeId": "644:14559",
+      "size": 16,
+      "file": "scripts/icons/information-diamond.svg",
+      "note": "`synthesizer / subscription` 1545:51381 — inside `renewal-type` 1582:37549, which Figma marks hidden, so nothing draws it yet. Imported with the rest of that frame's set rather than left as the one gap."
+    },
+    {
+      "name": "wifi-location",
+      "nodeId": "671:2446",
+      "size": 16,
+      "file": "scripts/icons/wifi-location.svg",
+      "note": "The ECHO action's glyph — `action-icon` 1054:5152 Type=echo — a location pin under two signal arcs. REPLACES `keyframes-double`, which Type=echo drew when the component was first read and does not draw now. Exported by hand from Status=default 1054:5125, so it is stroke-only; Status=active 1054:5135 is the same three paths in `icons/success/default` with a fill on the pin, which is a state rather than a second icon. NAME NOT CONFIRMED against the Figma layer: the export carries the instance's name, not the glyph's, and `wifi-location` is the library entry whose drawing this matches. If the layer says otherwise, rename here and re-run."
     }
   ]
 }

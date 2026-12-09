@@ -1,66 +1,449 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router';
 import './rebrand.css';
 import {
   AppShell,
   AsideColumn,
   MessageView,
   FeedView,
-  MatchListView,
+  MatchesView,
+  UnbuiltView,
+  SuggestionsDone,
   SuggestionsView,
 } from './app/AppShell';
-import { FEED_RAIL, PROFILES, RAILS } from './app/appDemo';
+import { UpcomingAside, UpcomingView } from './app/upcoming';
+import {
+  ActivityView, BookmarksView, DisavowedAside, DisavowedView, EndorsedAside,
+  EndorsedView, FollowingAside, FollowingView, HomeAside, InvitedAside,
+  InvitedView, MatchesAside,
+} from './app/pages';
+import { InsightsAside, InsightsView } from './app/insights';
+import { ExploreView } from './app/explore';
+import { PostPageView } from './app/post';
+import { MessagesView } from './app/messages';
+import { ProfileOthersView, ProfileYoursView } from './app/profile';
+import { PROFILE_OTHER, type ProfileRecord } from './app/profileData';
+import { NotificationsAside, NotificationsRail, NotificationsView } from './app/notifications';
+import { useNotifications } from './app/useNotifications';
+import { SettingsAside, SettingsRail, SettingsView } from './app/settings';
+import { SynthesizerAside, SynthesizerRail, SynthesizerView } from './app/synthesizer';
+import { SupportAside, SupportComplaints, SupportView } from './app/support';
+import { TICKETS, type Ticket } from './app/supportData';
+import { Assistant } from './app/assistant';
+import { EditProfileModal } from './app/editProfile';
+import { InviteProvider } from './app/inviteModal';
+import { type SynthesizerTab } from './app/synthesizerData';
+import { type SettingsTab } from './app/settingsData';
+import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
+import type { PostRecord } from './ds';
 
 /**
- * THE DEMO COMPOSITION.
+ * THE DEMO COMPOSITION, AND THE PROTOTYPE'S ROUTER.
  *
  * The shell is a layout with no data of its own, so the demo state — which tab,
  * which rail row, which profile, how much of the daily goal is spent — lives
  * here rather than inside it. `src/app/ConnectPage.tsx` composes the same shell
  * from real recommendations; keeping the demo's state out of `AppShell` is what
  * lets both exist without one pretending to be the other.
+ *
+ * ONE ENTRY PER RAIL ROW, KEYED BY ITS LABEL. The rails come from Figma's
+ * `Sidebar` 907:22811 and their labels are the file's own, so the label is a
+ * stable key and a `nav` + `rail` index pair is not: inserting a row in the
+ * sidebar would silently repoint every index below it.
+ *
+ * A row with no entry falls through to `UnbuiltView`, which names the frame it
+ * is missing. That is deliberate — the alternative, and what this replaced, was
+ * rendering some other page under the row's name, which looks finished and is
+ * not.
  */
+
+type Screen = { view: ReactNode; aside?: ReactNode };
+
 export default function AppPreviewPage() {
   const [nav, setNav] = useState(0);
   const [rail, setRail] = useState(0);
   const [idx, setIdx] = useState(0);
   const [done, setDone] = useState(1);
+  // The `Profile Menu` destinations are not rail rows, so they are their own
+  // bit of state: a menu pick opens a surface OVER the rail's, and the rail
+  // keeps its selection underneath for when you come back.
+  const [menu, setMenu] = useState<string | null>(null);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('Account');
+  const [synthTab, setSynthTab] = useState<SynthesizerTab>('Synthesizer');
+  const navigate = useNavigate();
+  // The support page's search sits in its RIGHT column and filters its MIDDLE
+  // one, so the query cannot live in either: it is held here and handed to
+  // both, the same way the notifications query is.
+  const [supportQuery, setSupportQuery] = useState('');
+  /**
+   * `Ask Relethe` floats over every screen, so its state lives here rather
+   * than in any one page. `human` opens it straight into the hand-off line,
+   * which is what the support aside's own button asks for.
+   *
+   * The tickets are here for the same reason: the panel files one when it
+   * hands a question to a person, and the support aside has to show it.
+   */
+  const [assistant, setAssistant] = useState<'ask' | 'human' | null>(null);
+  const [tickets, setTickets] = useState<Ticket[]>(TICKETS);
+  const notifications = useNotifications();
+  // `home / post` 1045:15072 opens OVER whatever is underneath, the same way a
+  // menu pick does, and Back returns to it. Holding the record rather than an
+  // index means a draft the session created opens too.
+  const [openPost, setOpenPost] = useState<PostRecord | null>(null);
+  // `profile / others` 1241:55466 opens the same way, from a post author's name
+  // or face. It is a separate slot from `openPost` so that Back out of a post
+  // you reached FROM a profile returns to the profile, not to the feed.
+  const [openProfile, setOpenProfile] = useState<ProfileRecord | null>(null);
+  /**
+   * EVERY AUTHOR OPENS THE ONE PROFILE FIGMA DRAWS. `profile / others` is a
+   * single finished frame — Daniel Hartmann, with his own bio, goals, ice
+   * breakers, stats and six posts — and the file's prototype links every post
+   * to it. Re-skinning it with the clicked person's name and face would be
+   * worse than honest: Abel Kant would be carrying Daniel's research bio.
+   */
+  const showProfile = () => setOpenProfile(PROFILE_OTHER);
+  // The header's chat mark opens `messages / default` 1163:17419. Like a
+  // profile it owns the whole 1200 grid, so it rides the same `wide` path.
+  const [messages, setMessages] = useState(false);
+  // `profile / setting` 1258:23425 — the Edit Profile modal, which opens OVER
+  // `profile / yours` rather than replacing it. A modal, so it is a boolean
+  // beside the page rather than another entry in the screen table.
+  const [editing, setEditing] = useState(false);
+
+  /** Everything the header or the rail can close. */
+  const closeOverlays = () => {
+    setMenu(null);
+    setOpenPost(null);
+    setOpenProfile(null);
+    setMessages(false);
+    setEditing(false);
+    // The assistant is mounted on Support alone now, so leaving Support
+    // unmounts it. Clearing the mode here means coming back opens the bubble
+    // rather than whatever was on screen when you left.
+    setAssistant(null);
+  };
 
   const railItems = RAILS[nav] ?? FEED_RAIL;
   const railLabel = railItems[rail] ?? railItems[0];
-  const isSuggestions = nav === 1 && railLabel === 'Suggested';
-  const profile = PROFILES[idx % PROFILES.length];
+  /**
+   * NO WRAP-AROUND. This was `PROFILES[idx % PROFILES.length]`, which dealt
+   * the same deck forever: the run never ended, so the success state at the
+   * bottom of it could never be reached and the daily-goal dots spent down to
+   * ten against a card that kept coming. `undefined` past the end is what
+   * lets `SuggestionsDone` take the column.
+   */
+  const profile = PROFILES[idx];
 
   const decide = () => {
     setIdx((i) => i + 1);
     setDone((d) => Math.min(10, d + 1));
   };
 
+  /** MY MATCHES, from the end of the suggestion run: MATCHES tab, first row. */
+  const goToMatches = () => {
+    closeOverlays();
+    setNav(1);
+    setRail(0);
+  };
+
+  const SCREENS: Record<string, Screen> = {
+    // home
+    'For you': {
+      view: <FeedView onOpenPost={setOpenPost} onOpenProfile={showProfile} />,
+      aside: <AsideColumn isFeed />,
+    },
+    Following: { view: <FollowingView />, aside: <FollowingAside /> },
+    Insights: { view: <InsightsView />, aside: <InsightsAside /> },
+    // `1019:8691` is 764 wide and nests its own right column, so it owns the
+    // whole grid area and the shell is handed no aside. See `bare` below.
+    Explore: { view: <ExploreView /> },
+    Bookmarks: { view: <BookmarksView />, aside: <HomeAside /> },
+    Activity: { view: <ActivityView />, aside: <HomeAside /> },
+    // matches
+    Matches: { view: <MatchesView />, aside: <MatchesAside /> },
+    // `911:4246` has no right-hand column and the grid drops to two to match.
+    Suggested: {
+      view: profile ? (
+        <SuggestionsView profile={profile} done={done} onPass={decide} onMatch={decide} />
+      ) : (
+        <SuggestionsDone onMatches={goToMatches} />
+      ),
+    },
+    Endorsed: { view: <EndorsedView />, aside: <EndorsedAside /> },
+    Invited: { view: <InvitedView />, aside: <InvitedAside /> },
+    Upcoming: { view: <UpcomingView />, aside: <UpcomingAside /> },
+    Disavowed: {
+      view: <DisavowedView />,
+      aside: <DisavowedAside onReview={showProfile} />,
+    },
+  };
+
+  // Messages owns the whole grid too, and sits above a profile so that the
+  // chat mark works from anywhere.
+  const messagesScreen: Screen | undefined = messages
+    ? { view: <MessagesView /> }
+    : undefined;
+
+  // A profile opens over everything and owns the whole grid: see `wide`.
+  const profileScreen: Screen | undefined = openProfile
+    ? {
+        view: (
+          <ProfileOthersView
+            person={openProfile}
+            onOpenPost={setOpenPost}
+          />
+        ),
+      }
+    : undefined;
+
+  // A post opens over everything, including a menu surface, and keeps the rail
+  // underneath for Back.
+  const postScreen: Screen | undefined = openPost
+    ? {
+        view: (
+          <PostPageView
+            post={openPost}
+            onBack={() => setOpenPost(null)}
+            onOpenProfile={showProfile}
+          />
+        ),
+        aside: <AsideColumn isFeed />,
+      }
+    : undefined;
+
+  const menuScreen: Screen | undefined =
+    menu === 'Settings'
+      ? {
+          view: <SettingsView tab={settingsTab} />,
+          /* UNDEFINED, NOT A COMPONENT THAT RENDERS NULL. `settings /
+             availability` is the one settings frame with no right sidebar,
+             and `SettingsAside` already returns null for it — but `AppShell`
+             branches on whether the `aside` NODE exists, not on what it
+             paints, so an element that renders nothing still bought the
+             three-column grid and left the page 424 wide against the frame's
+             764. The width is the grid's own arithmetic either way:
+             1080 - 24 - 248 - 20 - 24 = 764. */
+          aside: settingsTab === 'Availability' ? undefined : <SettingsAside tab={settingsTab} />,
+        }
+      : /* The bell's own page. See `notifications.tsx`: the file draws no
+           such frame, so this one comes from a separate prototype rebuilt in
+           the kit, and `settings / notifications` is still a settings tab. */
+        menu === 'Notifications'
+        ? {
+            view: (
+              <NotificationsView
+                filter={notifications.filter}
+                query={notifications.query}
+                items={notifications.items}
+                onOpen={notifications.open}
+                onMarkAll={notifications.markAll}
+              />
+            ),
+            aside: (
+              <NotificationsAside
+                query={notifications.query}
+                onQuery={notifications.setQuery}
+                pauseAll={notifications.pauseAll}
+                onPauseAll={notifications.setPauseAll}
+                quiet={notifications.quiet}
+                onQuiet={notifications.setQuiet}
+              />
+            ),
+          }
+      : /* `Synthesizer` 1124:13062 goes to `synthesizer / synthesizer`
+           1361:28066, whose nine siblings the rail names but does not yet
+           render. Same narrow 1080 grid as settings, so it is an ordinary
+           screen with its own rail and aside. */
+        menu === 'Synthesizer'
+        ? {
+            view: <SynthesizerView tab={synthTab} />,
+            /* UNDEFINED FOR SUBSCRIPTION, for the reason spelled out on
+               `settings / availability` above: 1545:51381 has no right
+               sidebar, `SynthesizerAside` already returns null for it, and
+               the shell branches on whether the `aside` NODE exists rather
+               than on what it paints. Same 764. */
+            aside: synthTab === 'Subscription' ? undefined : <SynthesizerAside tab={synthTab} />,
+          }
+      : /* `Support` 1124:13066. The file draws no support page — the
+           designer's own `What's left` note 1576:29436 lists it as
+           outstanding — so like notifications this one comes from a separate
+           prototype rebuilt in the kit. Same narrow 1080 grid, and its left
+           column is a CARD rather than a rail: see `support.tsx`. */
+        menu === 'Support'
+        ? {
+            view: <SupportView query={supportQuery} />,
+            aside: (
+              <SupportAside
+                query={supportQuery}
+                onQuery={setSupportQuery}
+                tickets={tickets}
+                onTalk={() => setAssistant('human')}
+              />
+            ),
+          }
+      : /* `View profile` 1124:13060 goes to `profile / yours` 1163:18807. It
+           owns its whole 1200 grid, like `profile / others`, so it is handed
+           `wide` below rather than dropped into the shared 424 middle. */
+        menu === 'View profile'
+        ? { view: <ProfileYoursView onOpenPost={setOpenPost} onEdit={() => setEditing(true)} /> }
+      : menu
+        ? {
+            view: (
+              <MessageView
+                title={`${menu} is not built yet.`}
+                body="The dropdown row is real and this destination has frames in Figma. It has not been assembled from the kit yet."
+              />
+            ),
+          }
+        : undefined;
+
+  const screen = messagesScreen ?? postScreen ?? profileScreen ?? menuScreen ?? SCREENS[railLabel];
+  const unbuilt =
+    menu || openPost || openProfile || messages ? undefined : MATCH_PAGES[railLabel];
+
+  // Two screens own their whole column, including the absence of an aside, so
+  // they are rendered outside the `main` wrapper: Suggested because `911:4246`
+  // drops the right column entirely, Explore because `1019:8691` spans both and
+  // draws its own. Everything else gets the shared 424 `main`.
+  // The profile and messages frames are the two that widen the container to
+  // 1200 and drop the rail.
+  const wide =
+    messages ||
+    (menu === 'View profile' && !openPost) ||
+    (openProfile !== null && openPost === null);
+  const bare =
+    wide || (!menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore'));
+
   return (
+    /* `InviteProvider` WRAPS THE WHOLE PAGE, because INVITE is in six places
+       — the header pill, four `InviteCard`s and the plus on the matches bar —
+       and the modal is mounted once by the provider rather than six times or
+       threaded through every aside. See `app/inviteModal`. */
+    <InviteProvider>
     <AppShell
       nav={nav}
       rail={rail}
       onNav={(i) => {
         setNav(i);
         setRail(0);
+        closeOverlays();
       }}
-      onRail={setRail}
-      // 911:4246 has no right-hand column; 907:22311 and the feed do.
-      aside={isSuggestions ? undefined : <AsideColumn isFeed={nav === 0} />}
+      onRail={(i) => {
+        setRail(i);
+        closeOverlays();
+      }}
+      /**
+       * `Logout` is the one row of `Profile Menu` 1128:13310 that is not a
+       * destination inside the app, so it does not become a `menu` value: it
+       * leaves. `/rebrand` is the landing, which is where a signed-out visitor
+       * belongs. NOT `/rebrand/onboarding` — that route mounts `KYCFlow`,
+       * which is identity verification for a NEW account, so sending someone
+       * there on the way out would start them signing up again.
+       *
+       * There is no session on this surface, so nothing is cleared. When there
+       * is one, it is cleared here, before the navigate.
+       */
+      onMenu={(label) => {
+        closeOverlays();
+        if (label === 'Logout') {
+          navigate('/rebrand');
+          return;
+        }
+        setMenu(label);
+      }}
+      /* The bell opens the notifications page. It used to open
+         `settings / notifications` 1323:51522, because that was the only
+         notification surface the file drew; the rail's last row still goes
+         there, which is where it belongs — one is the list, the other is what
+         reaches the list at all. */
+      onBell={() => {
+        closeOverlays();
+        setMenu('Notifications');
+      }}
+      onChat={() => {
+        closeOverlays();
+        setMessages(true);
+      }}
+      aside={screen?.aside}
+      /* The six `settings / *` frames place `Sidebar` Type=settings where the
+         feed places Type=feed, so the settings surface brings its own rail
+         rather than leaving whichever match or feed rail was last open. */
+      railSlot={
+        menu === 'Settings' ? (
+          <SettingsRail tab={settingsTab} onTab={setSettingsTab} />
+        ) : menu === 'Synthesizer' ? (
+          <SynthesizerRail tab={synthTab} onTab={setSynthTab} />
+        ) : menu === 'Notifications' ? (
+          <NotificationsRail
+            filter={notifications.filter}
+            onFilter={notifications.setFilter}
+            items={notifications.items}
+          />
+        ) : /* The one rail slot in the app that is not a `Sidebar`. Complaints
+               are six focused tasks, not six destinations, so they sit in a
+               panel and open a modal rather than swapping this column. */
+          menu === 'Support' ? (
+            <SupportComplaints />
+          ) : undefined
+      }
+      wide={wide}
+      /**
+       * SUPPORT ONLY, FOR NOW.
+       *
+       * `Ask Relethe` is built to float over every screen and the shell still
+       * takes it as a slot for that reason — nothing about the panel changed.
+       * What changed is where it is MOUNTED: a help bubble sitting over the
+       * feed, the matches list and every settings tab reads as a product-wide
+       * commitment the demo is not making yet, and it competes with the one
+       * surface that is actually about getting help. So the slot is filled on
+       * `Support` and left empty everywhere else.
+       *
+       * Widening it later is one condition here, not a rebuild.
+       */
+      assistant={
+        menu !== 'Support' ? undefined : (
+        <Assistant
+          mode={assistant}
+          onOpen={() => setAssistant('ask')}
+          onClose={() => setAssistant(null)}
+          onFileTicket={(text) =>
+            setTickets((xs) => [
+              {
+                ref: Math.max(...xs.map((t) => t.ref)) + 1,
+                t: text.length > 54 ? text.slice(0, 54) + '...' : text,
+                st: 'open',
+                d: 'Handed over by the assistant. Someone will read it and reply to your sign-in address.',
+                m: 'Ask Relethe, just now',
+              },
+              ...xs,
+            ])
+          }
+        />
+        )
+      }
     >
-      {isSuggestions ? (
-        <SuggestionsView profile={profile} done={done} onPass={decide} onMatch={decide} />
+      {bare ? (
+        screen.view
       ) : (
         <main className="flex min-w-0 flex-col gap-[20px]">
-          {nav === 0 && <FeedView />}
-          {nav === 1 && <MatchListView rail={railLabel} />}
-          {nav === 2 && (
+          {screen ? (
+            screen.view
+          ) : unbuilt ? (
+            <UnbuiltView title={railLabel} node={unbuilt.node} what={unbuilt.what} />
+          ) : (
             <MessageView
-              title="Communities come next."
-              body="Rooms built around the things people keep meeting about. The rail is real; nothing to join yet."
+              title={`${railLabel} is not built yet.`}
+              body="The rail is real and this row has a frame in Figma. It has not been assembled from the kit yet."
             />
           )}
         </main>
       )}
     </AppShell>
+    {/* `profile / setting` 1258:23425 — a modal over `profile / yours`, so it
+        is mounted BESIDE the shell rather than inside the main column. It
+        portals to the body anyway; placing it here keeps the shell's own
+        children to the page the modal is covering. */}
+    {editing && <EditProfileModal onClose={() => setEditing(false)} />}
+    </InviteProvider>
   );
 }

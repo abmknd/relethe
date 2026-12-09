@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { Icon } from './Icon';
-import { Cancel01Icon } from '../../assets/system_icons';
+import { Cancel01Icon, Tick01Icon } from '../../assets/system_icons';
 import { BadgeIcon } from './BadgeIcon';
-import { BODY_4B, TITLE_6 } from './type';
+import { BODY_4B, BODY_5A, TITLE_6 } from './type';
 
 /**
  * TAG — Figma `Tag` 863:3673.
@@ -17,13 +17,38 @@ import { BODY_4B, TITLE_6 } from './type';
  * The label is `text/default/caption` in both. The fill carries the
  * distinction; the ink does not change.
  */
+const TAG_TONE = {
+  default: 'bg-[var(--surface-primary-subtle)] text-[var(--text-default-caption)]',
+  neutral: 'bg-[var(--surface-neutral-subtle)] text-[var(--text-default-caption)]',
+  /** `next up` on `matches / upcoming` 1094:11844 — Success 50 behind
+   *  `text/success/deep`. The one tone whose INK changes with the fill. */
+  success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-deep)]',
+  /** `upcoming` on the same page 1094:11919 — Warning 50 behind
+   *  `text/warning/default`. Two tags side by side on one screen is how the
+   *  file says which meeting is next. */
+  warning: 'bg-[var(--surface-warning-subtle)] text-[var(--text-warning-default)]',
+} as const;
+
+/**
+ * `md` is the 32 the interest chips place. `sm` is the 20 on `meet-info`
+ * 1085:19209: `px-10 py-2` on a 12/16 label, which is a third set of numbers
+ * again rather than `md` scaled — the same relationship `Chip`'s two sizes
+ * have.
+ */
+const TAG_SIZE = {
+  md: 'px-[12px] py-[8px] ' + BODY_4B,
+  sm: 'px-[10px] py-[2px] uppercase ' + TITLE_6,
+} as const;
+
 export function Tag({
   children,
   tone = 'default',
+  size = 'md',
   onRemove,
 }: {
   children: ReactNode;
-  tone?: 'default' | 'neutral';
+  tone?: keyof typeof TAG_TONE;
+  size?: keyof typeof TAG_SIZE;
   /** `Cancel=true`. A removable Tag gets a 12px `cancel-01` after an 8 gap. */
   onRemove?: () => void;
 }) {
@@ -31,8 +56,7 @@ export function Tag({
     <span
       className={
         'inline-flex shrink-0 items-center gap-[8px] whitespace-nowrap rounded-[var(--border-radius-md)] ' +
-        'px-[12px] py-[8px] text-[var(--text-default-caption)] ' + BODY_4B + ' ' +
-        (tone === 'default' ? 'bg-[var(--surface-primary-subtle)]' : 'bg-[var(--surface-neutral-subtle)]')
+        TAG_SIZE[size] + ' ' + TAG_TONE[tone]
       }
     >
       {children}
@@ -59,17 +83,109 @@ export function Tag({
  * width anyway, which is exactly what happened in both right sidebars. A caller
  * that stacks one must set `items-start`.
  *
- * `Size` is `xs` and nothing else; the axis exists in the file with one value.
+ * `Size` IS A REAL AXIS NOW, and it carries two values rather than the one it
+ * had while the file drew one. The right columns' `bar-content` rows moved to
+ * `sm`, whose label is Body 5A where `xs` is Title 6.
+ *
+ * ONLY THE TYPE MOVES. Both sizes are `px-8 py-2` around a 16 line box, so
+ * both are 20 tall and a row that swaps one for the other does not reflow —
+ * 12/16 Regular to 13/16 Regular is one pixel of size and nothing else. That
+ * is as far as a size axis on a 20-tall chip can go before it stops being the
+ * same chip, which is why the padding and the radius are not on it.
  */
+/**
+ * THE AVAILABILITY VARIANTS — 1094:12898, 1094:12938 and 1094:12948, which the
+ * week rows on `matches / upcoming` place.
+ *
+ * Same box as the solid Badge Text, and three things change: the rule is 1px
+ * DASHED in a saturated border token rather than absent, the ink is not the
+ * tone's ink, and the booked one carries a leading 12px `tick-01`.
+ *
+ *     open     Blue 50 / Blue 400 dashed / text-default-highlight-blue
+ *     booked   Success 50 / Success 600 dashed / text-default-heading + tick
+ *     blocked  Error 50 / Error 600 dashed / text-default-heading
+ *
+ * The ink on booked and blocked is BLACK, not the status colour. A green time
+ * on a green chip inside a green rule reads as decoration; the file keeps the
+ * hue in the rule and the fill and leaves the time legible. That is the file's
+ * call, recorded rather than corrected.
+ *
+ * A dashed CSS border is 1px OUTSIDE the padding box, which would make these
+ * 22 against the frame's 20 — `border-style: dashed` cannot be drawn with an
+ * inset shadow, so the padding absorbs it: `py-[1px]` with a border in place of
+ * `py-[2px]` without.
+ */
+const BADGE_SLOT = {
+  open:
+    'border-dashed border-[var(--border-primary-deep)] bg-[var(--surface-primary-subtle)] ' +
+    'text-[var(--text-default-highlight-blue)]',
+  booked:
+    'border-dashed border-[var(--border-success-default)] bg-[var(--surface-success-subtle)] ' +
+    'text-[var(--text-default-heading)]',
+  blocked:
+    'border-dashed border-[var(--border-error-default)] bg-[var(--surface-error-subtle)] ' +
+    'text-[var(--text-default-heading)]',
+} as const;
+
+/**
+ * THE SUBSCRIPTION PAGE'S BADGES ARE ROUND, and that is the one thing they
+ * change. `synthesizer / subscription` 1545:51381 places six of them —
+ * ACTIVE, FREE, CURRENT, VISA, 5 payments, PAID — all 20 tall, all `px-8 py-2`
+ * on a Title 6 label, and all on `border/radius/round` rather than the 6 every
+ * other Badge Text in the file carries.
+ *
+ * Measured, not assumed: a radius 6 corner is inset 2.7 one pixel down from
+ * the top edge and these are inset 5.3, which is a 10 — a full pill on a 20
+ * box. It holds for all six, including the two greys and greens that have
+ * radius-6 twins elsewhere in the product.
+ *
+ * So it is a flag on the component rather than a new one, and the page sets it
+ * once per badge instead of the component guessing from its tone.
+ */
+const BADGE_TONE = {
+  neutral: 'bg-[var(--surface-neutral-subtle)] text-[var(--text-default-caption)]',
+  primary: 'bg-[var(--surface-primary-subtle)] text-[var(--text-default-highlight-blue)]',
+  success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-deep)]',
+  /**
+   * WHITE behind `text/primary/default` — FREE on the Basic plan card and the
+   * "Go annual, save $20" flag beside the price, both of which sit on Blue 50.
+   * The same inversion `Button`'s `on-color` makes: on a tinted block the
+   * quiet surface is the lighter one, and `primary` would be a Blue 50 chip on
+   * a Blue 50 block.
+   */
+  'on-color': 'bg-[var(--surface-neutral-default)] text-[var(--text-primary-default)]',
+  /**
+   * BLUE 600 behind white — the VISA mark on the payment row, the one badge in
+   * the file that is a logo plate rather than a status. It is the only solid
+   * fill in the set, and it is solid because a card network's mark is the one
+   * thing on that row that is not Relethe's own voice.
+   */
+  'primary-solid': 'bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]',
+} as const;
+
+const BADGE_SIZE = {
+  xs: TITLE_6,
+  sm: BODY_5A,
+} as const;
+
 export function BadgeText({
   children,
   tone = 'neutral',
+  size = 'xs',
+  slot,
+  round = false,
   dot = false,
   second,
   onRemove,
 }: {
   children: ReactNode;
-  tone?: 'neutral' | 'primary' | 'success';
+  tone?: keyof typeof BADGE_TONE;
+  /** `xs` sets Title 6, `sm` sets Body 5A. The box is 20 either way. */
+  size?: keyof typeof BADGE_SIZE;
+  /** `border/radius/round` in place of the 6. See the note above. */
+  round?: boolean;
+  /** One of the three dashed availability variants. Replaces `tone`. */
+  slot?: keyof typeof BADGE_SLOT;
   /** `dotShow`. A 4px Badge Icon between the two labels. */
   dot?: boolean;
   /** `secondLabelShow`. Always `text/default/highlight-blue`. */
@@ -80,14 +196,14 @@ export function BadgeText({
   return (
     <span
       className={
-        'inline-flex shrink-0 items-center gap-[8px] whitespace-nowrap rounded-[6px] px-[8px] py-[2px] ' + TITLE_6 + ' ' +
-        {
-          neutral: 'bg-[var(--surface-neutral-subtle)] text-[var(--text-default-caption)]',
-          primary: 'bg-[var(--surface-primary-subtle)] text-[var(--text-default-highlight-blue)]',
-          success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-deep)]',
-        }[tone]
+        'inline-flex shrink-0 items-center whitespace-nowrap px-[8px] ' + BADGE_SIZE[size] + ' ' +
+        (round ? 'rounded-[var(--border-radius-round)] ' : 'rounded-[6px] ') +
+        (slot
+          ? 'gap-[2px] border py-[1px] ' + BADGE_SLOT[slot]
+          : 'gap-[8px] py-[2px] ' + BADGE_TONE[tone])
       }
     >
+      {slot === 'booked' && <Icon as={Tick01Icon} size={12} />}
       <span className="flex items-center justify-center gap-[4px]">
         {children}
         {dot && <BadgeIcon size="xs" />}

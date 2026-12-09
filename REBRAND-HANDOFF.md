@@ -34,15 +34,21 @@ Icons are generated: `scripts/icons.manifest.json` plus
 `node scripts/import-figma-icons.mjs`. Never hand-write a glyph.
 
 FIGMA IS THE SINGLE SOURCE OF TRUTH for the design system and for every page.
-All 46 in-app frames are drawn; section 1a lists them with node ids. Build to
+All 42 in-app frames are drawn; section 1a lists them with node ids. Build to
 the letter and raise feature-architecture concerns rather than improvising.
+The remaining work is tracked in the file's own `What's left` note,
+`1576:29436`, not in this doc.
 
 There are TWO environments and they are not the same build. The PROTOTYPE
 (every page fully populated, for pitches) is built FIRST. PRODUCTION shows
 EMPTY STATES where a new user has no content, and Figma draws those cases
 explicitly. Phase 5 is where the rebrand integrates into prod.
 
-The first page is `home / feed` 750:184.
+THREE NOTION PAGES ARE NORMATIVE and are not in the repo:
+  - `Empty States: Copy Spec` — the copy for every empty state, and the build
+    order for all eleven spot illustrations. Never write new empty-state copy.
+  - `Relethe Changelog` — every change gets an entry the same session it lands.
+  - `Roadmap to Sanity` — the live Relethe checklist and the launch date.
 
 The CONNECT design is RETIRED. `ConnectSurface`, `SuggestionCard`, `MatchCard`
 and the old `AppHeader` carry a FROZEN header — do not extend them. `/connect`

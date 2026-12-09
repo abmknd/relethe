@@ -70,7 +70,7 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  *
  * Ping-pong, because a peek reverses by nature. One cycle is 6.0s:
  *
- *      0.00–0.45   down, only the ear tips over the cushion
+ *      0.00–0.45   down, with about 60% of each ear over the cushion
  *      0.45–1.15   rises, with one small overshoot and settle
  *      1.15–4.90   holds, and blinks once at 2.60
  *      4.90–5.50   ducks back down
@@ -319,8 +319,15 @@ void main(){
 /**
  * A cat looking over a bolster cushion to see whether anything has happened.
  *
- * NATURAL BOX set by measurement; the cushion runs horizontally and the swing
- * carries it, so this is the widest asset in the set.
+ * NATURAL BOX set by measurement: the ink runs 187 x 157 inside 210 x 180,
+ * margins 12 / 11 / 12 / 11, no inked pixel on any border across 121 frames.
+ * The cushion runs horizontally and the swing carries it, so this is the
+ * widest asset in the set.
+ *
+ * STILL 9.24 is the one instant all three clocks are at rest together: the
+ * scene swing is sin(9.24 * 0.34) = sin(PI), so exactly zero and facing
+ * front, and 9.24 falls at 3.24 in the cycle, which is after the blink and
+ * before the ear flick.
  */
 export function PeekingCat(props: SpotProps) {
   return <SpotIllustration source={CAT} width={210} still={9.24} {...props} />;

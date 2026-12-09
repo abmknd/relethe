@@ -6,7 +6,7 @@ import { SwitchButton } from './Switch';
 import {
   MenuLogoutIcon, MenuSupportIcon, MenuSynthesizerIcon, Setting01Icon,
 } from '../../assets/system_icons';
-import { BODY_4A } from './type';
+import { BODY_3A } from './type';
 
 /**
  * PROFILE MENU — `Profile Menu` 1124:13151, `State=opened` 1124:13057.
@@ -173,7 +173,13 @@ export function ProfileMenu({
                 }
               >
                 <span className="flex min-w-0 flex-1 items-center gap-[10px]">
-                  <span className={'text-[var(--text-default-heading)] ' + BODY_4A}>{item.label}</span>
+                  {/* BODY 3A, which is `Nav Item` at `lg` — the size every
+                      left sidebar in the app sets its rows at. The dropdown
+                      is a sidebar that opens downward: same six-ish
+                      destinations, same one-line rows, same job. At Body 4A
+                      it was the only navigation in the product set two steps
+                      smaller than the rest of it. */}
+                  <span className={'text-[var(--text-default-heading)] ' + BODY_3A}>{item.label}</span>
                   {item.count !== undefined && <CountNob n={item.count} />}
                 </span>
                 <span className="flex size-[20px] shrink-0 items-center justify-center overflow-hidden text-[var(--icons-neutral-default)]">
@@ -190,7 +196,7 @@ export function ProfileMenu({
           <div className="h-px w-full bg-[var(--border-neutral-default)]" />
 
           <div className="flex h-[40px] w-full items-center justify-between px-[20px] py-[10px]">
-            <span className={'text-[var(--text-default-heading)] ' + BODY_4A}>Theme</span>
+            <span className={'text-[var(--text-default-heading)] ' + BODY_3A}>Theme</span>
             <SwitchButton
               on={dark}
               size="sm"

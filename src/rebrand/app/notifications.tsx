@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import {
-  Avatar, CountNob, Icon, NavItem, SearchBar, SettingRow, SettingsBlock,
-  SettingsList, Sidebar, SwitchButton,
-  BODY_3A, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_3, TITLE_5,
+  Avatar, CompactIcon, CountNob, Icon, NavItem, SearchBar, SettingRow,
+  Sidebar, SwitchButton,
+  BODY_4A, BODY_5A, BODY_5B, BODY_6, TITLE_2, TITLE_5,
 } from '../ds';
 import {
   Clock03Icon, FavouriteIcon, Message02Icon, MoonIcon, Notification01Icon,
@@ -34,19 +34,6 @@ import {
 const CARD = 'flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]';
 const RULE = 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]';
 
-/**
- * A system row's tile is `Compact Icon` 817:2103 at `Type=primary` — a 40 box,
- * `p-12` on a radius 8 — which is the same tile the Suggested flow and the
- * settings rows place. The only thing this page adds is the TINT, because a
- * notification's bucket is worth seeing before you read the line.
- */
-const LEAD_TINT = {
-  primary: 'bg-[var(--surface-primary-subtle)] text-[var(--icons-primary-default)]',
-  secondary: 'bg-[var(--surface-secondary-subtle)] text-[var(--icons-secondary-default-hover)]',
-  success: 'bg-[var(--surface-success-subtle)] text-[var(--icons-success-default)]',
-  warning: 'bg-[var(--surface-warning-subtle)] text-[var(--icons-warning-default)]',
-} as const;
-
 /** A run of parts: plain text, a `{ strong }` fact, a `{ link }` destination. */
 function Parts({ parts, dim }: { parts: NotificationPart[]; dim?: boolean }) {
   return (
@@ -77,10 +64,21 @@ function Parts({ parts, dim }: { parts: NotificationPart[]; dim?: boolean }) {
   );
 }
 
-/** The head of a row: an `Avatar` at `lg` when a person sent it, a
- *  `Compact Icon` when the system did. Both are 40, which is what every other
- *  row in the app leads with — the prototype's 36 was its own number. */
-function Lead({ lead, dim }: { lead: NotificationLead; dim: boolean }) {
+/**
+ * The head of a row: an `Avatar` at `lg` when a person sent it, a
+ * `Compact Icon` when the system did.
+ *
+ * THE TILE IS THE KIT'S OWN, at `tone="neutral"` — the 32 grey square with a
+ * Neutral 900 glyph that every settings row and every compact item draws. It
+ * is called rather than redrawn, which is the whole point: this page had its
+ * own copy of the tile so it could tint it four ways, and the copy is what let
+ * it drift.
+ *
+ * It no longer changes with `unread` either. A read row already steps back in
+ * two places — the name loses its weight, the dot goes — and a third was the
+ * tile being the only element on the page that moved for it.
+ */
+function Lead({ lead }: { lead: NotificationLead }) {
   if ('person' in lead) {
     return (
       <span className="flex shrink-0">
@@ -88,19 +86,9 @@ function Lead({ lead, dim }: { lead: NotificationLead; dim: boolean }) {
       </span>
     );
   }
-  return (
-    <span
-      className={
-        'inline-flex shrink-0 items-center overflow-hidden rounded-[8px] p-[12px] ' +
-        (dim
-          ? 'bg-[var(--surface-neutral-subtle-hover)] text-[var(--icons-neutral-default)]'
-          : LEAD_TINT[lead.tone])
-      }
-      data-node="817:2103"
-    >
-      <Icon as={lead.glyph} size={16} />
-    </span>
-  );
+  /* 40, to stand level with the `lg` Avatar beside it in the same list. The
+     32 is the settings tile, where it leads a 56 row rather than a 40 face. */
+  return <CompactIcon glyph={lead.glyph} tile={40} tone="neutral" />;
 }
 
 /**
@@ -129,7 +117,7 @@ function NotificationRow({
         'transition-colors hover:bg-[var(--surface-neutral-subtle)] ' + (last ? '' : RULE)
       }
     >
-      <Lead lead={record.lead} dim={dim} />
+      <Lead lead={record.lead} />
       <span className="flex min-w-0 flex-1 flex-col gap-[6px]">
         <span className="flex w-full items-start gap-[12px]">
           <span
@@ -148,17 +136,23 @@ function NotificationRow({
             }
           />
         </span>
+        {/* THE META LINE IS BODY 4A — 14/20, the same size as the message
+            above it, a step back only in ink. It was Body 6 (12/16 Light),
+            which was the prototype's 11.5px rounded to the nearest step on
+            the scale; at that size the day, the time and the source read as
+            footnotes on a row whose whole second line they are. Three facts
+            set in `text/default/placeholder` are already quiet enough. */}
         <span className="flex w-full items-center gap-[6px]">
-          <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_6}>
+          <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>
             {record.day}
           </span>
           <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />
-          <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_6}>
+          <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>
             {record.when}
           </span>
           {/* The source closes the line, same size and ink as the day and the
               time. It is the third fact about the row and nothing more. */}
-          <span className={'ml-auto shrink-0 text-[var(--text-default-placeholder)] ' + BODY_6}>
+          <span className={'ml-auto shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>
             {record.from}
           </span>
         </span>
@@ -296,25 +290,40 @@ export function NotificationsAside({
 
       <div className={CARD}>
         <PanelBar title="Pause" />
-        <SettingsBlock label="While you are heads down" gap={8} last>
-          <SettingsList>
-            <SettingRow
-              glyph={NotificationOff01Icon}
-              title="Pause everything"
-              sub="Match updates still come through."
-              trailing={
-                <SwitchButton on={pauseAll} size="sm" label="Pause everything" onChange={onPauseAll} />
-              }
-            />
-            <SettingRow
-              glyph={MoonIcon}
-              title="Quiet hours"
-              sub="Hold anything that is not urgent overnight."
-              trailing={<SwitchButton on={quiet} size="sm" label="Quiet hours" onChange={onQuiet} />}
-              last
-            />
-          </SettingsList>
-        </SettingsBlock>
+        {/*
+          THE ROWS RUN EDGE TO EDGE, and the `SettingsBlock` that used to wrap
+          them is gone.
+
+          It is the same `Compact Item` the settings pages place — 1299:43402,
+          a 32 grey tile, Title 5A over Body 6, `p-12` and an inset rule — and
+          that row was drawn for a 392 column. Here the column is 320, and the
+          block's own `p-16` plus the list's 1px edge took 34 of it before the
+          row started: 12 of padding, a 32 tile, an 8 gap, the component's 24
+          gap and a 44 switch left the copy exactly 154 wide, so a 33-character
+          sub-line broke in two and both rows stood at 80 against the 64 they
+          are. Nothing was wrong with the component; it was being asked to fit
+          in a space 72 narrower than the one it is dimensioned for.
+
+          Dropping the wrapper gives the copy 188. The bar above already says
+          Pause, so the "While you are heads down" label it carried was the
+          same word twice, and the rows sitting flush under their own bar is
+          what the notification list in the middle column does.
+        */}
+        <SettingRow
+          glyph={NotificationOff01Icon}
+          title="Pause everything"
+          sub="Match updates still arrive."
+          trailing={
+            <SwitchButton on={pauseAll} size="sm" label="Pause everything" onChange={onPauseAll} />
+          }
+        />
+        <SettingRow
+          glyph={MoonIcon}
+          title="Quiet hours"
+          sub="Nothing urgent waits overnight."
+          trailing={<SwitchButton on={quiet} size="sm" label="Quiet hours" onChange={onQuiet} />}
+          last
+        />
         {/* The hours only exist while the switch above is on, so the row is
             mounted by it rather than greyed out beside it. */}
         {quiet && (
@@ -354,7 +363,7 @@ const FILTER_ICON: Record<NotificationFilter, typeof Notification01Icon> = {
   Communities: UserGroupIcon,
   Reactions: FavouriteIcon,
   Messages: Message02Icon,
-  Updates: ZapIcon,
+  Releases: ZapIcon,
 };
 
 /**
@@ -374,9 +383,18 @@ const FILTER_ICON: Record<NotificationFilter, typeof Notification01Icon> = {
  * piece of type rather than a label with a badge stuck to it, and the
  * selected row's count goes blue with everything else in it for free.
  *
- * It takes the row's own type too — Title 3 selected, Body 3A at rest — which
- * is `Nav Item` at `lg`. A count set at a second size would be a third thing
- * in a two-thing row.
+ * THE TYPE IS BODY 5B ON EVERY ROW — 13/16 Light — and it does not follow the
+ * label's. Matching the label (Title 3 selected, Body 3A at rest) made the
+ * count the same weight as the thing it counts, so a row read as two headings
+ * with a gap between them; and because the selected row's label went Medium,
+ * the number jumped weight as you moved down the rail, which is motion with no
+ * meaning behind it. One step down the scale and one step lighter is what a
+ * tally is: the ink still carries selection, because the number inherits it.
+ *
+ * It is CENTRED against the row rather than aligned to the label's baseline.
+ * `Nav Item` is an `items-center` row and the count is its last child, so a
+ * 16 line box sits in the middle of the 20 beside it — which is where a
+ * number in a trailing slot belongs when it is not part of the sentence.
  *
  * The title bar's `CountNob` is untouched. Two different jobs, two markers.
  */
@@ -407,12 +425,7 @@ export function NotificationsRail({
                of `Nav Item`, and the three the file draws have neither. */
             trailing={
               unread > 0 ? (
-                <span
-                  aria-hidden
-                  className={
-                    'shrink-0 tabular-nums ' + (f === filter ? TITLE_3 : BODY_3A)
-                  }
-                >
+                <span aria-hidden className={'flex shrink-0 items-center tabular-nums ' + BODY_5B}>
                   {unread}
                 </span>
               ) : undefined

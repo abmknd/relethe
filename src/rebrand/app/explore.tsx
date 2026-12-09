@@ -3,6 +3,7 @@ import {
   BODY_4B, BODY_5B, TITLE_2, TITLE_3,
 } from '../ds';
 import { PlusSignIcon } from '../../assets/system_icons';
+import { useInvite } from './useInvite';
 import { CATEGORIES, FOLLOW, POSTS } from './appDemo';
 
 /**
@@ -113,7 +114,7 @@ export function ExploreView() {
               and Disavowed do. `TrendRow` and `TRENDING` went with it rather
               than being left behind as dead code; both are in git if the
               panel comes back. */}
-          <InviteCard />
+          <InviteCard onAction={useInvite()} />
           <PeopleCard title="Who to follow" people={FOLLOW} action={PlusSignIcon} actionLabel={(n) => `Follow ${n}`} />
         </aside>
       </div>

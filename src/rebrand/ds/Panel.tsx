@@ -226,7 +226,11 @@ export function FollowRow({
           ) : null)
         }
       />
-      {person.note && <BadgeText>{person.note}</BadgeText>}
+      {/* `Size=sm`, so the note is Body 5A. Every `bar-content` row in a right
+          column carries this badge and the file now sets them all at `sm`; the
+          box is unchanged at 20, so the row stays 84 with a note and 64
+          without. */}
+      {person.note && <BadgeText size="sm">{person.note}</BadgeText>}
     </div>
   );
 }

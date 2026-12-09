@@ -5,6 +5,7 @@ import {
   SignalBanner, TabBar, ToggleButton,
 } from '../ds';
 import { MessageAdd01Icon, PlusSignIcon, SearchIcon } from '../../assets/system_icons';
+import { useInvite } from './useInvite';
 import {
   DISAVOWED, ENDORSED, ENDORSED_BY_INVITE, ENDORSED_TAGS,
   FAVES, FOLLOW, INVITED, INVITED_TAGS, POSTS, REVIEW_MATCHES,
@@ -73,7 +74,7 @@ export function FollowingView() {
 export function FollowingAside() {
   return (
     <Aside>
-      <InviteCard />
+      <InviteCard onAction={useInvite()} />
       <PeopleCard title="Who to follow" people={FOLLOW} action={PlusSignIcon} actionLabel={(n) => `Follow ${n}`} />
     </Aside>
   );
@@ -151,7 +152,7 @@ export function ActivityView() {
 export function HomeAside() {
   return (
     <Aside>
-      <InviteCard />
+      <InviteCard onAction={useInvite()} />
       <PeopleCard title="Who to follow" people={FOLLOW} action={PlusSignIcon} actionLabel={(n) => `Follow ${n}`} />
     </Aside>
   );
@@ -299,7 +300,7 @@ export function DisavowedAside({ onReview }: { onReview?: () => void }) {
           action is the 69-wide INVITE. The page had a bespoke "Second chances"
           card here, which is not in the frame and rendered 20 short because
           its body was three lines rather than four. */}
-      <InviteCard />
+      <InviteCard onAction={useInvite()} />
       {/* `review-past-matches` 1116:19201 — `bar-content` starts at y=0 here,
           not y=6 as on `your-faves`, so the panel's padding is 0. */}
       <Panel title="Review matches" pad={0}>

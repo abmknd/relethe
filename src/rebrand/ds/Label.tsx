@@ -70,3 +70,24 @@ export function Label({
     </label>
   );
 }
+
+/**
+ * WHAT GOES IN A LABEL'S `trailing` SLOT — `text/default/placeholder` at Body
+ * 6B, which is how `settings / availability` sets "0/5 weekly slots", the one
+ * Label in the file that carries a value rather than an affordance.
+ *
+ * It lives here rather than beside the first modal that needed it, because
+ * three surfaces now place one — the bio counter on `profile / setting`, the
+ * note counter and the two hints in the invite modal — and a counter rendered
+ * three times from three copies of the same two utilities is how one of them
+ * ends up a shade off.
+ *
+ * It is NOT `Hint`. `Hint` is Body 6 Light and sits UNDER a field as help
+ * text; this is 6B Regular and sits beside a label, in the row. Same colour,
+ * different weight and different place, so they stay two things.
+ */
+export function LabelNote({ children }: { children: ReactNode }) {
+  return (
+    <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_6B}>{children}</span>
+  );
+}

@@ -36,11 +36,18 @@ import {
 
 /**
  * The six rows of the rail. `All` is not a bucket, it is the absence of one;
- * `Updates` is the system's own channel — what the product did, rather than
- * what a person did.
+ * `Releases` is the system's own channel — what the product shipped, rather
+ * than what a person did.
+ *
+ * IT WAS `Updates`, AND THAT WORD IS ALREADY TAKEN. "Match updates" is the
+ * one class of notification the product promises to let through a pause, and
+ * `settings / notifications` names a whole switch group MATCH UPDATES. A rail
+ * row called Updates therefore read as the bucket those live in, which is the
+ * opposite of what it holds: four release notes and two fixes, every one of
+ * them filed `Release` or `Fix`. `Releases` says what is in it.
  */
 export const NOTIFICATION_FILTERS = [
-  'All', 'Matching', 'Communities', 'Reactions', 'Messages', 'Updates',
+  'All', 'Matching', 'Communities', 'Reactions', 'Messages', 'Releases',
 ] as const;
 
 export type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number];
@@ -54,12 +61,22 @@ export type NotificationKind = Exclude<NotificationFilter, 'All'>;
  *
  * A notification that came from somebody shows their avatar, because the face
  * is the fastest thing to recognise in a list. One that came from the system
- * shows a tinted tile with a library icon, and the tint says which bucket it
- * belongs to without a second label.
+ * shows `Compact Icon` at `tone="neutral"` — the standard 32 grey tile with a
+ * Neutral 900 glyph — which is the one tile the kit draws for an icon in a
+ * row, on every settings surface and in every compact item.
+ *
+ * IT USED TO CARRY A `tone` AND FOUR TINTS. That was this page's own
+ * invention: Blue 50 behind a calendar, Success 50 behind a bulb, Warning 50
+ * behind a reschedule, and so on, so the bucket could be read before the line
+ * was. It is the same thing the blue-filled compact icon was in settings —
+ * a quiet tile given a job it was not drawn for — and a list of them puts
+ * four colours of alarm down one edge of a column whose rows are, mostly,
+ * fine. What a row is about is already in the row. Unread is already the blue
+ * dot and the weight on the name.
  */
 export type NotificationLead =
   | { person: string; avatar: AvatarName }
-  | { glyph: ComponentType<{ size?: number }>; tone: 'primary' | 'secondary' | 'success' | 'warning' };
+  | { glyph: ComponentType<{ size?: number }> };
 
 /**
  * One line of a notification, as a run of parts rather than a string with
@@ -119,22 +136,26 @@ export const NOTIFICATIONS: NotificationRecord[] = [
   },
   {
     id: 'n1', kind: 'Matching', day: 'Today', when: '7:04 am', unread: true,
-    lead: { glyph: Calendar02Icon, tone: 'primary' },
+    lead: { glyph: Calendar02Icon },
     text: ['Your week was drawn. ', { strong: 'Three meetings' }, ' are on your calendar, the first on Thursday.'],
     from: 'Matching',
   },
   {
     id: 'n6', kind: 'Matching', day: 'Yesterday', when: '4:48 pm', unread: false,
-    lead: { glyph: CalendarUpload02Icon, tone: 'warning' },
+    lead: { glyph: CalendarUpload02Icon },
+    /* NOT ELENA VOSS. She is the signed-in account — `ME` in `appDemo`, the
+       face in the header and the name on `profile / yours` — so this row was
+       telling the user that they themselves had asked to move their own call.
+       Kai Shore is one of the cast and is not already in this list. */
     text: [
-      { strong: 'Elena Voss' }, ' asked to move Friday to ', { strong: 'Monday at 3:00 pm' },
+      { strong: 'Kai Shore' }, ' asked to move Friday to ', { strong: 'Monday at 3:00 pm' },
       '. Your Monday is open.',
     ],
     from: 'Matching',
   },
   {
     id: 'n7', kind: 'Matching', day: 'Yesterday', when: '9:00 am', unread: false,
-    lead: { glyph: BulbIcon, tone: 'success' },
+    lead: { glyph: BulbIcon },
     text: [
       'Your signal is ', { strong: 'eleven days old' },
       '. A short session sharpens who gets drawn this week.',
@@ -152,7 +173,7 @@ export const NOTIFICATIONS: NotificationRecord[] = [
   },
   {
     id: 'n9', kind: 'Communities', day: 'Yesterday', when: '7:00 am', unread: false,
-    lead: { glyph: Calendar02Icon, tone: 'secondary' },
+    lead: { glyph: Calendar02Icon },
     text: [
       { strong: 'Teardown night, pricing pages' }, ' starts in an hour. Nineteen people said they are in.',
     ],
@@ -171,7 +192,11 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     id: 'n11', kind: 'Reactions', day: 'Dec 1', when: '11:20 am', unread: false,
     lead: { person: 'Jeremy Blunt', avatar: 'jeremy-blunt' },
     text: [{ strong: 'Jeremy Blunt' }, ' followed you.'],
-    from: 'Profile',
+    /* `Following` is where it lands — the feed rail's own second row — rather
+       than `Profile`, which is a destination and not a surface this row goes
+       to. It stays in `Reactions` because that bucket is what a person did
+       about you, which is the same thing an echo or a reply is. */
+    from: 'Following',
   },
   {
     id: 'n12', kind: 'Messages', day: 'Nov 30', when: '6:05 pm', unread: false,
@@ -183,16 +208,21 @@ export const NOTIFICATIONS: NotificationRecord[] = [
   },
   {
     id: 'n13', kind: 'Communities', day: 'Nov 30', when: '9:15 am', unread: false,
-    lead: { glyph: UserAdd02Icon, tone: 'secondary' },
+    lead: { glyph: UserAdd02Icon },
+    /* THE NUMBERS AND THE NOUN ARE THE INVITE CARD'S. 877:18753 writes
+       "Earn 3 karma when they sign up, and earn 6 more when they take their
+       first meeting" — figures, singular `karma`, and `they`. This row said
+       "three karmas" and "she", so the one promise the product makes in two
+       places was worded differently in each. */
     text: [
-      { strong: 'Nadia El-Amin' }, ' signed up from your invite. That is ', { strong: 'three karmas' },
-      ', and six more when she takes her first meeting.',
+      { strong: 'Nadia El-Amin' }, ' signed up from your invite. That is ', { strong: '3 karma' },
+      ', and 6 more when they take their first meeting.',
     ],
     from: 'Invites',
   },
   {
     id: 'n14', kind: 'Matching', day: 'Nov 29', when: '2:40 pm', unread: false,
-    lead: { glyph: BulbIcon, tone: 'success' },
+    lead: { glyph: BulbIcon },
     text: [
       'A deal breaker you set in March was ', { strong: 'superseded' },
       ' by something you said on Tuesday.',
@@ -202,7 +232,7 @@ export const NOTIFICATIONS: NotificationRecord[] = [
 ];
 
 /**
- * `Updates` — the system's own channel.
+ * `Releases` — the system's own channel.
  *
  * Built from the same `NotificationRecord` the rest of the list uses, with a
  * system lead on every row rather than a person: an update has no sender, and
@@ -213,8 +243,8 @@ export const NOTIFICATIONS: NotificationRecord[] = [
  */
 export const UPDATE_NOTIFICATIONS: NotificationRecord[] = [
   {
-    id: 'u1', kind: 'Updates', day: 'Today', when: '8:30 am', unread: true,
-    lead: { glyph: ZapIcon, tone: 'primary' },
+    id: 'u1', kind: 'Releases', day: 'Today', when: '8:30 am', unread: true,
+    lead: { glyph: ZapIcon },
     text: [
       { strong: 'Flash Intros' },
       ' are live. The synthesizer can now offer you an introduction between weekly draws when it is confident enough.',
@@ -222,8 +252,8 @@ export const UPDATE_NOTIFICATIONS: NotificationRecord[] = [
     from: 'Release',
   },
   {
-    id: 'u2', kind: 'Updates', day: 'Yesterday', when: '2:15 pm', unread: true,
-    lead: { glyph: BulbIcon, tone: 'secondary' },
+    id: 'u2', kind: 'Releases', day: 'Yesterday', when: '2:15 pm', unread: true,
+    lead: { glyph: BulbIcon },
     text: [
       'Your ', { link: 'signal log' },
       ' now shows where each signal came from, and lets you take back anything that was worked out rather than said.',
@@ -231,8 +261,8 @@ export const UPDATE_NOTIFICATIONS: NotificationRecord[] = [
     from: 'Release',
   },
   {
-    id: 'u3', kind: 'Updates', day: 'Dec 2', when: '11:00 am', unread: false,
-    lead: { glyph: SentIcon, tone: 'success' },
+    id: 'u3', kind: 'Releases', day: 'Dec 2', when: '11:00 am', unread: false,
+    lead: { glyph: SentIcon },
     text: [
       'Introductions now send on ', { strong: 'your' },
       ' timezone rather than the other person’s. Nobody gets a 4am invitation again.',
@@ -240,8 +270,8 @@ export const UPDATE_NOTIFICATIONS: NotificationRecord[] = [
     from: 'Fix',
   },
   {
-    id: 'u4', kind: 'Updates', day: 'Nov 28', when: '9:45 am', unread: false,
-    lead: { glyph: CalendarUpload02Icon, tone: 'warning' },
+    id: 'u4', kind: 'Releases', day: 'Nov 28', when: '9:45 am', unread: false,
+    lead: { glyph: CalendarUpload02Icon },
     text: [
       'Reschedules keep the original ice breakers. Moving a call no longer resets what the two of you had already agreed to talk about.',
     ],

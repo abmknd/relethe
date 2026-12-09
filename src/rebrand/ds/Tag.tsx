@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Icon } from './Icon';
 import { Cancel01Icon, Tick01Icon } from '../../assets/system_icons';
 import { BadgeIcon } from './BadgeIcon';
-import { BODY_4B, TITLE_6 } from './type';
+import { BODY_4B, BODY_5A, TITLE_6 } from './type';
 
 /**
  * TAG — Figma `Tag` 863:3673.
@@ -83,7 +83,15 @@ export function Tag({
  * width anyway, which is exactly what happened in both right sidebars. A caller
  * that stacks one must set `items-start`.
  *
- * `Size` is `xs` and nothing else; the axis exists in the file with one value.
+ * `Size` IS A REAL AXIS NOW, and it carries two values rather than the one it
+ * had while the file drew one. The right columns' `bar-content` rows moved to
+ * `sm`, whose label is Body 5A where `xs` is Title 6.
+ *
+ * ONLY THE TYPE MOVES. Both sizes are `px-8 py-2` around a 16 line box, so
+ * both are 20 tall and a row that swaps one for the other does not reflow —
+ * 12/16 Regular to 13/16 Regular is one pixel of size and nothing else. That
+ * is as far as a size axis on a 20-tall chip can go before it stops being the
+ * same chip, which is why the padding and the radius are not on it.
  */
 /**
  * THE AVAILABILITY VARIANTS — 1094:12898, 1094:12938 and 1094:12948, which the
@@ -155,9 +163,15 @@ const BADGE_TONE = {
   'primary-solid': 'bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]',
 } as const;
 
+const BADGE_SIZE = {
+  xs: TITLE_6,
+  sm: BODY_5A,
+} as const;
+
 export function BadgeText({
   children,
   tone = 'neutral',
+  size = 'xs',
   slot,
   round = false,
   dot = false,
@@ -166,6 +180,8 @@ export function BadgeText({
 }: {
   children: ReactNode;
   tone?: keyof typeof BADGE_TONE;
+  /** `xs` sets Title 6, `sm` sets Body 5A. The box is 20 either way. */
+  size?: keyof typeof BADGE_SIZE;
   /** `border/radius/round` in place of the 6. See the note above. */
   round?: boolean;
   /** One of the three dashed availability variants. Replaces `tone`. */
@@ -180,7 +196,7 @@ export function BadgeText({
   return (
     <span
       className={
-        'inline-flex shrink-0 items-center whitespace-nowrap px-[8px] ' + TITLE_6 + ' ' +
+        'inline-flex shrink-0 items-center whitespace-nowrap px-[8px] ' + BADGE_SIZE[size] + ' ' +
         (round ? 'rounded-[var(--border-radius-round)] ' : 'rounded-[6px] ') +
         (slot
           ? 'gap-[2px] border py-[1px] ' + BADGE_SLOT[slot]

@@ -31,6 +31,7 @@ import { SupportAside, SupportComplaints, SupportView } from './app/support';
 import { TICKETS, type Ticket } from './app/supportData';
 import { Assistant } from './app/assistant';
 import { EditProfileModal } from './app/editProfile';
+import { InviteProvider } from './app/inviteModal';
 import { type SynthesizerTab } from './app/synthesizerData';
 import { type SettingsTab } from './app/settingsData';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
@@ -314,7 +315,11 @@ export default function AppPreviewPage() {
     wide || (!menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore'));
 
   return (
-    <>
+    /* `InviteProvider` WRAPS THE WHOLE PAGE, because INVITE is in six places
+       — the header pill, four `InviteCard`s and the plus on the matches bar —
+       and the modal is mounted once by the provider rather than six times or
+       threaded through every aside. See `app/inviteModal`. */
+    <InviteProvider>
     <AppShell
       nav={nav}
       rail={rail}
@@ -439,6 +444,6 @@ export default function AppPreviewPage() {
         portals to the body anyway; placing it here keeps the shell's own
         children to the page the modal is covering. */}
     {editing && <EditProfileModal onClose={() => setEditing(false)} />}
-    </>
+    </InviteProvider>
   );
 }

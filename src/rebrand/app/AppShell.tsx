@@ -22,6 +22,7 @@ import {
   FAVES, FEED_RAIL, FOLLOW, MATCHES, ME, NAV, POSTS, RAILS,
   type Profile,
 } from './appDemo';
+import { useInvite } from './useInvite';
 
 /**
  * THE APP SHELL — `relethe-feed` 907:22311 (Matches) and 911:4246 (Suggested).
@@ -105,6 +106,10 @@ function Header({
   /** The chat mark, which opens `messages / default` 1163:17419. */
   onChat?: () => void;
 }) {
+  // The header's INVITE, from the context rather than a prop: the shell would
+  // otherwise carry a handler all the way through for one pill. See
+  // `inviteModal` for why the opener is a context at all.
+  const invite = useInvite();
   return (
     <header className="sticky top-0 z-40 flex h-[64px] items-center justify-between border-b border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] px-[32px]">
       <div className="flex min-w-0 flex-1 items-center">
@@ -117,7 +122,7 @@ function Header({
       </div>
       <div className="flex flex-1 shrink-0 items-center justify-end gap-[14px]">
         <span className="max-[560px]:hidden">
-          <Button tone="outline">INVITE</Button>
+          <Button tone="outline" onClick={invite}>INVITE</Button>
         </span>
         {/* Bell first, chat second, and the dot is on the chat — which is the
             order and the placement the frame draws, not the reverse. */}
@@ -293,7 +298,9 @@ function FeedView({ onOpenPost, onOpenProfile }: {
 function MatchesView() {
   return (
     <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
-      <PageBar title="Invite someone" trailing="plus" />
+      {/* The plus IS the invite action — the bar is titled "Invite
+          someone" and the frame gives it nothing else to do. */}
+      <PageBar title="Invite someone" trailing="plus" onAction={useInvite()} />
       {MATCHES.map((m, i) => (
         <PersonCard key={m.handle} person={m} divided={i < MATCHES.length - 1}>
           <SignalBanner pre={m.signal.pre} link={m.signal.link} post={m.signal.post} tone={m.signal.tone} />
@@ -612,13 +619,14 @@ function SuggestionsView({
 //   action     Button `fill`               Button `outline-on-color`
 
 function AsideColumn({ isFeed }: { isFeed: boolean }) {
+  const invite = useInvite();
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none">
       <SearchBar />
 
       {isFeed ? (
         <>
-          <InviteCard />
+          <InviteCard onAction={invite} />
           <PeopleCard
             title="Who to follow"
             people={FOLLOW}
@@ -786,35 +794,28 @@ export function AppShell({
         {children}
 
         {aside && !wide && (
-          /* THE CAP IS WHAT STOPS THE JUMP AT THE END OF THE PAGE.
-             A sticky element is clamped by the bottom of its containing block,
-             so once the grid row ends — which is exactly when the middle column
-             stops scrolling — a panel taller than the available headroom gets
-             pushed upward. Capping it to that headroom means it is never taller
-             than the space it sticks in, so there is nothing left to push.
-             THE 168 IS ARITHMETIC, not a round number. At full scroll the row
-             bottom sits `pb-[80px]` above the viewport bottom, and the panel
-             starts 88 below the top, so it fits without being pushed only
-             while its height stays under `100vh - 88 - 80`. Capping at
-             `100vh - 112` looks reasonable and still leaves a 56px shove.
-             If the container's bottom padding changes, this changes with it.
-
-             On a tall viewport the panel fits and this is a no-op; it only
-             engages on the short ones where the shift actually happened.
-             `rebrand-scroll` gives it the thin 8px bar rather than the
-             suppressed one, so the overflow stays discoverable. */
-          /* NO `rebrand-scroll` HERE. That class is the opt-IN: the rebrand
-             surface suppresses every platform bar, and this one element asked
-             for a styled 8px one back, plus `scrollbar-gutter: stable`, which
-             reserved a permanent 8px strip the column then rendered inside.
-             A bar down a 320 panel is chrome the frames do not draw, and the
-             gutter is why the panel read as misaligned. Scrolling is
-             untouched — wheel, trackpad, keyboard and touch all still work,
-             only the bar is gone. `overflow-x-hidden` kills the horizontal
-             one, which a fixed-width child used to force. */
-          <div className="sticky top-[88px] max-h-[calc(100vh-168px)] overflow-y-auto overflow-x-hidden max-[1000px]:hidden">
-            {aside}
-          </div>
+          /**
+           * THE RIGHT COLUMN IS NOT CAPPED AND NOT STUCK. It is an ordinary
+           * grid item that runs to whatever height its cards come to, and the
+           * page scroll is what reaches the bottom of it.
+           *
+           * It used to be `sticky` under a `max-h-[calc(100vh-168px)]` with
+           * its own `overflow-y-auto`, which was a fix for the wrong problem.
+           * A pinned panel has to be shorter than the window or it gets
+           * shoved at the end of the scroll, so the cap was there to keep it
+           * shorter — and the cost of that is a column with a cut bottom edge
+           * and a second, hidden scroller inside the page's own. On the
+           * matches and support columns, which are genuinely taller than a
+           * laptop window, the last card simply ended mid-air and the only
+           * way to it was to find the invisible scroll region and use it.
+           *
+           * Nothing is lost by letting it flow. The two columns stop at
+           * different heights, which is what two columns of different content
+           * do, and the whole page scrolls as one surface. The rail opposite
+           * is the thing that should stay put — it is navigation, and it is
+           * short enough to pin without any of this.
+           */
+          <div className="max-[1000px]:hidden">{aside}</div>
         )}
       </div>
       {assistant}

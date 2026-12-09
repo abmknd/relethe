@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
+import { BadgeButton } from './BadgeButton';
 import { Check } from './Check';
 import { Chip } from './Chip';
+import { CompactIcon } from './Compact';
 import { Icon, type Glyph } from './Icon';
 import { Label } from './Label';
 import {
@@ -576,21 +578,20 @@ export function SettingsField({
 }
 
 /**
- * `Badge Button` 1278:26474 as the Password field places it — `p-4` round
- * around a 12px glyph, so 20, on a 1px ring.
+ * `Badge Button` at `Size=sm` — `p-4` round around a 12px glyph, so 20 — which
+ * is what the Password field on `settings / security` places (1278:26474) and
+ * what the camera on the Edit Profile avatar is.
+ *
+ * IT IS NO LONGER A SECOND DRAWING. `BadgeButton` carries the size axis now,
+ * and this is the name the settings surfaces already call it by: the two
+ * components had the same radius, the same two fills and the same two inks,
+ * which is one object with a smaller box, and keeping two copies of it is how
+ * a ring or a hover ends up on one and not the other.
  *
  * The ring is `text/neutral/deep`, a TEXT token used as a border. Both it and
  * `border/neutral/default` resolve to Neutral 100, so this is almost certainly
  * the wrong token picked off a list with the right value; it is reproduced as
  * the file has it rather than quietly corrected, and flagged instead.
- *
- * TWO FILLS, the same pair `BadgeButton` carries at 32 — white on a ring, or
- * `surface/primary/subtle` with none. `profile / setting` 1258:23425 places
- * both at this size: the three controls over the cover banner are `outline`
- * (white, so they read against the blue artwork) and the camera on the avatar
- * is `subtle` (Blue 50, because it sits on the white row and a ring there
- * would be a second edge beside the avatar's own). The axis is named as
- * `BadgeButton` names it so the two components answer to one vocabulary.
  */
 export function FieldBadgeButton({
   glyph,
@@ -603,24 +604,7 @@ export function FieldBadgeButton({
   tone?: 'outline' | 'subtle';
   onClick?: () => void;
 }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className={
-        'grid shrink-0 place-items-center rounded-[var(--border-radius-round)] p-[4px] ' +
-        'text-[var(--icons-neutral-default)] transition-colors ' +
-        (tone === 'subtle'
-          ? 'bg-[var(--surface-primary-subtle)] hover:bg-[var(--color-blue-100)]'
-          : 'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--text-neutral-deep)] ' +
-            'hover:bg-[var(--surface-neutral-subtle)]')
-      }
-      data-node="1278:26474"
-    >
-      <Icon as={glyph} size={12} />
-    </button>
-  );
+  return <BadgeButton size="sm" glyph={glyph} label={label} tone={tone} onClick={onClick} />;
 }
 
 /**
@@ -690,11 +674,11 @@ const SUB_TONE = {
  * the container's own two pixels.
  *
  * THE TILE IS 32 ON THE 424 PAGES AND 40 ON `settings / availability`, where
- * it is `p-12` on a radius 8 and still GREY. That is a combination
- * `CompactIcon` cannot make: its `primary` is the 40 geometry under Blue 50
- * and its `neutral` is the 32 one, so the two axes are welded together there
- * and split here. Measured, not assumed — the availability tile samples
- * #f2f2f2 across a 40 box whose corner reaches full width 7 rows down.
+ * it is `p-12` on a radius 8 and still GREY. Measured, not assumed — the
+ * availability tile samples #f2f2f2 across a 40 box whose corner reaches full
+ * width 7 rows down. `CompactIcon` could not make that combination while its
+ * box and its fill were one axis, which is why this row used to draw its own
+ * span; the axes are split now and the row calls the component.
  */
 export function SettingRow({
   glyph,
@@ -728,15 +712,11 @@ export function SettingRow({
     >
       <div className="flex min-w-0 flex-1 items-start gap-[24px]">
         <div className="flex min-w-0 flex-1 items-center gap-[8px]">
-          <span
-            className={
-              'inline-flex shrink-0 items-center overflow-hidden text-[var(--icons-neutral-default)] ' +
-              (tile === 40 ? 'rounded-[8px] p-[12px] ' : 'rounded-[4px] p-[8px] ') +
-              (tone === 'blue' ? 'bg-[var(--surface-primary-subtle)]' : 'bg-[var(--surface-neutral-subtle-hover)]')
-            }
-          >
-            <Icon as={glyph} size={16} />
-          </span>
+          {/* `CompactIcon`, not a second copy of it. The two drawings were
+              identical once that component's box and fill stopped being one
+              axis, and two copies of a tile is how a radius ends up on one
+              surface and not the next. */}
+          <CompactIcon glyph={glyph} tile={tile} tone={tone === 'blue' ? 'primary' : 'neutral'} />
           <div className="flex min-w-0 flex-1 flex-col justify-center gap-[2px] py-px">
             <span className={'flex w-full items-center py-[2px] text-[var(--text-default-heading)] ' + TITLE_5}>
               {title}

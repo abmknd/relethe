@@ -90,26 +90,66 @@ export function Modal({
    */
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] bg-[var(--surface-neutral-deep)]/20"
+      /**
+       * `rebrand-root`, BECAUSE THE PORTAL LEAVES THE SURFACE BEHIND.
+       *
+       * Everything that makes a rebrand component look like one is scoped to
+       * that class: the Archivo body face, the element reset that clears the
+       * old brand's bare `h1`/`p` styles, `box-sizing: border-box`, and the
+       * suppressed platform scrollbar. A modal portalled to `body` sits
+       * outside it and inherits the document's own, so `SettingsBar`'s `<h1>`
+       * was rendering "Edit Profile" in Cormorant Garamond — the legacy
+       * display serif, still styled on bare headings by `colors_and_type.css`
+       * — while every label beside it fell back to the app's Inter. The type
+       * classes were right the whole time; the cascade they were fighting was
+       * the one the surface exists to switch off.
+       *
+       * The class also declares a Blue 600 background and white ink. Both are
+       * in `@layer base`, so the two utilities here beat them, and the
+       * ordering note in `rebrand-surface.css` is what makes that safe to
+       * rely on rather than lucky.
+       */
+      className={
+        'rebrand-root fixed inset-0 z-[100] overflow-y-auto bg-[var(--surface-neutral-deep)]/20 ' +
+        'text-[var(--text-default-body)]'
+      }
       onMouseDown={(e) => {
         if (!card.current?.contains(e.target as Node)) onClose();
       }}
       data-node="1071:18045"
     >
+      {/*
+        THE CARD IS IN FLOW, NOT PINNED, so a card taller than the viewport can
+        be reached. `profile / setting` is 1138 against a 1000-tall window and
+        was absolutely positioned inside a `fixed` overlay with nothing
+        scrollable between them, which clipped 218 of it — the bio, the social
+        rows and SAVE — with no way to get at them. Figma has no viewport, so
+        it draws the whole card and the question never comes up there.
+
+        The frame's offset survives as padding rather than as `top`: the card
+        still opens exactly 80 (or 120) below the top edge, and the same number
+        repeats underneath so a long card ends with air instead of against the
+        scroll stop. `min-h-full` keeps the scrim covering the window when the
+        card is short.
+      */}
       <div
-        ref={card}
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        style={{ top: OVERLAY_TOP[top] }}
-        className={
-          'absolute left-1/2 flex w-[560px] max-w-[calc(100vw-32px)] -translate-x-1/2 flex-col items-start ' +
-          'overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)] ' +
-          'shadow-[0_8px_32px_0_rgba(0,0,0,0.24)]'
-        }
-        data-node="1073:7166"
+        style={{ paddingTop: OVERLAY_TOP[top], paddingBottom: OVERLAY_TOP[top] }}
+        className="flex min-h-full w-full items-start justify-center px-[16px]"
       >
-        {children}
+        <div
+          ref={card}
+          role="dialog"
+          aria-modal="true"
+          aria-label={label}
+          className={
+            'flex w-[560px] max-w-full flex-col items-start ' +
+            'overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)] ' +
+            'shadow-[0_8px_32px_0_rgba(0,0,0,0.24)]'
+          }
+          data-node="1073:7166"
+        >
+          {children}
+        </div>
       </div>
     </div>,
     document.body,

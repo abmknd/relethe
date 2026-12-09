@@ -28,37 +28,55 @@ import { BODY_6, TITLE_5 } from './type';
  * to the tile `SettingRow` draws at `tile={32}`, which is the point: one
  * drawing for the same object across every settings surface.
  */
+/**
+ * THE BOX AND THE FILL ARE TWO AXES, and they used to be one.
+ *
+ * `tone="neutral"` meant 32 on a radius 4 and `tone="primary"` meant 40 on a
+ * radius 8, welded together, which made the grey-40 tile on
+ * `settings / availability` unreachable — `SettingRow` had to draw its own
+ * copy of this span to get it, and a second copy is how a hover or a radius
+ * ends up on one and not the other. Split, there is one drawing and
+ * `SettingRow` calls it.
+ *
+ * The numbers are the kit's own, and `SettingRow` already named them: 32 is
+ * `p-8` on a radius 4, 40 is `p-12` on a radius 8. 48 is the same radius with
+ * `p-16`, which is what an `md` `Compact Item` places.
+ */
+const COMPACT_BOX = {
+  32: 'rounded-[4px] p-[8px]',
+  40: 'rounded-[8px] p-[12px]',
+  48: 'rounded-[8px] p-[16px]',
+} as const;
+
+/** The ink does NOT move with the fill. Both tiles carry a Neutral 900 glyph;
+ *  a tint that also inverted its glyph was the blue-filled tile this component
+ *  no longer has. */
+const COMPACT_FILL = {
+  primary: 'bg-[var(--surface-primary-subtle)]',
+  neutral: 'bg-[var(--surface-neutral-subtle-hover)]',
+} as const;
+
+export type CompactTile = keyof typeof COMPACT_BOX;
+
 export function CompactIcon({
   glyph,
-  size = 'sm',
+  tile = 40,
   tone = 'primary',
 }: {
   glyph: Glyph;
-  size?: 'sm' | 'md';
-  /**
-   * THE SLOT INSIDE A `Compact Item` IS THE GREY ONE, and it is not the blue
-   * tile with less padding. `I1328:33526;817:2103` on
-   * `settings / notifications` is `surface/neutral/subtle-hover` with `p-8` on
-   * a radius 4 — a 32 box, where `primary` is Blue 50 with `p-12` on a radius
-   * 8 and comes out 40. Two numbers and a fill all change together, so it is a
-   * variant rather than a tint.
-   */
-  tone?: 'primary' | 'neutral';
+  /** 32 is `p-8` on a radius 4; 40 is `p-12` on a radius 8; 48 is `p-16`. */
+  tile?: CompactTile;
+  /** Blue 50, or `surface/neutral/subtle-hover` — the grey one every settings
+   *  row and every system notification draws. */
+  tone?: keyof typeof COMPACT_FILL;
 }) {
-  if (tone === 'neutral') {
-    return (
-      <span className="inline-flex shrink-0 items-center overflow-hidden rounded-[4px] bg-[var(--surface-neutral-subtle-hover)] p-[8px] text-[var(--icons-neutral-default)]">
-        <Icon as={glyph} size={16} />
-      </span>
-    );
-  }
-  const pad = size === 'md' ? 'p-[16px]' : 'p-[12px]';
   return (
     <span
       className={
-        'inline-flex shrink-0 items-center overflow-hidden rounded-[8px] ' + pad +
-        ' bg-[var(--surface-primary-subtle)] text-[var(--icons-neutral-default)]'
+        'inline-flex shrink-0 items-center overflow-hidden text-[var(--icons-neutral-default)] ' +
+        COMPACT_BOX[tile] + ' ' + COMPACT_FILL[tone]
       }
+      data-node="817:2103"
     >
       <Icon as={glyph} size={16} />
     </span>
@@ -85,6 +103,7 @@ export function CompactItem({
   children,
   selected = false,
   size = 'sm',
+  tile,
   tone = 'primary',
   shape = 'circle',
   last = false,
@@ -96,6 +115,13 @@ export function CompactItem({
   children?: ReactNode;
   selected?: boolean;
   size?: 'sm' | 'md';
+  /**
+   * The tile, when the row wants one the default does not give it. The
+   * default is what the frames place: `settings / notifications` puts a 32
+   * under the grey fill, and the Suggested flow's own `Compact Item` puts a
+   * 40 under the blue one, 48 at `md`.
+   */
+  tile?: CompactTile;
   /** The icon tile. `settings / notifications` places the grey one. */
   tone?: 'primary' | 'neutral';
   /**
@@ -122,7 +148,11 @@ export function CompactItem({
         <div className="flex min-w-0 flex-1 items-center gap-[8px]">
           {/* The tile takes no `selected`: see `CompactIcon`. The `Check` and
               the switch say it, and the tile is the row's subject. */}
-          <CompactIcon glyph={glyph} size={size} tone={tone} />
+          <CompactIcon
+            glyph={glyph}
+            tile={tile ?? (tone === 'neutral' ? 32 : size === 'md' ? 48 : 40)}
+            tone={tone}
+          />
           {/* `py-px` IS LOAD-BEARING. `Copy` I1328:33526;817:2097 carries it,
               and 1 + 20 + 2 + 16 + 1 = 40 is what makes the row 64 with its
               `p-12`. Without it the row is 62 and a four-row list comes out 8

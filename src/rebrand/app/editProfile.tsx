@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import {
-  Avatar, Button, FieldBadgeButton, Label, Modal, SaveButton, SettingRow,
-  SettingsBar, SettingsField, SettingsList, BODY_4A, BODY_6B,
+  Avatar, BadgeButton, Button, FieldBadgeButton, Label, LabelNote, Modal,
+  SaveButton, SettingRow, SettingsBar, SettingsField, SettingsList, BODY_4A,
+  BODY_6B,
 } from '../ds';
 import {
   ArrowDown01SharpIcon, Camera02Icon, Delete02Icon, Edit02Icon, Image02Icon,
@@ -59,19 +60,6 @@ const SOCIALS = [
 
 /** The 200 the Bio label counts against. */
 const BIO_MAX = 200;
-
-/**
- * A Label's right end — `text/default/placeholder` at Body 6B, which is how
- * `settings / availability` sets "0/5 weekly slots", the only other Label in
- * the file carrying a value rather than a `help-circle`.
- */
-function LabelNote({ children }: { children: React.ReactNode }) {
-  return (
-    <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_6B}>
-      {children}
-    </span>
-  );
-}
 
 /**
  * One `social-link` row — 56, which is `SettingRow`'s `p-12` around its 32
@@ -154,9 +142,15 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
 
       {/* `cover` 1258:25594 — 130 of the profile banner, cropped the way
           `ProfileCard` crops it: a square hung by a percentage of its own
-          height so the band holds at any width. The three controls are
-          `Badge Button` at 20 (`FieldBadgeButton`), white so they read on the
-          blue, centred on both axes at a 12 gap. */}
+          height so the band holds at any width.
+
+          THE THREE CONTROLS ARE `Badge Button` AT `md`, the 32 on a 16 glyph,
+          not the 20 the settings fields place. They are the only controls on
+          a 130 band of artwork and the only way to change the banner at all;
+          at `sm` they were three 20px marks floating in the middle of a photo,
+          which reads as decoration rather than as the thing you press. White
+          on a ring, so they hold against whatever the banner happens to be,
+          centred on both axes at a 12 gap. */}
       <div className="relative h-[130px] w-full shrink-0 overflow-hidden" data-node="1258:25594">
         <img
           src={me.banner}
@@ -164,9 +158,9 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
           className="absolute left-0 top-0 aspect-square w-full max-w-none -translate-y-[27.966%] object-cover"
         />
         <div className="absolute inset-0 flex items-center justify-center gap-[12px]">
-          <FieldBadgeButton glyph={Camera02Icon} label="Take a cover photo" />
-          <FieldBadgeButton glyph={Image02Icon} label="Upload a cover photo" />
-          <FieldBadgeButton glyph={Delete02Icon} label="Remove the cover photo" />
+          <BadgeButton glyph={Camera02Icon} label="Take a cover photo" />
+          <BadgeButton glyph={Image02Icon} label="Upload a cover photo" />
+          <BadgeButton glyph={Delete02Icon} label="Remove the cover photo" />
         </div>
       </div>
 

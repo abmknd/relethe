@@ -30,6 +30,11 @@ export const TITLE_4B = 'text-[14px] font-medium leading-[20px]';
 export const TITLE_4C = 'text-[14px] font-medium leading-[16px]';
 /** Title 5 — 13/16 Medium. A field Label. */
 export const TITLE_5 = 'text-[13px] font-medium leading-[16px]';
+/** Title 5A — 13/16 Medium. Figma's own name for the plain Title 5 wherever a
+ *  frame spells the letter out, as the Pause rows' titles do. Aliased, not
+ *  merged, for the same reason 5B is: a style name in the file and a constant
+ *  here should be the same fact. */
+export const TITLE_5A = TITLE_5;
 /** Title 5B — 13/16 Medium. The TIME half of a `meet-info` date line
  *  (1085:19215), against the day's Regular. Resolves the same as Title 5; it
  *  is aliased rather than merged so the frame's style name survives. */

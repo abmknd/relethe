@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {
   Avatar, Icon, NavItem, Sidebar,
-  BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_3, TITLE_5,
+  BODY_4A, BODY_5A, BODY_5B, BODY_6, TITLE_2, TITLE_3, TITLE_5,
 } from '../ds';
 import {
   ArrowDown01SharpIcon, ArrowUp02SharpIcon, BookOpen02Icon, BulbIcon,
@@ -183,7 +183,11 @@ function PromptBar() {
           data-node="1384:39528"
         >
           <div className="flex shrink-0 items-center gap-[6px]">
-            <span className={'text-[var(--text-default-subtle)] ' + BODY_6}>{PROMPT.count}</span>
+            {/* Body 5B — 13/16 Light. It reads against the `Goals` chip at
+                the other end of the strip, which is Body 5A, so the two ends
+                of the rack sit on one size and the count is the lighter of
+                them. Body 6 made it a caption under a chip it is level with. */}
+            <span className={'text-[var(--text-default-subtle)] ' + BODY_5B}>{PROMPT.count}</span>
             {/* `goal-progress-dots` 1384:39532 — 25x4: four 4px dots on a 3
                 gap, the first filled. Drawn rather than exported; a row of
                 dots has no design in it. */}
@@ -296,8 +300,27 @@ function PromptBar() {
   );
 }
 
-/** `Badge Button` 767:2791 as the prompt field places it — `p-4` round on
- *  `surface/primary/subtle` around a 12px glyph, so 20. */
+/**
+ * `Badge Button` 767:2791 as the prompt field places it — `Size=sm`, so `p-4`
+ * round on `surface/primary/subtle` around a 12px glyph, 20 in all.
+ *
+ * THE GLYPHS ARE NOT BLUE, and they were. Sampled off the 3x export of
+ * `synthesizer / synthesizer`, both marks are a flat #706c6c across their
+ * strokes — `text/default/subtle`, Neutral 500 — on the Blue 50 fill. Not
+ * anti-aliasing: 234 pixels of the mic sit at exactly that value, which is a
+ * plateau, not an edge. `icons/primary/default` is #0000f2 and is drawn
+ * nowhere in that field.
+ *
+ * It is a text token on an icon, which is the same oddity `FieldBadgeButton`'s
+ * ring carries; no `icons/*` token in the set resolves to Neutral 500. Logged
+ * rather than substituted, because the measured value is the fact and the
+ * token name is the file's own filing.
+ *
+ * The reason it reads right: these two sit INSIDE a field, beside a
+ * placeholder. A blue mark there claims to be the primary action of the row
+ * while the row is still empty, which is the one thing the send control must
+ * not do until there is something to send.
+ */
 function PromptBadge({ label, glyph }: { label: string; glyph: Parameters<typeof Icon>[0]['as'] }) {
   return (
     <button
@@ -305,8 +328,10 @@ function PromptBadge({ label, glyph }: { label: string; glyph: Parameters<typeof
       aria-label={label}
       className={
         'grid shrink-0 place-items-center rounded-[var(--border-radius-round)] ' +
-        'bg-[var(--surface-primary-subtle)] p-[4px] text-[var(--icons-primary-default)]'
+        'bg-[var(--surface-primary-subtle)] p-[4px] text-[var(--text-default-subtle)] ' +
+        'transition-colors hover:bg-[var(--color-blue-100)]'
       }
+      data-node="767:2791"
     >
       <Icon as={glyph} size={12} />
     </button>

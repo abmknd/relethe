@@ -125,7 +125,28 @@ function ConversationsPanel({
 }) {
   const list = tab === 'UNREAD' ? CONVERSATIONS.filter((c) => c.unread) : CONVERSATIONS;
   return (
-    <div className={CARD + ' self-stretch'} data-node="1145:10159">
+    /**
+     * THE ONE LEFT COLUMN IN THE APP THAT IS BOTH STUCK AND FLOORED.
+     *
+     * Everywhere else the left column is a `Sidebar` of six rows — short, so
+     * pinning it costs nothing and it has no height of its own to state. Here
+     * it is the conversation list, which is the page's primary navigation and
+     * which you scroll a thread against: it has to stay on screen while the
+     * middle column moves, and it has to fill the window rather than stopping
+     * after four conversations and leaving a short white card beside a long
+     * one.
+     *
+     * The floor is arithmetic, like the rail's offset: the header is 64 and
+     * the grid's own top padding is 24, so a column pinned at 88 has
+     * `100vh - 88` of window below it, and the page's `pb-80` is what keeps
+     * the bottom edge off the viewport floor. `self-stretch` is gone with it —
+     * it stretched the card to the row, which is the tallest column, not the
+     * window.
+     */
+    <div
+      className={CARD + ' sticky top-[88px] min-h-[calc(100vh-168px)] max-[1180px]:static max-[1180px]:min-h-0'}
+      data-node="1145:10159"
+    >
       <div
         className="flex w-full flex-col border-b border-[var(--border-neutral-default)]"
         data-node="1145:10160"

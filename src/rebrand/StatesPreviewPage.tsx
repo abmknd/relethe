@@ -1,6 +1,6 @@
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { Gavel, Pen, SuccessMonument } from '../assets/spot-illustrations';
+import { Gavel, PeekingCat, Pen, SuccessMonument } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -47,9 +47,22 @@ export default function StatesPreviewPage() {
           </p>
         </div>
 
-        {/* 5 — nothing written yet. The copy is the Synthesizer row from the
-            empty-state spec, so the mark is judged against the line it will
-            actually run under rather than a placeholder. */}
+        {/* 5 — nothing here yet, and something is waiting to see whether that
+            changes. Shown first of the two, because this is the mark the
+            surface is getting and the pen below it is the one it replaced. */}
+        <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
+          <PeekingCat size={180} />
+          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            No sessions yet
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            One deep session tells the engine more than a month of scrolling.
+          </p>
+        </div>
+
+        {/* 6 — the pen, kept on the page rather than deleted. It is tenth in
+            the build order now, not first, and it still has to be reviewable
+            next to the mark that overtook it. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
           <Pen size={180} />
           <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
@@ -60,7 +73,7 @@ export default function StatesPreviewPage() {
           </p>
         </div>
 
-        {/* 6 — a decision landed. Same reason as the monument: no state
+        {/* 7 — a decision landed. Same reason as the monument: no state
             component yet, because no screen has asked for one. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
           <Gavel size={180} />

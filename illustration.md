@@ -42,6 +42,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `success-monument.tsx` | three solids stack themselves, then take a bow |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
 | `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
+| `peeking-cat.tsx` | a cat rises from behind a bolster to look, bobs once, flicks an ear, waits |
 | `index.ts` | the barrel |
 
 Every asset is `PRELUDE + its own map() + its own main()`. An asset file should
@@ -448,6 +449,35 @@ bitten three times.
 offscreen and counting pixels, not by looking: the overlap, the edge clipping,
 the `PX` scale, the reversal, the drop-and-return. Screenshots confirm; numbers
 prove.
+
+**Give an entrance something to come out from.** The rule that nothing may
+cross a frame edge has, until now, been paid for by shortening the move: every
+arrival starts inside the frame, so it is never as long as it wants to be.
+`peeking-cat.tsx` does not pay it. The cat rises from BEHIND the bolster, so at
+the start it is occluded rather than off-screen, and the travel can be longer
+than the subject is tall while the frame never sees any of it. When a mark
+needs a real entrance, put a second solid in front of where it starts.
+
+**Gate a gesture with `clamp`, not a branch.** The house pattern is now
+
+```glsl
+float bob    = sin(PI * clamp(phase, 0.0, 1.0));
+float twitch = sin(PI * clamp((phase - 2.0) / 0.5, 0.0, 1.0));
+```
+
+Outside its window the argument pins at 0 or PI and the sine is exactly zero,
+so each gesture leaves and returns to rest with no conditional and no step.
+Verified by rendering with each gesture forced off and diffing: at a rest beat
+both change **exactly 0 pixels**. `pen.tsx` uses a ternary for the same job and
+should move to this when it is next touched.
+
+**A non-uniform scale is a modelling tool, not just a cheat.** Squashing the
+sample point before a primitive turns one primitive into a different shape, and
+twice in `peeking-cat.tsx` that was the difference between the thing reading and
+not: an ellipsoid muzzle instead of a ball stops a cat being a bear, and a cone
+squashed 2.1x in z becomes the flat triangular flap that stops two ears being
+horns. Always divide the result by the largest scale factor; an overestimated
+distance is what lets a marcher step through a surface.
 
 **Prove it before you measure it.** `pen.tsx` had one requirement — the nib may
 never touch the sheet — and the first instinct was to check the gap frame by

@@ -6,6 +6,7 @@ import {
 } from '../ds';
 import { MessageAdd01Icon, PlusSignIcon, SearchIcon } from '../../assets/system_icons';
 import { useInvite } from './useInvite';
+import { Envelope } from '../../assets/spot-illustrations';
 import {
   DISAVOWED, ENDORSED, ENDORSED_BY_INVITE, ENDORSED_TAGS,
   FAVES, FOLLOW, INVITED, INVITED_TAGS, POSTS, REVIEW_MATCHES,
@@ -194,7 +195,29 @@ export function EndorsedView() {
   return <TaggedList title="People you endorsed" people={ENDORSED} tags={ENDORSED_TAGS} />;
 }
 
-export function InvitedView() {
+export function InvitedView({ empty = false }: {
+  /** PRODUCTION's new user: nobody invited yet. */
+  empty?: boolean;
+}) {
+  const invite = useInvite();
+  /* `Invited` in the copy spec, verbatim, with the sealed envelope (#3).
+     The page bar stays, so the page still says where you are. INVITE SOMEONE
+     opens the same modal as the header pill. */
+  if (empty) {
+    return (
+      <div className={'overflow-hidden ' + CARD}>
+        <PageBar title="People you invited" />
+        <EmptyState
+          kind="empty"
+          art={Envelope}
+          title="You haven't invited anyone"
+          body="Bring in someone you'd vouch for. You earn karma when they take their first meeting."
+          action="Invite someone"
+          onAction={invite}
+        />
+      </div>
+    );
+  }
   return <TaggedList title="People you invited" people={INVITED} tags={INVITED_TAGS} />;
 }
 

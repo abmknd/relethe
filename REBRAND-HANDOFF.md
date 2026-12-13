@@ -69,10 +69,11 @@ WHERE WE ARE RIGHT NOW (9 Dec 2026). Two threads, in this order:
   1. BUILDING THE EMPTY-STATE MARKS. Eleven are specified in Notion's
      `Empty States: Copy Spec`, in build order, with motion and loop pattern
      chosen for each. FOUR are shipped: `pen.tsx` (#10), `peeking-cat.tsx`
-     (#1), `orbit.tsx` (#2) and `envelope.tsx` (#3). The cat AND the orbit
-     are PLACED (14 Dec), reachable with `/rebrand/app?empty`. The envelope
-     and the pen are placed nowhere yet. SEVEN remain. Next is #4
-     Envelope-sent.
+     (#1), `orbit.tsx` (#2) and `envelope.tsx` (#3). The cat, the orbit
+     and the envelope are PLACED (14 Dec), reachable with
+     `/rebrand/app?empty`; the envelope on Invited and Notifications only,
+     because Community Invites is unbuilt. The pen is placed nowhere. SEVEN
+     remain. Next is #4 Envelope-sent.
   2. THEN RESUME THE PAGE AUDIT. A punch-list pass over the built pages
      against their Figma frames. The last two rounds landed as `9db0147`
      (eleven corrections, two missing screens) and `c7650d0` (seven
@@ -811,7 +812,11 @@ rebuild is `f780263`; the blue version is in the history before it.
   each. `pen` and `peeking-cat` shipped 2026-12-09, `orbit` and `envelope`
   2026-12-14; **`#4 envelope-sent` is next**. Orbit is placed on Feed,
   Suggested, Insights and Signal log behind `?empty`, every action wired. The
-  envelope is not placed (Community Invites, Invited, Notifications).
+  envelope is placed on Invited and Notifications; its third surface,
+  Community Invites, waits on the Communities rail being built.
+- **Under `?empty`, Invited's aside still lists "Endorsed by invite" people**,
+  which contradicts "You haven't invited anyone" on the same page. The spec
+  gives the aside no empty copy. The header bell also keeps its unread dot.
 - **`?empty` leaves Matches populated.** Its mark is #11, the handset, which is
   not built; the Insights and Signal log asides also stay populated.
   Follow `illustration.md`; verify by pixel count, not by eye.

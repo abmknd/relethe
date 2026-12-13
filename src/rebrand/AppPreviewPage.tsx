@@ -79,7 +79,7 @@ export default function AppPreviewPage() {
    * the same views behind an `empty` prop; this flag is the one door to them
    * from the preview, so a reviewer can see a placed mark in its real page
    * without the pitch build ever showing one. Covers Messages, your profile,
-   * Feed, Insights, Suggested, and the Synthesizer's Synthesizer, Goals, Ice
+   * Feed, Insights, Suggested, Invited, Notifications, and the Synthesizer's Synthesizer, Goals, Ice
    * breakers and Signal log tabs.
    */
   const prodEmpty = new URLSearchParams(useLocation().search).has('empty');
@@ -208,7 +208,7 @@ export default function AppPreviewPage() {
       ),
     },
     Endorsed: { view: <EndorsedView />, aside: <EndorsedAside /> },
-    Invited: { view: <InvitedView />, aside: <InvitedAside /> },
+    Invited: { view: <InvitedView empty={prodEmpty} />, aside: <InvitedAside /> },
     Upcoming: { view: <UpcomingView />, aside: <UpcomingAside /> },
     Disavowed: {
       view: <DisavowedView />,
@@ -272,7 +272,7 @@ export default function AppPreviewPage() {
               <NotificationsView
                 filter={notifications.filter}
                 query={notifications.query}
-                items={notifications.items}
+                items={prodEmpty ? [] : notifications.items}
                 onOpen={notifications.open}
                 onMarkAll={notifications.markAll}
               />

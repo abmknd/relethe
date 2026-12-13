@@ -44,6 +44,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
 | `orbit.tsx` | a bead runs a tilted ring around a turning, grooved centre. The engine at work |
+| `envelope.tsx` | a sealed envelope drops, bounces once, settles and rocks on its edges. Something can arrive; nothing has |
 | `index.ts` | the barrel |
 
 Every asset is `PRELUDE + its own map() + its own main()`. An asset file should
@@ -210,7 +211,7 @@ storytelling mistake rather than a technical one:
 |---|---|---|
 | ping-pong | `broken-ball`, `broken-gear`, `gavel` | the event is reversible in kind — a collapse rebuilds, a strike lifts |
 | never loops | `empty-box`, `orbit` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed |
-| **saturate, then loop a gesture** | `success-monument` | the build is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
+| **saturate, then loop a gesture** | `success-monument`, `envelope` | the build (or the landing) is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
 
 Un-stacking the monument would undo the very thing the mark exists to say. Two
 clocks — one that saturates, one that loops — is how an asset arrives once and
@@ -566,6 +567,21 @@ ring out to 0.30, centre down to 0.110, gap 0 to 11.2px.
 come back into the same arrangement and the eye catches the period. Check one
 cycle of the faster motion against the next: the orbit's frames one bead-orbit
 apart differ by 569 pixels, because the centre has turned on.
+
+**A flat face lit from above dithers to nothing.** The envelope's first build
+was a pale outline with no face: a plane square to the light is evenly bright,
+and evenly bright is almost no ink. Curving it (a letter inside lifts the
+middle) gives the light a gradient to draw. A field whose box grows with
+position overestimates distance, so scale it (`0.7 *`) or the marcher steps
+through.
+
+**Tie a falling object's tilt to its height and no corner can reach the
+floor.** Lowest corner = `(y - rest)(1 - halfDepth * tip)`, never negative
+while `tip < 1 / halfDepth`. The arithmetic proves it for every frame.
+
+**Rock on an edge, not the middle.** The envelope lifts one side about the
+other side's floor contact, and swaps pivots at a beat boundary where the angle
+is zero, so the swap cannot be seen.
 
 **A useful offscreen harness** creates its own canvas with
 `preserveDrawingBuffer: true`, compiles the shader, sets `u_time` explicitly and

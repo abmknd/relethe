@@ -1,6 +1,6 @@
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { Gavel, Orbit, PeekingCat, Pen, SuccessMonument } from '../assets/spot-illustrations';
+import { Envelope, Gavel, Orbit, PeekingCat, Pen, SuccessMonument } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -13,9 +13,21 @@ export default function StatesPreviewPage() {
   return (
     <div className="rebrand-root min-h-screen bg-[var(--surface-page-beta)] p-[24px]">
       <div className="mx-auto flex max-w-[1080px] flex-col gap-[24px]">
-        {/* NEW — the engine at work, #2 in the copy spec's build order. First on
-            the page while it is under review. The copy is the spec's Feed line,
-            one of the four surfaces it takes. */}
+        {/* NEW — the sealed envelope, #3 in the copy spec's build order. First
+            on the page while it is under review, with the spec's Invited copy,
+            one of the three surfaces it takes. */}
+        <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
+          <Envelope size={180} />
+          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            You haven't invited anyone
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            Bring in someone you'd vouch for. You earn karma when they take their first meeting.
+          </p>
+        </div>
+
+        {/* The engine at work, #2. Placed on its four surfaces 14 Dec; kept
+            here so the set can be compared. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
           <Orbit size={180} />
           <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">

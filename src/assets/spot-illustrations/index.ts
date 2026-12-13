@@ -37,3 +37,4 @@ export { Gavel, GAVEL_SOURCE } from './gavel';
 export { Pen, PEN_SOURCE } from './pen';
 export { PeekingCat, CAT_SOURCE } from './peeking-cat';
 export { Orbit, ORBIT_SOURCE } from './orbit';
+export { Envelope, ENVELOPE_SOURCE } from './envelope';

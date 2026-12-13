@@ -68,11 +68,11 @@ WHERE WE ARE RIGHT NOW (9 Dec 2026). Two threads, in this order:
 
   1. BUILDING THE EMPTY-STATE MARKS. Eleven are specified in Notion's
      `Empty States: Copy Spec`, in build order, with motion and loop pattern
-     chosen for each. THREE are shipped: `pen.tsx` (#10), `peeking-cat.tsx`
-     (#1) and `orbit.tsx` (#2). The cat AND the orbit are PLACED (14 Dec),
-     reachable with `/rebrand/app?empty`. EIGHT remain. Next is #3 Envelope.
-     The cat is PLACED (14 Dec) on its five surfaces, reachable in the
-     preview with `/rebrand/app?empty`. The pen is still placed nowhere.
+     chosen for each. FOUR are shipped: `pen.tsx` (#10), `peeking-cat.tsx`
+     (#1), `orbit.tsx` (#2) and `envelope.tsx` (#3). The cat AND the orbit
+     are PLACED (14 Dec), reachable with `/rebrand/app?empty`. The envelope
+     and the pen are placed nowhere yet. SEVEN remain. Next is #4
+     Envelope-sent.
   2. THEN RESUME THE PAGE AUDIT. A punch-list pass over the built pages
      against their Figma frames. The last two rounds landed as `9db0147`
      (eleven corrections, two missing screens) and `c7650d0` (seven
@@ -165,9 +165,9 @@ lit, dithered to one bit — not images.
 carries the full list of eleven in build order, each with its motion and loop
 pattern already chosen, plus which surfaces it covers and how many of those
 are actually reachable in the demo today. That page is the tracker for this
-work; do not re-derive the order. **#2 Orbit shipped 2026-12-14** and is
-reviewable at the top of `/rebrand/states`; next up is **#3 Envelope**
-(`envelope.tsx`).
+work; do not re-derive the order. **#2 Orbit and #3 Envelope shipped
+2026-12-14**; the envelope is reviewable at the top of `/rebrand/states`. Next
+up is **#4 Envelope-sent** (`envelope-sent.tsx`).
 
 **The cat is placed (2026-12-14)** on all five surfaces the spec gives it:
 Messages, your profile (no posts), and the Synthesizer's Synthesizer, Goals and
@@ -806,12 +806,14 @@ rebuild is `f780263`; the blue version is in the history before it.
   and reviewable on `/rebrand/states`, but no screen has asked for one yet, so
   the surface was not invented for them. Wiring either in is a few lines once
   the destination is known — the gavel is for a match request being accepted.
-- **Eight spot illustrations left to build** of eleven specified in
-  `Empty States: Copy Spec`. `pen` and `peeking-cat` shipped 2026-12-09,
-  `orbit` 2026-12-14; **`#3 envelope` is next**. Orbit is placed on Feed,
-  Suggested, Insights and Signal log behind `?empty`, every action wired.
+- **Seven spot illustrations left to build** of eleven specified in
+  `Empty States: Copy Spec`. Motion and loop pattern are already chosen for
+  each. `pen` and `peeking-cat` shipped 2026-12-09, `orbit` and `envelope`
+  2026-12-14; **`#4 envelope-sent` is next**. Orbit is placed on Feed,
+  Suggested, Insights and Signal log behind `?empty`, every action wired. The
+  envelope is not placed (Community Invites, Invited, Notifications).
 - **`?empty` leaves Matches populated.** Its mark is #11, the handset, which is
-  not built; the Insights and Signal log asides also stay populated. Motion and loop pattern are already chosen for each.
+  not built; the Insights and Signal log asides also stay populated.
   Follow `illustration.md`; verify by pixel count, not by eye.
 - ~~Neither `Pen` nor `PeekingCat` is placed.~~ CLOSED 2026-12-14 for the cat,
   which is on its five surfaces behind `?empty`. `Pen` is still unplaced.

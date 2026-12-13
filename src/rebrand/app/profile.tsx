@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeIcon, Button, GenderMeta, LocationMeta,
+  Avatar, AvatarStack, BadgeButton, BadgeIcon, Button, EmptyState, GenderMeta, LocationMeta,
   Post, Tag, TabBar, ToggleButton, VerifiedBadge,
   BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6,
 } from '../ds';
 import { MessageAdd01Icon } from '../../assets/system_icons';
+import { PeekingCat } from '../../assets/spot-illustrations';
 import type { PostRecord } from '../ds';
 import {
   MY_FEED, PROFILE_FEED, PROFILE_MINE, PROFILE_OTHER, type ProfileRecord,
@@ -452,11 +453,15 @@ export function ProfileYoursView({
   posts = MY_FEED,
   onOpenPost,
   onEdit,
+  empty = false,
 }: {
   person?: ProfileRecord;
   posts?: PostRecord[];
   onOpenPost?: (p: PostRecord) => void;
   onEdit?: () => void;
+  /** PRODUCTION's new user, who has not posted. The header stays; the posts
+   *  give way to the copy spec's empty state. */
+  empty?: boolean;
 }) {
   return (
     <div
@@ -472,15 +477,29 @@ export function ProfileYoursView({
         <ProfileCard person={person} own onEdit={onEdit} />
         {/* Your own posts, so the author is not a link for the same reason it
             is not one on `others`: it would reload the page you are on. */}
-        {posts.map((p, i) => (
-          <Post
-            key={p.handle + i}
-            post={p}
-            divided={i < posts.length - 1}
-            onOpen={onOpenPost && (() => onOpenPost(p))}
-            onReply={onOpenPost && (() => onOpenPost(p))}
+        {empty ? (
+          /* `Your profile (no posts)` in the copy spec, verbatim. It sits
+             under the header's own rule, in the card, where the posts would.
+             WRITE A POST is unwired: the composer lives in the feed's shell
+             and is not reachable from this page yet. */
+          <EmptyState
+            kind="empty"
+            art={PeekingCat}
+            title="You haven't posted yet"
+            body="A post or two helps your matches know what you think about."
+            action="Write a post"
           />
-        ))}
+        ) : (
+          posts.map((p, i) => (
+            <Post
+              key={p.handle + i}
+              post={p}
+              divided={i < posts.length - 1}
+              onOpen={onOpenPost && (() => onOpenPost(p))}
+              onReply={onOpenPost && (() => onOpenPost(p))}
+            />
+          ))
+        )}
       </div>
 
       <ProfileRight person={person} />

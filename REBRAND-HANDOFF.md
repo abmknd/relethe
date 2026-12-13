@@ -70,7 +70,8 @@ WHERE WE ARE RIGHT NOW (9 Dec 2026). Two threads, in this order:
      `Empty States: Copy Spec`, in build order, with motion and loop pattern
      chosen for each. TWO are shipped: `pen.tsx` (#10) and `peeking-cat.tsx`
      (#1, built then rebuilt the same day). NINE remain. Next is #2 Orbit.
-     Neither shipped mark is PLACED on a surface yet.
+     The cat is PLACED (14 Dec) on its five surfaces, reachable in the
+     preview with `/rebrand/app?empty`. The pen is still placed nowhere.
   2. THEN RESUME THE PAGE AUDIT. A punch-list pass over the built pages
      against their Figma frames. The last two rounds landed as `9db0147`
      (eleven corrections, two missing screens) and `c7650d0` (seven
@@ -165,9 +166,12 @@ pattern already chosen, plus which surfaces it covers and how many of those
 are actually reachable in the demo today. That page is the tracker for this
 work; do not re-derive the order. Next up is **#2 Orbit** (`orbit.tsx`).
 
-**Neither new mark is placed yet.** Both are reviewable on `/rebrand/states`.
-Placing the cat is what closes the live copy bug in `messages.tsx` (see
-section 7).
+**The cat is placed (2026-12-14)** on all five surfaces the spec gives it:
+Messages, your profile (no posts), and the Synthesizer's Synthesizer, Goals and
+Ice breakers tabs. Each view takes an `empty` prop that renders the spec's copy
+verbatim, and `/rebrand/app?empty` is the one door to them, so the pitch build
+stays populated. `EmptyState` gained an `art` prop because the spec maps a mark
+per PAGE, not per kind. The pen is still placed nowhere.
 
 **`prelude.ts` gained five primitives in December**: `sdCapsuleY` and
 `sdRoundConeY` with the pen; `sdRoundCylY`, `sdTorusY` and `smin` with the
@@ -325,9 +329,9 @@ them is the standing backlog, not the current task.
    last ran as `9db0147` and `c7650d0` on 2026-12-09. The remaining audit
    items live in the Figma file's own "What's left" list.
 
-   **Note the launch date on record: 2026-12-10**, per `Roadmap to Sanity` in
-   Notion. Everything below this line is larger than one day of work. Ask
-   before assuming the date moved.
+   **Launch date on record: 2026-12-20**, per `Roadmap to Sanity` in Notion
+   (it read 2026-12-10 until the page was edited on 2026-12-13). Ask before
+   assuming it moved again.
 
 1. **`home / feed` `750:184`** — the FOR YOU tab and the first page. `AppShell`
    was already built from this frame, so this is completion and wiring, not a
@@ -803,11 +807,19 @@ rebuild is `f780263`; the blue version is in the history before it.
   `Empty States: Copy Spec`. `pen` and `peeking-cat` shipped 2026-12-09;
   **`#2 orbit` is next**. Motion and loop pattern are already chosen for each.
   Follow `illustration.md`; verify by pixel count, not by eye.
-- **Neither `Pen` nor `PeekingCat` is placed on a surface.** Both are built and
-  reviewable on `/rebrand/states`. Placing the cat is what closes the
-  `messages.tsx` copy bug below.
-- **`messages.tsx` renders "turn on matches"**, the exact phrase the copy spec's
-  first rule forbids. It is a one-line fix and it is live.
+- ~~Neither `Pen` nor `PeekingCat` is placed.~~ CLOSED 2026-12-14 for the cat,
+  which is on its five surfaces behind `?empty`. `Pen` is still unplaced.
+- ~~`messages.tsx` renders "turn on matches".~~ CLOSED 2026-12-14: it renders
+  the spec's line. The same pass found `MessagesView`'s `empty` prop had never
+  reached the left column, so the empty frame drew a full inbox.
+- **Four empty-state actions have no destination yet.** SET YOUR GOALS (the
+  goals edit modal `1475:77739` is unbuilt), ADD AN ICE BREAKER, WRITE A POST
+  (the composer is not reachable from the profile) render but do nothing.
+  START A SESSION and NEW CHAT both work.
+- **The asides stay populated under `?empty`.** Goals still shows Synthesized
+  suggestions, Ice breakers a filled "What a match sees", the profile 370 posts.
+  The spec gives no empty copy for any of them, so they were left alone rather
+  than invented.
 - ~~The Synthesizer card on the Matches screen is wrong.~~ CLOSED 2026-12-01:
   the body now reads "weekly five". The label was already `ACTIVATE`, resolved
   earlier when Figma's `INVITE` was confirmed as stale copy. Grepped the rest of

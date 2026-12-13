@@ -10,6 +10,7 @@ import {
   Calendar02Icon, MessageAdd01Icon, MoreHorizontalCircle01Icon, PlusSignIcon,
 } from '../../assets/system_icons';
 import { Brandmark } from '../brand';
+import { PeekingCat } from '../../assets/spot-illustrations';
 import {
   CHAT_PARTNER, CONVERSATIONS, SUGGESTIONS, THREAD,
   type ChatEntry, type Conversation,
@@ -113,8 +114,11 @@ const CONV_TABS = ['ALL', 'DIRECT', 'UNREAD'] as const;
  *     messages-nav        128    16 + 40 + 16 + 40 + 16
  */
 function ConversationsPanel({
-  active, onPick, tab, onTab, searchRef, onNewChat,
+  conversations, active, onPick, tab, onTab, searchRef, onNewChat,
 }: {
+  /** Passed in, not read from the data module: `MessagesView`'s `empty` had
+   *  never reached this column, so the empty frame drew a full inbox. */
+  conversations: typeof CONVERSATIONS;
   active: number;
   onPick: (i: number) => void;
   tab: string;
@@ -123,7 +127,7 @@ function ConversationsPanel({
   searchRef?: Ref<HTMLInputElement>;
   onNewChat?: () => void;
 }) {
-  const list = tab === 'UNREAD' ? CONVERSATIONS.filter((c) => c.unread) : CONVERSATIONS;
+  const list = tab === 'UNREAD' ? conversations.filter((c) => c.unread) : conversations;
   return (
     /**
      * THE ONE LEFT COLUMN IN THE APP THAT IS BOTH STUCK AND FLOORED.
@@ -457,6 +461,7 @@ export function MessagesView({ empty = false }: { empty?: boolean }) {
       data-node="1128:13808"
     >
       <ConversationsPanel
+        conversations={list}
         active={open}
         onPick={setOpen}
         tab={tab}
@@ -490,16 +495,19 @@ export function MessagesView({ empty = false }: { empty?: boolean }) {
             />
           </>
         ) : (
-          /* `empty-state-content` 1163:18749 / 1163:18786. The frame's mark is
-             a spirograph that is not in `spot-illustrations` yet, so this uses
-             `empty` — the open box, which is the same kind of nothing: the
-             page works and it is the reader's move. */
+          /* `empty-state-content` 1163:18749 / 1163:18786. The frame's mark
+             is the spirograph stand-in, which the copy spec retired on
+             2026-12-09; the spec assigns `PeekingCat` here, so both states
+             of this card carry it rather than swapping marks between them.
+             The no-conversations copy is the spec's, verbatim: the frame's
+             string said "turn on matches", which the spec forbids. */
           <EmptyState
             kind="empty"
+            art={PeekingCat}
             title={list.length === 0 ? 'Nothing to see yet' : 'Start Conversation'}
             body={
               list.length === 0
-                ? 'Start a fireside conversation with someone. Or turn on matches to get the convo automatically rolling.'
+                ? 'Start a fireside conversation with someone. Or turn on matching to get the conversation rolling automatically.'
                 : 'Choose from your existing conversations, or start a new one.'
             }
             action="NEW CHAT"

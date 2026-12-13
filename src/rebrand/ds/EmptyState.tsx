@@ -39,9 +39,12 @@ import { BODY_3A } from './type';
 
 export type EmptyStateKind = 'empty' | 'client' | 'server' | 'success';
 
+/** A spot illustration: owns its natural width, takes a height. */
+export type SpotArt = (p: { size?: number }) => JSX.Element;
+
 /** Each illustration owns its own natural width and still frame, so this only
  *  picks which mark belongs to which kind of nothing. */
-const PRESET: Record<EmptyStateKind, { Art: (p: { size?: number }) => JSX.Element; title: string; body: string }> = {
+const PRESET: Record<EmptyStateKind, { Art: SpotArt; title: string; body: string }> = {
   empty: {
     Art: EmptyBox,
     title: 'Nothing here yet.',
@@ -71,6 +74,7 @@ export function EmptyState({
   action,
   onAction,
   glyph,
+  art,
 }: {
   kind: EmptyStateKind;
   /** `empty` and `success` are per-page and expected to override. The error
@@ -87,9 +91,17 @@ export function EmptyState({
    * the note is a prop, and the mock's NEW CHAT button can carry its plus.
    */
   glyph?: Glyph;
+  /**
+   * The mark, for `empty` and `success` only. `Empty States: Copy Spec` maps
+   * a mark PER PAGE (eleven of them), so the kind cannot pick it alone: a
+   * kind is the class of nothing, the art is which nothing. Ignored on the
+   * two error kinds for the same reason their copy is fixed.
+   */
+  art?: SpotArt;
 }) {
   const preset = PRESET[kind];
   const isError = kind === 'client' || kind === 'server';
+  const Art = (!isError && art) || preset.Art;
 
   return (
     <div
@@ -99,7 +111,7 @@ export function EmptyState({
       role={isError ? 'alert' : 'status'}
       className="flex flex-col items-center px-[32px] py-[56px] text-center"
     >
-      <preset.Art size={180} />
+      <Art size={180} />
       <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
         {title ?? preset.title}
       </h2>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Icon, BODY_4A, BODY_4B, BODY_5A, BODY_6, TITLE_2, TITLE_5 } from '../ds';
 import { CircleLock02Icon, Delete02Icon, Edit02Icon, PlusSignIcon, ViewIcon } from '../../assets/system_icons';
 import {
-  BarButton, CARD, DroppedOpen, GoalRow, PanelBar, RULE, RowButton, VisibilityBar,
+  BarButton, CARD, DroppedOpen, EmptyPanel, GoalRow, PanelBar, RULE, RowButton, VisibilityBar,
 } from './synthesizerKit';
 import { CountNob } from '../ds';
 import { GOALS, OBJECTIVES, SYNTHESIZED, type SignalPart } from './synthesizerGoalsData';
@@ -34,11 +34,25 @@ import { GOALS, OBJECTIVES, SYNTHESIZED, type SignalPart } from './synthesizerGo
    they compound — the card came out 656 against 642 with four of them. */
 // -------------------------------------------------------------------- main
 
-export function GoalsView() {
+export function GoalsView({ empty = false }: { empty?: boolean }) {
   /* Goal 1 opens on arrival, which is the state the frame draws. */
   const [openGoal, setOpenGoal] = useState<string | null>(GOALS[0].title);
   const [adding, setAdding] = useState(true);
   const [tab, setTab] = useState<'Active' | 'Archived'>('Active');
+
+  /* PRODUCTION, a user with no goals. Copy is `Empty States: Copy Spec`,
+     verbatim. SET YOUR GOALS has nowhere to go yet: its destination is
+     `synthesizer / goals / edit` 1475:77739, a modal that is not built. */
+  if (empty) {
+    return (
+      <EmptyPanel
+        title="Your goals"
+        headline="No goals set"
+        line="Pick up to three anchors so matching knows what you're here for."
+        action="Set your goals"
+      />
+    );
+  }
 
   return (
     <div className="flex w-full flex-col gap-[16px]">

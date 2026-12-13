@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode, type Ref } from 'react';
 import {
   Avatar, Icon, NavItem, Sidebar,
   BODY_4A, BODY_5A, BODY_5B, BODY_6, TITLE_2, TITLE_3, TITLE_5,
@@ -17,6 +17,7 @@ import { IceBreakersAside, IceBreakersView } from './synthesizerIceBreakers';
 import { InterestsAside, InterestsView } from './synthesizerInterests';
 import { SignalLogAside, SignalLogView } from './synthesizerSignalLog';
 import { SubscriptionView } from './subscription';
+import { EmptyPanel } from './synthesizerKit';
 
 /**
  * SYNTHESIZER — `synthesizer / synthesizer` 1361:28066.
@@ -170,7 +171,7 @@ function LogStackCard({
  * The rack is `px-8`, so the strip is inset 8 either side and the container is
  * not — the tab is narrower than the card under it.
  */
-function PromptBar() {
+function PromptBar({ inputRef }: { inputRef?: Ref<HTMLInputElement> }) {
   const [value, setValue] = useState('');
   return (
     <div className="flex w-full flex-col items-center" data-node="1384:39526">
@@ -279,6 +280,7 @@ function PromptBar() {
               <div className="flex min-w-0 flex-1 items-center gap-[8px] py-[4px]">
                 <div className="flex min-w-0 flex-1 items-center py-[2px]">
                   <input
+                    ref={inputRef}
                     value={value}
                     onChange={(e) => setValue(e.currentTarget.value)}
                     placeholder={PROMPT.placeholder}
@@ -355,12 +357,19 @@ function PanelBar({ title, action }: { title: string; action?: ReactNode }) {
   );
 }
 
-export function SynthesizerView({ tab }: { tab: SynthesizerTab }) {
-  if (tab === 'Goals') return <GoalsView />;
+export function SynthesizerView({ tab, empty = false }: {
+  tab: SynthesizerTab;
+  /** PRODUCTION's new user: Synthesizer, Goals and Ice breakers render the
+   *  copy spec's empty state. Signal log's mark (#2 Orbit) is not built, so
+   *  it stays populated until it is. */
+  empty?: boolean;
+}) {
+  const promptRef = useRef<HTMLInputElement>(null);
+  if (tab === 'Goals') return <GoalsView empty={empty} />;
   // `synthesizer / subscription` 1545:51381 — 764 wide with no aside, which
   // `SynthesizerAside` already answers by returning null for this tab.
   if (tab === 'Subscription') return <SubscriptionView />;
-  if (tab === 'Ice breakers') return <IceBreakersView />;
+  if (tab === 'Ice breakers') return <IceBreakersView empty={empty} />;
   if (tab === 'Interests') return <InterestsView />;
   if (tab === 'Signal log') return <SignalLogView />;
   // THE "NOT ASSEMBLED YET" CARD IS GONE, because every row of the rail now
@@ -373,7 +382,18 @@ export function SynthesizerView({ tab }: { tab: SynthesizerTab }) {
     /* The 16 is the frame's: `signal-logs` sits at y=240 under a 224 Prompt
        Bar, not at the grid's 20. */
     <div className="flex w-full flex-col gap-[16px]" data-node="1384:39525">
-      <PromptBar />
+      <PromptBar inputRef={promptRef} />
+      {empty ? (
+        /* No sessions yet. The prompt bar stays, because it IS the session:
+           START A SESSION puts the caret in it rather than opening anything. */
+        <EmptyPanel
+          title="Today’s log"
+          headline="No sessions yet"
+          line="One deep session tells the engine more than a month of scrolling."
+          action="Start a session"
+          onAction={() => promptRef.current?.focus()}
+        />
+      ) : (
       <div
         className={
           'flex w-full flex-col items-start overflow-hidden rounded-[16px] ' +
@@ -405,6 +425,7 @@ export function SynthesizerView({ tab }: { tab: SynthesizerTab }) {
           />
         ))}
       </div>
+      )}
     </div>
   );
 }

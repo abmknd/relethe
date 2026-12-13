@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, CountNob, Icon, VerifiedBadge, BODY_4A, BODY_6B, TITLE_3, TITLE_5 } from '../ds';
 import { FireIcon, PlusSignIcon, ViewIcon } from '../../assets/system_icons';
-import { BarButton, CARD, GoalRow, PanelBar, VisibilityBar } from './synthesizerKit';
+import { BarButton, CARD, EmptyPanel, GoalRow, PanelBar, VisibilityBar } from './synthesizerKit';
 import { ICE_BREAKERS, MATCH_PREVIEW, WRITTEN } from './synthesizerIceBreakersData';
 
 /**
@@ -65,9 +65,23 @@ function EmptyRow({ n }: { n: number }) {
   );
 }
 
-export function IceBreakersView() {
+export function IceBreakersView({ empty = false }: { empty?: boolean }) {
   /* The last written row opens, which is the state the frame draws. */
   const [open, setOpen] = useState<string | null>(ICE_BREAKERS[ICE_BREAKERS.length - 1].title);
+
+  /* PRODUCTION, nothing written yet. Copy is the spec's, verbatim. The
+     action is unwired: the add flow is `ice breakers / edit` 1526:45868,
+     which this preview does not route to from here. */
+  if (empty) {
+    return (
+      <EmptyPanel
+        title="Ice breakers"
+        headline="No ice breakers yet"
+        line="Add a line or two people can open with when they meet you."
+        action="Add an ice breaker"
+      />
+    );
+  }
 
   return (
     <div className={CARD} data-node="1510:35957">

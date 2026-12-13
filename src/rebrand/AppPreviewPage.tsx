@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import './rebrand.css';
 import {
   AppShell,
@@ -71,6 +71,16 @@ export default function AppPreviewPage() {
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('Account');
   const [synthTab, setSynthTab] = useState<SynthesizerTab>('Synthesizer');
   const navigate = useNavigate();
+  /**
+   * `?empty` — PRODUCTION'S NEW USER, for review. The prototype is always
+   * populated (it is the pitch build), and production shows the copy spec's
+   * empty states where a new user has nothing. Those states are built into
+   * the same views behind an `empty` prop; this flag is the one door to them
+   * from the preview, so a reviewer can see a placed mark in its real page
+   * without the pitch build ever showing one. Covers Messages, your profile,
+   * and the Synthesizer's Synthesizer, Goals and Ice breakers tabs.
+   */
+  const prodEmpty = new URLSearchParams(useLocation().search).has('empty');
   // The support page's search sits in its RIGHT column and filters its MIDDLE
   // one, so the query cannot live in either: it is held here and handed to
   // both, the same way the notifications query is.
@@ -181,7 +191,7 @@ export default function AppPreviewPage() {
   // Messages owns the whole grid too, and sits above a profile so that the
   // chat mark works from anywhere.
   const messagesScreen: Screen | undefined = messages
-    ? { view: <MessagesView /> }
+    ? { view: <MessagesView empty={prodEmpty} /> }
     : undefined;
 
   // A profile opens over everything and owns the whole grid: see `wide`.
@@ -256,7 +266,7 @@ export default function AppPreviewPage() {
            screen with its own rail and aside. */
         menu === 'Synthesizer'
         ? {
-            view: <SynthesizerView tab={synthTab} />,
+            view: <SynthesizerView tab={synthTab} empty={prodEmpty} />,
             /* UNDEFINED FOR SUBSCRIPTION, for the reason spelled out on
                `settings / availability` above: 1545:51381 has no right
                sidebar, `SynthesizerAside` already returns null for it, and
@@ -285,7 +295,7 @@ export default function AppPreviewPage() {
            owns its whole 1200 grid, like `profile / others`, so it is handed
            `wide` below rather than dropped into the shared 424 middle. */
         menu === 'View profile'
-        ? { view: <ProfileYoursView onOpenPost={setOpenPost} onEdit={() => setEditing(true)} /> }
+        ? { view: <ProfileYoursView onOpenPost={setOpenPost} onEdit={() => setEditing(true)} empty={prodEmpty} /> }
       : menu
         ? {
             view: (

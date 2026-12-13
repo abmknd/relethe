@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { CountNob, Icon, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_3, TITLE_5 } from '../ds';
+import { CountNob, EmptyState, Icon, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_3, TITLE_5 } from '../ds';
 import {
   ArrowDown01SharpIcon, Cancel01Icon, Delete02Icon, Edit02Icon, PlusSignIcon, ViewIcon,
 } from '../../assets/system_icons';
 import type { Goal } from './synthesizerGoalsData';
+import { PeekingCat } from '../../assets/spot-illustrations';
 
 /**
  * THE SYNTHESIZER EDITOR KIT — what `goals` and `ice breakers` are both made
@@ -421,6 +422,39 @@ export function VisibilityBar({ glyph, label, hint }: { glyph: typeof ViewIcon; 
         {label}
       </span>
       <span className={'min-w-0 flex-1 text-[var(--text-default-caption)] ' + BODY_6}>{hint}</span>
+    </div>
+  );
+}
+
+/**
+ * THE PRODUCTION EMPTY STATE of a synthesizer card: the card's own panel bar,
+ * then `EmptyState` with the copy `Empty States: Copy Spec` gives that page.
+ *
+ * Synthesizer, Goals and Ice breakers all take `PeekingCat` per the spec's
+ * build table (#1). The bar keeps its title and drops its actions, because
+ * EDIT and ADD over nothing are two doors into the same room the empty
+ * state's own button already opens.
+ */
+export function EmptyPanel({
+  title, headline, line, action, onAction,
+}: {
+  title: string;
+  headline: string;
+  line: string;
+  action: string;
+  onAction?: () => void;
+}) {
+  return (
+    <div className={CARD}>
+      <PanelBar title={title} />
+      <EmptyState
+        kind="empty"
+        art={PeekingCat}
+        title={headline}
+        body={line}
+        action={action}
+        onAction={onAction}
+      />
     </div>
   );
 }

@@ -43,6 +43,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
 | `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
+| `orbit.tsx` | a bead runs a tilted ring around a turning, grooved centre. The engine at work |
 | `index.ts` | the barrel |
 
 Every asset is `PRELUDE + its own map() + its own main()`. An asset file should
@@ -208,7 +209,7 @@ storytelling mistake rather than a technical one:
 | Pattern | Used by | Why |
 |---|---|---|
 | ping-pong | `broken-ball`, `broken-gear`, `gavel` | the event is reversible in kind — a collapse rebuilds, a strike lifts |
-| never loops | `empty-box` | the lid opens once and stays; the turn carries on underneath |
+| never loops | `empty-box`, `orbit` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed |
 | **saturate, then loop a gesture** | `success-monument` | the build is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
 
 Un-stacking the monument would undo the very thing the mark exists to say. Two
@@ -547,6 +548,24 @@ arithmetic: the tip is a sphere of known radius at the point the gap is measured
 from, and the gap is built so it cannot fall below its floor, so no frame can be
 the exception and none has to be checked. Sweep for things that *vary* (the ink
 bounds, the edges); prove the things that must never happen.
+
+**A turn about its own axis is invisible.** A smooth sphere spinning in place
+renders the same pixels every frame, so `orbit.tsx`'s centre carries eight
+CARVED meridians, the same carve-not-add rule as the cat's ears. If a mark has
+to show rotation, give the rotating surface something the AO can find.
+
+**Measure separation between parts on screen, not in the world.** The orbit's
+bead cleared the centre by 0.125 world units in 3D and still touched it on
+screen as it came round the front, because projection collapses depth. Render
+each part ALONE (delete the others' lines from the source), take the nearest
+pixels between the two masks over the frames you care about, and solve the
+proportions against that number. A ratio sweep found the fix in one pass:
+ring out to 0.30, centre down to 0.110, gap 0 to 11.2px.
+
+**A never-loops mark should not quietly repeat.** Two speeds in a simple ratio
+come back into the same arrangement and the eye catches the period. Check one
+cycle of the faster motion against the next: the orbit's frames one bead-orbit
+apart differ by 569 pixels, because the centre has turned on.
 
 **A useful offscreen harness** creates its own canvas with
 `preserveDrawingBuffer: true`, compiles the shader, sets `u_time` explicitly and

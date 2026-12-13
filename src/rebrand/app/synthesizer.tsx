@@ -357,11 +357,12 @@ function PanelBar({ title, action }: { title: string; action?: ReactNode }) {
   );
 }
 
-export function SynthesizerView({ tab, empty = false }: {
+export function SynthesizerView({ tab, empty = false, onTab }: {
   tab: SynthesizerTab;
-  /** PRODUCTION's new user: Synthesizer, Goals and Ice breakers render the
-   *  copy spec's empty state. Signal log's mark (#2 Orbit) is not built, so
-   *  it stays populated until it is. */
+  /** Lets an empty state's OPEN SYNTHESIZER move this rail. */
+  onTab?: (t: SynthesizerTab) => void;
+  /** PRODUCTION's new user: Synthesizer, Goals, Ice breakers and Signal log
+   *  render the copy spec's empty state. */
   empty?: boolean;
 }) {
   const promptRef = useRef<HTMLInputElement>(null);
@@ -371,7 +372,9 @@ export function SynthesizerView({ tab, empty = false }: {
   if (tab === 'Subscription') return <SubscriptionView />;
   if (tab === 'Ice breakers') return <IceBreakersView empty={empty} />;
   if (tab === 'Interests') return <InterestsView />;
-  if (tab === 'Signal log') return <SignalLogView />;
+  if (tab === 'Signal log') {
+    return <SignalLogView empty={empty} onAction={onTab && (() => onTab('Synthesizer'))} />;
+  }
   // THE "NOT ASSEMBLED YET" CARD IS GONE, because every row of the rail now
   // renders its own frame: Subscription was the last one standing on it, and
   // a placeholder that no tab can reach is a placeholder that rots.

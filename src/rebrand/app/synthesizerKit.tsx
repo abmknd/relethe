@@ -5,6 +5,7 @@ import {
 } from '../../assets/system_icons';
 import type { Goal } from './synthesizerGoalsData';
 import { PeekingCat } from '../../assets/spot-illustrations';
+import type { SpotArt } from '../ds';
 
 /**
  * THE SYNTHESIZER EDITOR KIT — what `goals` and `ice breakers` are both made
@@ -430,26 +431,27 @@ export function VisibilityBar({ glyph, label, hint }: { glyph: typeof ViewIcon; 
  * THE PRODUCTION EMPTY STATE of a synthesizer card: the card's own panel bar,
  * then `EmptyState` with the copy `Empty States: Copy Spec` gives that page.
  *
- * Synthesizer, Goals and Ice breakers all take `PeekingCat` per the spec's
- * build table (#1). The bar keeps its title and drops its actions, because
+ * Synthesizer, Goals and Ice breakers take `PeekingCat` per the spec's build
+ * table (#1), which is the default; Signal log passes `Orbit` (#2). The bar keeps its title and drops its actions, because
  * EDIT and ADD over nothing are two doors into the same room the empty
  * state's own button already opens.
  */
 export function EmptyPanel({
-  title, headline, line, action, onAction,
+  title, headline, line, action, onAction, art = PeekingCat,
 }: {
   title: string;
   headline: string;
   line: string;
   action: string;
   onAction?: () => void;
+  art?: SpotArt;
 }) {
   return (
     <div className={CARD}>
       <PanelBar title={title} />
       <EmptyState
         kind="empty"
-        art={PeekingCat}
+        art={art}
         title={headline}
         body={line}
         action={action}

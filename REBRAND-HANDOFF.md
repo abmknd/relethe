@@ -69,8 +69,8 @@ WHERE WE ARE RIGHT NOW (9 Dec 2026). Two threads, in this order:
   1. BUILDING THE EMPTY-STATE MARKS. Eleven are specified in Notion's
      `Empty States: Copy Spec`, in build order, with motion and loop pattern
      chosen for each. THREE are shipped: `pen.tsx` (#10), `peeking-cat.tsx`
-     (#1) and `orbit.tsx` (#2, 14 Dec, not yet placed). EIGHT remain. Next is
-     #3 Envelope.
+     (#1) and `orbit.tsx` (#2). The cat AND the orbit are PLACED (14 Dec),
+     reachable with `/rebrand/app?empty`. EIGHT remain. Next is #3 Envelope.
      The cat is PLACED (14 Dec) on its five surfaces, reachable in the
      preview with `/rebrand/app?empty`. The pen is still placed nowhere.
   2. THEN RESUME THE PAGE AUDIT. A punch-list pass over the built pages
@@ -808,8 +808,10 @@ rebuild is `f780263`; the blue version is in the history before it.
   the destination is known — the gavel is for a match request being accepted.
 - **Eight spot illustrations left to build** of eleven specified in
   `Empty States: Copy Spec`. `pen` and `peeking-cat` shipped 2026-12-09,
-  `orbit` 2026-12-14; **`#3 envelope` is next**. Orbit is not placed yet: its
-  four surfaces are Feed, Suggested, Insights and Signal log. Motion and loop pattern are already chosen for each.
+  `orbit` 2026-12-14; **`#3 envelope` is next**. Orbit is placed on Feed,
+  Suggested, Insights and Signal log behind `?empty`, every action wired.
+- **`?empty` leaves Matches populated.** Its mark is #11, the handset, which is
+  not built; the Insights and Signal log asides also stay populated. Motion and loop pattern are already chosen for each.
   Follow `illustration.md`; verify by pixel count, not by eye.
 - ~~Neither `Pen` nor `PeekingCat` is placed.~~ CLOSED 2026-12-14 for the cat,
   which is on its five surfaces behind `?empty`. `Pen` is still unplaced.

@@ -9,6 +9,7 @@ import {
   MatchesView,
   UnbuiltView,
   SuggestionsDone,
+  SuggestionsEmpty,
   SuggestionsView,
 } from './app/AppShell';
 import { UpcomingAside, UpcomingView } from './app/upcoming';
@@ -78,7 +79,8 @@ export default function AppPreviewPage() {
    * the same views behind an `empty` prop; this flag is the one door to them
    * from the preview, so a reviewer can see a placed mark in its real page
    * without the pitch build ever showing one. Covers Messages, your profile,
-   * and the Synthesizer's Synthesizer, Goals and Ice breakers tabs.
+   * Feed, Insights, Suggested, and the Synthesizer's Synthesizer, Goals, Ice
+   * breakers and Signal log tabs.
    */
   const prodEmpty = new URLSearchParams(useLocation().search).has('empty');
   // The support page's search sits in its RIGHT column and filters its MIDDLE
@@ -156,14 +158,38 @@ export default function AppPreviewPage() {
     setRail(0);
   };
 
+  /** OPEN SYNTHESIZER, from the Suggested and Signal log empty states. */
+  const openSynthesizer = () => {
+    closeOverlays();
+    setSynthTab('Synthesizer');
+    setMenu('Synthesizer');
+  };
+  /** FINISH YOUR PROFILE, from the empty feed: `profile / setting`, the Edit
+   *  Profile modal, open over `profile / yours`. */
+  const finishProfile = () => {
+    closeOverlays();
+    setMenu('View profile');
+    setEditing(true);
+  };
+
   const SCREENS: Record<string, Screen> = {
     // home
     'For you': {
-      view: <FeedView onOpenPost={setOpenPost} onOpenProfile={showProfile} />,
+      view: (
+        <FeedView
+          onOpenPost={setOpenPost}
+          onOpenProfile={showProfile}
+          empty={prodEmpty}
+          onFinishProfile={finishProfile}
+        />
+      ),
       aside: <AsideColumn isFeed />,
     },
     Following: { view: <FollowingView />, aside: <FollowingAside /> },
-    Insights: { view: <InsightsView />, aside: <InsightsAside /> },
+    Insights: {
+      view: <InsightsView empty={prodEmpty} onAction={goToMatches} />,
+      aside: <InsightsAside />,
+    },
     // `1019:8691` is 764 wide and nests its own right column, so it owns the
     // whole grid area and the shell is handed no aside. See `bare` below.
     Explore: { view: <ExploreView /> },
@@ -173,7 +199,9 @@ export default function AppPreviewPage() {
     Matches: { view: <MatchesView />, aside: <MatchesAside /> },
     // `911:4246` has no right-hand column and the grid drops to two to match.
     Suggested: {
-      view: profile ? (
+      view: prodEmpty ? (
+        <SuggestionsEmpty onSynthesizer={openSynthesizer} />
+      ) : profile ? (
         <SuggestionsView profile={profile} done={done} onPass={decide} onMatch={decide} />
       ) : (
         <SuggestionsDone onMatches={goToMatches} />
@@ -266,7 +294,7 @@ export default function AppPreviewPage() {
            screen with its own rail and aside. */
         menu === 'Synthesizer'
         ? {
-            view: <SynthesizerView tab={synthTab} empty={prodEmpty} />,
+            view: <SynthesizerView tab={synthTab} empty={prodEmpty} onTab={setSynthTab} />,
             /* UNDEFINED FOR SUBSCRIPTION, for the reason spelled out on
                `settings / availability` above: 1545:51381 has no right
                sidebar, `SynthesizerAside` already returns null for it, and

@@ -3,7 +3,8 @@ import { CountNob, Icon, BODY_4A, BODY_4B, BODY_5A, BODY_6, BODY_6B, TITLE_2, TI
 import {
   ArrowDown01SharpIcon, FireIcon, SearchIcon, ViewIcon,
 } from '../../assets/system_icons';
-import { CARD, PanelBar, RULE } from './synthesizerKit';
+import { CARD, EmptyPanel, PanelBar, RULE } from './synthesizerKit';
+import { Orbit } from '../../assets/spot-illustrations';
 import {
   LOGGED_TOTAL, LOG_MONTHS, TRACK_RECORD, WHERE_FROM,
   type LogTone, type ProsePart, type SignalPart,
@@ -91,8 +92,28 @@ function Prose({ parts, className }: { parts: ProsePart[]; className: string }) 
   );
 }
 
-export function SignalLogView() {
+export function SignalLogView({ empty = false, onAction }: {
+  /** PRODUCTION's new user: nothing read yet. */
+  empty?: boolean;
+  /** OPEN SYNTHESIZER, which is the Synthesizer tab of this same rail. */
+  onAction?: () => void;
+}) {
   const [open, setOpen] = useState<string>(LOG_MONTHS[0].label);
+
+  /* `Signal log` in the copy spec, verbatim. Orbit (#2) rather than the cat:
+     nothing is missing here, the engine simply has not read enough yet. */
+  if (empty) {
+    return (
+      <EmptyPanel
+        title="Signal log"
+        headline="No signals yet"
+        line="What the engine reads about you appears here as you use Relethe."
+        action="Open Synthesizer"
+        onAction={onAction}
+        art={Orbit}
+      />
+    );
+  }
 
   return (
     <div className={CARD} data-node="1533:28725">

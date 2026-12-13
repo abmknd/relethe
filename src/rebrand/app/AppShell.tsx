@@ -9,6 +9,7 @@ import {
   ToggleButton, type PostRecord,
 } from '../ds';
 import studioArt from '../assets/app/architectural-studio.webp';
+import { Orbit } from '../../assets/spot-illustrations';
 import {
   Bookmark01Icon,
   Calendar03Icon, CalendarFavorite02Icon, ChartRelationshipIcon, CheckmarkBadge02Icon,
@@ -202,9 +203,14 @@ function Rail({ items, active, onPick }: { items: readonly string[]; active: num
 //         post-header  ·  post-caption  ·  post-media
 //       action-bar     28 tall
 
-function FeedView({ onOpenPost, onOpenProfile }: {
+function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }: {
   onOpenPost?: (p: PostRecord) => void;
   onOpenProfile?: (p: PostRecord) => void;
+  /** PRODUCTION's new user: no edition yet. The composer stays, because a
+   *  new user can still post; the edition is what has not arrived. */
+  empty?: boolean;
+  /** FINISH YOUR PROFILE. */
+  onFinishProfile?: () => void;
 }) {
   const [composing, setComposing] = useState(false);
   const [drafts, setDrafts] = useState<PostRecord[]>([]);
@@ -237,7 +243,19 @@ function FeedView({ onOpenPost, onOpenProfile }: {
       {/* The rows are `ds/Post`, which carries its own bottom rule. The last one
           keeps it: the component always draws it, the frame's last instance is
           no exception, and the card clips it to its own edge. */}
-      {[...drafts, ...POSTS].map((post) => (
+      {/* `Feed` in the copy spec, verbatim, with Orbit (#2). Anything the
+          user posts this session still lands above it. */}
+      {empty && drafts.length === 0 && (
+        <EmptyState
+          kind="empty"
+          art={Orbit}
+          title="Your first edition is on its way"
+          body="Each day brings a short, finite set of posts. Yours starts once you've told us a little about you."
+          action="Finish your profile"
+          onAction={onFinishProfile}
+        />
+      )}
+      {[...drafts, ...(empty ? [] : POSTS)].map((post) => (
         <Post
           key={post.handle + post.time}
           post={post}
@@ -413,6 +431,31 @@ function SuggestionsDone({ onMatches }: { onMatches?: () => void }) {
           body="Come by next week for the next batch of suggestions. Anyone you matched with is waiting in your matches."
           action={onMatches && 'MY MATCHES'}
           onAction={onMatches}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * NO SUGGESTIONS THIS WEEK — the empty case, which is not the run-out above.
+ *
+ * `SuggestionsDone` is ten things arrived and you dealt with them, a success.
+ * This is nothing has arrived yet because the engine is still reading, which
+ * is the copy spec's `Suggested` row and its mark, Orbit (#2). Same card,
+ * different statement, so a different mark.
+ */
+function SuggestionsEmpty({ onSynthesizer }: { onSynthesizer?: () => void }) {
+  return (
+    <div className="flex min-w-0 flex-col">
+      <div className={CARD}>
+        <EmptyState
+          kind="empty"
+          art={Orbit}
+          title="No suggestions this week"
+          body="The engine is still reading your signals. A deep session in the Synthesizer speeds it up."
+          action="Open Synthesizer"
+          onAction={onSynthesizer}
         />
       </div>
     </div>
@@ -841,5 +884,5 @@ export function MessageView({ title, body }: { title: string; body: string }) {
 }
 
 export {
-  FeedView, MatchesView, UnbuiltView, SuggestionsDone, SuggestionsView, AsideColumn,
+  FeedView, MatchesView, UnbuiltView, SuggestionsDone, SuggestionsEmpty, SuggestionsView, AsideColumn,
 };

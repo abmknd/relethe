@@ -1,5 +1,6 @@
+import { Orbit } from '../../assets/spot-illustrations';
 import {
-  Avatar, BadgeText, ButtonText, ColumnChart, KarmaGlyph, MeterRow, MetricCard,
+  Avatar, BadgeText, EmptyState, ButtonText, ColumnChart, KarmaGlyph, MeterRow, MetricCard,
   Panel, Section, StatTile, Tag, TrendBadge,
   BODY_5A, BODY_6, TITLE_2, TITLE_5,
 } from '../ds';
@@ -51,7 +52,28 @@ const SIGNALS = [
   { label: 'Coffee', pct: 33 },
 ];
 
-export function InsightsView() {
+export function InsightsView({ empty = false, onAction }: {
+  /** PRODUCTION's new user, before a first meeting. */
+  empty?: boolean;
+  /** SEE YOUR MATCHES. */
+  onAction?: () => void;
+}) {
+  /* `Insights` in the copy spec, verbatim, with Orbit (#2): the numbers are
+     not missing, they have not been produced yet. */
+  if (empty) {
+    return (
+      <div className={'overflow-hidden ' + CARD}>
+        <EmptyState
+          kind="empty"
+          art={Orbit}
+          title="Nothing to measure yet"
+          body="Your numbers appear after your first meeting."
+          action="See your matches"
+          onAction={onAction}
+        />
+      </div>
+    );
+  }
   return (
     <div className={'overflow-hidden ' + CARD} data-node="1001:4637">
       <Section title="Profile Overview" meta="Last 30 days">

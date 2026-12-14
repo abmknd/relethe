@@ -32,7 +32,7 @@ export { PRELUDE } from './prelude';
 export { EmptyBox, BOX_SOURCE } from './empty-box';
 export { BrokenBall, BALL_SOURCE } from './broken-ball';
 export { BrokenGear, GEAR_SOURCE } from './broken-gear';
-export { SuccessButterfly, BUTTERFLY_SOURCE } from './success-butterfly';
+export { SuccessFlutter, FLUTTER_SOURCE } from './success-flutter';
 export { Gavel, GAVEL_SOURCE } from './gavel';
 export { ClawHat, CLAW_HAT_SOURCE } from './claw-hat';
 export { UpcomingDate, UPCOMING_DATE_SOURCE } from './upcoming-date';

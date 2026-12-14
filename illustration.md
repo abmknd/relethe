@@ -39,7 +39,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `empty-box.tsx` | an open box, turning. Nothing is wrong |
 | `broken-ball.tsx` | a ball of bricks that spins up and comes apart. Their end |
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
-| `success-butterfly.tsx` | a front-facing butterfly with patterned wings climbs on quickening beats until the card clips it out of the top, while confetti falls in behind it across the full width and never stops. Replaced `success-monument.tsx` (and briefly `success-fairy.tsx`) |
+| `success-flutter.tsx` | a front-facing butterfly with patterned wings climbs on quickening beats until the card clips it out of the top, while confetti falls in behind it across the full width and never stops. Replaced `success-monument.tsx` (and briefly `success-fairy.tsx`). Renamed from `success-butterfly.tsx` on 14 Dec |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
 | `magnifier.tsx` | a magnifying glass held upright, handle down, sweeps across an empty surface, stops at each end to look closer, finds nothing, faces you square, then drops flat on the slab (handle landing to the right) and clatters still in resignation. Explore, no results |
 | `upcoming-date.tsx` | an A-frame desk calendar with eight rings turns a page over the top; the readout on the new page scrambles like a departure board and locks back to 00:00:00. Nothing booked |
@@ -215,7 +215,7 @@ storytelling mistake rather than a technical one:
 | ping-pong | `broken-ball`, `broken-gear`, `gavel` | the event is reversible in kind — a collapse rebuilds, a strike lifts |
 | never loops | `empty-box`, `orbit` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed |
 | **pass, breath, pass** | `choo-choo` | a journey has no reverse and no end state, so it repeats whole: in at one edge, out at the other, an empty card, again. The seam is an empty frame meeting an empty frame, so the pass must outlast its last puff |
-| **saturate, then loop a gesture** | `carrier-bird`, `success-butterfly` (and the retired `success-monument`) | the build (or the landing) is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
+| **saturate, then loop a gesture** | `carrier-bird`, `success-flutter` (and the retired `success-monument`) | the build (or the landing) is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
 
 Un-stacking the monument would undo the very thing the mark exists to say. Two
 clocks — one that saturates, one that loops — is how an asset arrives once and

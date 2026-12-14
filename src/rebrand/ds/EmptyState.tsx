@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import {
-  BrokenBall, BrokenGear, EmptyBox, SuccessButterfly,
+  BrokenBall, BrokenGear, EmptyBox, SuccessFlutter,
 } from '../../assets/spot-illustrations';
 import { Button } from './Button';
 import type { Glyph } from './Icon';
@@ -18,7 +18,7 @@ import { BODY_3A } from './type';
  *   `server`  we broke it. Ours. A gear that rolls, cracks and snaps.
  *   `success` you finished the thing. Ours to celebrate, yours to leave. A
  *             butterfly that flies up out of the card while confetti falls
- *             in behind it, for good: `success-butterfly`, which replaced the
+ *             in behind it, for good: `success-flutter`, which replaced the
  *             self-building monument (and, briefly, a fairy).
  *
  * Getting the first three backwards is the failure mode worth guarding:
@@ -60,7 +60,7 @@ const PRESET: Record<EmptyStateKind, { Art: SpotArt; title: string; body: string
     body: 'We’re currently looking into the issue and will fix it asap. Sorry 😬',
   },
   success: {
-    Art: SuccessButterfly,
+    Art: SuccessFlutter,
     title: 'That’s all for this week.',
     body: 'Come by next week for the next batch of suggestions.',
   },

@@ -32,9 +32,9 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  *
  * No backticks in the GLSL below: it lives inside a template literal.
  */
-export const BUTTERFLY = /* glsl */ `${PRELUDE}
-const float LIFT_T0 = 0.40;     /* starts low, then rises */
-const float CLIMB   = 3.20;     /* s, from lift-off to clear of the top edge */
+export const FLUTTER = /* glsl */ `${PRELUDE}
+const float LIFT_T0 = 0.10;     /* off the mark almost at once */
+const float CLIMB   = 3.40;     /* s, from lift-off to clear of the top edge: slow */
 const float Y_LOW   = -0.115;
 const float RISE    = 0.720;    /* far enough that it is gone, wingtips and all */
 const float AWAY    = 0.180;    /* and a little away from the viewer as it goes */
@@ -174,13 +174,15 @@ float wingInk(vec2 w){
 
 void main(){
   gT = u_time;
-  /* THE LIFT, once: low and slow to high, with extra beats while it climbs.
-     The beat's phase is the integral of its rate, so speeding up never jumps. */
-  /* THE CLIMB, once. It eases off the mark and keeps accelerating, so it
-     reads as flying away rather than as being lifted to a shelf, and it goes
-     on until the card has clipped it out completely. */
+  /* THE CLIMB, once, slow and steady from the first beat. It leaves the
+     mark AT SPEED and gathers a little more as it goes, so it reads as flying
+     away rather than as being lifted to a shelf, and it goes on until the
+     card has clipped it out completely. The first version started from zero
+     speed (u squared): it moved about 3 px in its first second and a half
+     and read as stuck on the ground. The beat's phase is the integral of its
+     rate, so the extra beats while climbing never jump. */
   float u = clamp((gT - LIFT_T0) / CLIMB, 0.0, 1.0);
-  float climb = u * u * (1.6 - 0.6 * u);
+  float climb = u * (0.45 + 0.55 * u);
   float phase = FLAP_HZ * gT + BOOST * clamp(gT - LIFT_T0, 0.0, CLIMB);
   gY = Y_LOW + RISE * climb;
   gZ = -AWAY * climb;
@@ -221,11 +223,11 @@ void main(){
  * A butterfly flies up and out of the card, and confetti falls in behind it,
  * for good.
  *
- * STILL 2.208 s: the wings at the open end of a stroke, the butterfly high in
+ * STILL 1.555 s: the wings at the open end of a stroke, the butterfly high in
  * the card and the first of the rain already falling under it.
  */
-export function SuccessButterfly(props: SpotProps) {
-  return <SpotIllustration source={BUTTERFLY} width={220} still={2.208} {...props} />;
+export function SuccessFlutter(props: SpotProps) {
+  return <SpotIllustration source={FLUTTER} width={220} still={1.555} {...props} />;
 }
 
-export const BUTTERFLY_SOURCE = BUTTERFLY;
+export const FLUTTER_SOURCE = FLUTTER;

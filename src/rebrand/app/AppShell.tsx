@@ -414,7 +414,7 @@ function PromptBanner() {
  *
  * It is `EmptyState` at `success`, not at `empty`. The open box means nothing
  * arrived; here ten things arrived and you dealt with all of them, which is
- * the `success-butterfly`: a butterfly that flies off while confetti falls
+ * the `success-flutter`: a butterfly that flies off while confetti falls
  * in behind it and does not stop, which is what finishing the batch feels like.
  *
  * The copy carries over from the old brand's own run-out card, which said the

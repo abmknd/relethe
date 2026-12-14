@@ -41,6 +41,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
 | `success-flutter.tsx` | a front-facing butterfly with patterned wings climbs on quickening beats until the card clips it out of the top, while confetti falls in behind it across the full width and never stops. Replaced `success-monument.tsx` (and briefly `success-fairy.tsx`). Renamed from `success-butterfly.tsx` on 14 Dec |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
+| `coming-soon.tsx` | a chunky rocket in a side cradle sputters twice, rocking a few degrees on its support and coughing out a puff each time, then settles upright and waits. It never launches. Replaced the planned scaffold |
 | `magnifier.tsx` | a magnifying glass held upright, handle down, sweeps across an empty surface, stops at each end to look closer, finds nothing, faces you square, then drops flat on the slab (handle landing to the right) and clatters still in resignation. Explore, no results |
 | `upcoming-date.tsx` | an A-frame desk calendar with eight rings turns a page over the top; the readout on the new page scrambles like a departure board and locks back to 00:00:00. Nothing booked |
 | `claw-hat.tsx` | an arcade claw comes down into an upturned opera hat, closes on nothing, lifts out empty, snips twice and leaves. Nothing written yet. Replaced `pen.tsx` |
@@ -704,6 +705,18 @@ changes no pixel.
 two white diagonal glints are what say glass. On a pale tint (0.16) they
 vanished into the paper around them; at 0.38, deepening to the rim, they
 read at once. A highlight needs something darker to sit on.
+
+**Keep the support out of the way of what you want seen.** The rocket's
+first stand was a fork with arms front and back; at a three-quarter turn
+the front arm stood across the body and hid the nozzle and both puffs. A
+cradle at the sides, pivoting at the pads' own height, holds it as clearly
+and leaves the whole front open. Send anything released (the puffs) out
+toward the viewer, so nothing of the object can be in front of it.
+
+**Smoke is a pale fill inside an inked outline.** Shaded like a solid, a
+puff read as a ball. Remapping its density low (0.06 plus a fraction of the
+shading) keeps the grazing outline and leaves the inside soft, and lowering
+it further over the puff's life thins the dots out: a fade, in one bit.
 
 **A useful offscreen harness** creates its own canvas with
 `preserveDrawingBuffer: true`, compiles the shader, sets `u_time` explicitly and

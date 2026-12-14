@@ -842,6 +842,9 @@ rebuild is `f780263`; the blue version is in the history before it.
 - **`UpcomingDate` (#5, 14 Dec)** is built and placed on Upcoming behind
   `?empty`, with the copy spec's text and no aside. Events (its second
   surface) waits on the Communities rail.
+- **`ComingSoon` (#7, 14 Dec)** replaces the planned scaffold on direction:
+  a rocket that sputters twice and never launches. On `/rebrand/states`
+  only; neither coming-soon surface (Communities, Subscription) is built.
 - **`Magnifier` (#6, 14 Dec)** is built and on `/rebrand/states`, but has no
   live surface: Explore's search box is decorative and never filters, so
   there is no no-results state to put it on yet.

@@ -37,6 +37,7 @@ export { Gavel, GAVEL_SOURCE } from './gavel';
 export { ClawHat, CLAW_HAT_SOURCE } from './claw-hat';
 export { UpcomingDate, UPCOMING_DATE_SOURCE } from './upcoming-date';
 export { Magnifier, MAGNIFIER_SOURCE } from './magnifier';
+export { ComingSoon, COMING_SOON_SOURCE } from './coming-soon';
 export { PeekingCat, CAT_SOURCE } from './peeking-cat';
 export { Orbit, ORBIT_SOURCE } from './orbit';
 export { CarrierBird, CARRIER_BIRD_SOURCE } from './carrier-bird';

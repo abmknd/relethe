@@ -1,6 +1,6 @@
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { CarrierBird, ChooChoo, Gavel, ClawHat, Magnifier, Orbit, PeekingCat, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
+import { CarrierBird, ChooChoo, Gavel, ClawHat, ComingSoon, Magnifier, Orbit, PeekingCat, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -117,6 +117,18 @@ export default function StatesPreviewPage() {
           </h2>
           <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
             Try a broader word, or a person's name.
+          </p>
+        </div>
+
+        {/* coming-soon (#7): the rocket that sputters and never goes. The
+            coming-soon surfaces are not built yet, so it lives here. */}
+        <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
+          <ComingSoon size={180} />
+          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            Paid plans aren't open yet
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            Everything is free while we build. We'll tell you before anything changes.
           </p>
         </div>
 

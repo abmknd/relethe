@@ -1,6 +1,6 @@
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { CarrierBird, ChooChoo, Gavel, Bin, ClawHat, Handset, InProgress, PremiumActivated, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
+import { CarrierBird, ChooChoo, Gavel, Bin, ClawHat, Handset, InProgress, NothingHere, PremiumActivated, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -143,6 +143,17 @@ export default function StatesPreviewPage() {
           </h2>
           <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
             Turn on matching and set your availability. Up to five introductions a week, scheduled for you.
+          </p>
+        </div>
+
+        {/* nothing-here: your profile, no posts. Live on profile behind ?empty. */}
+        <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
+          <NothingHere size={180} />
+          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            You haven't posted yet
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            A post or two helps your matches know what you think about.
           </p>
         </div>
 

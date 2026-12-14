@@ -17,7 +17,7 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  *
  * THE CLAW. Chunky on purpose: thin rods break up under the temporal dither.
  * A stout housing with a collar, two heavy knuckles, and two thick crescent
- * jaws with blunt tips, hung from a shaft that runs up out of the top of the
+ * jaws (a single gaff hook since 14 Dec), hung from a shaft that runs up out of the top of the
  * card like a gantry. Fully open the jaws span about 0.17, the crown's mouth
  * is 0.25 across inside, so they never touch the wall: a union where they
  * crossed would grow false seams.
@@ -56,8 +56,6 @@ const float BAND_H  = 0.016;
 const float SHAFT_R = 0.015;
 const float HOUSE_R = 0.050;
 const float HOUSE_H = 0.034;    /* half height */
-const vec3  HINGE   = vec3(0.030, -0.046, 0.0);   /* from the housing centre */
-const float JAW_R   = 0.012;
 const float OPEN    = 0.42;     /* rad, at rest */
 const float SHUT    = 0.05;     /* rad, tips nearly touching */
 const float WIDE    = 0.58;     /* rad, the snip's open */
@@ -114,14 +112,24 @@ float seg(vec3 p, vec3 a, vec3 b, float r){
   return length(pa - ba * h) - r;
 }
 
+/* THE GAFF HOOK (14 Dec, on direction): one sharp hook in place of the two
+   jaws, hung from the bottom of the same housing. A straight shank, a round
+   bend, and a needle point rising back up. It swings on its knuckle where
+   the jaws used to open and shut, so the grab is a jerk and the snips are
+   two flicks. The function keeps its name so the timeline is untouched. */
 float jaws(vec3 q){
-  vec3 m = vec3(abs(q.x), q.y, q.z);
-  vec3 j = rotZ(gA) * (m - HINGE);           /* opens the jaw outward by gA */
-  float d = seg(j, vec3(0.0), vec3(0.020, -0.060, 0.0), JAW_R);
-  d = smin(d, seg(j, vec3(0.020, -0.060, 0.0), vec3(-0.020, -0.108, 0.0), JAW_R - 0.002), 0.010);
-  /* the knuckle: a short heavy pin across the hinge */
-  d = min(d, sdRoundCylY(vec3(m.x - HINGE.x, m.z, m.y - HINGE.y), 0.022, 0.014, 0.004));
-  return d;
+  vec3 piv = vec3(0.0, -HOUSE_H, 0.0);
+  vec3 h = rotZ(0.70 * (gA - OPEN)) * (q - piv);
+  h /= 1.45;                                                            /* drawn half as large again, to read as a gaff */
+  float d = sdSphere(h, 0.016);                                         /* the knuckle */
+  d = smin(d, seg(h, vec3(0.0), vec3(0.0, -0.080, 0.0), 0.0115), 0.006);  /* the shank */
+  vec2 c = vec2(0.031, -0.080);                                         /* the bend: the lower half of a ring */
+  float bend = length(vec2(length(h.xy - c) - 0.031, h.z)) - 0.0115;
+  bend = max(bend, h.y - c.y);
+  d = smin(d, bend, 0.004);
+  /* the point: a needle rising from the end of the bend */
+  d = smin(d, sdRoundConeY(h - vec3(0.062, -0.080, 0.0), 0.0115, 0.0016, 0.050), 0.004);
+  return d * 1.45;
 }
 
 float claw(vec3 p){

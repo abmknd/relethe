@@ -45,7 +45,7 @@ const int   NCONF   = 54;
 const float BSCALE  = 1.30;     /* the butterfly, against the rain */
 const float FALL_T  = 2.30;     /* s, one piece top to bottom */
 
-float gT, gY, gZ, gA;
+float gT, gY, gZ, gA, gRW;
 
 float hash1(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
 
@@ -110,7 +110,7 @@ float piece(vec3 p, int i, out float tone){
      repeats in step and never bunches in the middle */
   float lane = hash1(fi * 3.1 + cycle * 7.7);
   float z = mix(-0.12, 0.16, hash1(fi + 9.0 + cycle));
-  float x = mix(-0.40, 0.40, lane) * (1.0 - 0.45 * z);   /* nearer pieces need less x to reach the edge */
+  float x = mix(-gRW, gRW, lane) * (1.0 - 0.45 * z);   /* nearer pieces need less x to reach the edge */
   float sway = 0.034 * sin(gT * (2.2 + 1.6 * hash1(fi + 5.0)) + fi);
   /* IN AT THE TOP, OUT AT THE BOTTOM. It falls into the card from above
      the edge and out through the bottom, clipped by the card both ways. */
@@ -174,6 +174,8 @@ float wingInk(vec2 w){
 
 void main(){
   gT = u_time;
+  /* on a modal the canvas bleeds to the dialog's width: rain across all of it */
+  gRW = 0.40 + max(0.0, halfWidth(1.50, 2.20) - 0.5 * (220.0 / 180.0) * 1.50 / 2.20);
   /* THE CLIMB, once, slow and steady from the first beat. It leaves the
      mark AT SPEED and gathers a little more as it goes, so it reads as flying
      away rather than as being lifted to a shelf, and it goes on until the

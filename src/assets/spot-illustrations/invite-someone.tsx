@@ -199,7 +199,8 @@ void main(){
 
   /* THE ROPE */
   float sl = smoothstep(SLIDE_T0, SLIDE_T1, t);
-  gSlideX = mix(0.36, 0.0, sl);
+  /* on a modal the canvas bleeds to the dialog's width: the rope comes in from its edge */
+  gSlideX = mix(0.36 + max(0.0, halfWidth(1.52, 3.30) - 0.5 * (220.0 / 180.0) * 1.52 / 3.30), 0.0, sl);
   gWrap = smoothstep(SLIDE_T1, WRAP_T1, t);
   gIn = t < SLIDE_T0 ? 0.0 : mix(0.26, 0.0, gWrap);
   gKnot = smoothstep(KNOT_T0, KNOT_T1, t);

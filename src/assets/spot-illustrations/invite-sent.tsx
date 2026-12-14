@@ -92,7 +92,7 @@ const float TOE_R   = 0.0085;
 const float CURL_ON = 2.05;     /* rad: round the side and under */
 const float CURL_OFF = 0.70;    /* rad: open, the roll falls free */
 
-float gT, gY, gLook, gFlap, gRock, gSY, gTilt, gGrip, gX, gSX;
+float gT, gY, gLook, gFlap, gRock, gSY, gTilt, gGrip, gX, gSX, gAway, gDrop;
 mat3 gYaw;
 
 /* iq's ellipsoid bound: not exact, close enough near the surface. */
@@ -252,14 +252,20 @@ float liftAt(float s){
 float xAt(float s){
   if(s < 2.50){
     float u = clamp((s - 1.20) / 1.25, 0.0, 1.0);
-    return AWAY * u * u;                                   /* gathering speed */
+    return gAway * u * u;                                   /* gathering speed */
   }
   float u = clamp((s - 2.60) / 1.30, 0.0, 1.0);
-  return -AWAY * (1.0 - u) * (1.0 - u);                    /* slowing as it arrives */
+  return -gAway * (1.0 - u) * (1.0 - u);                    /* slowing as it arrives */
 }
 
 void main(){
   gT = u_time;
+  /* on a modal the canvas bleeds to the dialog's width: fly that much further */
+  gAway = AWAY + max(0.0, halfWidth(1.606, 2.42) - 0.5 * 1.000 * 1.606 / 2.42);
+  /* the new roll drops the moment the bird has cleared the edge, wherever
+     that edge is: x = AWAY u^2, cleared at half the card plus the bird */
+  float clear = halfWidth(1.606, 2.42) + 0.24;
+  gDrop = 1.20 + 1.25 * sqrt(min(clear / gAway, 1.0));
   gYaw = rotY(YAW);
   float landed;
   float lt = max(gT - RELEASE, 0.0);
@@ -287,12 +293,12 @@ void main(){
   gTilt = 0.0;
   gSX = 0.0;
   gSY = 0.0;
-  if(s < 2.20){
+  if(s < gDrop){
     gSX = gX;
     gSY = liftAt(s);
   } else {
     float t1;
-    float tau = s - 2.20;
+    float tau = s - gDrop;
     gSY = bounceY(tau, 0.060, t1);
     float k = tau - t1;
     gTilt = k < 0.0 ? 0.0 : 0.5 * TILT0 * exp(-5.5 * k) * cos(38.0 * k) * (1.0 - smoothstep(0.55, 0.85, k));

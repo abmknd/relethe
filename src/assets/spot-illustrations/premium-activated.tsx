@@ -49,7 +49,7 @@ const int   NBURST   = 56;
 const int   NCONF    = 34;
 const float FALL_T   = 2.00;
 
-float gT, gR, gRound, gSpin, gRipple;
+float gT, gR, gRound, gSpin, gRipple, gRW;
 vec2  gShake;
 
 float hash1(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
@@ -113,7 +113,7 @@ float rain(vec3 p, out float tone){
     float u = fract((gT - born) / FALL_T);
     float cycle = floor((gT - born) / FALL_T);
     float z = mix(-0.10, 0.12, hash1(fi + 9.0 + cycle));
-    float x = mix(-0.33, 0.33, hash1(fi * 3.1 + cycle * 7.7));
+    float x = mix(-gRW, gRW, hash1(fi * 3.1 + cycle * 7.7));
     float sway = 0.020 * sin(gT * (2.2 + 1.6 * hash1(fi + 5.0)) + fi);
     vec3 q = p - vec3(x + sway, mix(0.29, -0.29, u), z);
     if(length(q) > d + 0.016) continue;
@@ -134,6 +134,8 @@ float map(vec3 p){
 void main(){
   gT = u_time;
   float t = gT;
+  /* on a modal the canvas bleeds to the dialog's width: rain across all of it */
+  gRW = 0.33 + max(0.0, halfWidth(1.50, 3.00) - 0.5 * (220.0 / 180.0) * 1.50 / 3.00);
 
   /* INFLATION: exponential, from a point */
   float ui = clamp((t - BORN_T) / (INFL_T - BORN_T), 0.0, 1.0);

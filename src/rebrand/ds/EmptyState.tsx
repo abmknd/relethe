@@ -39,7 +39,7 @@ import { BODY_3A } from './type';
 export type EmptyStateKind = 'empty' | 'client' | 'server' | 'success';
 
 /** A spot illustration: owns its natural width, takes a height. */
-export type SpotArt = (p: { size?: number }) => JSX.Element;
+export type SpotArt = (p: { size?: number; bleed?: boolean }) => JSX.Element;
 
 /** Each illustration owns its own natural width and still frame, so this only
  *  picks which mark belongs to which kind of nothing. */
@@ -74,6 +74,7 @@ export function EmptyState({
   onAction,
   glyph,
   art,
+  bleed = false,
 }: {
   kind: EmptyStateKind;
   /** `empty` and `success` are per-page and expected to override. The error
@@ -97,6 +98,9 @@ export function EmptyState({
    * two error kinds for the same reason their copy is fixed.
    */
   art?: SpotArt;
+  /** On a modal: let the dialog clip the art, not its canvas, so a bird or
+   *  train leaving and confetti across the width run to the dialog's edge. */
+  bleed?: boolean;
 }) {
   const preset = PRESET[kind];
   const isError = kind === 'client' || kind === 'server';
@@ -110,7 +114,7 @@ export function EmptyState({
       role={isError ? 'alert' : 'status'}
       className="flex flex-col items-center px-[32px] py-[56px] text-center"
     >
-      <Art size={180} />
+      <Art size={180} bleed={bleed} />
       <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
         {title ?? preset.title}
       </h2>

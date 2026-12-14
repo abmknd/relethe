@@ -128,6 +128,7 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
         <EmptyState
           kind="success"
           art={InviteSent}
+          bleed
           title={many ? 'On their way' : 'On its way'}
           body={
             <>
@@ -172,7 +173,7 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
         {/* invite-someone (14 Dec): atop the form, an invite writes itself,
             rolls up, is tied and hops, ready to go. */}
         <div className="flex justify-center">
-          <InviteSomeone size={150} />
+          <InviteSomeone size={150} bleed />
         </div>
         {/* `info-banner` 1107:17298 — Blue 50, radius 8, `px-20 py-24`. The
             kit's own tinted note, which is what the reference's karma strip

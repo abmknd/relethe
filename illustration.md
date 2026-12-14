@@ -736,6 +736,21 @@ page holds only the marks on screen. Losing a context on unmount is still
 forbidden (see the cleanup note); parking happens only while mounted, and
 a remount onto a parked canvas asks for it back.
 
+**On a modal, the modal clips, not the canvas (on direction, 14 Dec).**
+Anything that travels off the side (the pigeon flying away and back, the
+train passing) and any confetti that rains across the width must run to the
+modal's own clipped edge, not stop at the canvas's box. Pass `bleed` (on
+`EmptyState`, or straight to the asset): the canvas then takes the nearest
+`[role="dialog"]`'s full width and overflows its own block evenly, and the
+dialog's `overflow-hidden` does the clipping. Each moving asset widens its
+travel by `halfWidth(dist, zoom)` from the prelude minus its natural half
+width, so at the natural width nothing changes and on the modal it still
+leaves the card entirely. Off a modal, do NOT bleed: the natural box stands
+and the card clips as before. Assets that honour it: invite-sent (flight,
+and the new roll drops when the bird clears the actual edge), choo-choo,
+success-flutter and premium-activated (rain width), invite-someone (the
+rope's entrance).
+
 **Fingers need a phalanx each.** The first premium hands were blended
 masses (a palm, one ridge for the curled fingers) and read as mittens. Three
 tapered capsules per finger, a bend at each joint, a knuckle at the base, and

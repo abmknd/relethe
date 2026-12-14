@@ -49,6 +49,13 @@ uniform vec3  u_ink2;   /* the lift — Blue 500, for the duotone */
 uniform vec3  u_field;
 uniform vec2  u_temporal;
 
+/* HALF THE VISIBLE WIDTH, in world units at a given camera distance, for a
+   given zoom. A bleeding canvas (SpotIllustration bleed, on a modal) is wider
+   than its natural box; an asset that sends something off the side adds
+   halfWidth(dist, zoom) minus its natural half width to how far it goes, so
+   it still leaves the card entirely. At the natural width the extra is 0. */
+float halfWidth(float dist, float zoom){ return 0.5 * (u_res.x / u_res.y) * dist / zoom; }
+
 const float PI = 3.14159265;
 
 /* The rest line. Not geometry — just where falling things stop.

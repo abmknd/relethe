@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /**
  * SPOT ILLUSTRATION — the WebGL host every animated asset renders through.
@@ -73,6 +73,16 @@ export type SpotProps = {
   /** HEIGHT in CSS pixels. The assets are composed against 180. */
   size?: number;
   className?: string;
+  /**
+   * BLEED: on a modal, let the modal clip, not the canvas. The canvas takes
+   * the full width of the nearest dialog and overflows its own block evenly
+   * on both sides, so whatever travels sideways (a bird flying off, a train
+   * passing, confetti across the width) runs to the dialog's clipped edge.
+   * The subject's scale is unchanged: only the visible x range widens, and
+   * each asset widens its off-card travel to match (halfWidth in the
+   * prelude). Off a modal this does nothing: the natural width stands.
+   */
+  bleed?: boolean;
 };
 
 /** Each canvas's WEBGL_lose_context, kept outside the context so a parked
@@ -85,6 +95,7 @@ export function SpotIllustration({
   width,
   still,
   className,
+  bleed = false,
 }: SpotProps & {
   /** The fragment shader. Each asset module owns its own. */
   source: string;
@@ -98,6 +109,19 @@ export function SpotIllustration({
   still: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const [bleedW, setBleedW] = useState<number | null>(null);
+
+  /* Measure the dialog this sits in, and follow it if it resizes. */
+  useLayoutEffect(() => {
+    if (!bleed || !ref.current) return;
+    const root = ref.current.closest('[role="dialog"]') as HTMLElement | null;
+    if (!root) return;
+    const read = () => setBleedW(Math.round(root.clientWidth));
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(root);
+    return () => ro.disconnect();
+  }, [bleed]);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -141,7 +165,7 @@ export function SpotIllustration({
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     /* The natural box is authored against 180 tall; scale the width with it so
        an asset keeps its framing at any size. */
-    const cssW = (width / 180) * size;
+    const cssW = bleedW ?? (width / 180) * size;
     const pxW = Math.round(cssW * dpr);
     const pxH = Math.round(size * dpr);
 
@@ -292,14 +316,14 @@ export function SpotIllustration({
         gl = null;
       }
     };
-  }, [source, size, width, still]);
+  }, [source, size, width, still, bleedW]);
 
   return (
     <canvas
       ref={ref}
       aria-hidden
       className={className}
-      style={{ width: (width / 180) * size, height: size, display: 'block' }}
+      style={{ width: bleedW ?? (width / 180) * size, height: size, display: 'block', flexShrink: 0 }}
     />
   );
 }

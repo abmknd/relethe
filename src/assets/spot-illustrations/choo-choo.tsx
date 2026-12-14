@@ -44,11 +44,10 @@ const float CHIM  = -0.125;   /* chimney, along the body */
 
 const float X0    =  0.76;    /* starts off the right edge */
 const float X1    = -0.68;    /* finishes off the left edge */
-const float PASS  = (X0 - X1) / V;
 const float GAP   = 0.50;     /* the empty card between passes */
 const float DT    = 0.5 * PI * R / V;   /* a puff every quarter turn: two cylinders, double acting */
 const float LIFE  = 1.00;
-float gT, gTau, gTx, gTh;
+float gT, gTau, gTx, gTh, gX0, gX1, gPass;
 
 float cylX(vec3 d, float h, float r, float b){ return sdRoundCylY(vec3(d.y, d.x, d.z), h, r, b); }
 float cylZ(vec3 d, float h, float r, float b){ return sdRoundCylY(vec3(d.x, d.z, d.y), h, r, b); }
@@ -124,13 +123,13 @@ float puffs(vec3 p, float tau){
   float k0 = floor(tau / DT);
   for(int i = 0; i < 4; i++){
     float te = (k0 - float(i)) * DT;
-    if(te < 0.0 || te > PASS) continue;
+    if(te < 0.0 || te > gPass) continue;
     float a = tau - te;
     if(a > LIFE) continue;
     float u = a / LIFE;
     /* out fast, then thinning away rather than popping */
     float r = 0.028 * smoothstep(0.0, 0.16, u) * (1.0 - smoothstep(0.40, 1.0, u)) * (0.75 + 0.55 * u);
-    vec3 c = vec3(X0 - V * te + CHIM, 0.318 + 0.10 * a, 0.0);
+    vec3 c = vec3(gX0 - V * te + CHIM, 0.318 + 0.10 * a, 0.0);
     float g = 0.6 + u;
     float s = sdSphere(p - c, r);
     s = smin(s, sdSphere(p - c - vec3( 0.022, -0.006, 0.000) * g, r * 0.75), 0.020);
@@ -150,9 +149,15 @@ float map(vec3 p){
 
 void main(){
   gT   = u_time;
-  gTau = mod(gT, PASS + GAP);
-  gTx  = X0 - V * min(gTau, PASS);
-  gTh  = (X0 - gTx) / R;          /* rolling left turns the wheels anticlockwise */
+  /* on a modal the canvas bleeds to the dialog's width: start and finish
+     that much further out, so the train still enters and leaves unseen */
+  float extra = max(0.0, halfWidth(1.983, 3.0) - 0.5 * (240.0 / 180.0) * 1.983 / 3.0);
+  gX0 = X0 + extra;
+  gX1 = X1 - extra;
+  gPass = (gX0 - gX1) / V;
+  gTau = mod(gT, gPass + GAP);
+  gTx  = gX0 - V * min(gTau, gPass);
+  gTh  = (gX0 - gTx) / R;          /* rolling left turns the wheels anticlockwise */
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
   vec3 ro = vec3(0.0, 0.56, 1.95);
   vec3 ta = vec3(0.0, 0.20, 0.0);

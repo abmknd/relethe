@@ -32,7 +32,7 @@ import { BODY_5A } from './type';
  * 0,0,242), so it is drawn here rather than bent into `Check`.
  *
  * THE ICON IS A MASK, so one image serves both inks: `currentColor` fills the
- * shape. See `assets/goals` for where the images came from.
+ * shape. See `GOAL_OPTIONS` for where the images came from.
  */
 export function ChoiceTile({
   label,
@@ -72,8 +72,8 @@ export function ChoiceTile({
         aria-hidden
         className="size-[24px] shrink-0 bg-current"
         style={{
-          maskImage: `url(${icon})`,
-          WebkitMaskImage: `url(${icon})`,
+          maskImage: `url("${icon}")`,
+          WebkitMaskImage: `url("${icon}")`,
           maskSize: '100% 100%',
           WebkitMaskSize: '100% 100%',
         }}

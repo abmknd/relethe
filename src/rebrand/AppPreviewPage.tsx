@@ -369,7 +369,13 @@ export default function AppPreviewPage() {
        threaded through every aside. See `app/inviteModal`. */
     <InviteProvider>
     <AppShell
-      nav={nav}
+      /* NO SECTION IS LIT OFF THE THREE SECTIONS. Profiles, messages and the
+         Profile Menu's pages (settings, synthesizer, notifications, support)
+         belong to none of FOR YOU, MATCHES or COMMUNITIES, so the header shows
+         none selected there. `nav` itself is kept, so the rail underneath
+         still comes back where it was. A post stays lit: it opens from a
+         section's feed and Back returns to it. */
+      nav={menu || messages || openProfile ? -1 : nav}
       rail={rail}
       onNav={(i) => {
         setNav(i);

@@ -7,18 +7,18 @@
  * about you, so copy nobody wrote is a claim the product makes on its own.
  */
 
-import brainstormWithPeers from '../assets/goals/brainstorm-with-peers.png';
-import findACoFounder from '../assets/goals/find-a-co-founder.png';
-import buildInPublic from '../assets/goals/build-in-public.png';
-import mentorOthers from '../assets/goals/mentor-others.png';
-import investInStartups from '../assets/goals/invest-in-startups.png';
-import getMentored from '../assets/goals/get-mentored.png';
-import meetInterestingPeople from '../assets/goals/meet-interesting-people.png';
-import raiseFunding from '../assets/goals/raise-funding.png';
-import organizeEvents from '../assets/goals/organize-events.png';
-import meetSoulmates from '../assets/goals/meet-soulmates.png';
-import expandMyCircle from '../assets/goals/expand-my-circle.png';
-import discoverNewHobbies from '../assets/goals/discover-new-hobbies.png';
+import binoculars from '../assets/goal-icons/binoculars-black.svg';
+import box from '../assets/goal-icons/box-black.svg';
+import briefcase from '../assets/goal-icons/briefcase-black.svg';
+import check from '../assets/goal-icons/check-black.svg';
+import clock from '../assets/goal-icons/clock-black.svg';
+import connect from '../assets/goal-icons/connect-black.svg';
+import contacts from '../assets/goal-icons/contacts-black.svg';
+import house from '../assets/goal-icons/house-black.svg';
+import human from '../assets/goal-icons/human-black.svg';
+import lightbulb from '../assets/goal-icons/lightbulb-black.svg';
+import padlock from '../assets/goal-icons/padlock-black.svg';
+import person from '../assets/goal-icons/person-black.svg';
 
 export type Goal = {
   title: string;
@@ -87,27 +87,107 @@ export const SYNTHESIZED: { session: string; parts: SignalPart[] }[] = [
  * THE TWELVE GOALS `synthesizer / goals / edit` 1475:77739 OFFERS, in the
  * export's reading order, three to a row.
  *
- * THE ICONS ARE LIFTED FROM THE EXPORT, NOT FROM FIGMA. They are hand-drawn
- * illustrations, they are not in `icons.manifest.json`, and on 2026-12-14 the
- * Figma MCP was out of calls. Each is the 72px square (3x of the 24 box) cut
- * from `rebrand-screens/synthesizer/goals/edit.png` at its tile's icon slot
- * and turned into an alpha mask, so the art is the designer's and only the
- * colour is applied in code. Swap for the frame's vectors when Figma can be
- * read again; the file names are the labels, so nothing else changes.
+ * THE ICONS ARE THE DESIGNER'S SVGs in `assets/goal-icons`, named for what
+ * they draw rather than the goal, so the pairing lives here. Each was matched
+ * by eye to its tile in `rebrand-screens/synthesizer/goals/edit.png`. The
+ * export repeats `contacts` on "Expand my circle"; the designer has since
+ * drawn `connect` for it. They are the light-mode (`-black`) set and are used
+ * as masks, so the tile's ink colours them and dark mode can reuse them.
  */
 export const GOAL_OPTIONS: { label: string; icon: string }[] = [
-  { label: 'Brainstorm with peers', icon: brainstormWithPeers },
-  { label: 'Find a co-founder', icon: findACoFounder },
-  { label: 'Build in public', icon: buildInPublic },
-  { label: 'Mentor others', icon: mentorOthers },
-  { label: 'Invest in startups', icon: investInStartups },
-  { label: 'Get mentored', icon: getMentored },
-  { label: 'Meet interesting people', icon: meetInterestingPeople },
-  { label: 'Raise funding', icon: raiseFunding },
-  { label: 'Organize events', icon: organizeEvents },
-  { label: 'Meet soulmates', icon: meetSoulmates },
-  { label: 'Expand my circle', icon: expandMyCircle },
-  { label: 'Discover new hobbies', icon: discoverNewHobbies },
+  { label: 'Brainstorm with peers', icon: lightbulb },
+  { label: 'Find a co-founder', icon: binoculars },
+  { label: 'Build in public', icon: house },
+  { label: 'Mentor others', icon: person },
+  { label: 'Invest in startups', icon: briefcase },
+  { label: 'Get mentored', icon: contacts },
+  { label: 'Meet interesting people', icon: human },
+  { label: 'Raise funding', icon: check },
+  { label: 'Organize events', icon: clock },
+  { label: 'Meet soulmates', icon: padlock },
+  { label: 'Expand my circle', icon: connect },
+  { label: 'Discover new hobbies', icon: box },
+];
+
+/**
+ * The nine goals the goals frame does not draw a row for. NOT FIGMA COPY:
+ * the owner asked on 2026-12-14 for six tags each, written in the voice of
+ * the three drawn rows (short, sentence case, either what you want or a trait
+ * of the person you want). The prompts follow the drawn rows' pattern.
+ */
+export const GOAL_DETAILS: Goal[] = [
+  {
+    title: 'Brainstorm with peers',
+    tags: [
+      'Pressure-test an idea', 'Someone outside my field', 'Has strong opinions',
+      'Get unstuck on a problem', 'Thinks out loud', 'Trade notes regularly',
+    ],
+    prompt: 'What are you looking for in brainstorming with peers?',
+  },
+  {
+    title: 'Mentor others',
+    tags: [
+      'Early in their career', 'Pass on what I learned', 'Switching into tech',
+      'First-time founders', 'Wants honest feedback', 'Meet once a month',
+    ],
+    prompt: 'What are you looking for in mentoring others?',
+  },
+  {
+    title: 'Invest in startups',
+    tags: [
+      'Pre-seed and seed', 'Founders with domain depth', 'Back a mission I care about',
+      'Has early traction', 'Write small checks', 'Join a syndicate',
+    ],
+    prompt: 'What are you looking for in investing in startups?',
+  },
+  {
+    title: 'Get mentored',
+    tags: [
+      'Been where I want to go', 'Honest about failures', 'Career direction',
+      'Help me scale a team', 'Industry I am new to', 'Check in regularly',
+    ],
+    prompt: 'What are you looking for in getting mentored?',
+  },
+  {
+    title: 'Raise funding',
+    tags: [
+      'Pre-seed round', 'Angels who add value', 'Warm intros to investors',
+      'Has raised before', 'Practice my pitch', 'Understands my market',
+    ],
+    prompt: 'What are you looking for in raising funding?',
+  },
+  {
+    title: 'Organize events',
+    tags: [
+      'Co-host a meetup', 'Find speakers', 'Small dinners over big crowds',
+      'Has run events before', 'Find a venue', 'Grow a local community',
+    ],
+    prompt: 'What are you looking for in organizing events?',
+  },
+  {
+    title: 'Meet soulmates',
+    tags: [
+      'Shares my values', 'Curious about the world', 'Wants something long-term',
+      'Makes me laugh', 'Lives nearby', 'Builds things too',
+    ],
+    prompt: 'What are you looking for in meeting soulmates?',
+  },
+  {
+    title: 'Expand my circle',
+    tags: [
+      'Outside my industry', 'New to the city', 'Different backgrounds',
+      'Friends of friends', 'Meet in person', 'Keep in touch after',
+    ],
+    prompt: 'What are you looking for in expanding your circle?',
+  },
+  {
+    title: 'Discover new hobbies',
+    tags: [
+      'Try something hands-on', 'Learn from a beginner', 'Get outdoors more',
+      'Creative pursuits', 'Weekend activity partner', 'Spark new interests',
+    ],
+    prompt: 'What are you looking for in discovering new hobbies?',
+  },
 ];
 
 /** "Pick up to 3." */

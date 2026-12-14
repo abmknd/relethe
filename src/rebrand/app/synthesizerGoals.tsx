@@ -6,7 +6,7 @@ import {
 } from './synthesizerKit';
 import { CountNob } from '../ds';
 import {
-  GOALS, GOAL_OPTION_OF, OBJECTIVES, SYNTHESIZED, type Goal, type SignalPart,
+  GOALS, GOAL_DETAILS, GOAL_OPTION_OF, OBJECTIVES, SYNTHESIZED, type Goal, type SignalPart,
 } from './synthesizerGoalsData';
 import { GoalsEditModal } from './goalsEditModal';
 
@@ -46,7 +46,8 @@ import { GoalsEditModal } from './goalsEditModal';
 function rowsFor(saved: string[]): Goal[] {
   return saved.map(
     (label) =>
-      GOALS.find((g) => GOAL_OPTION_OF[g.title] === label) ?? { title: label, tags: [], prompt: '' },
+      GOALS.find((g) => GOAL_OPTION_OF[g.title] === label) ??
+      GOAL_DETAILS.find((g) => g.title === label) ?? { title: label, tags: [], prompt: '' },
   );
 }
 

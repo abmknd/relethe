@@ -105,7 +105,7 @@ const float GAP_LIFT = 0.0500;
 
 /* The arrival. It starts INSIDE the frame: a pen entering from above the top
    edge is clipping, and clipping reads as a rendering fault rather than as an
-   entrance, which is the note 'success-monument' earned the hard way. */
+   entrance, which is the note the old success monument earned the hard way. */
 const float ENTER_H  = 0.0900;
 const float ENTER_A  = 0.3000;
 const float LANDED   = 1.650;

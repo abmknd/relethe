@@ -39,7 +39,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `empty-box.tsx` | an open box, turning. Nothing is wrong |
 | `broken-ball.tsx` | a ball of bricks that spins up and comes apart. Their end |
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
-| `success-monument.tsx` | three solids stack themselves, then take a bow |
+| `success-fairy.tsx` | a flying fairy toy hovers on her wing rotor, lifts, bursts into confetti and pulls herself back together; the rotor never stops. Replaced `success-monument.tsx` |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
 | `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
@@ -210,10 +210,10 @@ storytelling mistake rather than a technical one:
 
 | Pattern | Used by | Why |
 |---|---|---|
-| ping-pong | `broken-ball`, `broken-gear`, `gavel` | the event is reversible in kind — a collapse rebuilds, a strike lifts |
+| ping-pong | `broken-ball`, `broken-gear`, `gavel`, `success-fairy` | the event is reversible in kind — a collapse rebuilds, a strike lifts. The fairy ping-pongs one beat, not the clock: the burst is one number out and back, while the rotor runs on its own clock and never reverses |
 | never loops | `empty-box`, `orbit` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed |
 | **pass, breath, pass** | `choo-choo` | a journey has no reverse and no end state, so it repeats whole: in at one edge, out at the other, an empty card, again. The seam is an empty frame meeting an empty frame, so the pass must outlast its last puff |
-| **saturate, then loop a gesture** | `success-monument`, `carrier-bird` | the build (or the landing) is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
+| **saturate, then loop a gesture** | `carrier-bird` (and the retired `success-monument`) | the build (or the landing) is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
 
 Un-stacking the monument would undo the very thing the mark exists to say. Two
 clocks — one that saturates, one that loops — is how an asset arrives once and
@@ -225,7 +225,7 @@ reading as a wobble it cannot control.
 
 ### Assembly is the same physics as collapse
 
-`success-monument` builds rather than breaks, and it uses `fallWithBounce`
+The retired `success-monument` built rather than broke, and it uses `fallWithBounce`
 unchanged: each piece is dropped with `v0 = 0` onto the one below and thuds into
 place. **A success and a failure obeying the same arithmetic is the point** —
 what differs is the sequence, not the mechanics, and that is why the set reads
@@ -366,8 +366,8 @@ ever sets a height.
 
 ### Entrances are not exempt
 
-A piece falling in from above the frame is still clipping. `success-monument`
-dropped its pieces from 0.30 above rest, which put the sphere's crown outside
+A piece falling in from above the frame is still clipping. The retired
+`success-monument` dropped its pieces from 0.30 above rest, which put the sphere's crown outside
 the top edge for the whole first beat; it reads as a rendering bug, not as an
 entrance. Measured down to 0.15, where the whole cycle is clean.
 
@@ -646,6 +646,17 @@ ring drew a circle whatever the override painted inside, and mid-blink it
 left an empty oval. Blend the ball into the face and let the painted shape
 be the only outline. A closed eye is one lash line along the bottom of the
 lens, not a ring.
+
+**A burst can be a substitution.** Fragmenting an arbitrary SDF is hard; the
+fairy does not try. She shrinks to nothing about her waist over the first
+third of the burst while each piece of confetti grows from zero size at a
+point on her and flies out. At b = 0 the confetti has no size, so the
+unburst frames are her alone; coalescing is the same function of b run
+down, so every piece returns to exactly where it left.
+
+**Author a face when the camera puts it in shadow.** Looking down on a small
+head, its lower half goes dark and reads as a visor. Write the density on the
+front of the head instead: pale skin, solid eyes, the contour untouched.
 
 **A useful offscreen harness** creates its own canvas with
 `preserveDrawingBuffer: true`, compiles the shader, sets `u_time` explicitly and

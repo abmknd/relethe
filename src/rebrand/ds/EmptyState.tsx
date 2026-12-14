@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import {
-  BrokenBall, BrokenGear, EmptyBox, SuccessMonument,
+  BrokenBall, BrokenGear, EmptyBox, SuccessFairy,
 } from '../../assets/spot-illustrations';
 import { Button } from './Button';
 import type { Glyph } from './Icon';
@@ -17,10 +17,9 @@ import { BODY_3A } from './type';
  *             end. A ball built from bricks that stops holding together.
  *   `server`  we broke it. Ours. A gear that rolls, cracks and snaps.
  *   `success` you finished the thing. Ours to celebrate, yours to leave. A
- *             monument that builds itself and then dances, and keeps dancing:
- *             `success-monument` is the one spot illustration that does not
- *             reverse, because its event is an arrival rather than a
- *             collapse.
+ *             flying fairy toy that lifts, bursts into confetti and pulls
+ *             herself back together, her wing rotor never stopping:
+ *             `success-fairy`, which replaced the self-building monument.
  *
  * Getting the first three backwards is the failure mode worth guarding:
  * telling someone their connection is bad when our server is down sends them
@@ -61,7 +60,7 @@ const PRESET: Record<EmptyStateKind, { Art: SpotArt; title: string; body: string
     body: 'We’re currently looking into the issue and will fix it asap. Sorry 😬',
   },
   success: {
-    Art: SuccessMonument,
+    Art: SuccessFairy,
     title: 'That’s all for this week.',
     body: 'Come by next week for the next batch of suggestions.',
   },

@@ -20,10 +20,10 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  *   1.55 to 2.40   TENSION. It strains: a tremor that rises in both pitch
  *                  and amplitude, its surface ripples, it pulses faster and
  *                  faster, and in the last beat it draws in on itself.
- *   2.40           THE BURST. The ball is gone in a frame; a ring of shock
- *                  flies out and fades, and confetti is thrown out radially,
- *                  fast at first and slowing as if against drag, then
- *                  falling away.
+ *   2.40           THE BURST. The ball itself breaks apart: in one frame its
+ *                  volume becomes confetti, which flies out radially, fast at
+ *                  first and slowing as if against drag, then falls away.
+ *                  No ring (removed on direction: the ball is what bursts).
  *   from 2.90      confetti rains across the card, forever.
  *
  * SATURATE, THEN LOOP A GESTURE: the birth happens once; only the rain
@@ -45,7 +45,7 @@ const float BURST_T  = 2.40;
 const float RAIN_T0  = 2.90;
 const float STAR_R   = 0.058;   /* outer radius at the end of inflation: about 40 px across */
 const float BALL_R   = 0.085;   /* the ball before the burst: about a third of the card */
-const int   NBURST   = 40;
+const int   NBURST   = 56;
 const int   NCONF    = 34;
 const float FALL_T   = 2.00;
 
@@ -72,26 +72,16 @@ float body(vec3 p){
   return (length(e) - gR * shape) * min(zs, 1.0) * 0.5;
 }
 
-/* THE SHOCK RING, flying out from the burst and thinning to nothing */
-float ring(vec3 p){
-  float tau = gT - BURST_T;
-  if(tau < 0.0 || tau > 0.40) return 1.0;
-  float k = tau / 0.40;
-  float R = BALL_R + 0.20 * (1.0 - (1.0 - k) * (1.0 - k));
-  float r = 0.010 * (1.0 - k);
-  if(r < 0.0008) return 1.0;
-  vec3 q = rotX(0.5 * PI) * p;                           /* in the card's plane */
-  return sdTorusY(q, R, r);
-}
-
 float bit(vec3 q, float fi){
   return hash1(fi + 17.0) < 0.6
     ? sdRoundBox3(q, vec3(0.012, 0.0075, 0.0025), 0.001)
     : sdRoundCylY(vec3(q.x, q.z, q.y), 0.0025, 0.0085, 0.001);
 }
 
-/* THE BURST: thrown out from the ball's surface, slowing under drag, then
-   falling away */
+/* THE BURST: the ball itself breaks into the confetti. Every piece starts
+   somewhere inside the ball's volume, so at the instant of the burst the
+   pieces fill the ball's outline, then fly apart, slowing under drag, and
+   fall away. Nothing else marks the moment: no ring, no flash. */
 float burst(vec3 p, out float tone){
   float tau = gT - BURST_T;
   tone = 0.0;
@@ -104,7 +94,8 @@ float burst(vec3 p, out float tone){
     vec3 dir = vec3(cos(a) * cos(el), sin(a) * cos(el), sin(el));
     float v = 0.55 + 0.45 * hash1(fi + 3.0);
     float travel = v * (1.0 - exp(-3.0 * tau)) / 3.0;
-    vec3 c = dir * (0.7 * BALL_R + travel) - vec3(0.0, 0.10 * tau * tau, 0.0);
+    float r0 = BALL_R * 0.87 * pow(hash1(fi + 7.0), 0.33);   /* inside the ball, filling it evenly */
+    vec3 c = dir * (r0 + travel * (0.4 + 0.6 * r0 / BALL_R)) - vec3(0.0, 0.10 * tau * tau, 0.0);
     if(length(p - c) > d + 0.016) continue;
     float spin = tau * (5.0 + 6.0 * hash1(fi + 13.0));
     float di = bit(rotX(spin) * rotZ(0.7 * spin + fi) * (p - c), fi);
@@ -135,7 +126,7 @@ float rain(vec3 p, out float tone){
 
 float map(vec3 p){
   float tone;
-  float d = min(body(p), ring(p));
+  float d = body(p);
   d = min(d, burst(p, tone));
   return min(d, rain(p, tone));
 }
@@ -181,7 +172,6 @@ void main(){
   float dens = shadeDensity(pos, rd);
   float tone;
   if(body(pos) < 0.003) dens = 0.22 + 0.78 * dens;        /* solid, so the star reads at any size */
-  else if(ring(pos) < 0.002) dens = max(dens, 0.90);
   else if(burst(pos, tone) < 0.002 || rain(pos, tone) < 0.002){ if(tone > 0.5) dens = max(dens, 0.92); }
   gl_FragColor = inkFrom(dens);
 }

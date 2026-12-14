@@ -7,6 +7,7 @@ import {
   Cancel01Icon, GlobalIcon, MailAtSign01Icon, PlusSignIcon, Share05Icon,
   Tick02Icon,
 } from '../../assets/system_icons';
+import { InviteScroll } from '../../assets/spot-illustrations';
 import { ME } from './appDemo';
 import { InviteContext } from './useInvite';
 
@@ -119,8 +120,11 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
             heading at 30/110%, Body 3A under it and a fill Button. The same
             screen the Suggested deck ends on, which is the point: "you
             finished something good" already has a look in this product. */}
+        {/* The invite scroll (14 Dec): the written invite rolls up, is tied
+            and hops, ready to go. Replaces the default success mark here. */}
         <EmptyState
           kind="success"
+          art={InviteScroll}
           title={many ? 'On their way' : 'On its way'}
           body={
             <>

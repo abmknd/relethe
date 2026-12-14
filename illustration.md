@@ -44,7 +44,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
 | `orbit.tsx` | a bead runs a tilted ring around a turning, grooved centre. The engine at work |
-| `envelope.tsx` | a sealed envelope drops, bounces once, settles and rocks on its edges. Something can arrive; nothing has |
+| `carrier-bird.tsx` | a wind-up carrier pigeon drops onto its pedestal perch, an undelivered scroll strapped to its back; it glances at the exit edge, ruffles its wings twice, then holds still. Ready to go, waiting on you. Replaced `envelope.tsx` as #3 |
 | `choo-choo.tsx` | a small locomotive crosses the card right to left, piston, crosshead, main rod and coupling rod turning the wheels, puffing as it goes. On its way. Replaced `envelope-sent.tsx` as #4 |
 | `index.ts` | the barrel |
 
@@ -213,7 +213,7 @@ storytelling mistake rather than a technical one:
 | ping-pong | `broken-ball`, `broken-gear`, `gavel` | the event is reversible in kind — a collapse rebuilds, a strike lifts |
 | never loops | `empty-box`, `orbit` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed |
 | **pass, breath, pass** | `choo-choo` | a journey has no reverse and no end state, so it repeats whole: in at one edge, out at the other, an empty card, again. The seam is an empty frame meeting an empty frame, so the pass must outlast its last puff |
-| **saturate, then loop a gesture** | `success-monument`, `envelope` | the build (or the landing) is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
+| **saturate, then loop a gesture** | `success-monument`, `carrier-bird` | the build (or the landing) is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
 
 Un-stacking the monument would undo the very thing the mark exists to say. Two
 clocks — one that saturates, one that loops — is how an asset arrives once and
@@ -586,9 +586,21 @@ other side's floor contact, and swaps pivots at a beat boundary where the angle
 is zero, so the swap cannot be seen.
 
 **Two marks that are one object share the body through the prelude.**
-`sdEnvelope` served #3 and the old #4. Prove a move like that changed nothing: hash
-the old mark's pixels over a handful of frames before and after; #3's hash was
+`sdEnvelope` served the old #3 and #4 (both since replaced, and the body
+removed from the prelude). Prove a move like that changed nothing: hash the
+old mark's pixels over a handful of frames before and after; #3's hash was
 identical.
+
+**A drop has to be framed, not just the rest pose.** The carrier bird's first
+drop of 0.14 put its crown through the top edge on every arrival frame while
+the rest pose sat comfortably inside. Measure the union over the whole
+timeline; it is now 0.08, and the rest pose keeps a deliberately taller top
+margin for the landing to fall through.
+
+**Wings as plates in pockets.** Carve the wing's rest shape, grown by 0.006,
+out of the body, then add the wing inside it. The gap is a groove all round
+that pools AO, so the wing reads as a separate part; rotating the plate about
+its shoulder for a ruffle opens that groove further, which is the motion.
 
 **Shrink by scale, not by distance.** Perspective alone needs hundreds of units
 to bring a body down to a pixel, far beyond the march. Scale the sample point

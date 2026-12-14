@@ -69,10 +69,10 @@ WHERE WE ARE RIGHT NOW (9 Dec 2026). Two threads, in this order:
   1. BUILDING THE EMPTY-STATE MARKS. Eleven are specified in Notion's
      `Empty States: Copy Spec`, in build order, with motion and loop pattern
      chosen for each. FIVE are shipped: `pen.tsx` (#10), `peeking-cat.tsx`
-     (#1), `orbit.tsx` (#2), `envelope.tsx` (#3) and `choo-choo.tsx`
+     (#1), `orbit.tsx` (#2), `carrier-bird.tsx` (#3, replaced `envelope.tsx`) and `choo-choo.tsx`
      (#4, not placed; it replaced `envelope-sent.tsx`). The cat, the orbit
-     and the envelope are PLACED (14 Dec), reachable with
-     `/rebrand/app?empty`; the envelope on Invited and Notifications only,
+     and the carrier bird are PLACED (14 Dec), reachable with
+     `/rebrand/app?empty`; the bird on Invited and Notifications only,
      because Community Invites is unbuilt. The pen is placed nowhere. SIX
      remain. Next is #5 Calendar.
   2. THEN RESUME THE PAGE AUDIT. A punch-list pass over the built pages
@@ -170,7 +170,9 @@ are actually reachable in the demo today. That page is the tracker for this
 work; do not re-derive the order. **#2 Orbit, #3 Envelope and #4
 Envelope-sent shipped 2026-12-14**, and #4 was then rebuilt as **Choo-choo**
 the same day: a locomotive crossing right to left with a working rod linkage,
-looping. It is reviewable at the top of `/rebrand/states`. Next up is **#5 Calendar**
+looping. It is reviewable at the top of `/rebrand/states`. #3 was likewise
+rebuilt as **Carrier bird** (a wind-up pigeon on a pedestal with an
+undelivered scroll) and took the envelope's two placements. Next up is **#5 Calendar**
 (`calendar.tsx`), the one that needs a bend added to the prelude.
 
 **The cat is placed (2026-12-14)** on all five surfaces the spec gives it:
@@ -813,12 +815,13 @@ rebuild is `f780263`; the blue version is in the history before it.
 - **Six spot illustrations left to build** of eleven specified in
   `Empty States: Copy Spec`. Motion and loop pattern are already chosen for
   each. `pen` and `peeking-cat` shipped 2026-12-09, `orbit`, `envelope` and
-  `envelope-sent` 2026-12-14, #4 then rebuilt as `choo-choo`; **`#5 calendar`
+  `envelope-sent` 2026-12-14, then rebuilt as `carrier-bird` (#3) and
+  `choo-choo` (#4); **`#5 calendar`
   is next**. Where #4 goes is
   open: the spec says the Invite modal's compose state, while its sent state
   already carries the monument. Orbit is placed on Feed,
   Suggested, Insights and Signal log behind `?empty`, every action wired. The
-  envelope is placed on Invited and Notifications; its third surface,
+  carrier bird is placed on Invited and Notifications; its third surface,
   Community Invites, waits on the Communities rail being built.
 - **Under `?empty`, Invited drops its aside** (14 Dec, on direction): it
   listed the people you invited beside "You haven't invited anyone". The page

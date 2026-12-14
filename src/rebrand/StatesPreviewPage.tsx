@@ -1,6 +1,6 @@
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { ChooChoo, Envelope, Gavel, Orbit, PeekingCat, Pen, SuccessMonument } from '../assets/spot-illustrations';
+import { CarrierBird, ChooChoo, Gavel, Orbit, PeekingCat, Pen, SuccessMonument } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -26,10 +26,10 @@ export default function StatesPreviewPage() {
           </p>
         </div>
 
-        {/* The sealed envelope arriving, #3. Placed on Invited and
-            Notifications 14 Dec; kept here so the pair can be compared. */}
+        {/* The carrier bird, #3, which replaced the sealed envelope. Placed on
+            Invited and Notifications; kept here so the set can be compared. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
-          <Envelope size={180} />
+          <CarrierBird size={180} />
           <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
             You haven't invited anyone
           </h2>

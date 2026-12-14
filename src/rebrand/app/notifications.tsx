@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Envelope } from '../../assets/spot-illustrations';
+import { CarrierBird } from '../../assets/spot-illustrations';
 import {
   Avatar, CompactIcon, CountNob, EmptyState, Icon, NavItem, SearchBar, SettingRow,
   Sidebar, SwitchButton,
@@ -247,12 +247,12 @@ export function NotificationsView({
       />
       {items.length === 0 ? (
         /* NOTHING AT ALL, which is not the same as nothing MATCHING. `All
-           caught up` from the copy spec, verbatim, with the sealed envelope
+           caught up` from the copy spec, verbatim, with the carrier bird
            (#3) and no action: the spec gives none. The search miss below
            keeps its own line. */
         <EmptyState
           kind="empty"
-          art={Envelope}
+          art={CarrierBird}
           title="All caught up"
           body="Matches, replies and invites show up here."
         />

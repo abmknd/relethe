@@ -80,10 +80,14 @@ float taper(vec3 p, float y0, float h, float r0, float r1, float b){
 
 float bandSDF(vec3 p);   /* defined below, read here */
 
+/* Hat space: the rock pivots on the edge of the crown's foot nearest the
+   claw's brush, which is enough to read as a nudge. */
+vec3 hatSpace(vec3 p){
+  return rotZ(gRock) * (p - vec3(-R_FOOT, FLOORY, 0.0)) + vec3(-R_FOOT, FLOORY, 0.0);
+}
+
 float hat(vec3 p){
-  /* the rock pivots on the edge of the crown's foot nearest the claw's
-     brush, which is enough to read as a nudge */
-  p = rotZ(gRock) * (p - vec3(-R_FOOT, FLOORY, 0.0)) + vec3(-R_FOOT, FLOORY, 0.0);
+  p = hatSpace(p);
   float top = hatTop();
   float outer = taper(p, FLOORY, H_TALL, R_FOOT, R_MOUTH, 0.012);
   float inner = taper(p, FLOORY + BOTTOM, H_TALL, R_FOOT - WALL, R_MOUTH - WALL, 0.010);
@@ -135,7 +139,12 @@ float claw(vec3 p){
 float bandSDF(vec3 p){
   float top = hatTop();
   vec3 b = p - vec3(0.0, top - 2.0 * BRIM_H - BAND_H, 0.0);
-  return sdRoundCylY(b, BAND_H, R_MOUTH + 0.005, 0.003);
+  float band = sdRoundCylY(b, BAND_H, R_MOUTH + 0.005, 0.003);
+  /* A RING, NOT A DISC. Solid, the band filled the crown's hollow at its
+     height, so anything down there (the claw, the inner wall) tested as
+     inside it and was inked solid: the claw and the hat merged into one
+     flickering dark mass whenever it was in. */
+  return max(band, -(length(p.xz) - R_MOUTH + 0.012));
 }
 
 float map(vec3 p){
@@ -187,7 +196,7 @@ void main(){
 
   vec3  pos  = ro + rd * t;
   float dens = shadeDensity(pos, rd);
-  if(bandSDF(pos) < 0.0020) dens = max(dens, 0.92);    /* the hatband, solid */
+  if(abs(bandSDF(hatSpace(pos))) < 0.0020) dens = max(dens, 0.92);    /* the hatband's outside only */
   gl_FragColor = inkFrom(dens);
 }
 `;

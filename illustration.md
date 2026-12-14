@@ -41,7 +41,8 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
 | `success-flutter.tsx` | a front-facing butterfly with patterned wings climbs on quickening beats until the card clips it out of the top, while confetti falls in behind it across the full width and never stops. Replaced `success-monument.tsx` (and briefly `success-fairy.tsx`). Renamed from `success-butterfly.tsx` on 14 Dec |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
-| `door.tsx` | "you're in", after accepting a community invite: a pair of pale panelled doors (authored light, so they part clearly from the dark space) swing right round toward you and stand open either side of the frame; through the doorway is open space, an authored spiral galaxy that turns slowly among stars that twinkle and flare. Opens once and stays open |
+| `bin.tsx` | a fluted pedal bin with carry handles: the pedal goes down and the lid swings up, a crumpled sheet tumbles in from above the card, and the lid slams shut with one bounce and a jolt. 5.0 s, still from 2.76 s. For the delete confirmations |
+| ~~`door.tsx`~~ | **retired 14 Dec** on direction (no surface for it yet). Two pale doors swung wide onto a turning galaxy; restore from `d1d1b99` if a "you're in" moment is built |
 | `coming-soon.tsx` | a classic rocket (pointed nose, one porthole, three fin legs) standing on a low pad sputters twice, rocking on its feet and coughing out a puff each time, then settles upright and waits. It never launches. Replaced the planned scaffold |
 | `magnifier.tsx` | a magnifying glass held upright, handle down, sweeps across an empty surface, stops at each end to look closer, finds nothing, faces you square, then drops flat on the slab (handle landing to the right) and clatters still in resignation. Explore, no results |
 | `upcoming-date.tsx` | an A-frame desk calendar with eight rings turns a page over the top; the readout on the new page scrambles like a departure board and locks back to 00:00:00. Nothing booked |
@@ -706,6 +707,11 @@ changes no pixel.
 two white diagonal glints are what say glass. On a pale tint (0.16) they
 vanished into the paper around them; at 0.38, deepening to the rim, they
 read at once. A highlight needs something darker to sit on.
+
+**Something that falls in front of a pale surface needs a dark one behind
+it.** The bin's crumpled paper vanished against the open lid's pale
+underside; inking that underside dark (it faces the viewer only while open)
+made the paper read on its whole way down.
 
 **Scale an asset in its object space, not by the camera.** The calendar
 grew wider and taller by dividing x and y in objSpace by 1.25 and 1.22.

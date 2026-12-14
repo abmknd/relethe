@@ -1,6 +1,6 @@
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { CarrierBird, ChooChoo, Gavel, ClawHat, ComingSoon, Door, Magnifier, Orbit, PeekingCat, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
+import { CarrierBird, ChooChoo, Gavel, Bin, ClawHat, ComingSoon, Magnifier, Orbit, PeekingCat, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -120,16 +120,12 @@ export default function StatesPreviewPage() {
           </p>
         </div>
 
-        {/* door (#8): "you're in", after accepting a community invite. Two
-            doors swing wide onto a galaxy. Copy written on direction, 14 Dec,
-            and added to the copy spec. */}
+        {/* bin (#9): the delete confirmations. The modals are not built and
+            the copy spec has no delete copy, so the card shows the art alone. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
-          <Door size={180} />
-          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
-            You're in
-          </h2>
-          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
-            The door's open. Say hello to the people already inside.
+          <Bin size={180} />
+          <p className="mt-[16px] text-[13px] leading-[16px] text-[var(--text-default-caption)]">
+            Bin: delete confirmations. Copy pending.
           </p>
         </div>
 

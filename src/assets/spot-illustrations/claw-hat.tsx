@@ -43,11 +43,11 @@ const float CYCLE   = 5.20;
 
 /* THE HAT, standing on its crown */
 const float H_TALL  = 0.290;    /* crown height */
-const float R_FOOT  = 0.165;    /* crown radius at the floor (the hat's top) */
-const float R_MOUTH = 0.155;    /* and at the mouth, under the brim */
-const float WALL    = 0.028;
+const float R_FOOT  = 0.182;    /* crown radius at the floor (the hat's top) */
+const float R_MOUTH = 0.176;    /* and at the mouth, under the brim */
+const float WALL    = 0.013;    /* thin, so the opening is nearly the body's full width */
 const float BOTTOM  = 0.028;    /* thickness of the crown's top, now its floor */
-const float BRIM_R  = 0.235;
+const float BRIM_R  = 0.262;    /* the brim keeps its full overhang past the wider mouth */
 const float BRIM_H  = 0.007;
 const float ROLL_R  = 0.013;    /* the brim's rolled edge */
 const float BAND_H  = 0.016;
@@ -150,17 +150,22 @@ float bandSDF(vec3 p){
 /* THE BOW, on the front of the band: two loops either side of a knot and
    two short tails, flat against the crown. It rocks with the hat. */
 float ellip(vec3 p, vec3 r){ return (length(p / r) - 1.0) * min(r.x, min(r.y, r.z)); }
-/* where the bow's knot sits: on the crown just under the band, at the front */
-vec3 bowC(){ return vec3(0.0, hatTop() - 2.0 * BRIM_H - 2.0 * BAND_H - 0.030, R_MOUTH + 0.016); }
+/* where the bow's knot sits: low on the front of the crown, well clear of
+   the brim's shadow, standing just off the tapered wall at that height */
+const float BOW_Y = FLOORY + 0.120;
+vec3 bowC(){
+  float k = (BOW_Y - FLOORY) / H_TALL;
+  return vec3(0.0, BOW_Y, mix(R_FOOT, R_MOUTH, k) + 0.012);
+}
 float bowSDF(vec3 p){
   vec3 b = p - bowC();
   vec3 m = vec3(abs(b.x), b.y, b.z);
-  /* the loops, tipped up a little at their outer ends */
-  vec3 l = rotZ(-0.28) * (m - vec3(0.046, 0.006, -0.002));
-  float d = ellip(l, vec3(0.044, 0.027, 0.013));
-  d = smin(d, ellip(b, vec3(0.016, 0.018, 0.013)), 0.006);   /* the knot */
+  /* the loops, big, tipped up at their outer ends */
+  vec3 l = rotZ(-0.30) * (m - vec3(0.060, 0.008, -0.004));
+  float d = ellip(l, vec3(0.058, 0.036, 0.015));
+  d = smin(d, ellip(b, vec3(0.021, 0.024, 0.016)), 0.007);   /* the knot */
   /* the tails, down and out over the crown */
-  d = min(d, seg(m, vec3(0.006, -0.010, -0.002), vec3(0.034, -0.068, -0.005), 0.0085));
+  d = min(d, seg(m, vec3(0.008, -0.014, -0.003), vec3(0.044, -0.080, -0.006), 0.011));
   return d;
 }
 
@@ -216,8 +221,8 @@ void main(){
   vec3 hp = hatSpace(pos);
   if(bowSDF(hp) < 0.0020){
     /* the bow is inked dark against the pale crown, the knot darkest */
-    dens = length((hp - bowC()) / vec3(0.016, 0.018, 0.013)) < 1.15
-         ? max(dens, 0.90) : 0.50 + 0.45 * dens;
+    dens = length((hp - bowC()) / vec3(0.021, 0.024, 0.016)) < 1.12
+         ? max(dens, 0.95) : 0.16 + 0.84 * dens * dens * dens;   /* pale faces, dark grazing edges: an outline on any crown */
   }
   else if(abs(bandSDF(hp)) < 0.0020) dens = max(dens, 0.92);    /* the hatband's outside only */
   gl_FragColor = inkFrom(dens);

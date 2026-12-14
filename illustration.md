@@ -39,7 +39,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `empty-box.tsx` | an open box, turning. Nothing is wrong |
 | `broken-ball.tsx` | a ball of bricks that spins up and comes apart. Their end |
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
-| `success-butterfly.tsx` | a front-facing butterfly with patterned wings lifts off on quickening beats, then hovers while confetti rains round it, for good. Replaced `success-monument.tsx` (and briefly `success-fairy.tsx`) |
+| `success-butterfly.tsx` | a front-facing butterfly with patterned wings climbs on quickening beats until the card clips it out of the top, while confetti falls in behind it across the full width and never stops. Replaced `success-monument.tsx` (and briefly `success-fairy.tsx`) |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
 | `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
@@ -658,12 +658,13 @@ down, so every piece returns to exactly where it left.
 head, its lower half goes dark and reads as a visor. Write the density on the
 front of the head instead: pale skin, solid eyes, the contour untouched.
 
-**Rain that never crosses an edge.** Each piece of the butterfly's confetti
-is born at zero size near the top, grows, falls swaying and tumbling, and
-shrinks to nothing before the bottom, then is reborn on a fresh lane at its
-own phase. The rain is continuous and no piece ever touches the border. The
-first fall of each piece is staggered, so the rain begins a few pieces at a
-time instead of all at once.
+**Rain belongs to the whole card.** The butterfly's first rain was born and
+died inside the card (grow near the top, shrink before the bottom) and read
+as a snow globe. It now falls in through the top edge and out through the
+bottom, clipped like the train, each piece reborn on a fresh lane across the
+full width. Nearer pieces get narrower lanes or perspective crowds the
+middle. Measure the spread: a column histogram of ink over a long run should
+be flat (it is 6 to 11 percent per tenth).
 
 **Wing patterns are authored, and measured in arc length.** Dots set along a
 border and veins fanning from a root are spaced by angle, so their size has

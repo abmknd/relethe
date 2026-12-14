@@ -17,8 +17,8 @@ import { BODY_3A } from './type';
  *             end. A ball built from bricks that stops holding together.
  *   `server`  we broke it. Ours. A gear that rolls, cracks and snaps.
  *   `success` you finished the thing. Ours to celebrate, yours to leave. A
- *             butterfly that lifts off and hovers while confetti rains
- *             round it, for good: `success-butterfly`, which replaced the
+ *             butterfly that flies up out of the card while confetti falls
+ *             in behind it, for good: `success-butterfly`, which replaced the
  *             self-building monument (and, briefly, a fairy).
  *
  * Getting the first three backwards is the failure mode worth guarding:

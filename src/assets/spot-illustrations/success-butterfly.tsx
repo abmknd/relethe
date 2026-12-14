@@ -2,16 +2,21 @@ import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
 
 /**
- * 4 · A BUTTERFLY LIFTS OFF, AND IT RAINS CONFETTI.
+ * 4 · A BUTTERFLY FLIES OFF, AND CONFETTI FALLS IN BEHIND IT.
  *
  * The success mark. A butterfly facing the viewer, wings open, flapping. It
- * starts low, rises with quicker beats so the lift is unmistakable, and as it
- * reaches the top the confetti starts to fall, and never stops: a steady,
- * tumbling, swaying rain round a butterfly hovering on its wingbeats.
+ * eases off the mark on quickening beats and keeps climbing, a little away
+ * from the viewer, until the card has clipped it out of the top. As it goes,
+ * confetti starts falling in from above and never stops: a steady, tumbling,
+ * swaying rain across the whole width of the card.
  *
- * SATURATE, THEN LOOP. The lift is the one-time arrival and its clock pins.
- * The flapping, the hover bob and the rain all run on, and none of them
- * reverses: confetti falls, it does not come back.
+ * SATURATE, THEN LOOP. The flight is the one-time arrival and its clock pins
+ * with the butterfly gone. The rain runs on. Nothing reverses and nothing
+ * comes back: confetti falls, the butterfly has left.
+ *
+ * THE CARD CLIPS IT, ON PURPOSE, like the train: the butterfly leaves through
+ * the top edge and every piece of confetti enters at the top and leaves at
+ * the bottom. A rain that stayed inside the card looked like a snow globe.
  *
  * THE WINGS ARE AUTHORED. Shape is geometry: a forewing and a hindwing a side,
  * thin slabs hinged at the body. Pattern is density, written on the wing in
@@ -19,27 +24,28 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * dots, veins fanning from the root, a pale field that deepens toward the
  * body, and an eyespot on each hindwing. Shading could never draw veins.
  *
- * THE RAIN STAYS IN THE CARD. Each piece is born small near the top, grows,
- * falls swaying and tumbling, and shrinks away before the bottom, then is
- * born again at its own phase. So the rain is continuous without a single
- * piece ever crossing an edge, and it starts staggered, a few pieces at a
- * time, as the butterfly arrives.
+ * THE RAIN IS EVEN. Every piece is reborn on a fresh lane across the full
+ * width each time it falls, nearer pieces on narrower lanes so perspective
+ * does not crowd them to the middle: measured, each tenth of the card's
+ * width carries 6 to 11 percent of the ink. Its first falls are staggered
+ * over one fall time, so it arrives a few pieces at a time.
  *
  * No backticks in the GLSL below: it lives inside a template literal.
  */
 export const BUTTERFLY = /* glsl */ `${PRELUDE}
 const float LIFT_T0 = 0.40;     /* starts low, then rises */
-const float LIFT_T1 = 1.50;
+const float CLIMB   = 3.20;     /* s, from lift-off to clear of the top edge */
 const float Y_LOW   = -0.115;
-const float Y_HIGH  =  0.020;
-const float FLAP_HZ = 2.20;     /* the hover beat */
-const float BOOST   = 1.60;     /* extra beats a second while lifting */
-const float RAIN_T0 = 1.10;     /* the rain starts as it reaches the top */
-const int   NCONF   = 36;
+const float RISE    = 0.720;    /* far enough that it is gone, wingtips and all */
+const float AWAY    = 0.180;    /* and a little away from the viewer as it goes */
+const float FLAP_HZ = 2.20;     /* the beat at rest */
+const float BOOST   = 1.60;     /* extra beats a second while climbing */
+const float RAIN_T0 = 0.80;     /* the rain starts falling in as it climbs out */
+const int   NCONF   = 54;
 const float BSCALE  = 1.30;     /* the butterfly, against the rain */
-const float FALL_T  = 2.80;     /* s, one piece top to bottom */
+const float FALL_T  = 2.30;     /* s, one piece top to bottom */
 
-float gT, gY, gA;
+float gT, gY, gZ, gA;
 
 float hash1(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
 
@@ -95,27 +101,27 @@ float butterfly(vec3 p){ return min(body(p), wings(p)); }
 float piece(vec3 p, int i, out float tone){
   float fi = float(i);
   float ph = hash1(fi + 1.0);
-  float born = RAIN_T0 + ph * FALL_T * 0.9;      /* staggered start */
+  float born = RAIN_T0 + ph * FALL_T;            /* staggered: it arrives a few at a time */
   tone = mod(fi, 2.0);
   if(gT < born) return 1.0;
   float u = fract((gT - born) / FALL_T);
   float cycle = floor((gT - born) / FALL_T);
-  /* a fresh lane every time round, so the rain never repeats in step */
+  /* a fresh lane every time round, across the whole card, so the rain never
+     repeats in step and never bunches in the middle */
   float lane = hash1(fi * 3.1 + cycle * 7.7);
-  float x = mix(-0.27, 0.27, lane);
-  float sway = 0.030 * sin(gT * (2.2 + 1.6 * hash1(fi + 5.0)) + fi);
-  float y = mix(0.275, -0.250, u);
-  float z = mix(-0.10, 0.14, hash1(fi + 9.0 + cycle));
-  float size = smoothstep(0.0, 0.10, u) * (1.0 - smoothstep(0.86, 1.0, u));
-  if(size <= 0.0) return 1.0;
+  float z = mix(-0.12, 0.16, hash1(fi + 9.0 + cycle));
+  float x = mix(-0.40, 0.40, lane) * (1.0 - 0.45 * z);   /* nearer pieces need less x to reach the edge */
+  float sway = 0.034 * sin(gT * (2.2 + 1.6 * hash1(fi + 5.0)) + fi);
+  /* IN AT THE TOP, OUT AT THE BOTTOM. It falls into the card from above
+     the edge and out through the bottom, clipped by the card both ways. */
+  float y = mix(0.42, -0.42, u);
   vec3 q = p - vec3(x + sway, y, z);
   float spin = gT * (3.0 + 4.0 * hash1(fi + 13.0));
   q = rotX(spin) * rotZ(0.7 * spin + fi) * q;
   float shape = hash1(fi + 17.0);
-  float d = shape < 0.6
-    ? sdRoundBox3(q / size, vec3(0.020, 0.012, 0.0035), 0.0015)   /* cards */
-    : sdRoundCylY(vec3(q.x, q.z, q.y) / size, 0.0035, 0.013, 0.0015);   /* discs */
-  return d * size;
+  return shape < 0.6
+    ? sdRoundBox3(q, vec3(0.020, 0.012, 0.0035), 0.0015)        /* cards */
+    : sdRoundCylY(vec3(q.x, q.z, q.y), 0.0035, 0.013, 0.0015);  /* discs */
 }
 
 float rain(vec3 p, out float tone){
@@ -130,7 +136,10 @@ float rain(vec3 p, out float tone){
 
 float map(vec3 p){
   float tone;
-  return min(butterfly((p - vec3(0.0, gY, 0.0)) / BSCALE) * BSCALE, rain(p, tone));
+  float d = rain(p, tone);
+  if(gY < Y_LOW + RISE)               /* once it is gone, it is gone */
+    d = min(d, butterfly((p - vec3(0.0, gY, gZ)) / BSCALE) * BSCALE);
+  return d;
 }
 
 /* THE WING PATTERN, in the wing's flat coordinates. */
@@ -167,10 +176,14 @@ void main(){
   gT = u_time;
   /* THE LIFT, once: low and slow to high, with extra beats while it climbs.
      The beat's phase is the integral of its rate, so speeding up never jumps. */
-  float lift = smoothstep(LIFT_T0, LIFT_T1, gT);
-  float phase = FLAP_HZ * gT + BOOST * clamp(gT - LIFT_T0, 0.0, LIFT_T1 - LIFT_T0);
-  float bob = 0.010 * sin(6.2832 * 0.55 * gT) * lift;
-  gY = mix(Y_LOW, Y_HIGH, lift) + bob;
+  /* THE CLIMB, once. It eases off the mark and keeps accelerating, so it
+     reads as flying away rather than as being lifted to a shelf, and it goes
+     on until the card has clipped it out completely. */
+  float u = clamp((gT - LIFT_T0) / CLIMB, 0.0, 1.0);
+  float climb = u * u * (1.6 - 0.6 * u);
+  float phase = FLAP_HZ * gT + BOOST * clamp(gT - LIFT_T0, 0.0, CLIMB);
+  gY = Y_LOW + RISE * climb;
+  gZ = -AWAY * climb;
   /* the stroke: open to the viewer at the bottom of it, swung well back at
      the top, never quite edge-on */
   gA = 0.12 + 0.95 * (0.5 + 0.5 * sin(6.2832 * phase));
@@ -192,12 +205,12 @@ void main(){
 
   vec3  pos  = ro + rd * t;
   float dens = shadeDensity(pos, rd);
-  vec3  bp   = (pos - vec3(0.0, gY, 0.0)) / BSCALE;
+  vec3  bp   = (pos - vec3(0.0, gY, gZ)) / BSCALE;
   float tone;
   float rd2 = rain(pos, tone);
   if(rd2 < 0.0020){
     if(tone > 0.5) dens = max(dens, 0.92);     /* every other piece solid */
-  } else if(wings(bp) < 0.0016){
+  } else if(gY < Y_LOW + RISE && wings(bp) < 0.0016){
     dens = wingInk(wingSpace(bp).xy);
   }
   gl_FragColor = inkFrom(dens);
@@ -205,10 +218,14 @@ void main(){
 `;
 
 /**
- * A butterfly lifts off and hovers while confetti rains round it, for good.
+ * A butterfly flies up and out of the card, and confetti falls in behind it,
+ * for good.
+ *
+ * STILL 2.208 s: the wings at the open end of a stroke, the butterfly high in
+ * the card and the first of the rain already falling under it.
  */
 export function SuccessButterfly(props: SpotProps) {
-  return <SpotIllustration source={BUTTERFLY} width={220} still={5.905} {...props} />;
+  return <SpotIllustration source={BUTTERFLY} width={220} still={2.208} {...props} />;
 }
 
 export const BUTTERFLY_SOURCE = BUTTERFLY;

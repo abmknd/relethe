@@ -7,17 +7,27 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * For Explore when a search finds nothing. A plain slab lies on the desk. A
  * magnifying glass, held at a lean toward the viewer, sweeps across it to
  * the right, stops, dips closer to look, finds nothing, and sweeps back to
- * the left to do the same. There is nothing on the surface to find, which is
- * the whole message.
+ * the left to do the same. There is nothing on the surface to find. It turns
+ * to face you, and gives up: it drops flat on the slab and clatters still.
  *
- * PING-PONG, the gavel's pattern, written out rather than reversed: the left
- * leg mirrors the right one, and each pause holds a peer (a dip toward the
- * surface and back) so the stop reads as looking rather than as a stall.
+ * THE SEARCH, THEN GIVING UP. 8.8 s:
  *
  *   0.00 to 1.20   sweep right, lifting a little mid-sweep, leaning into it
  *   1.20 to 2.00   at the right end: a peer, then still
  *   2.00 to 3.20   sweep left
  *   3.20 to 4.00   at the left end: a peer, then still
+ *   4.00 to 4.70   to the middle, and round to face you
+ *   4.70 to 5.00   held there, looking at you
+ *   5.00 to 6.14   it tips back and drops flat on the slab, and CLATTERS:
+ *                  bounces each 0.42 of the last, a rattle end over end and
+ *                  a wobble side to side, windowed to exactly zero
+ *   6.14 to 7.80   lying flat, perfectly still: resignation
+ *   7.80 to 8.80   it lifts back into the pose it started in
+ *
+ * Each pause holds a peer (a dip toward the surface and back) so the stops
+ * read as looking rather than as stalls, and every rattle lifts the centre
+ * by the edge it raises, so the low rim rides the slab instead of sinking
+ * into it.
  *
  * THE LENS IS AUTHORED. Glass has no colour in a one-bit pipeline, so the
  * lens face is written: a light tint that deepens toward the rim, and two
@@ -26,7 +36,7 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * No backticks in the GLSL below: it lives inside a template literal.
  */
 export const MAGNIFIER = /* glsl */ `${PRELUDE}
-const float CYCLE  = 4.00;
+const float CYCLE  = 8.80;
 const float SWEEP  = 0.095;     /* the glass's centre, either side of middle */
 const float GLASS_Y = -0.060;  /* low over the surface, the handle clear of it even mid-peer */
 const float GLASS_Z = 0.075;   /* forward, so it reads as over the surface, not beyond it */
@@ -43,7 +53,15 @@ const float HANDLE_A = -0.55;   /* rad, the handle's angle off the rim, down and
 /* THE SURFACE */
 const vec3  SLAB   = vec3(0.205, 0.014, 0.135);
 
-float gX, gY, gLean;
+/* THE RESIGNATION */
+const float FRONT  = 0.20;      /* rad of tilt that faces the lens at the camera */
+const float Y_HANG = -0.030;    /* where it hangs, facing you, before it drops */
+const float Y_REST = -0.188;    /* lying flat: the slab's top plus the collar's radius */
+const float Z_FLAT = -0.010;    /* it falls back, so it lies a little further in */
+const float REST_E = 0.42;      /* restitution of the clatter */
+const float GRAV   = 2.10;
+
+float gX, gY, gZ, gTilt, gLean;
 
 float sdSeg(vec3 p, vec3 a, vec3 b, float r){
   vec3 pa = p - a, ba = b - a;
@@ -54,9 +72,9 @@ float sdSeg(vec3 p, vec3 a, vec3 b, float r){
 /* World to the lens's own frame: centred, leaned with the sweep, tilted back.
    The lens lies in this frame's xy plane, its face toward +z. */
 vec3 glassSpace(vec3 p){
-  vec3 q = p - vec3(gX, gY, GLASS_Z);
+  vec3 q = p - vec3(gX, gY, gZ);
   q = rotZ(gLean) * q;
-  return rotX(TILT) * q;
+  return rotX(gTilt) * q;
 }
 
 float lensSDF(vec3 q){
@@ -95,21 +113,78 @@ float peer(float x){
   return smoothstep(0.0, 0.35, x) * (1.0 - smoothstep(0.60, 0.95, x));
 }
 
+/* Height above rest of a hard object dropped from h0: the fall, then a run
+   of bounces each REST_E of the last, then exactly zero. t1 is the first
+   strike. */
+float bounceY(float t, float h0, out float t1){
+  float v = sqrt(2.0 * GRAV * max(h0, 0.0));
+  t1 = v / GRAV;
+  if(t < t1) return h0 - 0.5 * GRAV * t * t;
+  t -= t1;
+  for(int i = 0; i < 4; i++){
+    v *= REST_E;
+    float d = 2.0 * v / GRAV;
+    if(t < d) return v * t - 0.5 * GRAV * t * t;
+    t -= d;
+  }
+  return 0.0;
+}
+
 void main(){
   float s = mod(u_time, CYCLE);
 
-  /* where along the sweep, from -1 (left) to +1 (right) */
+  /* THE SEARCH, 0 to 4: the original ping-pong, untouched */
   float pos = s < 2.0 ? mix(-1.0, 1.0, ease(s / 1.20))
                       : mix(1.0, -1.0, ease((s - 2.0) / 1.20));
-  gX = SWEEP * pos;
-
-  /* moving: a lift mid-sweep and a lean into it; stopped: a peer */
   float legR = clamp(s / 1.20, 0.0, 1.0) * step(s, 1.20);
   float legL = clamp((s - 2.0) / 1.20, 0.0, 1.0) * step(2.0, s) * step(s, 3.20);
   float lift = 0.018 * (sin(PI * legR) + sin(PI * legL));
   float look = peer((s - 1.25) / 0.70) + peer((s - 3.25) / 0.70);
+  gX = SWEEP * pos;
   gY = GLASS_Y + lift - PEER * look;
+  gZ = GLASS_Z;
+  gTilt = TILT;
   gLean = -LEAN * (sin(PI * legR) - sin(PI * legL));
+
+  /* THE TURN, 4.0 to 4.7: to the middle, up a little, and round to face you.
+     Held to 5.0. */
+  float turn = ease((s - 4.00) / 0.70);
+  if(s > 4.0){
+    gX = mix(-SWEEP, 0.0, turn);
+    gY = mix(GLASS_Y, Y_HANG, turn);
+    gTilt = mix(TILT, FRONT, turn);
+  }
+
+  /* THE CLATTER, from 5.0: it tips back and falls flat, rotating onto its
+     back by the first strike, then a run of bounces with a rattle end over
+     end and a wobble side to side, both windowed to exactly zero. Each
+     rattle lifts the centre so the low edge rides the slab, not through it. */
+  if(s > 5.0){
+    float t1;
+    float tau = s - 5.0;
+    float y = bounceY(tau, Y_HANG - Y_REST, t1);
+    float fall = smoothstep(0.0, t1, tau);
+    float k = tau - t1;
+    float env = k > 0.0 ? exp(-5.5 * k) * (1.0 - smoothstep(0.55, 0.85, k)) : 0.0;
+    float rattle = -0.16 * env * cos(34.0 * k);
+    float wobble =  0.10 * env * sin(27.0 * k + 0.6);
+    gX = 0.0;
+    gZ = mix(GLASS_Z, Z_FLAT, fall);
+    gTilt = mix(FRONT, 0.5 * PI, fall * fall) + rattle;
+    gLean = wobble;
+    gY = Y_REST + y + (abs(sin(rattle)) + abs(sin(wobble))) * RIM_R * step(0.0, k);
+  }
+
+  /* BACK UP, 7.8 to 8.8: it lifts off the slab into the pose it started in,
+     so the loop closes on itself. */
+  if(s > 7.8){
+    float up = ease((s - 7.8) / 1.0);
+    gX = mix(0.0, -SWEEP, up);
+    gY = mix(Y_REST, GLASS_Y, up) + 0.035 * sin(PI * up);
+    gZ = mix(Z_FLAT, GLASS_Z, up);
+    gTilt = mix(0.5 * PI, TILT, up);
+    gLean = 0.0;
+  }
 
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
   vec3 ro = vec3(0.042, 0.52, 1.50);
@@ -145,10 +220,13 @@ void main(){
 
 /**
  * A magnifying glass sweeps across an empty surface, stops at each end to
- * look closer, and finds nothing.
+ * look closer, finds nothing, turns to face you, and drops flat in
+ * resignation.
+ *
+ * STILL 4.85 s: facing you, the whole lens and both glints showing.
  */
 export function Magnifier(props: SpotProps) {
-  return <SpotIllustration source={MAGNIFIER} width={220} still={1.6} {...props} />;
+  return <SpotIllustration source={MAGNIFIER} width={220} still={4.85} {...props} />;
 }
 
 export const MAGNIFIER_SOURCE = MAGNIFIER;

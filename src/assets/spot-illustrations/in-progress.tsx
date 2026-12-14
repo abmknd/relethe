@@ -23,11 +23,15 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  *   3.3 to 3.95  the soup is uncovered: dark broth, pale bubbles swelling
  *                and popping
  *   3.95 to 4.55 the lid slides back and taps down; the bubbling stops
- *   4.55 to 5.6  still; every motion variable is exactly zero
+ *   4.55 to 5.6  the lid sits back down, still chattering
  *
- * THE POT NEVER MOVES. Only the lid and the steam do, so the pot is the
- * weight and the lid and steam are the activity. The lid's angle is never
- * negative: it cannot sink into the rim, only lift off it.
+ * THE LID NEVER QUITE STOPS. The boil keeps it chattering on its rim the
+ * whole time, closed, lifting or half off, as a real heavy lid does (on
+ * direction, 14 Dec). The chatter repeats exactly once per cycle, so the
+ * loop has no seam.
+ *
+ * THE POT NEVER MOVES. Only the lid, the steam and the soup do. The lid's
+ * angle is never negative: it cannot sink into the rim, only lift off it.
  *
  * No backticks in the GLSL below: it lives inside a template literal.
  */
@@ -102,7 +106,7 @@ float soup(vec3 p){
     float r = 0.020 + 0.100 * sqrt(hash1(fi + 9.3));
     vec2 xz = r * vec2(cos(a), sin(a));
     xz.x = abs(xz.x) + 0.020;                      /* on the uncovered right half */
-    float ph = fract(gT * (1.4 + 0.9 * hash1(fi + 4.1)) + hash1(fi + 2.2));
+    float ph = fract(gT * floor((1.4 + 0.9 * hash1(fi + 4.1)) * CYCLE) / CYCLE + hash1(fi + 2.2));   /* whole cycles per loop */
     float br = gBoil * (0.012 + 0.014 * hash1(fi + 6.6)) * smoothstep(0.0, 0.7, ph) * step(ph, 0.92);
     if(br > 0.0) d = smin(d, sdSphere(p - vec3(xz.x, LIQY - 0.2 * br, xz.y), br), 0.004);
   }
@@ -168,14 +172,21 @@ void main(){
   float tap1  = 0.014 * bump(t, 2.55, 2.80);
   /* THE SECOND RELEASE shoves the lid half off and back: up onto the lip
      2.85 to 3.05, slid left to 3.30, open over the boiling soup to 3.95,
-     back by 4.30, a last tap; still from 4.55 */
+     back by 4.30, a last tap */
   float open2 = smoothstep(2.95, 3.30, t) * (1.0 - smoothstep(3.95, 4.30, t));
   float up2   = smoothstep(2.85, 3.05, t) * (1.0 - smoothstep(4.20, 4.40, t));
   float tip2  = 0.045 * up2;
   float tap2  = 0.010 * bump(t, 4.38, 4.55);
-  gLid   = tremble + lift1 + rock1 + tap1 + tip2 + tap2;
+  /* THE CHATTER: the boil never stops, so the heavy lid never quite sits
+     still. A small irregular rattle on its free edge and a tiny jiggle,
+     all the time, whether it is closed, lifting or shoved half off. Every
+     frequency is a whole number of cycles per loop, so the seam is clean. */
+  float w = 2.0 * PI / CYCLE;
+  float chat = 0.018 * pow(0.5 + 0.5 * sin(34.0 * w * t), 3.0) * (0.55 + 0.45 * sin(9.0 * w * t + 1.3))
+             + 0.008 * pow(0.5 + 0.5 * sin(53.0 * w * t + 0.7), 4.0);
+  gLid   = tremble + lift1 + rock1 + tap1 + tip2 + tap2 + chat;
   gSlide = 0.185 * open2;
-  gRaise = 0.020 * up2;
+  gRaise = 0.020 * up2 + 0.0025 * pow(0.5 + 0.5 * sin(41.0 * w * t + 2.1), 4.0);
   gBoil  = smoothstep(3.05, 3.35, t) * (1.0 - smoothstep(3.95, 4.25, t));
 
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;

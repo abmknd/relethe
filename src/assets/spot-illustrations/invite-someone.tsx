@@ -7,7 +7,7 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * Sits atop the invite-someone form (the modal's compose state). In place
  * of the retired envelope, on direction: a scroll.
  *
- * THE LOOP, every 6.6 s, on direction. A stack: the front scroll stands on
+ * THE LOOP, every 5.0 s, on direction. A stack: the front scroll stands on
  * a rolled invite lying on the floor, and two blank open scrolls peek
  * out behind it, each a step back, up and right.
  *
@@ -17,7 +17,7 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  *   0.75 to 2.75   eight lines of neat, illegible cursive write themselves in
  *   3.30 to 4.70   the top roll winds down the sheet, growing, and merges
  *                  with the roll at the bottom: one roll
- *   then a still hold, and the next scroll steps forward
+ *   a beat (0.3 s), and the next scroll steps forward
  *
  * THE WRITING IS PAINTED, NOT MODELLED: a density override on the sheet's
  * front face, read in the sheet's own coordinates, revealed by a write head
@@ -43,7 +43,7 @@ const float WRITE_T0 = 0.75;
 const float WRITE_T1 = 2.75;
 const float ROLL_T0  = 3.30;
 const float ROLL_T1  = 4.70;
-const float CYCLE    = 6.60;
+const float CYCLE    = 5.00;             /* a beat after the roll lands, the next steps in */
 const vec3  BOTTOM     = vec3(0.0, FLOORY + RF, 0.0);   /* the bottom roll's axis */
 
 float gT, gYt, gRt, gRb, gAdv;

@@ -41,6 +41,7 @@ export { ComingSoon, COMING_SOON_SOURCE } from './coming-soon';
 export { Bin, BIN_SOURCE } from './bin';
 export { UpcomingDate, UPCOMING_DATE_SOURCE } from './upcoming-date';
 export { InProgress, IN_PROGRESS_SOURCE } from './in-progress';
+export { Handset, HANDSET_SOURCE } from './handset';
 export { PeekingCat, CAT_SOURCE } from './peeking-cat';
 export { Orbit, ORBIT_SOURCE } from './orbit';
 export { CarrierBird, CARRIER_BIRD_SOURCE } from './carrier-bird';

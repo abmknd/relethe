@@ -9,7 +9,7 @@ import {
   ToggleButton, type PostRecord,
 } from '../ds';
 import studioArt from '../assets/app/architectural-studio.webp';
-import { Orbit } from '../../assets/spot-illustrations';
+import { Handset, Orbit } from '../../assets/spot-illustrations';
 import {
   Bookmark01Icon,
   Calendar03Icon, CalendarFavorite02Icon, ChartRelationshipIcon, CheckmarkBadge02Icon,
@@ -313,12 +313,31 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
 // Only `matches / matches` is built. The other four rails say so rather than
 // drawing this page under their name — see MATCH_PAGES in appDemo.
 
-function MatchesView() {
+function MatchesView({ empty = false }: {
+  /** PRODUCTION's new user, before any match. */
+  empty?: boolean;
+} = {}) {
+  const invite = useInvite();   /* before any return: hooks run in the same order every render */
+  /* `Matches` in the copy spec, verbatim, with the handset (#11): it gives
+     one polite nudge in its cradle, then rests. Nothing has called yet. */
+  if (empty) {
+    return (
+      <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
+        <EmptyState
+          kind="empty"
+          art={Handset}
+          title="You haven't had any matches yet"
+          body="Turn on matching and set your availability. Up to five introductions a week, scheduled for you."
+          action="Turn on matching"
+        />
+      </div>
+    );
+  }
   return (
     <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
       {/* The plus IS the invite action — the bar is titled "Invite
           someone" and the frame gives it nothing else to do. */}
-      <PageBar title="Invite someone" trailing="plus" onAction={useInvite()} />
+      <PageBar title="Invite someone" trailing="plus" onAction={invite} />
       {MATCHES.map((m, i) => (
         <PersonCard key={m.handle} person={m} divided={i < MATCHES.length - 1}>
           <SignalBanner pre={m.signal.pre} link={m.signal.link} post={m.signal.post} tone={m.signal.tone} />

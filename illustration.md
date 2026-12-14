@@ -4,6 +4,12 @@ How Relethe's generated art is made. This is the normative reference for the
 animated **spot illustrations** in `src/assets/spot-illustrations/`, and for the
 dither that ties them to the rendered plates.
 
+They are **feedback-state illustrations**: one mark per state the product
+reports back to the user (nothing here yet, work underway, done, an error, a
+meeting coming, coming soon, a delete about to happen), not only empty
+states. Which mark goes on which state, and its copy, lives in Notion's
+`Feedback States: Copy & Illustration Spec` (was `Empty States: Copy Spec`).
+
 Companion docs: `redesign.md` (the design system) · `REBRAND-HANDOFF.md` (state
 and rules) · `REBRAND-PLAN.md` (the phases).
 
@@ -42,7 +48,8 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `success-flutter.tsx` | a front-facing butterfly with patterned wings climbs on quickening beats until the card clips it out of the top, while confetti falls in behind it across the full width and never stops. Replaced `success-monument.tsx` (and briefly `success-fairy.tsx`). Renamed from `success-butterfly.tsx` on 14 Dec |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
 | `upcoming-date.tsx` | **a meeting is coming** (booked, not here yet): a twin-bell alarm clock: the hands advance on the one chunky marker at twelve, the whole clock starts to shake like a cartoon alarm (a rattle, a rock about its feet, a hop) with the bells rocking on their mounts as the minute hand closes in, the hands stop just short with a visible gap, the bells settle. Never rings. Saturates at 5.0 s and holds; still from 4.12 s |
-| `in-progress.tsx` | work underway: a heavy, round-bellied pot with cast handles and a domed lid. The lid lifts on one edge, pivoting on the opposite rim, and a plump puff of steam escapes from the gap; it taps back down, then a second smaller release. Only the lid and steam move. 4.8 s, still from 3.96 s |
+| `handset.tsx` | Matches before any: a rotary desk telephone, the handset across its cradle forks gives one polite nudge (two small hops and a rock, damped), then rests. No ring, no wire. 5.0 s, still from 2.00 s |
+| `in-progress.tsx` | work underway: a heavy, round-bellied pot with cast handles and a domed lid. The lid lifts on one edge and a plump puff of steam escapes; then a second release shoves the lid half off to show dark broth with pale bubbles popping, and it slides back. Only the lid, steam and soup move. 5.6 s, still from 4.55 s |
 | `bin.tsx` | a big square pedal bin, ribbed like pressed steel, with carry handles: the pedal goes down and the lid swings out sideways round its back corner on a tilt, a crumpled sheet tumbles in from above the card, and the lid slams shut with one bounce and a jolt. 5.0 s, still from 2.76 s. For the delete confirmations |
 | ~~`door.tsx`~~ | **retired 14 Dec** on direction (no surface for it yet). Two pale doors swung wide onto a turning galaxy; restore from `d1d1b99` if a "you're in" moment is built |
 | `coming-soon.tsx` | a classic rocket (pointed nose, one porthole, three fin legs) standing on a low pad sputters twice, rocking on its feet and coughing out a puff each time, then settles upright and waits. It never launches. Replaced the planned scaffold |

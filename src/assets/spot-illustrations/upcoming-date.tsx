@@ -203,7 +203,7 @@ void main(){
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
   vec3 ro = vec3(0.0, 0.10, 1.60);
   vec3 ta = vec3(0.0, -0.012, 0.0);
-  vec3 rd = aimed(lookAt(ro, ta), p, 3.55);
+  vec3 rd = aimed(lookAt(ro, ta), p, 3.20);   /* about 10% smaller than first built */
 
   float tt = 0.9;
   bool hit = false;

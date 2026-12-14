@@ -196,7 +196,7 @@ export default function AppPreviewPage() {
     Bookmarks: { view: <BookmarksView />, aside: <HomeAside /> },
     Activity: { view: <ActivityView />, aside: <HomeAside /> },
     // matches
-    Matches: { view: <MatchesView />, aside: <MatchesAside /> },
+    Matches: { view: <MatchesView empty={prodEmpty} />, aside: prodEmpty ? undefined : <MatchesAside /> },
     // `911:4246` has no right-hand column and the grid drops to two to match.
     Suggested: {
       view: prodEmpty ? (

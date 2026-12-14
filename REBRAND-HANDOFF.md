@@ -45,7 +45,7 @@ EMPTY STATES where a new user has no content, and Figma draws those cases
 explicitly. Phase 5 is where the rebrand integrates into prod.
 
 THREE NOTION PAGES ARE NORMATIVE and are not in the repo:
-  - `Empty States: Copy Spec` — the copy for every empty state, and the build
+  - `Feedback States: Copy & Illustration Spec` (was `Feedback States: Copy & Illustration Spec`) — the copy for every empty state, and the build
     order for all eleven spot illustrations. Never write new empty-state copy.
   - `Relethe Changelog` — every change gets an entry the same session it lands.
   - `Roadmap to Sanity` — the live Relethe checklist and the launch date.
@@ -67,7 +67,7 @@ commit. `vite build` alone is not a typecheck and has shipped runtime errors.
 WHERE WE ARE RIGHT NOW (9 Dec 2026). Two threads, in this order:
 
   1. BUILDING THE EMPTY-STATE MARKS. Eleven are specified in Notion's
-     `Empty States: Copy Spec`, in build order, with motion and loop pattern
+     `Feedback States: Copy & Illustration Spec`, in build order, with motion and loop pattern
      chosen for each. FIVE are shipped: `pen.tsx` (#10, since replaced by
      `claw-hat.tsx`), `peeking-cat.tsx`
      (#1), `orbit.tsx` (#2), `carrier-bird.tsx` (#3, replaced `envelope.tsx`) and `choo-choo.tsx`
@@ -165,7 +165,7 @@ each, sharing `prelude.ts` and the `SpotIllustration` host: `empty-box`,
 2026-12-09, `pen` and `peeking-cat`. They are GENERATED — a raymarched SDF,
 lit, dithered to one bit — not images.
 
-**Nine more are specified and unbuilt.** `Empty States: Copy Spec` in Notion
+**Nine more are specified and unbuilt.** `Feedback States: Copy & Illustration Spec` in Notion
 carries the full list of eleven in build order, each with its motion and loop
 pattern already chosen, plus which surfaces it covers and how many of those
 are actually reachable in the demo today. That page is the tracker for this
@@ -299,9 +299,15 @@ puts a door on it. If the prototype must be genuinely private, the gate has to
 move to the server (a protected route, or basic auth at the host) and that is a
 deploy-level decision, not a code one. Flagged rather than assumed.
 
-### Empty states: the copy is specified, do not write new copy
+### Feedback states: the copy is specified, do not write new copy
 
-`Empty States: Copy Spec` in Notion is normative for **every** empty state.
+Renamed 14 Dec from "empty states": the same pattern now covers empty,
+success, error, in-progress, coming-soon, upcoming and delete-confirmation
+states. Copy written on direction is added to the spec the same day and
+marked as such.
+
+
+`Feedback States: Copy & Illustration Spec` in Notion is normative for **every** empty state.
 Headline, line and action are given per page. Two standing rules from it:
 
 - The phrase is **"Turn on matching"**, never "turn on matches".
@@ -819,7 +825,7 @@ rebuild is `f780263`; the blue version is in the history before it.
   the surface was not invented for them. Wiring either in is a few lines once
   the destination is known — the gavel is for a match request being accepted.
 - **Six spot illustrations left to build** of eleven specified in
-  `Empty States: Copy Spec`. Motion and loop pattern are already chosen for
+  `Feedback States: Copy & Illustration Spec`. Motion and loop pattern are already chosen for
   each. `pen` and `peeking-cat` shipped 2026-12-09, `orbit`, `envelope` and
   `envelope-sent` 2026-12-14, then rebuilt as `carrier-bird` (#3) and
   `choo-choo` (#4); **`#5 calendar`
@@ -847,6 +853,8 @@ rebuild is `f780263`; the blue version is in the history before it.
   and coming. Distinct from `NoUpcoming`, the calendar for the empty state.
   On `/rebrand/states` with copy written on direction ("Almost time");
   no surface for it yet.
+- **`Handset` (#11, 14 Dec)**: placed on Matches behind `?empty` with the
+  spec copy (`MatchesView({ empty })` in AppShell).
 - **`InProgress` (14 Dec)**: a simmering pot, lid rocking on its rim and
   puffing steam. Work underway. On `/rebrand/states` with copy written on
   direction ("Working on it"); no surface for it yet.
@@ -897,7 +905,7 @@ rebuild is `f780263`; the blue version is in the history before it.
 
 **In your court**
 - ~~The Gavel mark is under review and may be dead.~~ CLOSED 2026-12-01:
-  **the gavel stays.** `Empty States: Copy Spec` had it as repurpose-or-retire
+  **the gavel stays.** `Feedback States: Copy & Illustration Spec` had it as repurpose-or-retire
   because the new flow has no accept step; the decision is to keep the asset.
   Its `illustration.md` row now reads "a decision landing" rather than naming
   the accept step. Its destination surface is still unassigned, which is the

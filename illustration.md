@@ -41,6 +41,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
 | `success-butterfly.tsx` | a front-facing butterfly with patterned wings climbs on quickening beats until the card clips it out of the top, while confetti falls in behind it across the full width and never stops. Replaced `success-monument.tsx` (and briefly `success-fairy.tsx`) |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
+| `upcoming-date.tsx` | an A-frame desk calendar with eight rings turns a page over the top; the readout on the new page scrambles like a departure board and locks back to 00:00:00. Nothing booked |
 | `claw-hat.tsx` | an arcade claw comes down into an upturned opera hat, closes on nothing, lifts out empty, snips twice and leaves. Nothing written yet. Replaced `pen.tsx` |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
 | `orbit.tsx` | a bead runs a tilted ring around a turning, grooved centre. The engine at work |
@@ -681,6 +682,22 @@ out of the top of the card on every frame and the claw itself arrives and
 leaves through that edge; only the left, right and bottom edges are kept
 clear. A falling object clipped at the top reads as a bug; a crane on a
 gantry clipped at the top reads as a crane.
+
+**The prelude's round box takes full extents.** `sdRoundBox3(p, b, r)`
+already subtracts the rounding inside, so `b` is the box's real half size.
+Passing `b - r`, the usual iq habit, makes everything thinner by `r`: the
+calendar's page face sat 0.004 short of where its authored readout looked for
+it, and no digit drew at all.
+
+**A rest you cannot see can still move pixels.** The calendar's settle-rock
+was an exponential decay, invisible after a third of a second but still
+changing the frame hash for another 0.4, so the hold was never truly still.
+Window every decaying term to exactly zero.
+
+**Sheets that come and go without a seam.** The flipping page is drawn only
+while it is in the air. At rest it would lie exactly inside the top layer of
+one stack or the other, so adding it at lift-off and removing it at landing
+changes no pixel.
 
 **A useful offscreen harness** creates its own canvas with
 `preserveDrawingBuffer: true`, compiles the shader, sets `u_time` explicitly and

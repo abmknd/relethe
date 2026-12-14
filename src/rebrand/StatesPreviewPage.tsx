@@ -1,6 +1,6 @@
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { CarrierBird, ChooChoo, Gavel, ClawHat, Orbit, PeekingCat, SuccessButterfly } from '../assets/spot-illustrations';
+import { CarrierBird, ChooChoo, Gavel, ClawHat, Orbit, PeekingCat, SuccessButterfly, UpcomingDate } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -94,6 +94,17 @@ export default function StatesPreviewPage() {
           </h2>
           <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
             One deep session tells the engine more than a month of scrolling.
+          </p>
+        </div>
+
+        {/* upcoming-date (#5): nothing booked. Live on Upcoming behind ?empty. */}
+        <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
+          <UpcomingDate size={180} />
+          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            No meetings scheduled
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            Meetings land here once a match fits your availability.
           </p>
         </div>
 

@@ -217,7 +217,9 @@ export default function AppPreviewPage() {
          copy of its own. */
       aside: prodEmpty ? undefined : <InvitedAside />,
     },
-    Upcoming: { view: <UpcomingView />, aside: <UpcomingAside /> },
+    /* Empty drops the aside for Invited's reason: a week of meetings and a
+       progress meter beside "No meetings scheduled" contradict it. */
+    Upcoming: { view: <UpcomingView empty={prodEmpty} />, aside: prodEmpty ? undefined : <UpcomingAside /> },
     Disavowed: {
       view: <DisavowedView />,
       aside: <DisavowedAside onReview={showProfile} />,

@@ -839,6 +839,9 @@ rebuild is `f780263`; the blue version is in the history before it.
   which is on its five surfaces behind `?empty`. `Pen` was never placed, and
   on 14 Dec it was replaced outright by `ClawHat` (an arcade claw dipping
   into an upturned hat and coming up empty), which is also unplaced.
+- **`UpcomingDate` (#5, 14 Dec)** is built and placed on Upcoming behind
+  `?empty`, with the copy spec's text and no aside. Events (its second
+  surface) waits on the Communities rail.
 - ~~`messages.tsx` renders "turn on matches".~~ CLOSED 2026-12-14: it renders
   the spec's line. The same pass found `MessagesView`'s `empty` prop had never
   reached the left column, so the empty frame drew a full inbox.

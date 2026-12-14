@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Avatar, CountNob, Icon, VerifiedBadge, BODY_4A, BODY_6B, TITLE_3, TITLE_5 } from '../ds';
+import { Avatar, CountNob, Icon, VerifiedBadge, BODY_4A, BODY_4B, BODY_6, BODY_6B, TITLE_3, TITLE_5 } from '../ds';
 import { FireIcon, PlusSignIcon, ViewIcon } from '../../assets/system_icons';
 import { BarButton, CARD, EmptyPanel, GoalRow, PanelBar, VisibilityBar } from './synthesizerKit';
-import { ICE_BREAKERS, MATCH_PREVIEW, WRITTEN } from './synthesizerIceBreakersData';
+import {
+  ICE_BREAKERS, MATCH_PREVIEW, PROMPTS, WRITTEN, type IceBreaker,
+} from './synthesizerIceBreakersData';
 
 /**
  * SYNTHESIZER / ICE BREAKERS — `synthesizer / ice breakers` 1510:35903.
@@ -45,10 +47,11 @@ function WrittenBadge({ written, cap }: { written: number; cap: number }) {
  * digit hangs at `top:-1` in the file, which is the ring eating a pixel of
  * the line box, so the number is nudged rather than the row being retuned.
  */
-function EmptyRow({ n }: { n: number }) {
+function EmptyRow({ n, onClick }: { n: number; onClick?: () => void }) {
   return (
     <button
       type="button"
+      onClick={onClick}
       /* NO RULE ON EITHER EMPTY ROW. The frame puts them at y=490 and y=542
          and the stack ends at 594, so both are a flat 52: the slots you have
          not filled are not separate entries, they are one empty area. */
@@ -65,20 +68,124 @@ function EmptyRow({ n }: { n: number }) {
   );
 }
 
-export function IceBreakersView({ empty = false }: { empty?: boolean }) {
-  /* The last written row opens, which is the state the frame draws. */
-  const [open, setOpen] = useState<string | null>(ICE_BREAKERS[ICE_BREAKERS.length - 1].title);
+/**
+ * THE PROMPT PICKER — the add flow, `synthesizer / ice breakers / edit`
+ * 1526:45868. Not a modal: the frame draws it at the top of the same card,
+ * under the bar, and hides ADD while it is open.
+ *
+ * Measured off the frame's 3x export, in css px:
+ *
+ *     box       392 x 320, Blue 50 on radius 8, 16 under the bar's rule,
+ *               px-20, 16 top and bottom
+ *     hint      "1 pick left." Body 6 (12/16 Light) caption, then 12
+ *     rows      32 tall on a 12 gap. The PROMPT is a hugging chip: white
+ *               behind a 1px DASHED Blue 400 (`border/primary/deep`, read
+ *               102,102,247), Blue 600 Body 4B (14/16), px-8 py-8. The ANSWER
+ *               fills the rest of the row 6 to its right: white, radius 8,
+ *               14/16, the frame's example as its placeholder
+ *     footer    20 under the rows. "Select and write your own answers" Body 6
+ *               caption; Cancel, a white 32 button, 14/16 heading, px-16,
+ *               radius 8
+ *
+ *     16 + 16 + 12 + (5 x 32 + 4 x 12) + 20 + 32 + 16 = 320  ✓
+ *
+ * Text sizes were not eyeballed: each string was rendered in Archivo at 12,
+ * 13, 14 and 16 and matched to the export's ink width (the chip and field at
+ * 14, the hint and footer at 12 Light).
+ *
+ * Writing an answer and pressing Enter files it as the next numbered row.
+ */
+function PromptPicker({
+  left,
+  used,
+  onAdd,
+  onCancel,
+}: {
+  left: number;
+  /** Prompts already written, which the picker no longer offers. */
+  used: string[];
+  onAdd: (prompt: string, answer: string) => void;
+  onCancel: () => void;
+}) {
+  const offered = PROMPTS.filter((p) => !used.includes(p.prompt));
+  return (
+    <div className="w-full p-[16px]">
+      <div
+        className="flex w-full flex-col items-start gap-[20px] rounded-[var(--border-radius-md)] bg-[var(--surface-primary-subtle)] px-[20px] py-[16px]"
+        data-node="1526:45868"
+      >
+        <div className="flex w-full flex-col items-start gap-[12px]">
+          <p className={'text-[var(--text-default-caption)] ' + BODY_6}>
+            {left} {left === 1 ? 'pick' : 'picks'} left.
+          </p>
+          {offered.map((p) => (
+            <form
+              key={p.prompt}
+              className="flex w-full items-center gap-[6px]"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const field = e.currentTarget.elements.namedItem('answer') as HTMLInputElement | null;
+                const answer = field?.value.trim();
+                if (answer) onAdd(p.prompt, answer);
+              }}
+            >
+              <span
+                className={
+                  'shrink-0 whitespace-nowrap rounded-[var(--border-radius-md)] border border-dashed border-[var(--border-primary-deep)] ' +
+                  'bg-[var(--surface-neutral-default)] px-[7px] py-[7px] text-[var(--text-default-highlight-blue)] ' + BODY_4B
+                }
+              >
+                {p.prompt}
+              </span>
+              <input
+                name="answer"
+                placeholder={p.example}
+                aria-label={p.prompt}
+                maxLength={140}
+                className={
+                  'min-w-0 flex-1 rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] px-[8px] py-[8px] ' +
+                  'text-[var(--text-default-heading)] outline-none placeholder:text-[var(--text-default-placeholder)] ' + BODY_4B
+                }
+              />
+            </form>
+          ))}
+        </div>
+        <div className="flex w-full items-center justify-between">
+          <p className={'text-[var(--text-default-caption)] ' + BODY_6}>Select and write your own answers</p>
+          <button
+            type="button"
+            onClick={onCancel}
+            className={
+              'shrink-0 rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] px-[16px] py-[8px] ' +
+              'text-[var(--text-default-heading)] ' + BODY_4B
+            }
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-  /* PRODUCTION, nothing written yet. Copy is the spec's, verbatim. The
-     action is unwired: the add flow is `ice breakers / edit` 1526:45868,
-     which this preview does not route to from here. */
-  if (empty) {
+export function IceBreakersView({ empty = false }: { empty?: boolean }) {
+  /* What is written. A new user starts with none. */
+  const [breakers, setBreakers] = useState<IceBreaker[]>(() => (empty ? [] : ICE_BREAKERS));
+  /* The last written row opens, which is the state the frame draws. */
+  const [open, setOpen] = useState<string | null>(breakers.length ? breakers[breakers.length - 1].title : null);
+  const [picking, setPicking] = useState(false);
+  const left = WRITTEN.cap - breakers.length;
+
+  /* PRODUCTION, nothing written yet. Copy is the spec's, verbatim. ADD AN
+     ICE BREAKER opens the picker, `ice breakers / edit` 1526:45868. */
+  if (breakers.length === 0 && !picking) {
     return (
       <EmptyPanel
         title="Ice breakers"
         headline="No ice breakers yet"
         line="Add a line or two people can open with when they meet you."
         action="Add an ice breaker"
+        onAction={() => setPicking(true)}
       />
     );
   }
@@ -89,13 +196,29 @@ export function IceBreakersView({ empty = false }: { empty?: boolean }) {
         title="Ice breakers"
         action={
           <>
-            <WrittenBadge written={WRITTEN.written} cap={WRITTEN.cap} />
-            <BarButton glyph={PlusSignIcon}>Add</BarButton>
+            <WrittenBadge written={breakers.length} cap={WRITTEN.cap} />
+            {!picking && left > 0 && (
+              <BarButton glyph={PlusSignIcon} onClick={() => setPicking(true)}>Add</BarButton>
+            )}
           </>
         }
       />
+      {picking && left > 0 && (
+        <PromptPicker
+          left={left}
+          used={breakers.map((b) => b.title)}
+          onCancel={() => setPicking(false)}
+          onAdd={(prompt, answer) => {
+            setBreakers((bs) => [
+              ...bs,
+              { n: bs.length + 1, title: prompt, tags: [answer], prompt, answer },
+            ]);
+            if (left <= 1) setPicking(false);
+          }}
+        />
+      )}
       <div className="flex w-full flex-col items-start">
-        {ICE_BREAKERS.map((b) => (
+        {breakers.map((b) => (
           <GoalRow
             key={b.title}
             goal={b}
@@ -109,8 +232,8 @@ export function IceBreakersView({ empty = false }: { empty?: boolean }) {
         ))}
         {/* The slots left. `last` drops the rule on the final one so the
             footer's own top rule is the only line there. */}
-        {Array.from({ length: WRITTEN.cap - WRITTEN.written }, (_, i) => (
-          <EmptyRow key={i} n={WRITTEN.written + i + 1} />
+        {Array.from({ length: left }, (_, i) => (
+          <EmptyRow key={i} n={breakers.length + i + 1} onClick={() => setPicking(true)} />
         ))}
       </div>
       <VisibilityBar glyph={ViewIcon} label="Shown on profile" hint="Others can see these." />

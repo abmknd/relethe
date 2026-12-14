@@ -54,3 +54,17 @@ export const MATCH_PREVIEW: { name: string; handle: string; avatar: AvatarName }
   handle: '@elenavoss',
   avatar: 'elena-voss',
 };
+
+/**
+ * THE PROMPT PICKER — `synthesizer / ice breakers / edit` 1526:45868, read off
+ * `rebrand-screens/synthesizer/ice breakers/edit.png`. Five prompts, each with
+ * the example answer the frame shows as its field's placeholder. Both are the
+ * frame's words.
+ */
+export const PROMPTS: { prompt: string; example: string }[] = [
+  { prompt: 'Something I just learned', example: 'Recursive reinforcement' },
+  { prompt: 'My side project', example: 'Remote site-seeing app' },
+  { prompt: 'I could talk for an hour about', example: 'Dinosaurs' },
+  { prompt: 'The last thing that surprised me', example: 'Dolphins dream' },
+  { prompt: 'I am usually the person who', example: 'Never gives up' },
+];

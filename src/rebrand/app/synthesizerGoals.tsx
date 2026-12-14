@@ -5,7 +5,10 @@ import {
   BarButton, CARD, DroppedOpen, EmptyPanel, GoalRow, PanelBar, RULE, RowButton, VisibilityBar,
 } from './synthesizerKit';
 import { CountNob } from '../ds';
-import { GOALS, OBJECTIVES, SYNTHESIZED, type SignalPart } from './synthesizerGoalsData';
+import {
+  GOALS, GOAL_OPTION_OF, OBJECTIVES, SYNTHESIZED, type Goal, type SignalPart,
+} from './synthesizerGoalsData';
+import { GoalsEditModal } from './goalsEditModal';
 
 /**
  * SYNTHESIZER / GOALS — `synthesizer / goals` 1449:32091.
@@ -34,41 +37,66 @@ import { GOALS, OBJECTIVES, SYNTHESIZED, type SignalPart } from './synthesizerGo
    they compound — the card came out 656 against 642 with four of them. */
 // -------------------------------------------------------------------- main
 
+/**
+ * The rows the page shows for a saved pick. A pick with a written row in
+ * `GOALS` shows that row; a pick without one shows its label with no tags
+ * and no question, because neither has been written for the other nine
+ * goals and inventing them would be copy nobody wrote.
+ */
+function rowsFor(saved: string[]): Goal[] {
+  return saved.map(
+    (label) =>
+      GOALS.find((g) => GOAL_OPTION_OF[g.title] === label) ?? { title: label, tags: [], prompt: '' },
+  );
+}
+
 export function GoalsView({ empty = false }: { empty?: boolean }) {
   /* Goal 1 opens on arrival, which is the state the frame draws. */
   const [openGoal, setOpenGoal] = useState<string | null>(GOALS[0].title);
   const [adding, setAdding] = useState(true);
   const [tab, setTab] = useState<'Active' | 'Archived'>('Active');
+  /* What is saved, as `GOAL_OPTIONS` labels. A new user starts with none. */
+  const [saved, setSaved] = useState<string[]>(() => (empty ? [] : GOALS.map((g) => GOAL_OPTION_OF[g.title])));
+  const [editing, setEditing] = useState(false);
+  const goals = rowsFor(saved);
+
+  const modal = editing && (
+    <GoalsEditModal saved={saved} onSave={setSaved} onClose={() => setEditing(false)} />
+  );
 
   /* PRODUCTION, a user with no goals. Copy is `Empty States: Copy Spec`,
-     verbatim. SET YOUR GOALS has nowhere to go yet: its destination is
-     `synthesizer / goals / edit` 1475:77739, a modal that is not built. */
-  if (empty) {
+     verbatim. SET YOUR GOALS opens `synthesizer / goals / edit` 1475:77739. */
+  if (goals.length === 0) {
     return (
-      <EmptyPanel
-        title="Your goals"
-        headline="No goals set"
-        line="Pick up to three anchors so matching knows what you're here for."
-        action="Set your goals"
-      />
+      <>
+        <EmptyPanel
+          title="Your goals"
+          headline="No goals set"
+          line="Pick up to three anchors so matching knows what you're here for."
+          action="Set your goals"
+          onAction={() => setEditing(true)}
+        />
+        {modal}
+      </>
     );
   }
 
   return (
     <div className="flex w-full flex-col gap-[16px]">
+      {modal}
       <div className={CARD} data-node="1449:32169">
-        <PanelBar title="Your goals" action={<BarButton>Edit</BarButton>} />
+        <PanelBar title="Your goals" action={<BarButton onClick={() => setEditing(true)}>Edit</BarButton>} />
         {/* 356 + 91 + 90 + 52 = 589 inside a stated 590, so the stack's own
             rule is real too. */}
         <div className="flex w-full flex-col items-start border-b border-[var(--border-neutral-default)]">
-          {GOALS.map((g, i) => (
+          {goals.map((g, i) => (
             <GoalRow
               key={g.title}
               goal={g}
               n={i + 1}
               open={openGoal === g.title}
               onToggle={() => setOpenGoal(openGoal === g.title ? null : g.title)}
-              last={i === GOALS.length - 1}
+              last={i === goals.length - 1}
             />
           ))}
           <VisibilityBar

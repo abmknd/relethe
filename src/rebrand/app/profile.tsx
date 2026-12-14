@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeIcon, Button, EmptyState, GenderMeta, LocationMeta,
+  Avatar, AvatarStack, BadgeButton, BadgeIcon, Button, ComposePost, EmptyState, GenderMeta, LocationMeta,
   Post, Tag, TabBar, ToggleButton, VerifiedBadge,
   BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6,
 } from '../ds';
@@ -10,6 +10,7 @@ import type { PostRecord } from '../ds';
 import {
   MY_FEED, PROFILE_FEED, PROFILE_MINE, PROFILE_OTHER, type ProfileRecord,
 } from './profileData';
+import { ME } from './appDemo';
 
 /**
  * PROFILE / OTHERS — `profile / others` 1241:55466.
@@ -463,6 +464,12 @@ export function ProfileYoursView({
    *  give way to the copy spec's empty state. */
   empty?: boolean;
 }) {
+  /* WRITE A POST opens `home / compose-post`, the same modal the feed's bar
+     opens. A post written here lands at the top of this list, so the empty
+     state gives way to the post the way it would in the product. */
+  const [composing, setComposing] = useState(false);
+  const [drafts, setDrafts] = useState<PostRecord[]>([]);
+  const shown = [...drafts, ...(empty ? [] : posts)];
   return (
     <div
       className={
@@ -471,32 +478,41 @@ export function ProfileYoursView({
       }
       data-node="1163:18819"
     >
+      <ComposePost
+        open={composing}
+        onClose={() => setComposing(false)}
+        name={ME.name}
+        handle={ME.handle}
+        avatar={ME.avatar}
+        onPost={(body) =>
+          setDrafts((d) => [{ ...ME, time: 'now', body, likes: 0, replies: 0, echoes: 0 }, ...d])
+        }
+      />
       <ProfileLeft person={person} />
 
       <div className={CARD} data-node="1173:11021">
         <ProfileCard person={person} own onEdit={onEdit} />
         {/* Your own posts, so the author is not a link for the same reason it
             is not one on `others`: it would reload the page you are on. */}
-        {empty ? (
+        {shown.length === 0 ? (
           /* `Your profile (no posts)` in the copy spec, verbatim, with the
              pen (nothing-here), which replaced the peeking cat here on
              direction 14 Dec. It sits
-             under the header's own rule, in the card, where the posts would.
-             WRITE A POST is unwired: the composer lives in the feed's shell
-             and is not reachable from this page yet. */
+             under the header's own rule, in the card, where the posts would. */
           <EmptyState
             kind="empty"
             art={NothingHere}
             title="You haven't posted yet"
             body="A post or two helps your matches know what you think about."
             action="Write a post"
+            onAction={() => setComposing(true)}
           />
         ) : (
-          posts.map((p, i) => (
+          shown.map((p, i) => (
             <Post
               key={p.handle + i}
               post={p}
-              divided={i < posts.length - 1}
+              divided={i < shown.length - 1}
               onOpen={onOpenPost && (() => onOpenPost(p))}
               onReply={onOpenPost && (() => onOpenPost(p))}
             />

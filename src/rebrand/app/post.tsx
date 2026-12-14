@@ -1,7 +1,8 @@
-import { Avatar, Post, Reply, BODY_3A, BODY_5A, TITLE_2, TITLE_6 } from '../ds';
+import { useState } from 'react';
+import { Avatar, ComposeReply, Post, Reply, BODY_3A, BODY_5A, TITLE_2, TITLE_6 } from '../ds';
 import { ArrowLeft02RoundIcon } from '../../assets/system_icons';
 import type { PostRecord } from '../ds';
-import { REPLIES } from './appDemo';
+import { ME, REPLIES } from './appDemo';
 
 /**
  * HOME / POST — `home / post` 1045:15072, the surface a post opens into.
@@ -64,36 +65,30 @@ function PostTopBar({ views, onBack }: { views: string; onBack?: () => void }) {
  * at x=52. The trailing `Button` is drawn and HIDDEN at rest; it appears once
  * there is something to post, which is what `value` drives here.
  */
-function ReplyComposer({ onReply }: { onReply?: (text: string) => void }) {
+/*
+ * IT OPENS `home / compose-reply` 1071:16541, the way the feed's "What's up?"
+ * bar opens compose-post. It was an inline input that posted nowhere, and it
+ * read "Post your reply" where the export reads "Reply to @abelkant": the
+ * placeholder names the author of the post.
+ */
+function ReplyComposer({ handle, onOpen }: { handle: string; onOpen: () => void }) {
   return (
-    <form
+    <div
       className="flex w-full items-center px-[16px] py-[12px] shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]"
       data-node="1059:6428"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const input = e.currentTarget.elements.namedItem('reply') as HTMLInputElement | null;
-        if (input?.value.trim()) {
-          onReply?.(input.value.trim());
-          input.value = '';
-        }
-      }}
     >
-      <div
-        className="flex w-full items-center gap-[8px] rounded-[var(--border-radius-round)] bg-[var(--surface-neutral-default)] p-[4px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)]"
+      <button
+        type="button"
+        onClick={onOpen}
+        className="flex w-full items-center gap-[8px] rounded-[var(--border-radius-round)] bg-[var(--surface-neutral-default)] p-[4px] text-left shadow-[inset_0_0_0_1px_var(--border-neutral-default)]"
         data-node="1066:16355"
       >
-        <Avatar name="elena-voss" size="lg" />
-        <input
-          name="reply"
-          placeholder="Post your reply"
-          aria-label="Post your reply"
-          className={
-            'min-w-0 flex-1 bg-transparent py-[8px] text-[var(--text-default-body)] outline-none ' +
-            'placeholder:text-[var(--text-default-placeholder)] ' + BODY_3A
-          }
-        />
-      </div>
-    </form>
+        <Avatar name={ME.avatar} person={ME.name} size="lg" />
+        <span className={'min-w-0 flex-1 truncate py-[8px] text-[var(--text-default-placeholder)] ' + BODY_3A}>
+          Reply to {handle}
+        </span>
+      </button>
+    </div>
   );
 }
 
@@ -107,22 +102,37 @@ export function PostPageView({
   /** Any author on the page — the post's or a reply's — opens their profile. */
   onOpenProfile?: (p: PostRecord) => void;
 }) {
+  const [replying, setReplying] = useState(false);
+  const [mine, setMine] = useState<PostRecord[]>([]);
+  const replies = [...mine, ...REPLIES];
   return (
     <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
       <PostTopBar views="3.2k" onBack={onBack} />
       {/* `main-post` 1208:37995 is the same Post component the feed places. */}
       <Post post={post} onProfile={onOpenProfile && (() => onOpenProfile(post))} />
-      <ReplyComposer />
+      <ReplyComposer handle={post.handle} onOpen={() => setReplying(true)} />
       <div data-node="1208:38071">
-        {REPLIES.map((r, i) => (
+        {replies.map((r, i) => (
           <Reply
             key={r.handle + i}
             post={r}
-            divided={i < REPLIES.length - 1}
+            divided={i < replies.length - 1}
             onProfile={onOpenProfile && (() => onOpenProfile(r))}
           />
         ))}
       </div>
+      <ComposeReply
+        open={replying}
+        onClose={() => setReplying(false)}
+        post={post}
+        me={{ ...ME, verified: true }}
+        onPost={(body) =>
+          setMine((m) => [
+            { ...ME, verified: true, time: 'now', body, likes: 0, replies: 0, echoes: 0 },
+            ...m,
+          ])
+        }
+      />
     </div>
   );
 }

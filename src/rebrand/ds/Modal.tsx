@@ -3,9 +3,12 @@ import { createPortal } from 'react-dom';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
 import { Button, ButtonText } from './Button';
-import { Icon } from './Icon';
-import { FileAttachmentIcon, Image02Icon, PlusSignIcon } from '../../assets/system_icons';
-import { BODY_3A, BODY_5A, TITLE_4B } from './type';
+import { Icon, type Glyph } from './Icon';
+import { VerifiedBadge } from './VerifiedBadge';
+import {
+  Camera02Icon, FileAttachmentIcon, Image02Icon, MoreHorizontalIcon, PlusSignIcon, SmileIcon,
+} from '../../assets/system_icons';
+import { BODY_3A, BODY_4A, BODY_5A, TITLE_4B } from './type';
 
 /**
  * MODALS — `modal-overlay` + `modal-card`.
@@ -111,7 +114,13 @@ export function Modal({
        */
       className={
         'rebrand-root fixed inset-0 z-[100] overflow-y-auto bg-[var(--surface-neutral-deep)]/20 ' +
-        'text-[var(--text-default-body)]'
+        /* THE PAGE BEHIND IS BLURRED, which this did not do. Every modal
+           export in `rebrand-screens` shows it. Measured 2026-12-14 on the
+           compose-post export at 3x: white under the scrim reads 204 and the
+           page reads 200, which is the 20% black above, unchanged; a hard
+           photo edge spreads to a 10-90 width of 4.5 css px, sigma 1.8, so
+           `blur(2px)`. That is Figma's radius 4 (CSS sigma is half of it). */
+        'backdrop-blur-[2px] text-[var(--text-default-body)]'
       }
       onMouseDown={(e) => {
         if (!card.current?.contains(e.target as Node)) onClose();
@@ -217,18 +226,55 @@ export function ComposePost({
         />
       </div>
 
-      <div className="h-px w-full bg-[var(--border-neutral-default)]" data-node="1073:7201" />
+      <ComposerToolbar
+        tools={[
+          { glyph: Image02Icon, label: 'Add an image' },
+          { glyph: FileAttachmentIcon, label: 'Attach a file' },
+        ]}
+        ready={text.trim().length > 0}
+        onCancel={onClose}
+        onPost={() => {
+          onPost?.(text);
+          setText('');
+          onClose();
+        }}
+      />
+    </Modal>
+  );
+}
 
+/**
+ * THE COMPOSER TOOLBAR — the rule and the `px-16 pt-12 pb-16` row under both
+ * compose modals: bare 16 glyphs on a 16 gap, then the boxed plus, then
+ * Cancel and POST. 1 + 60 under the body on both cards.
+ *
+ * The glyphs are the only thing that differs. compose-post places image and
+ * file-attachment; compose-reply places image, camera and smile, measured off
+ * the export at 16 apart (456, 488, 520, then the plus box at 552).
+ */
+function ComposerToolbar({
+  tools,
+  ready,
+  onCancel,
+  onPost,
+}: {
+  tools: { glyph: Glyph; label: string }[];
+  ready: boolean;
+  onCancel: () => void;
+  onPost: () => void;
+}) {
+  return (
+    <>
+      <div className="h-px w-full bg-[var(--border-neutral-default)]" data-node="1073:7201" />
       <div className="flex w-full items-center justify-between px-[16px] pb-[16px] pt-[12px]" data-node="1073:7202">
         <div className="flex items-center gap-[16px] text-[var(--icons-neutral-default)]">
-          <button type="button" aria-label="Add an image" className="flex shrink-0 items-center justify-center">
-            <Icon as={Image02Icon} size={16} />
-          </button>
-          <button type="button" aria-label="Attach a file" className="flex shrink-0 items-center justify-center">
-            <Icon as={FileAttachmentIcon} size={16} />
-          </button>
-          {/* `btn-plus` 1073:7206 is the only one of the three with a box —
-              p-8 on an 8 radius. The other two are bare glyphs. */}
+          {tools.map((t) => (
+            <button key={t.label} type="button" aria-label={t.label} className="flex shrink-0 items-center justify-center">
+              <Icon as={t.glyph} size={16} />
+            </button>
+          ))}
+          {/* `btn-plus` 1073:7206 is the only one with a box: p-8 on an 8
+              radius. The others are bare glyphs. */}
           <button
             type="button"
             aria-label="More options"
@@ -238,20 +284,118 @@ export function ComposePost({
           </button>
         </div>
         <div className="flex items-center gap-[16px]">
-          <ButtonText color="black" onClick={onClose}>Cancel</ButtonText>
-          <Button
-            tone="fill"
-            disabled={!text.trim()}
-            onClick={() => {
-              onPost?.(text);
-              setText('');
-              onClose();
-            }}
-          >
+          <ButtonText color="black" onClick={onCancel}>Cancel</ButtonText>
+          <Button tone="fill" disabled={!ready} onClick={onPost}>
             POST
           </Button>
         </div>
       </div>
+    </>
+  );
+}
+
+/**
+ * COMPOSE REPLY — `modal-card` 1075:6821, 560x333, opened from `home / post`.
+ *
+ * Built from `rebrand-screens/home/compose-reply.png` (the frame's export,
+ * 3x), measured in css px from the card's top-left:
+ *
+ *     post avatar 40 at (20, 20); text column at x 66 (a 6 gap)
+ *     header row  20..40    name Title 4B, tick, handle, dot, time; a 16
+ *                           more glyph flush to the 20 right padding
+ *     body        48..108   Body 3A in text/default/BODY, 8 under the header
+ *     thread      1px border/neutral/default, x 40, from 4 under the post
+ *                           avatar down into the reply avatar
+ *     reply avatar 124..164 (16 under the body); name over handle, no gap
+ *     textarea    from 174 (10 under the handle) to the rule
+ *     rule + toolbar 1 + 60
+ *                                                     = 333  ✓ 1075:6821
+ *
+ * The header row is `Reply`'s 1183:5471 construction (one line, gap 6) and
+ * the body ink is Neutral 800, read off the export (40,35,35), not heading.
+ */
+export function ComposeReply({
+  open,
+  onClose,
+  onPost,
+  post,
+  me,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onPost?: (text: string) => void;
+  /** The post being replied to. */
+  post: { name: string; handle: string; time: string; body: string; avatar?: AvatarName; avatarSrc?: string; verified?: boolean };
+  /** The author of the reply. */
+  me: { name: string; handle: string; avatar?: AvatarName; avatarSrc?: string; verified?: boolean };
+}) {
+  const [text, setText] = useState('');
+
+  return (
+    <Modal open={open} onClose={onClose} label={`Reply to ${post.handle}`}>
+      <div className="flex w-full flex-col px-[20px] pt-[20px]" data-node="1075:6821">
+        <div className="flex w-full items-start gap-[6px]">
+          <div className="flex w-[40px] shrink-0 flex-col items-center self-stretch">
+            <Avatar name={post.avatar} src={post.avatarSrc} person={post.name} size="lg" />
+            <span aria-hidden className="mt-[4px] w-px flex-1 bg-[var(--border-neutral-default)]" />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-col gap-[8px] pb-[16px]">
+            <div className="flex w-full items-center gap-[6px] overflow-hidden">
+              <span className={'shrink-0 text-[var(--text-default-heading)] ' + TITLE_4B}>{post.name}</span>
+              {post.verified && <VerifiedBadge label={`${post.name} is verified`} />}
+              <span className={'min-w-0 truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.handle}</span>
+              <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />
+              <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.time}</span>
+              <button
+                type="button"
+                aria-label="More"
+                className="ml-auto flex shrink-0 items-center justify-center text-[var(--icons-neutral-default)]"
+              >
+                <Icon as={MoreHorizontalIcon} size={16} />
+              </button>
+            </div>
+            <p className={'w-full text-[var(--text-default-body)] ' + BODY_3A}>{post.body}</p>
+          </div>
+        </div>
+
+        <div className="flex w-full items-center gap-[6px]">
+          <Avatar name={me.avatar} src={me.avatarSrc} person={me.name} size="lg" />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex items-center gap-[6px]">
+              <span className={'text-[var(--text-default-heading)] ' + TITLE_4B}>{me.name}</span>
+              {me.verified && <VerifiedBadge label={`${me.name} is verified`} />}
+            </div>
+            <span className={'text-[var(--text-default-placeholder)] ' + BODY_4A}>{me.handle}</span>
+          </div>
+        </div>
+
+        <textarea
+          autoFocus
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Leave a reply..."
+          aria-label="Leave a reply"
+          className={
+            'mt-[10px] h-[98px] w-full resize-none bg-transparent pl-[46px] text-[var(--text-default-heading)] outline-none ' +
+            'placeholder:text-[var(--text-default-placeholder)] ' + BODY_3A
+          }
+        />
+      </div>
+
+      <ComposerToolbar
+        tools={[
+          { glyph: Image02Icon, label: 'Add an image' },
+          { glyph: Camera02Icon, label: 'Take a photo' },
+          { glyph: SmileIcon, label: 'Add an emoji' },
+        ]}
+        ready={text.trim().length > 0}
+        onCancel={onClose}
+        onPost={() => {
+          onPost?.(text);
+          setText('');
+          onClose();
+        }}
+      />
     </Modal>
   );
 }

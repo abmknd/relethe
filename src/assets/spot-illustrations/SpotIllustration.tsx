@@ -75,6 +75,10 @@ export type SpotProps = {
   className?: string;
 };
 
+/** Each canvas's WEBGL_lose_context, kept outside the context so a parked
+ *  (lost) canvas can still be asked to restore. */
+const LOSERS = new WeakMap<HTMLCanvasElement, WEBGL_lose_context>();
+
 export function SpotIllustration({
   source,
   size = 180,
@@ -120,7 +124,12 @@ export function SpotIllustration({
     const field = hex(css.getPropertyValue('--surface-neutral-default'), '#ffffff');
 
     let raf = 0;
-    let visible = true;
+    let visible = false;
+    /* PARKED: off screen, its context given back. A page can hold only about
+       sixteen live WebGL contexts, and /rebrand/states shows more marks than
+       that, so a canvas builds only once it is near the viewport, loses its
+       context when it leaves, and restores it on the way back. */
+    let parked = false;
     let clock = 0;
     let last = performance.now();
     let gl: WebGLRenderingContext | null = null;
@@ -140,6 +149,13 @@ export function SpotIllustration({
       gl = (canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: false }) ||
         canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
       if (!gl) return false;
+      const ext = gl.getExtension('WEBGL_lose_context');
+      if (ext) LOSERS.set(canvas, ext);
+      if (gl.isContextLost()) {
+        // Parked by an earlier mount: ask for it back; 'restored' rebuilds.
+        LOSERS.get(canvas)?.restoreContext();
+        return false;
+      }
 
       vs = compile(gl, gl.VERTEX_SHADER, VERT);
       fs = compile(gl, gl.FRAGMENT_SHADER, source);
@@ -212,23 +228,6 @@ export function SpotIllustration({
 
     canvas.width = pxW;
     canvas.height = pxH;
-    if (!build()) return;
-    start();
-
-    const io = new IntersectionObserver(
-      ([e]) => {
-        visible = e.isIntersecting;
-        if (visible) start();
-      },
-      { threshold: 0 },
-    );
-    io.observe(canvas);
-
-    const onVis = () => {
-      visible = !document.hidden;
-      if (visible) start();
-    };
-    document.addEventListener('visibilitychange', onVis);
 
     const onLost = (e: Event) => {
       e.preventDefault();
@@ -236,10 +235,38 @@ export function SpotIllustration({
       raf = 0;
     };
     const onRestored = () => {
-      if (build()) start();
+      if (build() && visible) start();
     };
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
+
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible) {
+          if (parked) {
+            parked = false;
+            LOSERS.get(canvas)?.restoreContext();
+          } else if (!prog) {
+            if (build()) start();
+          } else start();
+        } else if (gl && prog && !parked && LOSERS.get(canvas)) {
+          parked = true;
+          cancelAnimationFrame(raf);
+          raf = 0;
+          prog = null;
+          LOSERS.get(canvas)!.loseContext();
+        }
+      },
+      { threshold: 0, rootMargin: '200px 0px' },
+    );
+    io.observe(canvas);
+
+    const onVis = () => {
+      if (document.hidden) { visible = false; return; }
+      if (prog && !parked) { visible = true; start(); }
+    };
+    document.addEventListener('visibilitychange', onVis);
 
     return () => {
       cancelAnimationFrame(raf);

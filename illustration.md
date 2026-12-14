@@ -719,6 +719,14 @@ two white diagonal glints are what say glass. On a pale tint (0.16) they
 vanished into the paper around them; at 0.38, deepening to the rim, they
 read at once. A highlight needs something darker to sit on.
 
+**A page holds about sixteen live WebGL contexts.** At nineteen marks the
+states page lost three. SpotIllustration now builds its context only when
+the canvas comes within 200px of the viewport, gives it back with
+WEBGL_lose_context when it leaves, and restores it on the way back, so a
+page holds only the marks on screen. Losing a context on unmount is still
+forbidden (see the cleanup note); parking happens only while mounted, and
+a remount onto a parked canvas asks for it back.
+
 **Fingers need a phalanx each.** The first premium hands were blended
 masses (a palm, one ridge for the curled fingers) and read as mittens. Three
 tapered capsules per finger, a bend at each joint, a knuckle at the base, and

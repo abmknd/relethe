@@ -26,6 +26,10 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * crank is at either dead centre, and left where they were released: the train
  * moves on and they do not, which says "travelling" better than speed does.
  *
+ * TWO COACHES FOLLOW, on direction: boxy, three windows a side, a roof that
+ * overhangs, small wheels with a spoke cross so they visibly turn, each
+ * coupled to the one ahead. The pass runs on until the last has left.
+ *
  * LOOPS, WITH A BREATH. One pass, then a short empty card, then the next. The
  * pass is long enough that the last visible puff has gone before the clock
  * wraps, so the seam is an empty frame meeting an empty frame.
@@ -47,6 +51,11 @@ const float X1    = -0.68;    /* finishes off the left edge */
 const float GAP   = 0.50;     /* the empty card between passes */
 const float DT    = 0.5 * PI * R / V;   /* a puff every quarter turn: two cylinders, double acting */
 const float LIFE  = 1.00;
+/* THE COACHES, two, coupled behind the cab */
+const float CW    = 0.040;    /* coach wheel radius */
+const float C1    = 0.300;    /* coach centres, behind the engine */
+const float C2    = 0.535;
+const float TAIL  = 0.66;     /* the last coach's far end: the pass runs on until it is gone */
 float gT, gTau, gTx, gTh, gX0, gX1, gPass;
 
 float cylX(vec3 d, float h, float r, float b){ return sdRoundCylY(vec3(d.y, d.x, d.z), h, r, b); }
@@ -118,6 +127,30 @@ float linkage(vec3 q, float th){
   return lk;
 }
 
+/* ONE COACH, in its own space: a box body with carved windows, a roof
+   overhanging it, a frame, two wheels a side with a spoke cross so their
+   turn shows, and a coupling bar reaching forward */
+float coach(vec3 c, float th){
+  float b = sdRoundBox3(c - vec3(0.0, 0.165, 0.0), vec3(0.095, 0.058, 0.064), 0.012);
+  float wx = c.x - 0.062 * clamp(floor(c.x / 0.062 + 0.5), -1.0, 1.0);
+  float win = sdRoundBox3(vec3(wx, c.y - 0.180, abs(c.z) - 0.064), vec3(0.020, 0.020, 0.008), 0.005);
+  b = max(b, -win);
+  b = min(b, sdRoundBox3(c - vec3(0.0, 0.232, 0.0), vec3(0.104, 0.010, 0.073), 0.008));   /* roof */
+  b = min(b, sdRoundBox3(c - vec3(0.0, 0.094, 0.0), vec3(0.088, 0.014, 0.046), 0.004));   /* frame, down onto the wheels */
+  b = min(b, sdRoundBox3(c - vec3(-0.116, 0.098, 0.0), vec3(0.024, 0.005, 0.006), 0.002)); /* coupling */
+  vec3 w = vec3(c.x - (c.x < 0.0 ? -0.055 : 0.055), c.y - CW, abs(c.z) - 0.052);
+  float wh = cylZ(w, 0.008, CW, 0.003);
+  vec2 r = mat2(cos(th), -sin(th), sin(th), cos(th)) * w.xy;
+  float sp = min(sdRoundBox3(vec3(r, w.z - 0.009), vec3(0.030, 0.0035, 0.002), 0.001),
+                 sdRoundBox3(vec3(r.yx, w.z - 0.009), vec3(0.030, 0.0035, 0.002), 0.001));
+  return min(b, min(wh, sp));
+}
+float coaches(vec3 q, float th){
+  float bb = sdRoundBox3(q - vec3(0.415, 0.13, 0.0), vec3(0.26, 0.13, 0.10), 0.0);
+  if(bb > 0.04) return bb;
+  return min(coach(q - vec3(C1, 0.0, 0.0), th), coach(q - vec3(C2, 0.0, 0.0), th));
+}
+
 float puffs(vec3 p, float tau){
   float d = 1e3;
   float k0 = floor(tau / DT);
@@ -144,6 +177,7 @@ float map(vec3 p){
   /* A box around the whole engine: far from it, its distance is a safe step. */
   float bb = sdRoundBox3(q - vec3(-0.030, 0.165, 0.0), vec3(0.225, 0.170, 0.115), 0.0);
   float d = bb > 0.04 ? bb : locomotive(q, gTh);
+  d = min(d, coaches(q, (gX0 - gTx) / CW));
   return min(d, puffs(p, gTau));
 }
 
@@ -153,7 +187,7 @@ void main(){
      that much further out, so the train still enters and leaves unseen */
   float extra = max(0.0, halfWidth(1.983, 3.0) - 0.5 * (240.0 / 180.0) * 1.983 / 3.0);
   gX0 = X0 + extra;
-  gX1 = X1 - extra;
+  gX1 = X1 - extra - TAIL;        /* run on until the last coach has gone */
   gPass = (gX0 - gX1) / V;
   gTau = mod(gT, gPass + GAP);
   gTx  = gX0 - V * min(gTau, gPass);
@@ -190,11 +224,11 @@ void main(){
 `;
 
 /**
- * A small locomotive crosses the card right to left, its piston and rods
- * turning the wheels, puffing as it goes. On its way.
+ * A small locomotive pulling two coaches crosses the card right to left,
+ * its piston and rods turning the wheels, puffing as it goes. On its way.
  */
 export function ChooChoo(props: SpotProps) {
-  return <SpotIllustration source={CHOO_CHOO} width={240} still={3.1} {...props} />;
+  return <SpotIllustration source={CHOO_CHOO} width={240} still={4.0} {...props} />;
 }
 
 export const CHOO_CHOO_SOURCE = CHOO_CHOO;

@@ -45,8 +45,9 @@ EMPTY STATES where a new user has no content, and Figma draws those cases
 explicitly. Phase 5 is where the rebrand integrates into prod.
 
 THREE NOTION PAGES ARE NORMATIVE and are not in the repo:
-  - `Feedback States: Copy & Illustration Spec` (was `Feedback States: Copy & Illustration Spec`) — the copy for every empty state, and the build
-    order for all eleven spot illustrations. Never write new empty-state copy.
+  - `Feedback States: Copy & Illustration Spec` — the copy for every
+    feedback state and which of the 21 marks goes where. Never write new
+    feedback-state copy.
   - `Relethe Changelog` — every change gets an entry the same session it lands.
   - `Roadmap to Sanity` — the live Relethe checklist and the launch date.
 
@@ -64,23 +65,34 @@ Figma file key `d4i3aGDu0mH8BRe5zxmMmA`. Two rules that cost real time:
 `npm run check:frontend` (typecheck -> lint -> build) must pass before any
 commit. `vite build` alone is not a typecheck and has shipped runtime errors.
 
-WHERE WE ARE RIGHT NOW (9 Dec 2026). Two threads, in this order:
+WHERE WE ARE RIGHT NOW (14 Dec 2026). LAUNCH IS 20 DEC 2026 (per Notion's
+`Roadmap to Sanity`; ask before assuming it moved).
 
-  1. BUILDING THE EMPTY-STATE MARKS. Eleven are specified in Notion's
-     `Feedback States: Copy & Illustration Spec`, in build order, with motion and loop pattern
-     chosen for each. FIVE are shipped: `pen.tsx` (#10, since replaced by
-     `claw-hat.tsx`), `peeking-cat.tsx`
-     (#1), `orbit.tsx` (#2), `carrier-bird.tsx` (#3, replaced `envelope.tsx`) and `choo-choo.tsx`
-     (#4, not placed; it replaced `envelope-sent.tsx`). The cat, the orbit
-     and the carrier bird are PLACED (14 Dec), reachable with
-     `/rebrand/app?empty`; the bird on Invited and Notifications only,
-     because Community Invites is unbuilt. The pen is placed nowhere. SIX
-     remain. Next is #5 Calendar.
-  2. THEN RESUME THE PAGE AUDIT. A punch-list pass over the built pages
-     against their Figma frames. The last two rounds landed as `9db0147`
-     (eleven corrections, two missing screens) and `c7650d0` (seven
-     corrections, the INVITE modal). The remaining list lives in the Figma
-     file's own "What's left" list, which is the tracker, not this doc.
+  THE FEEDBACK-STATE ILLUSTRATIONS ARE DONE: 21 animated marks, all built,
+  all on `/rebrand/states`, placed wherever their screen exists. Do not
+  reopen them unless asked. Notion's `Feedback States: Copy & Illustration
+  Spec` is the finished catalogue (copy, which mark goes where, placed or
+  waiting).
+
+  NEXT, in this order (the same list as section 1, "Next up"):
+
+  1. ENDORSED, INVITED, DISAVOWED, PIXEL-PERFECT. The owner's words: "all
+     done wrong. From the color of the tags used to the right-panel content
+     of each page. I want pixel-perfection." Frames: endorsed `1101:16263`,
+     invited `1107:17702`, disavowed `1116:19110`. Measure against
+     `get_design_context`, fix every gap.
+  2. MODALS AND POP-UPS. compose-post `1071:17294`, compose-reply
+     `1071:16541`, goals edit `1475:77739`, profile setting `1258:23425`
+     (section 1a has the modal-card sizes), plus the open `Profile Menu`
+     from `Brand` `430:102`. Wire the three dead empty-state actions to
+     them: WRITE A POST, SET YOUR GOALS, ADD AN ICE BREAKER.
+  3. CLEAN UP THE INSIGHTS PAGE against `1001:4623`.
+  4. INTERACTIONS: hover, pressed and focus states across the pages.
+  5. COMMUNITY PAGES (All, Invites, Open spaces, Events, Manage, the
+     start-a-community pop-up). BLOCKED on the owner: the "Communities
+     becomes Rooms" decision, and the frames, which are being drawn now.
+  6. THE BIG THREE: mobile, dark mode, prod from prototype. Each is days.
+     Whether 20 Dec ships desktop light only is the owner's call; ask.
 
 BRANCH AND MECHANICS. These bite in the first five minutes:
 
@@ -156,50 +168,40 @@ regenerates `src/assets/system_icons/`. Never hand-write a glyph.
 **`/connect` (live) has been migrated** onto AppShell as MATCHES/Suggested. It
 is the first real page on the new shell and the template for the rest.
 
-### Phase 4, part three — spot illustrations (2026-09, resumed 2026-12-09)
+### Phase 4, part three — spot illustrations (DONE 2026-12-14)
 
-**Seven animated marks live in `src/assets/spot-illustrations/`**, one file
-each, sharing `prelude.ts` and the `SpotIllustration` host: `empty-box`,
-`broken-ball`, `broken-gear`, `success-monument` (since replaced by
-`success-flutter`), `gavel`, and, added
-2026-12-09, `pen` and `peeking-cat`. They are GENERATED — a raymarched SDF,
-lit, dithered to one bit — not images.
+**All 21 feedback-state marks are built**, one file each in
+`src/assets/spot-illustrations/`, sharing `prelude.ts` and the
+`SpotIllustration` host, exported from `index.ts`, and shown on
+`/rebrand/states`. They are GENERATED: a raymarched SDF, lit, dithered to
+one bit. Not images. The owner declared the set done on 14 Dec.
 
-**Nine more are specified and unbuilt.** `Feedback States: Copy & Illustration Spec` in Notion
-carries the full list of eleven in build order, each with its motion and loop
-pattern already chosen, plus which surfaces it covers and how many of those
-are actually reachable in the demo today. That page is the tracker for this
-work; do not re-derive the order. **#2 Orbit, #3 Envelope and #4
-Envelope-sent shipped 2026-12-14**, and #4 was then rebuilt as **Choo-choo**
-the same day: a locomotive crossing right to left with a working rod linkage,
-looping. It is reviewable at the top of `/rebrand/states`. #3 was likewise
-rebuilt as **Carrier bird** (a wind-up pigeon on a pedestal with an
-undelivered scroll under its feet; it lifts the scroll, drops it, and lands back on it) and took the envelope's two placements. Next up is **#5 Calendar**
-(`calendar.tsx`), the one that needs a bend added to the prelude.
+| Placed | Mark (file) | Where |
+|---|---|---|
+| yes | empty-box, broken-ball, broken-gear, success-flutter | `EmptyState` defaults for `empty` / `client` / `server` / `success` |
+| yes | orbit | Feed, Suggested, Insights, Signal log |
+| yes | peeking-cat | Synthesizer, Ice breakers, Goals, Messages |
+| yes | nothing-here | Your profile, no posts |
+| yes | handset | Matches |
+| yes | no-upcoming | Upcoming |
+| yes | nothing-sent (was carrier-bird) | Invited, Notifications |
+| yes | invite-someone | atop the Invite modal's form |
+| yes | invite-sent | the Invite modal's "On its way" state |
+| waiting | choo-choo, upcoming-date, in-progress, bin, coming-soon, magnifier, gavel, claw-hat, premium-activated | screens that do not exist yet (see the spec) |
 
-**The cat is placed (2026-12-14)** on all five surfaces the spec gives it:
-Messages, your profile (no posts), and the Synthesizer's Synthesizer, Goals and
-Ice breakers tabs. Each view takes an `empty` prop that renders the spec's copy
-verbatim, and `/rebrand/app?empty` is the one door to them, so the pitch build
-stays populated. `EmptyState` gained an `art` prop because the spec maps a mark
-per PAGE, not per kind. The pen is still placed nowhere.
+Production empty states are behind `/rebrand/app?empty`, so the pitch build
+stays populated. A page holds about sixteen live WebGL contexts, so
+`SpotIllustration` builds a canvas only near the viewport and gives its
+context back when it scrolls away.
 
-**`prelude.ts` gained five primitives in December**: `sdCapsuleY` and
-`sdRoundConeY` with the pen; `sdRoundCylY`, `sdTorusY` and `smin` with the
-cat's rebuild. Only a bend is still owed, for the calendar. Orbit and
-Magnifier are unblocked on geometry.
+**On a modal, the modal clips, not the canvas.** Pass `bleed` (on
+`EmptyState` or the asset): the canvas takes the dialog's width and its
+`overflow-hidden` does the clipping, so anything travelling sideways or
+confetti across the width runs to the dialog's edge. Never bleed off a modal.
 
-**Read `illustration.md` before touching any of them.** It documents the whole
-technique and every constant that was measured rather than chosen. Reinventing
-the approach produces washed-out mush; this is the third pipeline that worked.
-
-`EmptyState` (`src/rebrand/ds/EmptyState.tsx`) wraps them as
-`empty` / `client` / `server` / `success`. All seven are on `/rebrand/states`.
-
-**Verify these by measuring pixels, not by looking.** Render the cycle to an
-offscreen canvas and count: ink bounds, frames touching a border, connected
-components on a 3x downsampled mask, reversal exactness by XOR. Every real
-defect here was found that way; several were invisible in a screenshot.
+**Read `illustration.md` before touching any of them**, and verify by
+measuring pixels (offscreen render, ink bounds, edge counts, loop seams), not
+by looking.
 
 ---
 
@@ -319,36 +321,31 @@ writing copy**.
 **"Coming soon" is its own empty state**, used in PROD for the Subscription
 page, the paid half of the Synthesizer, and the Communities pages. The spec
 gives the copy ("Paid plans aren't open yet" / "Everything is free while we
-build. We'll tell you before anything changes.") and assigns it a new mark,
-`scaffold.tsx`, which must not resemble `SuccessFlutter` (or the retired
-monument): no landing, no bounce, the frame always visible.
+build. We'll tell you before anything changes.") and its mark is
+`coming-soon.tsx` (a rocket that sputters and never launches; it replaced
+the planned scaffold).
 
-The spec lists **eleven spot illustrations** in build order, each with its
-motion and loop pattern already chosen (reordered twice on 2026-12-09, first
-by live surface coverage and then on direction). **Two are shipped**, `pen`
-at #10 and `peeking-cat` at #1; the order runs `peeking-cat`, `orbit`,
-`envelope`, `choo-choo` (was `envelope-sent`), `calendar`, `magnifier`, `scaffold`, `door`,
-`bin`, `pen`, `handset`. `illustration.md` stays normative for how they are
-made; the Notion page is normative for what they are and in what order.
-
-**Which surfaces the cat takes is still an open question**, recorded under the
-build table on that page. It is provisionally against all five the pen was
-speced for.
+**Every mark is built** (21, 14 Dec). The spec page is the catalogue of
+which goes where; `illustration.md` stays normative for how they are made.
+When a waiting mark's screen gets built, place it from the spec, do not
+choose a new one.
 
 ### Next up — in this order
 
-**Updated 2026-12-09.** The two live threads come first; the page list below
-them is the standing backlog, not the current task.
+**Updated 2026-12-14.** Launch is **2026-12-20** per `Roadmap to Sanity`.
+The feedback-state marks are DONE. This is the order now; the older page
+list after it is the standing backlog behind it.
 
-0. **Finish the empty-state marks, then resume the page audit.** Nine of the
-   eleven marks are unbuilt and `#2 Orbit` is next. After that, the audit:
-   a punch-list pass over the built pages against their Figma frames, which
-   last ran as `9db0147` and `c7650d0` on 2026-12-09. The remaining audit
-   items live in the Figma file's own "What's left" list.
-
-   **Launch date on record: 2026-12-20**, per `Roadmap to Sanity` in Notion
-   (it read 2026-12-10 until the page was edited on 2026-12-13). Ask before
-   assuming it moved again.
+0a. **Endorsed, Invited, Disavowed: pixel-perfect** (`1101:16263`,
+    `1107:17702`, `1116:19110`). The owner says the tag colours and every
+    right panel are wrong. Measure each against `get_design_context`.
+0b. **The four modals and the open Profile Menu** (section 1a), then wire
+    WRITE A POST, SET YOUR GOALS and ADD AN ICE BREAKER to them.
+0c. **Clean up Insights** (`1001:4623`).
+0d. **Interactions**: hover, pressed and focus states.
+0e. **Community pages**: blocked on the owner (Rooms decision, frames).
+0f. **Mobile, dark mode, prod from prototype**: ask the owner what ships on
+    20 Dec before starting any of them.
 
 1. **`home / feed` `750:184`** — the FOR YOU tab and the first page. `AppShell`
    was already built from this frame, so this is completion and wiring, not a
@@ -816,63 +813,13 @@ rebuild is `f780263`; the blue version is in the history before it.
 **In my court**
 - `/matches` still renders its own old page; it is the Matches row of the shell's
   own rail and should join it next.
-- **`SuccessFlutter` replaced `SuccessMonument` (14 Dec, via a short-lived fairy)** everywhere the success
-  state renders: `EmptyState kind="success"` (the Suggested run-out and the
-  Invite modal's sent state).
-- **No state component wraps `Gavel`.** Earlier this line also named the
-  monument. Both were finished
-  and reviewable on `/rebrand/states`, but no screen has asked for one yet, so
-  the surface was not invented for them. Wiring either in is a few lines once
-  the destination is known — the gavel is for a match request being accepted.
-- **Six spot illustrations left to build** of eleven specified in
-  `Feedback States: Copy & Illustration Spec`. Motion and loop pattern are already chosen for
-  each. `pen` and `peeking-cat` shipped 2026-12-09, `orbit`, `envelope` and
-  `envelope-sent` 2026-12-14, then rebuilt as `carrier-bird` (#3) and
-  `choo-choo` (#4); **`#5 calendar`
-  is next**. Where #4 goes is
-  open: the spec says the Invite modal's compose state, while its sent state
-  already carries the monument. Orbit is placed on Feed,
-  Suggested, Insights and Signal log behind `?empty`, every action wired. The
-  carrier bird is placed on Invited and Notifications; its third surface,
-  Community Invites, waits on the Communities rail being built.
-- **Under `?empty`, Invited drops its aside** (14 Dec, on direction): it
-  listed the people you invited beside "You haven't invited anyone". The page
-  goes to two columns. The header bell still keeps its unread dot.
-- **`?empty` leaves Matches populated.** Its mark is #11, the handset, which is
-  not built; the Insights and Signal log asides also stay populated.
-  Follow `illustration.md`; verify by pixel count, not by eye.
-- ~~Neither `Pen` nor `PeekingCat` is placed.~~ CLOSED 2026-12-14 for the cat,
-  which is on its five surfaces behind `?empty`. `Pen` was never placed, and
-  on 14 Dec it was replaced outright by `ClawHat` (an arcade claw dipping
-  into an upturned hat and coming up empty), which is also unplaced.
-- **`NoUpcoming` (#5, 14 Dec; was `UpcomingDate`)** is built and placed on Upcoming behind
-  `?empty`, with the copy spec's text and no aside. Events (its second
-  surface) waits on the Communities rail.
-- **`UpcomingDate` (14 Dec; built as `UpcomingMeeting`)**: a twin-bell
-  alarm clock, hands stopping just short of the mark: a meeting is booked
-  and coming. Distinct from `NoUpcoming`, the calendar for the empty state.
-  On `/rebrand/states` with copy written on direction ("Almost time");
-  no surface for it yet.
-- **`Handset` (#11, 14 Dec)**: placed on Matches behind `?empty` with the
-  spec copy (`MatchesView({ empty })` in AppShell).
-- **`InProgress` (14 Dec)**: a simmering pot, lid rocking on its rim and
-  puffing steam. Work underway. On `/rebrand/states` with copy written on
-  direction ("Working on it"); no surface for it yet.
-- **`Bin` (#9, 14 Dec)**: a big square pedal bin takes a crumpled sheet
-  and slams shut, its lid swinging out to the side on a tilt. On
-  `/rebrand/states` with delete copy written on direction ("Delete this for
-  good?"); the delete modals are not built.
-- **`Door` (#8) retired 14 Dec** on direction: no surface for it yet.
-  Restore from `d1d1b99`.
-- **`ComingSoon` (#7, 14 Dec)** replaces the planned scaffold on direction:
-  a rocket that sputters twice and never launches. On `/rebrand/states`
-  only; neither coming-soon surface (Communities, Subscription) is built.
-- **`Magnifier` (#6, 14 Dec)** is built and on `/rebrand/states`, but has no
-  live surface: Explore's search box is decorative and never filters, so
-  there is no no-results state to put it on yet.
-- ~~`messages.tsx` renders "turn on matches".~~ CLOSED 2026-12-14: it renders
-  the spec's line. The same pass found `MessagesView`'s `empty` prop had never
-  reached the left column, so the empty frame drew a full inbox.
+- **Feedback-state marks are done (14 Dec).** Nine wait on screens that do
+  not exist yet; the spec says which screen each takes. Place them when the
+  screen lands, nothing more.
+- **Under `?empty`, Invited drops its aside** (14 Dec, on direction): the
+  page goes to two columns. The header bell keeps its unread dot.
+- **`Magnifier` has no live surface**: Explore's search box is decorative
+  and never filters, so there is no no-results state yet.
 - **Four empty-state actions have no destination yet.** SET YOUR GOALS (the
   goals edit modal `1475:77739` is unbuilt), ADD AN ICE BREAKER, WRITE A POST
   (the composer is not reachable from the profile) render but do nothing.
@@ -887,7 +834,9 @@ rebuild is `f780263`; the blue version is in the history before it.
   `src/` for any other copy implying a different cap: clean.
 - **`illustration.md` has no dark-surface rule.** Blue 600 stipple on black
   nearly vanishes; the ink needs to step up the ramp on dark surfaces, the same
-  fix as dark-mode text. Add it before any mark is placed on blue.
+  fix as dark-mode text. Owed before dark mode ships.
+- **`Roadmap to Sanity` has a run-on item**: "Implement modals and pop-ups
+  across pagesClean up insights page" is two items.
 - 29 legacy type errors under `typecheck:all` — mostly unused shadcn leftovers
   in `src/app/components/ui/` importing a `buttonVariants` that was never
   exported, plus a `button.tsx`/`Button.tsx` casing collision.
@@ -919,12 +868,15 @@ rebuild is `f780263`; the blue version is in the history before it.
   arrived" from "this part is not finished", which is the whole job of the set.
   `SpirographFlower` stays the Survey pinwheel in `brand.tsx` on the marketing
   page. **The build deviates from those three frames knowingly.**
-- **Which surfaces `PeekingCat` takes is an assumption, not a decision.** It is
-  recorded against all five surfaces the pen was speced for (Synthesizer, Ice
-  breakers, Goals, Messages, Your profile) because that is the only reading in
-  which demoting the pen to #10 leaves no gap. If the cat was meant for the
-  Synthesizer alone, four surfaces go back to needing the pen and it returns to
-  the top of the build list.
+- **Communities becomes Rooms?** A decision, and the Community frames,
+  block all six Community pages.
+- **What ships on 20 Dec.** Mobile, dark mode and prod-from-prototype are
+  each days of work on top of the page fixes. Desktop light only, or move
+  the date.
+- **Profile banner images**, to be generated in Gemini.
+- **Launch checks**: Vercel off Hobby (commercial use), OAuth providers in
+  Supabase, the full loop smoke-tested on prod with two real accounts, the
+  first 10 users picked.
 - **Confirm the direct-message rule before launch.** Messages are limited to
   people who share a community or a match, which makes a brand-new user's "New
   chat" picker empty. The spec covers the copy; the rule itself is unconfirmed.

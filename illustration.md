@@ -41,6 +41,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
 | `success-flutter.tsx` | a front-facing butterfly with patterned wings climbs on quickening beats until the card clips it out of the top, while confetti falls in behind it across the full width and never stops. Replaced `success-monument.tsx` (and briefly `success-fairy.tsx`). Renamed from `success-butterfly.tsx` on 14 Dec |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
+| `upcoming-meeting.tsx` | a twin-bell alarm clock: the hands advance on the one chunky marker at twelve, the bells start to wobble on their mounts as the minute hand closes in, the hands stop just short with a visible gap, the bells settle. Never rings. Saturates at 5.0 s and holds; still from 4.12 s |
 | `bin.tsx` | a big square pedal bin, ribbed like pressed steel, with carry handles: the pedal goes down and the lid swings out sideways round its back corner on a tilt, a crumpled sheet tumbles in from above the card, and the lid slams shut with one bounce and a jolt. 5.0 s, still from 2.76 s. For the delete confirmations |
 | ~~`door.tsx`~~ | **retired 14 Dec** on direction (no surface for it yet). Two pale doors swung wide onto a turning galaxy; restore from `d1d1b99` if a "you're in" moment is built |
 | `coming-soon.tsx` | a classic rocket (pointed nose, one porthole, three fin legs) standing on a low pad sputters twice, rocking on its feet and coughing out a puff each time, then settles upright and waits. It never launches. Replaced the planned scaffold |
@@ -707,6 +708,12 @@ changes no pixel.
 two white diagonal glints are what say glass. On a pale tint (0.16) they
 vanished into the paper around them; at 0.38, deepening to the rim, they
 read at once. A highlight needs something darker to sit on.
+
+**Keep anything that moves off the plane that carries the meaning.** The
+clock's bells first sat on the case's centre plane; their domes reached in
+front of the dial and hid the marker and the minute hand's tip, which is
+the whole point of the mark. Mounting them a little behind the dial's plane
+cleared it at no cost to the silhouette.
 
 **Something that falls in front of a pale surface needs a dark one behind
 it.** The bin's crumpled paper vanished against the open lid's pale

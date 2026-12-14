@@ -842,6 +842,9 @@ rebuild is `f780263`; the blue version is in the history before it.
 - **`UpcomingDate` (#5, 14 Dec)** is built and placed on Upcoming behind
   `?empty`, with the copy spec's text and no aside. Events (its second
   surface) waits on the Communities rail.
+- **`UpcomingMeeting` (14 Dec)**: a twin-bell alarm clock, hands stopping
+  just short of the mark. On `/rebrand/states` with the Upcoming copy; the
+  live Upcoming page still shows `UpcomingDate` until a swap is decided.
 - **`Bin` (#9, 14 Dec)**: a big square pedal bin takes a crumpled sheet
   and slams shut, its lid swinging out to the side on a tilt. On
   `/rebrand/states` with delete copy written on direction ("Delete this for

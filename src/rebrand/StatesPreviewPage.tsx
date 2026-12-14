@@ -1,6 +1,6 @@
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { CarrierBird, ChooChoo, Gavel, Bin, ClawHat, ComingSoon, Magnifier, Orbit, PeekingCat, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
+import { CarrierBird, ChooChoo, Gavel, Bin, ClawHat, ComingSoon, Magnifier, Orbit, PeekingCat, SuccessFlutter, UpcomingDate, UpcomingMeeting } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -117,6 +117,19 @@ export default function StatesPreviewPage() {
           </h2>
           <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
             Try a broader word, or a person's name.
+          </p>
+        </div>
+
+        {/* upcoming-meeting: a twin-bell alarm clock whose hands stop just
+            short of the mark. An alternative for Upcoming, shown with that
+            page's copy; the live page still uses the calendar. */}
+        <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
+          <UpcomingMeeting size={180} />
+          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            No meetings scheduled
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            Meetings land here once a match fits your availability.
           </p>
         </div>
 

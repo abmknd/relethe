@@ -36,10 +36,9 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * stillness, not a drift too small to see.
  */
 export const ENVELOPE = /* glsl */ `${PRELUDE}
-const float HALF_W = 0.195;   /* across */
-const float HALF_D = 0.128;   /* front to back: about the 1.5 of a letter */
-const float HALF_T = 0.010;   /* thickness at the edges */
-const float BULGE  = 0.030;   /* the letter inside, at the middle */
+const float HALF_W = ENV_W;   /* the body lives in the prelude, shared with #4 */
+const float HALF_D = ENV_D;
+const float HALF_T = ENV_T;
 const float REST   = FLOORY + HALF_T;
 const float DROP   = 0.150;   /* starts inside the frame: entrances are not exempt */
 const float GRAV   = 2.10;
@@ -51,42 +50,6 @@ const float SETTLE = 0.45;    /* stillness after landing, before the first rock 
 const float BEAT   = 0.55;
 const float ROCK   = 0.060;   /* rad: a nudge, not a wobble */
 float gT;
-
-/* Distance in the xz plane from p to the segment a-b. */
-float seg(vec2 p, vec2 a, vec2 b){
-  vec2 pa = p - a, ba = b - a;
-  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
-  return length(pa - ba * h);
-}
-
-float envelope(vec3 q){
-  /* PILLOWED, NOT FLAT. A flat face lit from above is uniformly bright, and
-     uniformly bright dithers to almost nothing: the first build was a pale
-     outline with no face. A letter inside lifts the middle, the face curves,
-     and the light has a gradient to draw. It also says the thing the mark is
-     for: something is in here. Half-thickness grows from HALF_T at the edges
-     to HALF_T + BULGE in the middle; the bottom stays flat on the floor. */
-  float fx = max(1.0 - (q.x * q.x) / (HALF_W * HALF_W), 0.0);
-  float fz = max(1.0 - (q.z * q.z) / (HALF_D * HALF_D), 0.0);
-  float bulge = BULGE * fx * fz;
-  float top = HALF_T + bulge;
-  /* x0.7: a field whose box changes size with position overestimates, and an
-     overestimate is what lets the marcher step through a surface. */
-  float d = 0.7 * sdRoundBox3(q - vec3(0.0, 0.5 * bulge, 0.0),
-                              vec3(HALF_W, HALF_T + 0.5 * bulge, HALF_D), 0.006);
-
-  /* The flap's edge: a V from the two far corners to a point just past the
-     middle, carved 0.0045 into the top face wherever that face is. */
-  vec2 apex = vec2(0.0, 0.030);
-  float v = min(seg(q.xz, vec2(-HALF_W + 0.012, -HALF_D + 0.010), apex),
-                seg(q.xz, vec2( HALF_W - 0.012, -HALF_D + 0.010), apex));
-  float groove = max(v - 0.0045, (top - 0.0045) - q.y);
-  d = max(d, -groove);
-
-  /* The seal, sitting on the point of the V. */
-  float seal = sdRoundCylY(q - vec3(apex.x, top + 0.003, apex.y), 0.005, 0.032, 0.003);
-  return min(d, seal);
-}
 
 float map(vec3 p){
   /* ── the arrival, once ── */
@@ -115,7 +78,7 @@ float map(vec3 p){
   /* the fall, and the paper's tip toward the viewer on the way down */
   q -= vec3(0.0, y, 0.0);
   q = rotX(-tip) * q;
-  return envelope(q);
+  return sdEnvelope(q);
 }
 
 void main(){

@@ -208,6 +208,53 @@ float sdRoundConeY(vec3 p, float r1, float r2, float h){
   return dot(q, vec2(a, b)) - r1;
 }
 
+/* ── THE SEALED ENVELOPE ─────────────────────────────────────────────────────
+   Shared by 'envelope' (#3, arriving) and 'envelope-sent' (#4, departing):
+   the same body with opposite vectors, so it is the same object by
+   construction, not by two copies kept in step. Lying flat, flap up, in its
+   own space: bottom face at y = -ENV_T, so it rests at FLOORY + ENV_T. */
+const float ENV_W = 0.195;      /* half across */
+const float ENV_D = 0.128;      /* half front to back: about the 1.5 of a letter */
+const float ENV_T = 0.010;      /* half thickness at the edges */
+const float ENV_BULGE = 0.030;  /* the letter inside, at the middle */
+
+/* Distance in the xz plane from p to the segment a-b. */
+float segXZ(vec2 p, vec2 a, vec2 b){
+  vec2 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h);
+}
+
+float sdEnvelope(vec3 q){
+  /* PILLOWED, NOT FLAT. A flat face lit from above is uniformly bright, and
+     uniformly bright dithers to almost nothing: the first build was a pale
+     outline with no face. A letter inside lifts the middle, the face curves,
+     and the light has a gradient to draw. It also says the thing the mark is
+     for: something is in here. Half-thickness grows from ENV_T at the edges
+     to ENV_T + ENV_BULGE in the middle; the bottom stays flat on the floor. */
+  float fx = max(1.0 - (q.x * q.x) / (ENV_W * ENV_W), 0.0);
+  float fz = max(1.0 - (q.z * q.z) / (ENV_D * ENV_D), 0.0);
+  float bulge = ENV_BULGE * fx * fz;
+  float top = ENV_T + bulge;
+  /* x0.7: a field whose box changes size with position overestimates, and an
+     overestimate is what lets the marcher step through a surface. */
+  float d = 0.7 * sdRoundBox3(q - vec3(0.0, 0.5 * bulge, 0.0),
+                              vec3(ENV_W, ENV_T + 0.5 * bulge, ENV_D), 0.006);
+
+  /* The flap's edge: a V from the two far corners to a point just past the
+     middle, carved 0.0045 into the top face wherever that face is. */
+  vec2 apex = vec2(0.0, 0.030);
+  float v = min(segXZ(q.xz, vec2(-ENV_W + 0.012, -ENV_D + 0.010), apex),
+                segXZ(q.xz, vec2( ENV_W - 0.012, -ENV_D + 0.010), apex));
+  float groove = max(v - 0.0045, (top - 0.0045) - q.y);
+  d = max(d, -groove);
+
+  /* The seal, sitting on the point of the V. */
+  float seal = sdRoundCylY(q - vec3(apex.x, top + 0.003, apex.y), 0.005, 0.032, 0.003);
+  return min(d, seal);
+}
+
+
 /* GLSL ES 1.0 has no round(). */
 float rnd1(float x){ return floor(x + 0.5); }
 

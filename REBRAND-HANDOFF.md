@@ -68,12 +68,13 @@ WHERE WE ARE RIGHT NOW (9 Dec 2026). Two threads, in this order:
 
   1. BUILDING THE EMPTY-STATE MARKS. Eleven are specified in Notion's
      `Empty States: Copy Spec`, in build order, with motion and loop pattern
-     chosen for each. FOUR are shipped: `pen.tsx` (#10), `peeking-cat.tsx`
-     (#1), `orbit.tsx` (#2) and `envelope.tsx` (#3). The cat, the orbit
+     chosen for each. FIVE are shipped: `pen.tsx` (#10), `peeking-cat.tsx`
+     (#1), `orbit.tsx` (#2), `envelope.tsx` (#3) and `envelope-sent.tsx`
+     (#4, not placed). The cat, the orbit
      and the envelope are PLACED (14 Dec), reachable with
      `/rebrand/app?empty`; the envelope on Invited and Notifications only,
-     because Community Invites is unbuilt. The pen is placed nowhere. SEVEN
-     remain. Next is #4 Envelope-sent.
+     because Community Invites is unbuilt. The pen is placed nowhere. SIX
+     remain. Next is #5 Calendar.
   2. THEN RESUME THE PAGE AUDIT. A punch-list pass over the built pages
      against their Figma frames. The last two rounds landed as `9db0147`
      (eleven corrections, two missing screens) and `c7650d0` (seven
@@ -166,9 +167,10 @@ lit, dithered to one bit — not images.
 carries the full list of eleven in build order, each with its motion and loop
 pattern already chosen, plus which surfaces it covers and how many of those
 are actually reachable in the demo today. That page is the tracker for this
-work; do not re-derive the order. **#2 Orbit and #3 Envelope shipped
-2026-12-14**; the envelope is reviewable at the top of `/rebrand/states`. Next
-up is **#4 Envelope-sent** (`envelope-sent.tsx`).
+work; do not re-derive the order. **#2 Orbit, #3 Envelope and #4
+Envelope-sent shipped 2026-12-14**; the sent envelope is reviewable at the top
+of `/rebrand/states`, with a Replay. Next up is **#5 Calendar**
+(`calendar.tsx`), the one that needs a bend added to the prelude.
 
 **The cat is placed (2026-12-14)** on all five surfaces the spec gives it:
 Messages, your profile (no posts), and the Synthesizer's Synthesizer, Goals and
@@ -807,10 +809,12 @@ rebuild is `f780263`; the blue version is in the history before it.
   and reviewable on `/rebrand/states`, but no screen has asked for one yet, so
   the surface was not invented for them. Wiring either in is a few lines once
   the destination is known — the gavel is for a match request being accepted.
-- **Seven spot illustrations left to build** of eleven specified in
+- **Six spot illustrations left to build** of eleven specified in
   `Empty States: Copy Spec`. Motion and loop pattern are already chosen for
-  each. `pen` and `peeking-cat` shipped 2026-12-09, `orbit` and `envelope`
-  2026-12-14; **`#4 envelope-sent` is next**. Orbit is placed on Feed,
+  each. `pen` and `peeking-cat` shipped 2026-12-09, `orbit`, `envelope` and
+  `envelope-sent` 2026-12-14; **`#5 calendar` is next**. Where #4 goes is
+  open: the spec says the Invite modal's compose state, while its sent state
+  already carries the monument. Orbit is placed on Feed,
   Suggested, Insights and Signal log behind `?empty`, every action wired. The
   envelope is placed on Invited and Notifications; its third surface,
   Community Invites, waits on the Communities rail being built.

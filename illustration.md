@@ -45,6 +45,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
 | `orbit.tsx` | a bead runs a tilted ring around a turning, grooved centre. The engine at work |
 | `envelope.tsx` | a sealed envelope drops, bounces once, settles and rocks on its edges. Something can arrive; nothing has |
+| `envelope-sent.tsx` | the same envelope lifts, leading edge up, and travels away shrinking until it is gone. Sent, not coming back |
 | `index.ts` | the barrel |
 
 Every asset is `PRELUDE + its own map() + its own main()`. An asset file should
@@ -210,7 +211,7 @@ storytelling mistake rather than a technical one:
 | Pattern | Used by | Why |
 |---|---|---|
 | ping-pong | `broken-ball`, `broken-gear`, `gavel` | the event is reversible in kind — a collapse rebuilds, a strike lifts |
-| never loops | `empty-box`, `orbit` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed |
+| never loops | `empty-box`, `orbit`, `envelope-sent` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed. The sent envelope ends on an empty canvas, so its `still` is a frame in flight |
 | **saturate, then loop a gesture** | `success-monument`, `envelope` | the build (or the landing) is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
 
 Un-stacking the monument would undo the very thing the mark exists to say. Two
@@ -582,6 +583,22 @@ while `tip < 1 / halfDepth`. The arithmetic proves it for every frame.
 **Rock on an edge, not the middle.** The envelope lifts one side about the
 other side's floor contact, and swaps pivots at a beat boundary where the angle
 is zero, so the swap cannot be seen.
+
+**Two marks that are one object share the body through the prelude.**
+`sdEnvelope` serves #3 and #4. Prove a move like that changed nothing: hash
+the old mark's pixels over a handful of frames before and after; #3's hash was
+identical.
+
+**Shrink by scale, not by distance.** Perspective alone needs hundreds of units
+to bring a body down to a pixel, far beyond the march. Scale the sample point
+(`sdBody(q / s) * s`) and stop drawing below a floor (`s < 0.02`).
+
+**Under a top-down camera, away is up.** Every unit the sent envelope travels
+from the viewer climbs the frame: 0.90 left through the top edge, 0.45 grazed
+it, 0.22 fits.
+
+**A mark that ends on nothing needs `still` mid-motion** and, on the review
+page, a Replay: a remount with a new `key` restarts the host's clock.
 
 **A useful offscreen harness** creates its own canvas with
 `preserveDrawingBuffer: true`, compiles the shader, sets `u_time` explicitly and

@@ -672,7 +672,7 @@ to be angle times radius over the count, not times 2 pi: the first build was
 six times too big and every dot vanished into the band.
 
 **Clearance is a number, check it before the union.** The claw's jaws span
-about 0.17 fully open and the upturned hat's mouth is 0.23 across inside, so
+about 0.17 fully open and the upturned hat's mouth is 0.25 across inside, so
 they can dip in and snip without ever touching the wall. Had they crossed it,
 the union would have grown false seams along the crossing.
 

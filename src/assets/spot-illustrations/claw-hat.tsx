@@ -19,7 +19,7 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * A stout housing with a collar, two heavy knuckles, and two thick crescent
  * jaws with blunt tips, hung from a shaft that runs up out of the top of the
  * card like a gantry. Fully open the jaws span about 0.17, the crown's mouth
- * is 0.23 across inside, so they never touch the wall: a union where they
+ * is 0.25 across inside, so they never touch the wall: a union where they
  * crossed would grow false seams.
  *
  * ONE CYCLE, 5.2 s, no ping-pong:
@@ -42,12 +42,12 @@ export const CLAW_HAT = /* glsl */ `${PRELUDE}
 const float CYCLE   = 5.20;
 
 /* THE HAT, standing on its crown */
-const float H_TALL  = 0.250;    /* crown height */
-const float R_FOOT  = 0.140;    /* crown radius at the floor (the hat's top) */
-const float R_MOUTH = 0.130;    /* and at the mouth, under the brim */
+const float H_TALL  = 0.290;    /* crown height */
+const float R_FOOT  = 0.165;    /* crown radius at the floor (the hat's top) */
+const float R_MOUTH = 0.155;    /* and at the mouth, under the brim */
 const float WALL    = 0.028;
 const float BOTTOM  = 0.028;    /* thickness of the crown's top, now its floor */
-const float BRIM_R  = 0.205;
+const float BRIM_R  = 0.235;
 const float BRIM_H  = 0.007;
 const float ROLL_R  = 0.013;    /* the brim's rolled edge */
 const float BAND_H  = 0.016;
@@ -63,7 +63,7 @@ const float SHUT    = 0.05;     /* rad, tips nearly touching */
 const float WIDE    = 0.58;     /* rad, the snip's open */
 const float CY_OUT  = 0.720;    /* housing centre: claw wholly above the card */
 const float CY_DIP  = 0.040;    /* jaw tips well down in the crown */
-const float CY_HOV  = 0.240;    /* tips clear above the brim */
+const float CY_HOV  = 0.285;    /* tips clear above the brim */
 
 float gCY, gA, gTilt, gRock;
 
@@ -172,8 +172,8 @@ void main(){
 
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
   vec3 ro = vec3(0.0, 0.58, 1.55);
-  vec3 ta = vec3(0.0, 0.035, 0.0);
-  vec3 rd = aimed(lookAt(ro, ta), p, 2.45);
+  vec3 ta = vec3(0.0, 0.050, 0.0);
+  vec3 rd = aimed(lookAt(ro, ta), p, 2.20);
 
   float t = 0.8;
   bool hit = false;

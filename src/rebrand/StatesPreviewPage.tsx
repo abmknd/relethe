@@ -1,6 +1,6 @@
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { CarrierBird, ChooChoo, Gavel, Bin, ClawHat, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
+import { CarrierBird, ChooChoo, Gavel, Bin, ClawHat, InProgress, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -132,6 +132,19 @@ export default function StatesPreviewPage() {
           </h2>
           <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
             Your next meeting is coming up. We'll remind you before it starts.
+          </p>
+        </div>
+
+        {/* in-progress: a heavy pot simmers, its lid rocking on the rim and
+            letting out two puffs of steam. Work is underway. No surface yet;
+            copy written on direction, 14 Dec, and added to the copy spec. */}
+        <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
+          <InProgress size={180} />
+          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            Working on it
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            Something's underway. It'll be ready soon.
           </p>
         </div>
 

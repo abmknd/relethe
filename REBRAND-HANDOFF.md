@@ -847,6 +847,9 @@ rebuild is `f780263`; the blue version is in the history before it.
   and coming. Distinct from `NoUpcoming`, the calendar for the empty state.
   On `/rebrand/states` with copy written on direction ("Almost time");
   no surface for it yet.
+- **`InProgress` (14 Dec)**: a simmering pot, lid rocking on its rim and
+  puffing steam. Work underway. On `/rebrand/states` with copy written on
+  direction ("Working on it"); no surface for it yet.
 - **`Bin` (#9, 14 Dec)**: a big square pedal bin takes a crumpled sheet
   and slams shut, its lid swinging out to the side on a tilt. On
   `/rebrand/states` with delete copy written on direction ("Delete this for

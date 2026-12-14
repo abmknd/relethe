@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { BadgeIcon } from './BadgeIcon';
 import { BUTTON_2A } from './type';
 
@@ -109,6 +109,7 @@ export function ToggleButton({
       type="button"
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
+      data-fill={fill ? '' : undefined}
       className={
         'inline-flex shrink-0 items-center justify-center gap-[4px] rounded-[var(--border-radius-round)] ' +
         (pad === 6 ? 'px-[6px] ' : 'px-[12px] ') + 'py-[8px] transition-colors ' +
@@ -120,6 +121,118 @@ export function ToggleButton({
       <NavButtonText color={ink} selected={active}>{children}</NavButtonText>
     </button>
   );
+}
+
+/**
+ * THE SLIDING PILL (owner's direction, 2026-12-14, after the "Tab Pill"
+ * motion reference). A `fill` tab bar's white pill no longer jumps to the new
+ * tab: it SLIDES there, and stretches on the way.
+ *
+ * Two springs, one per edge, as the reference runs them. The edge facing the
+ * move is stiff (620 / 40) and gets there first; the trailing edge is soft
+ * (170 / 19) and catches up, so the pill stretches toward the new tab and then
+ * pulls its tail in. Springs are "stiffness damping", integrated in 4 substeps
+ * a frame with the frame clamped to 1/30s, which is the reference's engine.
+ *
+ * The pill is painted by the BAR, under the buttons, and the active
+ * ToggleButton's own white fill is switched off inside it; a bar whose active
+ * tab is not `fill` (the header) draws no pill at all. Reduced motion snaps.
+ */
+type Spring = { x: number; v: number; t: number; k: number; c: number };
+const spring = (x: number): Spring => ({ x, v: 0, t: x, k: 400, c: 30 });
+const tune = (s: Spring, k: number, c: number, still: boolean) => {
+  s.k = k;
+  s.c = still ? 2 * Math.sqrt(k) : c;
+};
+const step = (s: Spring, dt: number) => {
+  const a = -s.k * (s.x - s.t) - s.c * s.v;
+  s.v += a * dt;
+  s.x += s.v * dt;
+};
+
+function useSlidingPill(nav: React.RefObject<HTMLElement | null>, pill: React.RefObject<HTMLSpanElement | null>) {
+  const sim = useRef<{ a: Spring; b: Spring; raf: number; last: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const el = nav.current;
+    const p = pill.current;
+    if (!el || !p) return;
+    const target = el.querySelector<HTMLElement>(':scope > button[aria-current="page"][data-fill]');
+    if (!target) {
+      p.style.opacity = '0';
+      return;
+    }
+    const left = target.offsetLeft;
+    const right = left + target.offsetWidth;
+    p.style.opacity = '1';
+    p.style.top = target.offsetTop + 'px';
+    p.style.height = target.offsetHeight + 'px';
+
+    const paint = (a: number, b: number) => {
+      p.style.transform = `translateX(${a.toFixed(2)}px)`;
+      p.style.width = Math.max(0, b - a).toFixed(2) + 'px';
+    };
+
+    if (!sim.current) {
+      // First measure: no slide in from nowhere.
+      sim.current = { a: spring(left), b: spring(right), raf: 0, last: 0 };
+      paint(left, right);
+      return;
+    }
+    const s = sim.current;
+    if (s.a.t === left && s.b.t === right) return;
+
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const forward = left > s.a.t;
+    s.a.t = left;
+    s.b.t = right;
+    if (still) {
+      s.a.x = left; s.b.x = right; s.a.v = s.b.v = 0;
+      paint(left, right);
+      return;
+    }
+    if (forward) { tune(s.b, 620, 40, still); tune(s.a, 170, 19, still); }
+    else { tune(s.a, 620, 40, still); tune(s.b, 170, 19, still); }
+
+    cancelAnimationFrame(s.raf);
+    s.last = performance.now();
+    const frame = (now: number) => {
+      const dt = Math.min((now - s.last) / 1000, 1 / 30);
+      s.last = now;
+      for (let k = 0; k < 4; k++) { step(s.a, dt / 4); step(s.b, dt / 4); }
+      paint(s.a.x, s.b.x);
+      const settled =
+        Math.abs(s.a.x - s.a.t) < 0.05 && Math.abs(s.b.x - s.b.t) < 0.05 &&
+        Math.abs(s.a.v) < 0.05 && Math.abs(s.b.v) < 0.05;
+      if (settled) {
+        s.a.x = s.a.t; s.b.x = s.b.t; s.a.v = s.b.v = 0;
+        paint(s.a.x, s.b.x);
+      } else {
+        s.raf = requestAnimationFrame(frame);
+      }
+    };
+    s.raf = requestAnimationFrame(frame);
+  });
+
+  // Webfont swaps change tab widths after the first measure; re-snap once.
+  useLayoutEffect(() => {
+    let alive = true;
+    document.fonts?.ready.then(() => {
+      const el = nav.current;
+      const p = pill.current;
+      const s = sim.current;
+      const t = el?.querySelector<HTMLElement>(':scope > button[aria-current="page"][data-fill]');
+      if (!alive || !p || !s || !t) return;
+      s.a.x = s.a.t = t.offsetLeft;
+      s.b.x = s.b.t = t.offsetLeft + t.offsetWidth;
+      p.style.transform = `translateX(${s.a.x}px)`;
+      p.style.width = s.b.x - s.a.x + 'px';
+    });
+    return () => {
+      alive = false;
+      if (sim.current) cancelAnimationFrame(sim.current.raf);
+    };
+  }, [nav, pill]);
 }
 
 export function TabBar({
@@ -136,14 +249,31 @@ export function TabBar({
    */
   track?: boolean;
 }) {
+  const nav = useRef<HTMLElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
+  useSlidingPill(nav, pill);
   return (
     <nav
+      ref={nav}
       aria-label={label}
       className={
-        'flex w-fit items-center gap-[2px] ' +
+        'relative flex w-fit items-center gap-[2px] ' +
+        '[&>button]:relative [&>button]:z-[1] [&>button[data-fill]]:bg-transparent! ' +
         (track ? 'rounded-[var(--border-radius-round)] bg-[var(--surface-primary-subtle)] p-[4px]' : '')
       }
     >
+      <span
+        ref={pill}
+        aria-hidden="true"
+        /* WHITE ON THE BLUE 50 TRACK, BLUE 50 WITHOUT ONE. A trackless bar
+           (`profile-nav`) sits on a white card, where a white pill is
+           invisible and so is its slide; the tint is the track's own colour
+           moved onto the pill. */
+        className={
+          'pointer-events-none absolute left-0 top-0 z-0 rounded-[var(--border-radius-round)] opacity-0 will-change-[transform,width] ' +
+          (track ? 'bg-[var(--surface-neutral-default)]' : 'bg-[var(--surface-primary-subtle)]')
+        }
+      />
       {children}
     </nav>
   );

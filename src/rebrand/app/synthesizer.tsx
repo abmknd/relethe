@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode, type Ref } from 'react';
 import {
-  Avatar, Icon, NavItem, Sidebar,
+  Avatar, HOVER_GLYPH, HOVER_PRESS, Icon, NavItem, Sidebar,
   BODY_4A, BODY_5A, BODY_5B, BODY_6, TITLE_2, TITLE_3, TITLE_5,
 } from '../ds';
 import {
@@ -331,11 +331,11 @@ function PromptBadge({ label, glyph }: { label: string; glyph: Parameters<typeof
       className={
         'grid shrink-0 place-items-center rounded-[var(--border-radius-round)] ' +
         'bg-[var(--surface-primary-subtle)] p-[4px] text-[var(--text-default-subtle)] ' +
-        'transition-colors hover:bg-[var(--color-blue-100)]'
+        HOVER_PRESS
       }
       data-node="767:2791"
     >
-      <Icon as={glyph} size={12} />
+      <Icon as={glyph} size={12} className={HOVER_GLYPH} />
     </button>
   );
 }

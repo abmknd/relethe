@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeIcon, Button, ComposePost, EmptyState, GenderMeta, LocationMeta,
-  Post, Tag, TabBar, ToggleButton, VerifiedBadge,
+  Avatar, AvatarStack, BadgeButton, BadgeIcon, Button, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
+  PersonLinkContext, Post, Tag, TabBar, ToggleButton, VerifiedBadge,
   BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6,
 } from '../ds';
 import { MessageAdd01Icon } from '../../assets/system_icons';
@@ -234,9 +234,7 @@ function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
               />
               {/* `md-fill-subtle` 768:3483, with the `Scale/500` padding the
                   FOLLOW instance sets in place of the variant's `Scale/400`. */}
-              <Button tone={following ? 'fill' : 'subtle'} wide onClick={onFollow}>
-                {following ? 'FOLLOWING' : 'FOLLOW'}
-              </Button>
+              <FollowButton following={following === true} onToggle={onFollow} person={person.name} />
             </>
           )}
         </div>
@@ -401,15 +399,17 @@ export function ProfileOthersView({
           </div>
           {/* Every post here is the person whose page this is, so the author is
               NOT a link: tapping it would reload the page you are already on. */}
-          {posts.map((p, i) => (
-            <Post
-              key={p.handle + i}
-              post={p}
-              divided={i < posts.length - 1}
-              onOpen={onOpenPost && (() => onOpenPost(p))}
-              onReply={onOpenPost && (() => onOpenPost(p))}
-            />
-          ))}
+          <PersonLinkContext.Provider value={null}>
+            {posts.map((p, i) => (
+              <Post
+                key={p.handle + i}
+                post={p}
+                divided={i < posts.length - 1}
+                onOpen={onOpenPost && (() => onOpenPost(p))}
+                onReply={onOpenPost && (() => onOpenPost(p))}
+              />
+            ))}
+          </PersonLinkContext.Provider>
         </div>
       </div>
 

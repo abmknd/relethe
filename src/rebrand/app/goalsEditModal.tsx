@@ -56,7 +56,16 @@ export function GoalsEditModal({
       />
 
       <div className="flex w-full flex-col gap-[12px] px-[20px] pt-[16px]">
-        <p className={'text-[var(--text-default-caption)] ' + BODY_6}>Pick up to {GOAL_CAP}.</p>
+        {/* AT THE CAP THE HINT TURNS INTO THE RULE, in Red 700, so the
+            greyed-out tiles have a reason beside them. Owner's copy. */}
+        <p
+          className={
+            (full ? 'text-[var(--color-error-700)] ' : 'text-[var(--text-default-caption)] ') + BODY_6
+          }
+          aria-live="polite"
+        >
+          {full ? `Only ${GOAL_CAP} selection allowed` : `Pick up to ${GOAL_CAP}.`}
+        </p>
         <div className="grid w-full grid-cols-3 gap-[12px]">
           {GOAL_OPTIONS.map((g) => {
             const on = picked.includes(g.label);

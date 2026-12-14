@@ -35,13 +35,16 @@
 export * from './EmptyState';
 export * from './SuggestedProfile';
 export * from './type';
+export { PersonLinkContext, usePersonLink, type PersonRef } from './personLink';
 
 export { Icon, type Glyph } from './Icon';
+export { HOVER_GLYPH, HOVER_PRESS, RippleLabel } from './Hover';
+export { GlassButton, MediaViewer, VideoPlayer, type MediaGlyphName } from './Media';
 
 export { Avatar, AvatarStack, AVATAR_SIZE, type AvatarSize } from './Avatar';
 export { BadgeButton } from './BadgeButton';
 export { BadgeIcon } from './BadgeIcon';
-export { Button, ButtonText, ButtonTextCap } from './Button';
+export { Button, ButtonText, ButtonTextCap, FollowButton } from './Button';
 export { Bubble, MessageField, MessageMeta } from './Chat';
 export { Check } from './Check';
 export { CountNob } from './CountNob';

@@ -8,6 +8,7 @@ import analogEra from '../../assets/post_images/nostalgia-loop.webp';
 import lateHustle from '../../assets/post_images/late-hustle.webp';
 import coffeeLatte from '../../assets/post_images/coffee-latte.webp';
 import redDressStill from '../../assets/post_images/red-dress-still.webp';
+import redDressClip from '../../assets/post_videos/sarah_paulson.mp4';
 import profileBanner from '../assets/app/paul-atreides.webp';
 import myBanner from '../assets/app/cat-on-column-capital.webp';
 
@@ -135,7 +136,7 @@ export const PROFILE_FEED: PostRecord[] = [
     name: 'Daniel Hartmann', handle: '@danielhartmann', time: '5h',
     likes: 48, replies: 12, echoes: 6, avatar: 'daniel-hartmann', verified: true,
     body: 'Today’s research stack: one interpretability paper, two pages of notes, and enough coffee to briefly mistake correlation for causation.',
-    media: { kind: 'photo', photos: [{ src: lateHustle, aspect: '1478/1800', alt: 'A laptop and notes at night' }] },
+    media: { kind: 'photo', photos: [{ src: lateHustle, aspect: '1024/1536', alt: 'A laptop and notes at night' }] },
   },
   {
     name: 'Daniel Hartmann', handle: '@danielhartmann', time: '5h',
@@ -229,10 +230,10 @@ export const MY_FEED: PostRecord[] = [
     name: 'Elena Voss', handle: '@elenavoss', time: '5h',
     likes: 48, replies: 12, echoes: 6, avatar: 'elena-voss', verified: true, echoed: true,
     body: 'Mara Ellison puts it perfectly: growth is less about having the right answer and more about staying open to a better one.',
-    /* `Video Media` 1206:26114 is 16:9 and `VideoMedia` already defaults to
-       it, so no `aspect` here: the frame's own poster is 1280x720 and an
-       override was what made this post 419.53 against the frame's 420. */
-    media: { kind: 'video', poster: redDressStill },
+    /* The still is this clip's own frame, so the clip is the one that plays:
+       `sarah_paulson.mp4`, the red dress against the sky. 1280x720, the
+       file's own size, which is also the frame's 16:9. */
+    media: { kind: 'video', src: redDressClip, poster: redDressStill, aspect: '1280/720' },
   },
   {
     name: 'Elena Voss', handle: '@elenavoss', time: '5h',
@@ -243,7 +244,7 @@ export const MY_FEED: PostRecord[] = [
     name: 'Elena Voss', handle: '@elenavoss', time: '5h',
     likes: 48, replies: 12, echoes: 6, avatar: 'elena-voss', verified: true,
     body: 'Coffee, an open book, and the kind of quiet morning that makes every unfinished thought feel patient.',
-    media: { kind: 'photo', photos: [{ src: coffeeLatte, aspect: '1/1', alt: 'A latte beside an open book' }] },
+    media: { kind: 'photo', photos: [{ src: coffeeLatte, aspect: '1254/1254', alt: 'A latte beside an open book' }] },
   },
   {
     name: 'Elena Voss', handle: '@elenavoss', time: '5h',

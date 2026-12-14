@@ -5,7 +5,6 @@ import type { PersonRecord, PersonRow, PostRecord } from '../ds';
  *  there because `review-past-matches` 1116:19201 rows carry none. */
 export type { PersonRow };
 import type { SocialKey } from './AppShell';
-import adamArt from '../assets/app/creation-of-adam.webp';
 
 /**
  * Demo content for the app shell preview. Nothing here ships.
@@ -64,7 +63,9 @@ import deskSetup from '../../assets/post_images/desk-setup.webp';
 import coffeeLatte from '../../assets/post_images/coffee-latte.webp';
 import mountainHike from '../../assets/post_images/mountain-hike.webp';
 import bookStack from '../../assets/post_images/book-stack.webp';
-import restingCat from '../../assets/post_videos/resting-cat.mp4';
+import rainyDay from '../../assets/post_images/rainy-day.webp';
+import absurdVoid from '../../assets/post_images/absurd-void.webp';
+import pierreClementi from '../../assets/post_videos/pierre-clementi.mp4';
 import eyesGuy from '../../assets/post_videos/eyes-guy.mp4';
 
 const MEDIA = {
@@ -72,7 +73,9 @@ const MEDIA = {
   coffee: coffeeLatte,
   hike: mountainHike,
   books: bookStack,
-  videoCat: restingCat,
+  city: rainyDay,
+  chair: absurdVoid,
+  videoPhilosopher: pierreClementi,
   videoEyes: eyesGuy,
 };
 
@@ -91,10 +94,11 @@ const MEDIA = {
  * What IS taken from the frame: the media sequence, the counts (48/12/6 on the
  * first post), and the verified badge, which is visible on all six.
  *
- * `aspect` is width/height and belongs to the ASSET, not to a box. Figma's
- * photo post is 276.438 tall because its image is 1478x1064 and 384/1.389 is
- * 276.438. These images are not those images, so the ratio is declared and
- * `object-cover` takes the crop.
+ * `aspect` is width/height and belongs to the ASSET, not to a box: it is read
+ * off the file, and the post's frame takes that shape (see `mediaFrame` in
+ * `ds/Post.tsx`). Figma's photo post is 276.438 tall because its image is
+ * 1478x1064 and 384/1.389 is 276.438; a 2:3 or 9:16 file gets a portrait
+ * frame instead of being cropped into that one.
  */
 export const POSTS: PostRecord[] = [
   {
@@ -105,12 +109,21 @@ export const POSTS: PostRecord[] = [
   {
     name: 'Monty Wei', handle: '@montywei', time: '5h', likes: 126, replies: 31, echoes: 19,
     avatar: 'monty-wei', verified: true, echoed: true,
-    media: { kind: 'video', src: MEDIA.videoCat, poster: MEDIA.desk },
+    /* THE MEDIA FITS THE CAPTION. Independent work and a calendar that is
+       the design tool: the desk it is done at. It carried a clip of a woman
+       holding a cat, which said nothing the caption says. */
+    media: {
+      kind: 'photo',
+      photos: [{ src: MEDIA.desk, aspect: '1254/1254', alt: 'A desk with two monitors, a keyboard and a notebook' }],
+    },
     body: 'Six months of independent work, one lesson: the calendar is the design tool. Everything else is downstream of when you let people reach you.',
   },
   {
     name: 'Maya Frost', handle: '@mayafrost', time: 'Jul 22', likes: 73, replies: 8, echoes: 4,
-    avatar: 'maya-frost', verified: true, media: null,
+    avatar: 'maya-frost', verified: true,
+    /* Speaking against the room, and the clip's own subtitle says it: "A
+       philosopher posits his conscience against opinion." 764x574. */
+    media: { kind: 'video', src: MEDIA.videoPhilosopher, aspect: '764/574' },
     body: "Silence in a group decision isn't consent and isn't dissent. It's usually someone waiting to see who pays first for saying the obvious thing.",
   },
   {
@@ -118,7 +131,9 @@ export const POSTS: PostRecord[] = [
     avatar: 'marcus-jin', verified: true, liked: true,
     media: {
       kind: 'photo',
-      photos: [{ src: MEDIA.coffee, aspect: '1478/1064', alt: 'A latte on a dark wooden table' }],
+      /* Matched by filename to the caption: the city before 6am, from a
+         window, its lights still on. The latte it had is Elena's. */
+      photos: [{ src: MEDIA.city, aspect: '1024/1536', alt: 'City lights through a rain-streaked window before dawn' }],
     },
     body: "The city before 6am is the only version of it that isn't negotiating with you. Most of what I shipped this quarter was decided on those walks.",
   },
@@ -132,7 +147,8 @@ export const POSTS: PostRecord[] = [
     avatar: 'iris-morrow', verified: true,
     media: {
       kind: 'link',
-      src: adamArt,
+      /* The essay's title, drawn: one chair on an empty salt flat. */
+      src: MEDIA.chair,
       aspect: '1478/1064',
       subject: 'A Chair at the Edge of Nothing',
       source: 'lithub.com',

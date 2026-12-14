@@ -7,7 +7,7 @@ import {
   SubstackIcon,
 } from '../../assets/system_icons';
 import {
-  Avatar, BirthdayMeta, Button, GenderMeta, Icon, LocationMeta, SectionLabel, Tag,
+  Avatar, BirthdayMeta, Button, GenderMeta, HOVER_GLYPH, HOVER_PRESS, Icon, LocationMeta, RippleLabel, SectionLabel, Tag,
 } from '../ds';
 
 /**
@@ -173,14 +173,13 @@ export function SuggestionCard({
               aria-expanded={signalOpen}
               aria-controls={`signal-${s.id}`}
               className={
-                'absolute right-[24px] top-[20px] flex h-[32px] shrink-0 items-center gap-[6px] rounded-[40px] bg-[var(--surface-primary-subtle)] px-[12px] ' +
-                'text-[13px] font-medium leading-[16px] tracking-[1px] text-[var(--color-blue-600)] transition-colors ' +
-                'hover:bg-[var(--color-blue-100)] ' +
+                'absolute right-[24px] top-[20px] flex h-[32px] shrink-0 items-center gap-[6px] rounded-[40px] bg-[var(--surface-primary-subtle)] px-[12px] ' + HOVER_PRESS + ' ' +
+                'text-[13px] font-medium leading-[16px] tracking-[1px] text-[var(--color-blue-600)] ' +
                 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue-600)]'
               }
             >
-              <Icon as={BulbChargeingIcon} size={16} />
-              SIGNAL
+              <Icon as={BulbChargeingIcon} size={16} className={HOVER_GLYPH} />
+              <RippleLabel>SIGNAL</RippleLabel>
             </button>
           )}
         </header>
@@ -331,11 +330,11 @@ function SignalPanel({ id, suggestion, onClose }: { id: string; suggestion: Sugg
                 aria-label={def.label}
                 className={
                   'grid size-[32px] place-items-center rounded-[40px] bg-[var(--surface-primary-subtle)] text-[var(--icons-primary-default)] ' +
-                  'transition-colors hover:bg-[var(--color-blue-100)] ' +
+                  HOVER_PRESS + ' ' +
                   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue-600)]'
                 }
               >
-                <Icon as={def.icon} />
+                <Icon as={def.icon} className={HOVER_GLYPH} />
               </a>
             );
           })}

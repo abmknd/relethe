@@ -154,3 +154,48 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* BUTTON RIPPLE — see `src/rebrand/ds/Hover.tsx`. Each letter of a button's
+   label rises 2px and settles, one after another, so a soft wave passes
+   through the word on hover. Sine in-out both ways: no snap at either end. */
+@keyframes rb-ripple {
+  0%, 100% { translate: 0 0; }
+  45% { translate: 0 -2px; }
+}
+
+/* POST ACTIONS — see `Action` in `src/rebrand/ds/Post.tsx`.
+   rb-squash   turning ON: the glyph is pressed small, springs past full size
+               and settles, the bounce of a heart being filled.
+   rb-dip      turning OFF: a small dip and back, quieter than the squash.
+   rb-burst    the like's ring of dots: out from the heart, shrinking and
+               fading inside half a second. Direction comes in as --dx/--dy.
+   rb-count-*  the count rolls a line, up when it rises, down when it falls. */
+@keyframes rb-squash {
+  0% { scale: .6; }
+  45% { scale: 1.16 .94; }
+  70% { scale: .96 1.04; }
+  100% { scale: 1; }
+}
+@keyframes rb-dip {
+  0% { scale: 1; }
+  40% { scale: .84; }
+  100% { scale: 1; }
+}
+@keyframes rb-burst {
+  0% { translate: 0 0; scale: 1; opacity: 1; }
+  100% { translate: var(--dx) var(--dy); scale: .3; opacity: 0; }
+}
+@keyframes rb-count-in-up { from { translate: 0 100%; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes rb-count-out-up { from { translate: 0 0; opacity: 1; } to { translate: 0 -100%; opacity: 0; } }
+@keyframes rb-count-in-down { from { translate: 0 -100%; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes rb-count-out-down { from { translate: 0 0; opacity: 1; } to { translate: 0 100%; opacity: 0; } }
+
+/* MODAL TITLE BAR — pinned to the top of the modal card while the card's own
+   body scrolls under it. Scoped to `.rb-modal-card` so the same `SettingsBar`
+   on a settings PAGE stays in flow. 1328:32806 is `SettingsBar`'s node. */
+.rb-modal-card > [data-node="1328:32806"],
+.rb-modal-card > * > [data-node="1328:32806"] {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}

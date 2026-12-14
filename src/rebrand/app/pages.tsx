@@ -322,7 +322,7 @@ export function DisavowedView() {
  * (I1208:32706;1180:11856) — the same control as RETRACT on the blue ramp
  * rather than the green. The rows rendered with an empty slot.
  */
-export function DisavowedAside({ onReview }: { onReview?: () => void }) {
+export function DisavowedAside({ onReview }: { onReview?: (who: (typeof REVIEW_MATCHES)[number]) => void }) {
   return (
     <Aside>
       {/* `card-playful-illustrated` 1116:19193 is the SAME invite card the feed
@@ -340,7 +340,7 @@ export function DisavowedAside({ onReview }: { onReview?: () => void }) {
               key={p.handle}
               person={p}
               trailing={
-                <Button size="sm" tone="subtle" onClick={onReview}>
+                <Button size="sm" tone="subtle" onClick={onReview && (() => onReview(p))}>
                   REVIEW
                 </Button>
               }

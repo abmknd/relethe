@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Icon, type Glyph } from './Icon';
+import { HOVER_GLYPH, HOVER_PRESS, RippleLabel } from './Hover';
 import { BODY_4B } from './type';
 
 /**
@@ -33,22 +34,22 @@ const BUTTON_TONE = {
   /** Outline on a white surface — the header's INVITE. */
   outline:
     'font-medium shadow-[inset_0_0_0_1.5px_var(--border-primary-default)] ' +
-    'text-[var(--text-primary-default)] hover:bg-[var(--surface-primary-subtle)]',
+    'text-[var(--text-primary-default)]',
   /** Outline on a coloured surface — the blue banner's action, which carries its
    *  own white fill so the card does not show through the label. */
   'outline-on-color':
     'font-medium shadow-[inset_0_0_0_1.5px_var(--border-primary-default)] ' +
-    'bg-[var(--surface-neutral-default)] text-[var(--text-primary-default)] hover:bg-[var(--surface-primary-subtle)]',
+    'bg-[var(--surface-neutral-default)] text-[var(--text-primary-default)]',
   /** Solid — MATCH (918:8021), and the feed banner's INVITE. Regular, white on
    *  Blue 600. */
-  fill: 'font-normal bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)] hover:bg-[var(--color-blue-700)]',
+  fill: 'font-normal bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]',
   /**
    * Tinted — `md-fill-subtle` 768:3483, which is Blue 50 behind BLUE ink
    * (`text/primary/default` #0000f2). FOLLOW on `profile / others` 1241:55522
    * is this variant, unaltered.
    */
   subtle:
-    'font-medium bg-[var(--surface-primary-subtle)] text-[var(--text-primary-default)] hover:bg-[var(--color-blue-100)]',
+    'font-medium bg-[var(--surface-primary-subtle)] text-[var(--text-primary-default)]',
   /**
    * PASS (918:7983) — `md-fill-subtle` with the two overrides the file carries
    * on that one instance: `text/default/heading` in place of the variant's
@@ -60,7 +61,7 @@ const BUTTON_TONE = {
    * made the canonical variant wrong everywhere else it is placed.
    */
   'subtle-dark':
-    'font-medium bg-[var(--surface-primary-subtle)] text-[var(--text-default-heading)] hover:bg-[var(--color-blue-100)]',
+    'font-medium bg-[var(--surface-primary-subtle)] text-[var(--text-default-heading)]',
   /**
    * GREEN TINT — RETRACT on a `disavowed-card` (I1211:52376;1211:47481).
    * `surface/success/subtle` behind `text/success/default-hover`.
@@ -71,14 +72,13 @@ const BUTTON_TONE = {
    * it in the right column carries.
    */
   'success-subtle':
-    'font-medium bg-[var(--surface-success-subtle)] text-[var(--text-success-default-hover)] ' +
-    'hover:bg-[var(--color-success-100)]',
+    'font-medium bg-[var(--surface-success-subtle)] text-[var(--text-success-default-hover)]',
   /** Quiet grey outline — MESSAGE on a match row (910:24601). A 1px
    *  `border/neutral/subtle`, not the 1.5px blue: it sits beside a name and must
    *  not out-shout it. */
   neutral:
     'font-normal shadow-[inset_0_0_0_1px_var(--border-neutral-subtle)] ' +
-    'text-[var(--text-default-body)] hover:bg-[var(--surface-neutral-subtle)]',
+    'text-[var(--text-default-body)]',
   /**
    * SWITCH TO BASIC on `synthesizer / subscription` 1545:51381 — white behind
    * `text/primary/default`, and NO RING.
@@ -92,8 +92,7 @@ const BUTTON_TONE = {
    * the quiet surface is the one a step LIGHTER, not the one a step darker.
    */
   'on-color':
-    'font-medium bg-[var(--surface-neutral-default)] text-[var(--text-primary-default)] ' +
-    'hover:bg-[var(--surface-primary-subtle)]',
+    'font-medium bg-[var(--surface-neutral-default)] text-[var(--text-primary-default)]',
 } as const;
 
 /**
@@ -206,7 +205,10 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       className={
-        'inline-flex items-center gap-[2px] whitespace-nowrap transition-colors ' +
+        // NO FILL CHANGE ON HOVER: the label rolls and the glyph lifts. See
+        // `Hover.tsx`. Disabled drops the group so a dead button stays still.
+        'inline-flex items-center gap-[2px] whitespace-nowrap ' +
+        (disabled ? '' : HOVER_PRESS + ' ') +
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
         (block ? 'w-full justify-center ' : 'shrink-0 ') +
         BUTTON_STYLE[style] + ' ' + BUTTON_SIZE[size] + ' ' +
@@ -216,8 +218,8 @@ export function Button({
         (wide ? ' px-[16px]' : '')
       }
     >
-      {glyph && <Icon as={glyph} size={16} />}
-      {children}
+      {glyph && <Icon as={glyph} size={16} className={HOVER_GLYPH} />}
+      <RippleLabel>{children}</RippleLabel>
     </button>
   );
 }
@@ -293,5 +295,64 @@ export function ButtonTextCap({
         {children}
       </ButtonText>
     </span>
+  );
+}
+
+/**
+ * FOLLOW / FOLLOWING / UNFOLLOW on `profile / others` (owner's direction,
+ * 2026-12-14, with Twitter's Unfollow as the hover reference).
+ *
+ *   not following   FOLLOW, `subtle` (Blue 50 behind blue ink), as Figma draws
+ *   following       FOLLOWING, a 1.5px blue outline on a TRANSPARENT fill
+ *   following+hover UNFOLLOW, the outline, ink and a faint fill all turn red
+ *
+ * The hover is the one place a button's fill changes on hover, because the
+ * reference is exactly that: the red tint is the warning that a click undoes
+ * something. Both labels sit in one grid cell, so the button keeps the width
+ * of the longer word and does not jump when the label swaps.
+ */
+export function FollowButton({
+  following,
+  onToggle,
+  person,
+}: {
+  following: boolean;
+  onToggle?: () => void;
+  /** Names the action for assistive tech: "Unfollow Daniel Hartmann". */
+  person: string;
+}) {
+  if (!following) {
+    return (
+      <Button tone="subtle" wide onClick={onToggle}>
+        FOLLOW
+      </Button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={`Following ${person}. Unfollow`}
+      className={
+        'group/follow inline-flex shrink-0 items-center justify-center whitespace-nowrap ' +
+        'rounded-[var(--border-radius-round)] bg-transparent px-[16px] py-[8px] ' +
+        'text-[14px] font-medium uppercase leading-[16px] tracking-[0px] ' +
+        'text-[var(--text-primary-default)] shadow-[inset_0_0_0_1.5px_var(--border-primary-default)] ' +
+        'transition-[color,background-color,box-shadow,scale] duration-[300ms] ease-[cubic-bezier(.37,0,.63,1)] ' +
+        'hover:bg-[var(--surface-error-subtle)] hover:text-[var(--text-error-default)] ' +
+        'hover:shadow-[inset_0_0_0_1.5px_var(--border-error-highlight)] ' +
+        'active:scale-[.98] motion-reduce:transition-none motion-reduce:active:scale-100 ' +
+        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)]'
+      }
+    >
+      <span aria-hidden="true" className="grid">
+        <span className="col-start-1 row-start-1 text-center transition-opacity duration-[200ms] group-hover/follow:opacity-0">
+          FOLLOWING
+        </span>
+        <span className="col-start-1 row-start-1 text-center opacity-0 transition-opacity duration-[200ms] group-hover/follow:opacity-100">
+          UNFOLLOW
+        </span>
+      </span>
+    </button>
   );
 }

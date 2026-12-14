@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Avatar, AvatarStack, Bubble, Button, Chip, FieldBadgeButton, MessageField,
-  MessageMeta, BODY_6, TITLE_4B, TITLE_5,
+  HOVER_GLYPH, HOVER_PRESS, MessageMeta, BODY_6, TITLE_4B, TITLE_5,
 } from '../ds';
 import { Cancel01Icon, SentIcon } from '../../assets/system_icons';
 import { Brandmark } from '../brand';
@@ -182,13 +182,14 @@ export function Assistant({
         className={
           'fixed bottom-[24px] right-[24px] z-[50] grid size-[48px] place-items-center ' +
           'rounded-[var(--border-radius-round)] bg-[var(--surface-primary-default)] ' +
-          'text-[var(--text-neutral-heading)] transition-colors ' +
-          'hover:bg-[var(--color-blue-700)] ' + PANEL_SHADOW
+          'text-[var(--text-neutral-heading)] ' + HOVER_PRESS + ' ' + PANEL_SHADOW
         }
       >
         {/* `surface="blue"` is the WHITE mark. The default is the blue one,
             which on a Blue 600 disc is invisible. */}
-        <Brandmark size={24} surface="blue" />
+        <span className={'flex ' + HOVER_GLYPH}>
+          <Brandmark size={24} surface="blue" />
+        </span>
       </button>
     );
   }

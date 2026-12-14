@@ -1,11 +1,13 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
+import { MediaViewer, VideoPlayer } from './Media';
+import { usePersonLink } from './personLink';
 import { VerifiedBadge } from './VerifiedBadge';
 import {
   Bookmark02Icon, FavouriteIcon, MessageMultiple02Icon,
-  MoreHorizontalCircle01Icon, PlayIcon, Share05Icon, WifiLocationIcon,
+  MoreHorizontalCircle01Icon, Share05Icon, WifiLocationIcon,
 } from '../../assets/system_icons';
 import { BODY_3A, BODY_4A, BODY_5B, TITLE_3, TITLE_4B, TITLE_6 } from './type';
 
@@ -110,7 +112,7 @@ export type PostRecord = {
  */
 export function UserHeader({
   name, handle, time, avatar, avatarSrc, verified,
-  trailing, onMore, onProfile, size = 'md', status,
+  trailing, onMore, onProfile: onProfileProp, size = 'md', status,
 }: Pick<PostRecord, 'name' | 'handle' | 'avatar' | 'avatarSrc' | 'verified'> & {
   time?: string;
   /**
@@ -158,6 +160,7 @@ export function UserHeader({
   size?: 'md' | 'lg';
   onMore?: () => void;
 }) {
+  const onProfile = usePersonLink({ avatar, handle, name }, onProfileProp);
   return (
     <div className="flex w-full items-start justify-between" data-node="1183:5401">
       <div className="flex min-w-0 flex-1 items-center gap-[6px]">
@@ -242,95 +245,66 @@ export function UserHeader({
   );
 }
 
-/**
- * The glass play button's material. Figma reports `action-glass`:
- * `Effect(type: GLASS, radius: 4)` on a `rgba(255,255,255,0.5)` fill, which is
- * a 4px BACKGROUND blur behind a half-white surface. Alpha here is a material,
- * which is the one thing tokens.css allows it to be.
- */
-const ACTION_GLASS =
-  'bg-[rgba(255,255,255,0.5)] backdrop-blur-[4px] ' +
-  'border-[length:var(--border-width-sm)] border-[var(--border-neutral-default)]';
-
 /** The 15% black wash both `Video Media` and `Link Media` lay over their
  *  thumbnail, so white sits on a photo of any brightness. */
 const MEDIA_SCRIM = 'pointer-events-none absolute inset-0 bg-[rgba(0,0,0,0.15)]';
 
-/** `Video Media` 1206:26114 — a 16:9 frame, the scrim, and the play button. */
 /**
- * `Video Media` 1206:26114 — the play control over a 12-radius frame.
+ * THE FRAME FOLLOWS THE FILE. A post's photo or video is drawn at the asset's
+ * own aspect, not cropped into one landscape box (owner's direction,
+ * 2026-12-14, with Twitter and Substack as the reference: both size the frame
+ * to the media). `aspect` on the record is the FILE'S width/height, read off
+ * the file itself.
  *
- * IT PLAYS. Figma can only draw the resting state, so the frame shows a poster
- * and a play button and nothing else; a prototype that stops there is a picture
- * of a video. `src` mounts a real `<video>`, the button starts it and then gets
- * out of the way, and controls appear once it is running.
+ *   landscape   fills the 384 column, as tall as its shape makes it
+ *   square      384 x 384
+ *   portrait    capped at MEDIA_MAX_H tall and narrowed to keep its shape,
+ *               sitting left the way both references sit it: a 9:16 clip is
+ *               270 x 480, a 2:3 photo 320 x 480
  *
- * With no `src` it falls back to the poster alone, so a post whose video has
- * not been picked yet still draws the frame rather than a hole.
+ * The cap is what stops a phone video running the length of the feed.
  */
-function VideoMedia({
-  src, poster, aspect = '1280/720',
-}: {
-  src?: string;
-  poster?: string;
-  aspect?: string;
-}) {
-  const ref = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
-  return (
-    <div className="relative w-full overflow-hidden rounded-[12px]" data-node="1206:26114">
-      <div className="w-full bg-[var(--surface-neutral-subtle)]" style={{ aspectRatio: aspect }}>
-        {src ? (
-          <video
-            ref={ref}
-            src={src}
-            poster={poster}
-            playsInline
-            controls={playing}
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-            onEnded={() => setPlaying(false)}
-            className="size-full object-cover"
-          />
-        ) : (
-          poster && <img src={poster} alt="" className="size-full object-cover" />
-        )}
-      </div>
-      {!playing && (
-        <>
-          <div className={MEDIA_SCRIM} />
-          <button
-            type="button"
-            aria-label="Play video"
-            onClick={() => ref.current?.play()}
-            className={
-              'absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center ' +
-              'justify-center rounded-[var(--border-radius-round)] p-[8px] ' +
-              'text-[var(--icons-neutral-default)] ' + ACTION_GLASS
-            }
-          >
-            <Icon as={PlayIcon} size={16} />
-          </button>
-        </>
-      )}
-    </div>
-  );
-}
+const MEDIA_MAX_H = 480;
+
+/** `'1280/720'` -> 1.777. */
+const ratio = (aspect: string) => {
+  const [w, h] = aspect.split('/').map(Number);
+  return w && h ? w / h : 16 / 9;
+};
+
+/** The frame's box for an asset of this aspect. */
+const mediaFrame = (aspect: string) => ({
+  width: `min(100%, ${Math.round(MEDIA_MAX_H * ratio(aspect))}px)`,
+});
 
 /** `Photo Media` 1206:26125 — a row of `Photo Container`s on an 8 gap, each
  *  `min-w-188` so two fit the 384 column exactly (188 + 8 + 188). */
-function PhotoMedia({ photos }: { photos: { src: string; aspect: string; alt?: string }[] }) {
+function PhotoMedia({ photos, onOpen }: {
+  photos: { src: string; aspect: string; alt?: string }[];
+  /** Opens the expanded viewer on this photo. */
+  onOpen?: (index: number) => void;
+}) {
   return (
     <div className="flex w-full items-start gap-[8px]" data-node="1206:26125">
-      {photos.map((p) => (
-        <div
+      {photos.map((p, i) => (
+        <button
+          type="button"
           key={p.src}
-          className="flex min-w-[188px] flex-1 flex-col items-start overflow-hidden rounded-[12px]"
+          aria-label={p.alt ? `Open image: ${p.alt}` : 'Open image'}
+          onClick={() => onOpen?.(i)}
+          /* One photo takes its own frame; two or more share the row at the
+             component's 188 minimum and crop to it, as `Photo Media` draws. */
+          style={photos.length === 1 ? mediaFrame(p.aspect) : undefined}
+          className={
+            'flex cursor-zoom-in flex-col items-start overflow-hidden rounded-[12px] ' +
+            (photos.length === 1 ? '' : 'min-w-[188px] flex-1 ') +
+            'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)]'
+          }
         >
           <div className="w-full" style={{ aspectRatio: p.aspect }}>
             <img src={p.src} alt={p.alt ?? ''} className="size-full object-cover" />
           </div>
-        </div>
+        </button>
       ))}
     </div>
   );
@@ -365,10 +339,51 @@ function LinkMedia({ src, aspect, subject, source }: {
   );
 }
 
-export function PostMedia({ media }: { media: PostMediaSpec }) {
-  if (media.kind === 'video') return <VideoMedia src={media.src} poster={media.poster} aspect={media.aspect} />;
-  if (media.kind === 'photo') return <PhotoMedia photos={media.photos} />;
+export function PostMedia({ media, onOpen }: {
+  media: PostMediaSpec;
+  /** Opens the expanded viewer: a photo's index, or the video's current time. */
+  onOpen?: (at: number) => void;
+}) {
+  if (media.kind === 'video') {
+    const aspect = media.aspect ?? '1280/720';
+    return (
+      <div style={mediaFrame(aspect)}>
+        <VideoPlayer src={media.src} poster={media.poster} aspect={aspect} onExpand={onOpen} />
+      </div>
+    );
+  }
+  if (media.kind === 'photo') return <PhotoMedia photos={media.photos} onOpen={onOpen} />;
   return <LinkMedia {...media} />;
+}
+
+/**
+ * The post's media at full size, inside `MediaViewer`. The frame is sized
+ * from the window and the asset's own aspect, so a portrait photo and a
+ * 16:9 clip each fill as much of the screen as they can without cropping.
+ */
+function ExpandedMedia({ media, at, onClose }: { media: PostMediaSpec; at: number; onClose: () => void }) {
+  if (media.kind === 'video') {
+    const aspect = media.aspect ?? '1280/720';
+    return (
+      <div style={{ width: `min(100%, calc((100vh - 200px) * ${ratio(aspect)}))` }}>
+        <VideoPlayer src={media.src} poster={media.poster} aspect={aspect} large autoPlay startAt={at} onShrink={onClose} />
+      </div>
+    );
+  }
+  if (media.kind === 'photo') {
+    const p = media.photos[at] ?? media.photos[0];
+    return (
+      <img
+        src={p.src}
+        alt={p.alt ?? ''}
+        /* THE FILE'S OWN SHAPE, NOT THE FEED'S. The feed crops to the
+           declared aspect; here the whole picture is shown, so the box hugs
+           the image and the 12 radius lands on its corners. */
+        className="block h-auto max-h-full w-auto max-w-full rounded-[12px]"
+      />
+    );
+  }
+  return null;
 }
 
 /**
@@ -452,9 +467,69 @@ export type ActionType = keyof typeof ACTION_TONE;
  * THE COUNT DOES NOT TAKE THE ACTIVE INK. `action-like` keeps its label on
  * `icons/disabled/default` in every variant of the set, so a liked post shows a
  * red heart beside a grey 48. That looked like a bug and is not.
+ *
+ * HOVER IS THE PILL ITSELF: fully rounded, `surface/neutral/subtle` (Grey 50)
+ * behind the glyph and count, as the file draws it. It fades in rather than
+ * cutting on.
+ *
+ * PRESSING A TOGGLE MOVES IT (owner's direction, 2026-12-14, after a like
+ * motion reference; drawn in the kit's own inks):
+ *
+ *   on    the glyph squashes small, springs past full size and settles
+ *   off   a small dip and back
+ *   like  turning on also throws a ring of eight dots in the heart's own red,
+ *         which shrink and fade inside half a second
+ *   count rolls one line, up when it rises and down when it falls
+ *
+ * Nothing plays on first paint: each animation is keyed to a press, so a
+ * post that loads already liked just shows a red heart. All of it sits behind
+ * `motion-safe:`.
  */
+const BURST = Array.from({ length: 8 }, (_, i) => {
+  const a = (i / 8) * Math.PI * 2 + 0.2;
+  const r = i % 2 ? 18 : 14;
+  return { dx: `${(Math.cos(a) * r).toFixed(2)}px`, dy: `${(Math.sin(a) * r).toFixed(2)}px`, big: i % 2 === 0 };
+});
+
+/** A number that rolls a line when it changes. The previous value leaves as
+ *  the new one arrives, both inside one clipped line, so the row never
+ *  shifts height. */
+function RollingCount({ value }: { value: number }) {
+  const [roll, setRoll] = useState<{ cur: number; prev: number | null; up: boolean }>({
+    cur: value, prev: null, up: true,
+  });
+  if (roll.cur !== value) setRoll({ cur: value, prev: roll.cur, up: value > roll.cur });
+  /* Written out whole: Tailwind reads source text, so a class assembled at
+     runtime is never generated. */
+  const out = roll.up
+    ? 'motion-safe:animate-[rb-count-out-up_360ms_cubic-bezier(.37,0,.63,1)_both]'
+    : 'motion-safe:animate-[rb-count-out-down_360ms_cubic-bezier(.37,0,.63,1)_both]';
+  const into = roll.up
+    ? 'motion-safe:animate-[rb-count-in-up_360ms_cubic-bezier(.37,0,.63,1)_both]'
+    : 'motion-safe:animate-[rb-count-in-down_360ms_cubic-bezier(.37,0,.63,1)_both]';
+  return (
+    <span className="relative inline-flex overflow-hidden">
+      {roll.prev !== null && (
+        <span
+          key={'out' + roll.prev + '-' + roll.cur}
+          aria-hidden
+          className={'absolute inset-0 opacity-0 ' + out}
+        >
+          {roll.prev}
+        </span>
+      )}
+      <span
+        key={'in' + roll.cur}
+        className={roll.prev === null ? '' : into}
+      >
+        {roll.cur}
+      </span>
+    </span>
+  );
+}
+
 function Action({
-  type, glyph, count, label, round, active = false, onClick,
+  type, glyph, count, label, round, active = false, onClick, dark = false,
 }: {
   type: ActionType;
   glyph: Parameters<typeof Icon>[0]['as'];
@@ -466,26 +541,78 @@ function Action({
   round?: boolean;
   active?: boolean;
   onClick?: () => void;
+  /** On the expanded viewer's black. Grey 50 behind a grey glyph would be a
+   *  white slab there, so the pill is white at 10% instead: the same lift,
+   *  read off a dark ground. */
+  dark?: boolean;
 }) {
   const tone = ACTION_TONE[type];
+  /* Which press this is, and which way it went. 0 is "never pressed", which
+     is what keeps a post that loads liked from bursting on arrival. */
+  const [press, setPress] = useState<{ n: number; on: boolean }>({ n: 0, on: false });
+  const toggles = type === 'like' || type === 'echo' || type === 'bookmark';
   return (
     <button
       type="button"
       aria-label={label}
       aria-pressed={type === 'share' ? undefined : active}
-      onClick={onClick}
+      onClick={() => {
+        if (toggles) setPress((p) => ({ n: p.n + 1, on: !active }));
+        onClick?.();
+      }}
       className={
-        'flex shrink-0 items-center gap-[6px] p-[6px] transition-colors ' +
+        'flex shrink-0 items-center gap-[6px] p-[6px] transition-[color,background-color] duration-[300ms] ' +
+        'ease-[cubic-bezier(.37,0,.63,1)] ' +
+        (dark ? 'hover:bg-[rgb(255_255_255/0.1)] ' : 'hover:bg-[var(--surface-neutral-subtle)] ') +
         'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
         (round ? 'justify-center rounded-[36px] ' : 'rounded-[40px] ') +
         BODY_5B + ' ' +
-        (active ? tone.on : 'text-[var(--icons-disabled-default)] ' + tone.off)
+        (active
+          ? tone.on
+          : /* On the viewer's black the resting grey all but vanishes, so the
+               dark bar rests on Neutral 100 and keeps the set's hover inks. */
+            (dark ? 'text-[var(--text-neutral-deep)] ' : 'text-[var(--icons-disabled-default)] ') + tone.off)
       }
       data-node="1054:5152"
     >
-      <Icon as={glyph} size={16} />
+      <span className="relative flex">
+        <span
+          key={press.n}
+          className={
+            'flex ' +
+            (press.n === 0
+              ? ''
+              : press.on
+                ? 'motion-safe:animate-[rb-squash_520ms_cubic-bezier(.37,0,.63,1)_both]'
+                : 'motion-safe:animate-[rb-dip_300ms_cubic-bezier(.37,0,.63,1)_both]')
+          }
+        >
+          <Icon as={glyph} size={16} />
+        </span>
+        {type === 'like' && press.n > 0 && press.on && (
+          <span key={'burst' + press.n} aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-0">
+            {BURST.map((d, i) => (
+              <span
+                key={i}
+                className={
+                  'absolute rounded-full bg-current opacity-0 ' +
+                  (d.big ? '-left-[2.5px] -top-[2.5px] size-[5px] ' : '-left-[2px] -top-[2px] size-[4px] ') +
+                  'motion-safe:animate-[rb-burst_550ms_cubic-bezier(.22,1,.36,1)_both]'
+                }
+                style={{ ['--dx' as string]: d.dx, ['--dy' as string]: d.dy }}
+              />
+            ))}
+          </span>
+        )}
+      </span>
+      {/* THE COUNT TAKES THE BUTTON'S INK, so on hover it turns with the glyph
+          (owner's direction, 2026-12-14). At rest that ink is the disabled
+          grey anyway; once the action is ON the count goes back to grey,
+          which is the set's own active variant. */}
       {count !== undefined && (
-        <span className="text-[var(--icons-disabled-default)]">{count}</span>
+        <span className={active ? 'flex text-[var(--icons-disabled-default)]' : 'flex'}>
+          <RollingCount value={count} />
+        </span>
       )}
     </button>
   );
@@ -522,6 +649,57 @@ export function Post({
   const [liked, setLiked] = useState(post.liked ?? false);
   const [echoed, setEchoed] = useState(post.echoed ?? false);
   const [saved, setSaved] = useState(post.bookmarked ?? false);
+  /* The expanded viewer: which photo, or where the clip was when EXPAND was
+     pressed. `null` is closed. */
+  const [viewing, setViewing] = useState<number | null>(null);
+
+  /* ONE ACTION BAR, DRAWN TWICE: under the post, and under the media in the
+     viewer. Same state, so a like in the viewer is the like on the post. */
+  const actionBar = (dark: boolean) => (
+    <div className={'flex items-center justify-between ' + (dark ? 'w-[384px] max-w-full' : 'w-full')} data-node="1173:17273">
+      <div className="flex shrink-0 items-start gap-[8px]">
+        <Action
+          type="like"
+          glyph={FavouriteIcon}
+          count={post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
+          label={liked ? 'Unlike' : 'Like'}
+          active={liked}
+          onClick={() => setLiked((v) => !v)}
+          dark={dark}
+        />
+        <Action
+          type="comment"
+          glyph={MessageMultiple02Icon}
+          count={post.replies}
+          label="Reply"
+          onClick={onReply}
+          dark={dark}
+        />
+        <Action
+          type="echo"
+          glyph={WifiLocationIcon}
+          count={post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
+          label={echoed ? 'Undo echo' : 'Echo'}
+          active={echoed}
+          onClick={() => setEchoed((v) => !v)}
+          dark={dark}
+        />
+      </div>
+      <div className="flex shrink-0 items-start gap-[8px]">
+        <Action
+          type="bookmark"
+          glyph={Bookmark02Icon}
+          label={saved ? 'Remove bookmark' : 'Bookmark'}
+          active={saved}
+          onClick={() => setSaved((v) => !v)}
+          round
+          dark={dark}
+        />
+        <Action type="share" glyph={Share05Icon} label="Share" round dark={dark} />
+      </div>
+    </div>
+  );
+
   return (
     <article
       className={
@@ -552,48 +730,21 @@ export function Post({
               <p className={'min-w-0 flex-1 text-[var(--text-default-body)] ' + BODY_3A}>{post.body}</p>
             </div>
           </div>
-          {post.media && <PostMedia media={post.media} />}
+          {post.media && <PostMedia media={post.media} onOpen={setViewing} />}
         </div>
 
-        <div className="flex w-full items-center justify-between" data-node="1173:17273">
-          <div className="flex shrink-0 items-start gap-[6px]">
-            <Action
-              type="like"
-              glyph={FavouriteIcon}
-              count={post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
-              label={liked ? 'Unlike' : 'Like'}
-              active={liked}
-              onClick={() => setLiked((v) => !v)}
-            />
-            <Action
-              type="comment"
-              glyph={MessageMultiple02Icon}
-              count={post.replies}
-              label="Reply"
-              onClick={onReply}
-            />
-            <Action
-              type="echo"
-              glyph={WifiLocationIcon}
-              count={post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
-              label={echoed ? 'Undo echo' : 'Echo'}
-              active={echoed}
-              onClick={() => setEchoed((v) => !v)}
-            />
-          </div>
-          <div className="flex shrink-0 items-start gap-[6px]">
-            <Action
-              type="bookmark"
-              glyph={Bookmark02Icon}
-              label={saved ? 'Remove bookmark' : 'Bookmark'}
-              active={saved}
-              onClick={() => setSaved((v) => !v)}
-              round
-            />
-            <Action type="share" glyph={Share05Icon} label="Share" round />
-          </div>
-        </div>
+        {actionBar(false)}
       </div>
+      {post.media && (
+        <MediaViewer
+          open={viewing !== null}
+          onClose={() => setViewing(null)}
+          label={`${post.name}'s ${post.media.kind === 'video' ? 'video' : 'image'}`}
+          actions={actionBar(true)}
+        >
+          <ExpandedMedia media={post.media} at={viewing ?? 0} onClose={() => setViewing(null)} />
+        </MediaViewer>
+      )}
     </article>
   );
 }
@@ -623,7 +774,7 @@ export function Reply({
   post,
   thread = false,
   divided = true,
-  onProfile,
+  onProfile: onProfileProp,
 }: {
   post: PostRecord;
   thread?: boolean;
@@ -631,6 +782,7 @@ export function Reply({
   /** Opens `profile / others` 1241:55466 from the replier's name or face. */
   onProfile?: () => void;
 }) {
+  const onProfile = usePersonLink(post, onProfileProp);
   const [liked, setLiked] = useState(post.liked ?? false);
   const [echoed, setEchoed] = useState(post.echoed ?? false);
   const [saved, setSaved] = useState(post.bookmarked ?? false);
@@ -688,7 +840,7 @@ export function Reply({
         <p className={'w-full text-[var(--text-default-body)] ' + BODY_3A}>{post.body}</p>
 
         <div className="flex w-full items-center justify-between" data-node="1173:17305">
-          <div className="flex shrink-0 items-start gap-[6px]">
+          <div className="flex shrink-0 items-start gap-[8px]">
             <Action
               type="like"
               glyph={FavouriteIcon}
@@ -707,7 +859,7 @@ export function Reply({
               onClick={() => setEchoed((v) => !v)}
             />
           </div>
-          <div className="flex shrink-0 items-start gap-[6px]">
+          <div className="flex shrink-0 items-start gap-[8px]">
             <Action
               type="bookmark"
               glyph={Bookmark02Icon}

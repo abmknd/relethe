@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { HOVER_GLYPH, HOVER_PRESS } from './Hover';
 import { createPortal } from 'react-dom';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
@@ -113,7 +114,7 @@ export function Modal({
        * rely on rather than lucky.
        */
       className={
-        'rebrand-root fixed inset-0 z-[100] overflow-y-auto bg-[var(--surface-neutral-deep)]/20 ' +
+        'rebrand-root fixed inset-0 z-[100] overflow-hidden bg-[var(--surface-neutral-deep)]/20 ' +
         /* THE PAGE BEHIND IS BLURRED, which this did not do. Every modal
            export in `rebrand-screens` shows it. Measured 2026-12-14 on the
            compose-post export at 3x: white under the scrim reads 204 and the
@@ -128,22 +129,28 @@ export function Modal({
       data-node="1071:18045"
     >
       {/*
-        THE CARD IS IN FLOW, NOT PINNED, so a card taller than the viewport can
-        be reached. `profile / setting` is 1138 against a 1000-tall window and
-        was absolutely positioned inside a `fixed` overlay with nothing
-        scrollable between them, which clipped 218 of it — the bio, the social
-        rows and SAVE — with no way to get at them. Figma has no viewport, so
-        it draws the whole card and the question never comes up there.
+        A CARD TALLER THAN THE WINDOW MUST STILL BE REACHABLE. `profile /
+        setting` is 1138 against a 1000-tall window; pinned inside a `fixed`
+        overlay with nothing scrollable it lost 218 of itself, SAVE included.
+        Figma has no viewport, so it draws the whole card and never meets this.
 
         The frame's offset survives as padding rather than as `top`: the card
-        still opens exactly 80 (or 120) below the top edge, and the same number
-        repeats underneath so a long card ends with air instead of against the
-        scroll stop. `min-h-full` keeps the scrim covering the window when the
-        card is short.
+        opens exactly 80 (or 120) below the top edge, and the same number
+        repeats underneath, which is what caps the card's height.
+      */}
+      {/*
+        THE CARD STAYS PUT AND ITS BODY SCROLLS (owner's direction,
+        2026-12-14). The overlay used to scroll as a whole, so a card taller
+        than the window travelled up the screen with its title bar. Now the
+        overlay does not scroll at all: the card keeps the frame's top offset,
+        is capped so that it always fits inside the window with the same gap
+        underneath, and scrolls INSIDE itself, with the modal's title bar
+        (back, title, SAVE) pinned to its top. See `.rb-modal-card` in
+        rebrand-surface.css for the pin.
       */}
       <div
         style={{ paddingTop: OVERLAY_TOP[top], paddingBottom: OVERLAY_TOP[top] }}
-        className="flex min-h-full w-full items-start justify-center px-[16px]"
+        className="flex h-full w-full items-start justify-center px-[16px]"
       >
         <div
           ref={card}
@@ -151,8 +158,8 @@ export function Modal({
           aria-modal="true"
           aria-label={label}
           className={
-            'flex w-[560px] max-w-full flex-col items-start ' +
-            'overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)] ' +
+            'rb-modal-card flex max-h-full w-[560px] max-w-full flex-col items-start ' +
+            'overflow-y-auto overscroll-contain rounded-[16px] bg-[var(--surface-neutral-default)] ' +
             'shadow-[0_8px_32px_0_rgba(0,0,0,0.24)]'
           }
           data-node="1073:7166"
@@ -278,9 +285,9 @@ function ComposerToolbar({
           <button
             type="button"
             aria-label="More options"
-            className="flex shrink-0 items-center justify-center rounded-[var(--border-radius-md)] p-[8px] transition-colors hover:bg-[var(--surface-primary-subtle)]"
+            className={'flex shrink-0 items-center justify-center rounded-[var(--border-radius-md)] p-[8px] ' + HOVER_PRESS}
           >
-            <Icon as={PlusSignIcon} size={16} />
+            <Icon as={PlusSignIcon} size={16} className={HOVER_GLYPH} />
           </button>
         </div>
         <div className="flex items-center gap-[16px]">

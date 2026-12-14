@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CountNob, EmptyState, Icon, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_3, TITLE_5 } from '../ds';
+import { CountNob, EmptyState, HOVER_GLYPH, HOVER_PRESS, Icon, RippleLabel, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_3, TITLE_5 } from '../ds';
 import {
   ArrowDown01SharpIcon, Cancel01Icon, Delete02Icon, Edit02Icon, PlusSignIcon, ViewIcon,
 } from '../../assets/system_icons';
@@ -105,13 +105,13 @@ export function BarButton({ children, glyph, onClick }: { children: string; glyp
       type="button"
       onClick={onClick}
       className={
-        'flex shrink-0 items-center gap-[2px] rounded-[var(--border-radius-round)] ' +
+        'flex shrink-0 items-center gap-[2px] rounded-[var(--border-radius-round)] ' + HOVER_PRESS + ' ' +
         'bg-[var(--surface-primary-subtle)] px-[12px] py-[4px] ' +
         'uppercase text-[var(--text-default-heading)] ' + TITLE_5
       }
     >
-      {glyph && <Icon as={glyph} size={12} />}
-      {children}
+      {glyph && <Icon as={glyph} size={12} className={HOVER_GLYPH} />}
+      <RippleLabel>{children}</RippleLabel>
     </button>
   );
 }

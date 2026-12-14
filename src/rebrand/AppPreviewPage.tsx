@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import './rebrand.css';
 import {
@@ -23,7 +23,8 @@ import { ExploreView } from './app/explore';
 import { PostPageView } from './app/post';
 import { MessagesView } from './app/messages';
 import { ProfileOthersView, ProfileYoursView } from './app/profile';
-import { PROFILE_OTHER, type ProfileRecord } from './app/profileData';
+import { PROFILE_MINE, PROFILE_OTHER, type ProfileRecord } from './app/profileData';
+import { personaFor, postsFor } from './app/personas';
 import { NotificationsAside, NotificationsRail, NotificationsView } from './app/notifications';
 import { useNotifications } from './app/useNotifications';
 import { SettingsAside, SettingsRail, SettingsView } from './app/settings';
@@ -36,7 +37,7 @@ import { InviteProvider } from './app/inviteModal';
 import { type SynthesizerTab } from './app/synthesizerData';
 import { type SettingsTab } from './app/settingsData';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
-import type { PostRecord } from './ds';
+import { PersonLinkContext, type PersonRef, type PostRecord } from './ds';
 
 /**
  * THE DEMO COMPOSITION, AND THE PROTOTYPE'S ROUTER.
@@ -107,13 +108,28 @@ export default function AppPreviewPage() {
   // you reached FROM a profile returns to the profile, not to the feed.
   const [openProfile, setOpenProfile] = useState<ProfileRecord | null>(null);
   /**
-   * EVERY AUTHOR OPENS THE ONE PROFILE FIGMA DRAWS. `profile / others` is a
-   * single finished frame — Daniel Hartmann, with his own bio, goals, ice
-   * breakers, stats and six posts — and the file's prototype links every post
-   * to it. Re-skinning it with the clicked person's name and face would be
-   * worse than honest: Abel Kant would be carrying Daniel's research bio.
+   * EVERY PERSON OPENS THEIR OWN PAGE. `profile / others` is Figma's one
+   * finished frame, Daniel's; `app/personas.ts` draws the rest of the cast
+   * into the same record, so a name or face opens that person, with their
+   * own bio, goals, stats and posts. Elena is you, so her name opens your own
+   * page. Someone with no record (none today) falls back to Daniel's frame.
    */
-  const showProfile = () => setOpenProfile(PROFILE_OTHER);
+  const showProfile = (who?: PersonRef) => {
+    const person = (who && personaFor(who)) || PROFILE_OTHER;
+    if (person === PROFILE_MINE) {
+      closeOverlays();
+      setMenu('View profile');
+      return;
+    }
+    setOpenPost(null);
+    setMessages(false);
+    setOpenProfile(person);
+  };
+  // A profile opens at its top, not at the scroll the feed was left at. After
+  // render, so the page being scrolled is the profile's.
+  useEffect(() => {
+    if (openProfile) window.scrollTo({ top: 0 });
+  }, [openProfile]);
   // The header's chat mark opens `messages / default` 1163:17419. Like a
   // profile it owns the whole 1200 grid, so it rides the same `wide` path.
   const [messages, setMessages] = useState(false);
@@ -237,7 +253,9 @@ export default function AppPreviewPage() {
     ? {
         view: (
           <ProfileOthersView
+            key={openProfile.handle}
             person={openProfile}
+            posts={postsFor(openProfile)}
             onOpenPost={setOpenPost}
           />
         ),
@@ -368,6 +386,7 @@ export default function AppPreviewPage() {
        and the modal is mounted once by the provider rather than six times or
        threaded through every aside. See `app/inviteModal`. */
     <InviteProvider>
+    <PersonLinkContext.Provider value={showProfile}>
     <AppShell
       /* NO SECTION IS LIT OFF THE THREE SECTIONS. Profiles, messages and the
          Profile Menu's pages (settings, synthesizer, notifications, support)
@@ -498,6 +517,7 @@ export default function AppPreviewPage() {
         portals to the body anyway; placing it here keeps the shell's own
         children to the page the modal is covering. */}
     {editing && <EditProfileModal onClose={() => setEditing(false)} />}
+    </PersonLinkContext.Provider>
     </InviteProvider>
   );
 }

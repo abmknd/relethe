@@ -38,6 +38,14 @@ const TAG_TONE = {
 const TAG_SIZE = {
   md: 'px-[12px] py-[8px] ' + BODY_4B,
   sm: 'px-[10px] py-[2px] uppercase ' + TITLE_6,
+  /**
+   * `xs` is the 24 that `interest-tags` places on endorsed and invited
+   * (`Tag` 918:6367, read through `endorsed-card-0` 1101:16919): `px-10 py-4`
+   * on Body 5A, 4 + 16 + 4 = 24. Figma calls this placement `Size=sm`; the
+   * local `sm` was already taken by `meet-info`'s uppercase 20, so the name
+   * here is local and the node id is the link.
+   */
+  xs: 'px-[10px] py-[4px] ' + BODY_5A,
 } as const;
 
 export function Tag({
@@ -87,11 +95,9 @@ export function Tag({
  * had while the file drew one. The right columns' `bar-content` rows moved to
  * `sm`, whose label is Body 5A where `xs` is Title 6.
  *
- * ONLY THE TYPE MOVES. Both sizes are `px-8 py-2` around a 16 line box, so
- * both are 20 tall and a row that swaps one for the other does not reflow —
- * 12/16 Regular to 13/16 Regular is one pixel of size and nothing else. That
- * is as far as a size axis on a 20-tall chip can go before it stops being the
- * same chip, which is why the padding and the radius are not on it.
+ * CORRECTED 2026-12-14: this said "only the type moves" and both sizes were
+ * 20. They are not. `sm` is 24 on an 8 radius with heading ink; see
+ * `BADGE_SIZE` below for the read.
  */
 /**
  * THE AVAILABILITY VARIANTS — 1094:12898, 1094:12938 and 1094:12948, which the
@@ -163,10 +169,21 @@ const BADGE_TONE = {
   'primary-solid': 'bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]',
 } as const;
 
-const BADGE_SIZE = {
-  xs: TITLE_6,
-  sm: BODY_5A,
-} as const;
+/**
+ * THE TWO SIZES ARE NOT THE SAME BOX, which this file used to claim.
+ * `Badge Text` 863:3253 (`Status=neutral, Size=sm, Type=plain`), read with
+ * `get_design_context` through `endorsed-by-invite` 1101:16967 on 2026-12-14:
+ * `px-8 py-4` on an 8 radius (`border/radius/md`), Body 5A in
+ * `text/default/HEADING`. 4 + 16 + 4 = 24, and the frame measures every one of
+ * them 24 tall, which is what makes a `follow-profile` row 8 + 40 + 8 + 24 + 8
+ * = 88. `xs` (863:3236) is the 20 with the 6 radius and the caption ink.
+ */
+const BADGE_SIZE = { xs: TITLE_6, sm: BODY_5A } as const;
+const BADGE_PAD = { xs: 'py-[2px]', sm: 'py-[4px]' } as const;
+const BADGE_RADIUS = { xs: 'rounded-[6px]', sm: 'rounded-[var(--border-radius-md)]' } as const;
+
+/** `Size=sm` neutral: the same grey fill, heading ink rather than caption. */
+const BADGE_NEUTRAL_SM = 'bg-[var(--surface-neutral-subtle)] text-[var(--text-default-heading)]';
 
 export function BadgeText({
   children,
@@ -197,10 +214,15 @@ export function BadgeText({
     <span
       className={
         'inline-flex shrink-0 items-center whitespace-nowrap px-[8px] ' + BADGE_SIZE[size] + ' ' +
-        (round ? 'rounded-[var(--border-radius-round)] ' : 'rounded-[6px] ') +
+        (round
+          ? 'rounded-[var(--border-radius-round)] '
+          : slot
+            ? 'rounded-[6px] '
+            : BADGE_RADIUS[size] + ' ') +
         (slot
           ? 'gap-[2px] border py-[1px] ' + BADGE_SLOT[slot]
-          : 'gap-[8px] py-[2px] ' + BADGE_TONE[tone])
+          : 'gap-[8px] ' + BADGE_PAD[size] + ' ' +
+            (size === 'sm' && tone === 'neutral' ? BADGE_NEUTRAL_SM : BADGE_TONE[tone]))
       }
     >
       {slot === 'booked' && <Icon as={Tick01Icon} size={12} />}

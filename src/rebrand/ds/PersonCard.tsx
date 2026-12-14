@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import { BadgeButton } from './BadgeButton';
-import { BadgeText } from './Tag';
+import { BadgeText, Tag } from './Tag';
 import { Icon } from './Icon';
 import { UserHeader } from './Post';
 import { MessageAdd01Icon, MoreHorizontalCircle01Icon, PlusSignIcon } from '../../assets/system_icons';
@@ -275,24 +275,19 @@ export function PersonCard({
  *
  * THE TAGS ARE 24 TALL HERE, NOT 32. `Tag` 863:3673 at `px-12 py-8` on Body 4B
  * is 32, which is what the interests screens place. Every tag in this block is
- * 24, so the row is the compact placement and `Tag` needs its own size axis
- * read off 1107:18252 before this draws the real component. Until then this
- * renders the geometry the frame reports and says so, rather than shipping a
- * 32-tall tag in a 56-tall box and letting the card run 16 long.
+ * the compact placement, now `Tag size="xs"`.
  */
 export function InterestTags({ tags }: { tags: string[] }) {
   return (
     <div className="flex w-full flex-wrap gap-[8px]" data-node="1107:18251">
+      {/* 2026-12-14, read with `get_design_context` on 1101:16919: every Tag
+          here is BLUE 50 (`surface/primary/subtle`), not the neutral grey this
+          drew, at `px-10 py-4` on Body 5A rather than `px-12` on Body 4A. The
+          grey and the 14/20 label were a guess made from metadata. */}
       {tags.map((t) => (
-        <span
-          key={t}
-          className={
-            'inline-flex h-[24px] shrink-0 items-center whitespace-nowrap rounded-[var(--border-radius-md)] ' +
-            'bg-[var(--surface-neutral-subtle)] px-[12px] text-[var(--text-default-caption)] ' + BODY_4A
-          }
-        >
+        <Tag key={t} size="xs">
           {t}
-        </span>
+        </Tag>
       ))}
     </div>
   );

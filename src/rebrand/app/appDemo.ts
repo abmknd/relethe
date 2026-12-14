@@ -201,104 +201,97 @@ export const MATCH_PAGES: Record<string, { node: string; what: string }> = {
 };
 
 /**
- * ENDORSED / INVITED — `matches / endorsed` 1101:16263 and
- * `matches / invited` 1107:17702.
+ * ENDORSED / INVITED / DISAVOWED, VERBATIM FROM THE FRAMES.
  *
- * The same page twice: `invite-top-bar` + `PersonCard` whose body is
- * `interest-tags` rather than a signal banner. The two differ only in the bar's
- * label and who is in the list, which is exactly the kind of pair the old
- * single `MatchListView` collapsed wrongly.
+ * Rewritten 2026-12-14 from `rebrand-screens/matches/{endorsed,invited,
+ * disavowed}.png` (exports of 1101:16263, 1107:17702, 1116:19110) and
+ * `get_design_context` on 1101:16919 and 1101:16967. The cast here used to be
+ * invented on the theory that the frames held placeholder people. They do
+ * not: every person on these three pages is from the crafted cast, with an
+ * avatar in `src/assets/avatars`, so the frames are the content.
  *
- * The frame's cards carry the same three placeholder bios as `matches`, so the
- * bios here are the crafted cast's own, for the same reason POSTS does not use
- * the feed frame's repeated caption.
+ * Endorsed and Invited draw the SAME three cards with the same tags. Only the
+ * bar's label and the right column differ.
  */
-export const ENDORSED: PersonRecord[] = [
+const TAGGED_CARDS: PersonRecord[] = [
   {
-    name: 'Anya Kurosawa', handle: '@anyakurosawa', avatar: 'anya-kurosawa', verified: true,
-    bio: 'I run the kind of workshop where nobody presents. Facilitation is mostly deciding what not to ask.',
-  },
-  {
-    name: 'Maya Frost', handle: '@mayafrost', avatar: 'maya-frost', verified: true,
-    bio: 'Ex-journalist writing about decision science. I ask one more question than is comfortable.',
-  },
-  {
-    name: 'George Tracy', handle: '@georgetracy', avatar: 'george-tracy', verified: true,
-    bio: 'Twenty years in logistics, now teaching it badly on purpose so people argue with me.',
-  },
-];
-
-export const ENDORSED_TAGS = [
-  ['Facilitation', 'Group decisions', 'Workshop design', 'Ethics', 'Consensus', 'Rituals', 'Field notes'],
-  ['Decision science', 'Longform', 'Interviewing', 'Behavioural econ', 'Archives'],
-  ['Logistics', 'Teaching', 'Systems', 'Freight', 'Constraint theory'],
-];
-
-export const INVITED: PersonRecord[] = [
-  {
-    name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant', verified: true,
+    name: 'Iris Morrow', handle: '@irismorrow', avatar: 'iris-morrow', verified: true,
     bio: "I collect other people's decision-making habits, then borrow the ones that survive contact with a deadline.",
   },
   {
-    name: 'River Castellano', handle: '@rivercastellano', avatar: 'river-castellano', verified: true,
-    bio: 'Building quieter tools. I think most software is too eager to be used.',
+    name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark', verified: true,
+    bio: 'Ex-journalist writing about decision science. I ask one more question than is comfortable.',
   },
   {
-    name: 'Ana Duarte', handle: '@anaduarte', avatar: 'ana-duarte', verified: true,
-    bio: 'Urban planner. I spend most of my week arguing about where benches go, which is really about who gets to stay.',
+    name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', verified: true,
+    bio: 'I write software early and walk the city late. Most of what I build gets designed in that quiet hour.',
   },
 ];
 
-export const INVITED_TAGS = [
-  ['Decision habits', 'Deadlines', 'Research ops', 'Note-taking', 'Interviews', 'Calm tech'],
-  ['Quiet software', 'Interface design', 'Local-first', 'Typography', 'Craft'],
-  ['Urban planning', 'Public space', 'Transit', 'Housing', 'Street design'],
+const TAGGED_CARD_TAGS = [
+  ['Design Ethics', 'Systems Thinking', 'Effective Altruism', 'Coffee', 'Architecture', 'Cats', 'Game Theory'],
+  ['Decision Science', 'Journalism', 'Critical Thinking', 'Long-form Writing', 'Research'],
+  ['Software Engineering', 'Urban Walks', 'Night Coding', 'Design Thinking', 'Minimalism'],
 ];
+
+export const ENDORSED = TAGGED_CARDS;
+export const ENDORSED_TAGS = TAGGED_CARD_TAGS;
+export const INVITED = TAGGED_CARDS;
+export const INVITED_TAGS = TAGGED_CARD_TAGS;
 
 /**
  * DISAVOWED — `matches / disavowed` 1116:19110.
  *
- * `signal-banner` again, carrying the REASON rather than a meeting. The frame's
- * reasons name real-sounding people doing reportable things; the cast here is
- * fictional for the same reason the rest is, and the reasons are kept generic
- * enough not to read as an accusation against a name anyone could mistake for
- * real.
+ * The reason banner carries TWO highlighted spans, both
+ * `text/default/highlight-blue`, so it is written as `parts` rather than
+ * pre/link/post. It was a single grey span before, which is not what the frame
+ * draws.
  */
-export const DISAVOWED: MatchRow[] = [
+export type DisavowedRow = PersonRecord & { reason: (string | { link: string })[] };
+
+export const DISAVOWED: DisavowedRow[] = [
   {
-    name: 'Kai Shore', handle: '@kaishore', avatar: 'kai-shore', verified: true,
-    bio: 'Growth advisor. I help early teams find their first hundred customers.',
-    signal: { pre: 'You disavowed this profile for ', link: 'repeated unsolicited promotion', post: ' in replies.', tone: 'subtle' },
+    name: 'Jeremy Blunt', handle: '@jeremyblunt', avatar: 'jeremy-blunt', verified: true,
+    bio: "Marketing strategist with strong opinions on brand positioning. I say what others won't.",
+    reason: ['You disavowed Jeremy because of ', { link: 'inappropriate comment' }, ' and ', { link: 'sharing spam messages' }],
+  },
+  {
+    name: 'George Tracy', handle: '@georgetracy', avatar: 'george-tracy', verified: true,
+    bio: 'Serial networker. I connect founders with their first 100 customers through warm intros.',
+    reason: ['You disavowed George because of ', { link: 'harassment' }, ' and ', { link: 'unsolicited promotions' }],
   },
   {
     name: 'Monty Wei', handle: '@montywei', avatar: 'monty-wei', verified: true,
-    bio: 'Independent consultant. Mostly operations, occasionally strategy, always behind on email.',
-    signal: { pre: 'You disavowed this profile for ', link: 'misrepresenting a shared endorsement', post: '.', tone: 'subtle' },
-  },
-  /* The frame draws THREE cards — `cards-list` 1116:19130 is 636, which is
-     3 x 212. The list had two, so the page ran 212 short. */
-  {
-    name: 'River Castellano', handle: '@rivercastellano', avatar: 'river-castellano', verified: true,
-    bio: 'Brand strategist. Strong opinions on positioning, and I will tell you which ones.',
-    signal: { pre: 'You disavowed this profile for ', link: 'repeated off-topic replies', post: ' on your posts.', tone: 'subtle' },
+    bio: 'Advisor and fractional CMO. Helping early-stage startups find product-market fit faster.',
+    reason: ['You disavowed Monty because of ', { link: 'misleading profile' }, ' and ', { link: 'fake endorsements' }],
   },
 ];
 
-/** `review-past-matches` 1116:19201 — rows with NO note, which is the 64-tall
- *  `follow-profile` rather than the 84. */
+/** `review-past-matches` 1116:19201, from the export: rows with NO note. */
 export const REVIEW_MATCHES: PersonRow[] = [
-  { name: 'Iris Morrow', handle: '@irismorrow', avatar: 'iris-morrow' },
-  { name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark' },
-  { name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin' },
-  { name: 'Maya Frost', handle: '@mayafrost', avatar: 'maya-frost' },
+  { name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant' },
+  { name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin' },
+  { name: 'Eleanor Hughes', handle: '@eleanorhughes', avatar: 'eleanor-hughes' },
+  { name: 'Lauren Shepard', handle: '@laurenshepard', avatar: 'lauren-shepard' },
 ];
 
-/** `endorsed-by-invite` 1101:16967 — 84-tall rows, each with a Badge Text. */
+/** `matches / invited`'s right column, 1107:17771: "Consider endorsing",
+ *  88-tall rows with an `sm` Badge Text each, from the export. */
+export const CONSIDER_ENDORSING: PersonRow[] = [
+  { name: 'Priya Nair', handle: '@priyanair', avatar: 'priya-nair', note: 'Invited Jan 18, 2026' },
+  { name: 'Remi Falade', handle: '@remifalade', avatar: 'remi-falade', note: 'Invited Feb 5, 2026' },
+  { name: 'Sofia Mendes', handle: '@sofiamendes', avatar: 'sofia-mendes', note: 'Invited Feb 22, 2026' },
+  { name: 'Daniel Hartmann', handle: '@danielhartmann', avatar: 'daniel-hartmann', note: 'Invited Mar 8, 2026' },
+];
+
+/** `endorsed-by-invite` 1101:16967 — 88-tall rows, each with a 24 `sm` Badge
+ *  Text. Verbatim from the frame, read 2026-12-14: these four people, these
+ *  dates, and no tick on Maya Frost. */
 export const ENDORSED_BY_INVITE: PersonRow[] = [
-  { name: 'Anika Sharma', handle: '@anikasharma', avatar: 'anika-sharma', note: 'Invited by you' },
-  { name: 'Ana Duarte', handle: '@anaduarte', avatar: 'ana-duarte', note: 'Invited by you' },
-  { name: 'George Tracy', handle: '@georgetracy', avatar: 'george-tracy', note: 'Endorsed on sign-up' },
-  { name: 'Kai Shore', handle: '@kaishore', avatar: 'kai-shore', note: 'Endorsed on sign-up' },
+  { name: 'Anya Kurosawa', handle: '@anyakurosawa', avatar: 'anya-kurosawa', note: 'Invited Mar 3, 2026' },
+  { name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', note: 'Invited Feb 10, 2026' },
+  { name: 'Maya Frost', handle: '@mayafrost', avatar: 'maya-frost', note: 'Invited Mar 1, 2026', verified: false },
+  { name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark', note: 'Invited Feb 12, 2026' },
 ];
 
 

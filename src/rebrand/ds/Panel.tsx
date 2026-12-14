@@ -166,6 +166,9 @@ export type PersonRow = {
   /** The row's own `Badge Text`, a SIBLING of `user-header` rather than the
    *  pill inside it. `review-past-matches` rows carry none. */
   note?: string;
+  /** Per person. `endorsed-by-invite` 1101:16967 leaves Maya Frost's tick
+   *  off, so this is data rather than a constant. Defaults to true. */
+  verified?: boolean;
 };
 
 /**
@@ -174,7 +177,8 @@ export type PersonRow = {
  * `px-16` either side, and the vertical padding depends on whether the row has
  * a note, because the frame gives the two cases different heights:
  *
- *     with a note      8 + 40 + 8 + 20 + 8 = 84     936:8730
+ *     with a note      8 + 40 + 8 + 24 + 8 = 88     1101:16974 (was 84 with
+ *                      a 20 badge; the `sm` Badge Text is 24, read 2026-12-14)
  *     without one     12 + 40 + 12        = 64     1116:19208
  *
  * `items-start` on the column is load-bearing. Without it the flex default
@@ -214,7 +218,7 @@ export function FollowRow({
         name={person.name}
         handle={person.handle}
         avatar={person.avatar}
-        verified
+        verified={person.verified ?? true}
         trailing={
           trailing ??
           (action ? (
@@ -324,6 +328,12 @@ export function IllustratedCard({
     <div
       className={
         'flex w-full flex-col overflow-hidden rounded-[16px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
+        /* 4 UNDER `card-content` WHEN THERE IS A BUTTON. 1107:18217 is 340
+           with `card-content` at y=140, h=196, so the card ends 4 below its
+           content; the export measures 340 too. This rendered 336. The
+           no-action placement (1330:38110, 268 = 140 + 128) has no such 4,
+           so it is tied to the actions row. Measured 2026-12-14. */
+        (action != null ? 'pb-[4px] ' : '') +
         (blue
           ? 'isolate bg-[var(--surface-primary-default)]'
           : surface === 'neutral'

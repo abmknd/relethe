@@ -8,7 +8,7 @@ import { MessageAdd01Icon, PlusSignIcon, SearchIcon } from '../../assets/system_
 import { useInvite } from './useInvite';
 import { NothingSent } from '../../assets/spot-illustrations';
 import {
-  DISAVOWED, ENDORSED, ENDORSED_BY_INVITE, ENDORSED_TAGS,
+  CONSIDER_ENDORSING, DISAVOWED, ENDORSED, ENDORSED_BY_INVITE, ENDORSED_TAGS,
   FAVES, FOLLOW, INVITED, INVITED_TAGS, POSTS, REVIEW_MATCHES,
 } from './appDemo';
 
@@ -238,15 +238,22 @@ export function EndorsedAside() {
   );
 }
 
+/**
+ * `matches / invited`'s right column is NOT Endorsed's. 1107:17765 places
+ * "Consider endorsing" (1107:17771, same 424 panel, its own four people) and
+ * then the invite card (1107:18217, 340, 69-wide INVITE). This rendered the
+ * Endorsed panel with no card under it.
+ */
 export function InvitedAside() {
   return (
     <Aside>
       <PeopleCard
-        title="Endorsed by invite"
-        people={ENDORSED_BY_INVITE}
+        title="Consider endorsing"
+        people={CONSIDER_ENDORSING}
         action={MessageAdd01Icon}
         actionLabel={(n) => `Message ${n}`}
       />
+      <InviteCard onAction={useInvite()} />
     </Aside>
   );
 }
@@ -291,7 +298,7 @@ export function DisavowedView() {
             </Button>
           }
         >
-          <SignalBanner pre={p.signal.pre} link={p.signal.link} post={p.signal.post} tone={p.signal.tone} />
+          <SignalBanner parts={p.reason} />
         </PersonCard>
       ))}
       {list.length === 0 && (

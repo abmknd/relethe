@@ -11,10 +11,11 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * the lid slams shut, hard enough to bounce once and jolt the whole bin.
  * Then it stands still.
  *
- * THE BODY SAYS BIN without help: a tall can, a little wider at the top,
- * with a rolled rim and a rolled foot, fluted all round between them, two
- * carry handles on its sides, a domed lid with a grip, the hinge at the back
- * and the pedal at the front. The inside is hollow and pools dark, so the
+ * THE BODY SAYS BIN without help: square and buff, a little wider at the
+ * top, ribbed down every face like pressed steel between a rolled rim and a
+ * heavy foot, a carry handle on each side, a cushioned lid with a grip, the
+ * hinge at the back and a broad pedal at the front. The first build was a
+ * round can and read thin; square fills the card. The inside is hollow and pools dark, so the
  * open mouth reads as an opening.
  *
  * ONE CYCLE, 5.0 s, clock-driven:
@@ -37,16 +38,17 @@ export const BIN = /* glsl */ `${PRELUDE}
 const float CYCLE  = 5.00;
 const float YAW    = 0.30;      /* turned so the hinge, a handle and the pedal all read */
 
-/* THE CAN */
-const float H      = 0.300;     /* body height */
-const float R_BOT  = 0.112;
-const float R_TOP  = 0.128;
-const float WALL   = 0.008;
+/* THE BIN: square, buff, a little wider at the top */
+const float H      = 0.310;     /* body height */
+const float BW     = 0.150;     /* half width at the top */
+const float BD     = 0.122;     /* half depth at the top */
+const float TAPER  = 0.90;      /* the foot is this share of the top */
+const float BR     = 0.030;     /* corner rounding */
+const float WALL   = 0.010;
 const float TOPY   = FLOORY + H;
 
 /* THE LID, hinged at the back */
-const float LID_R  = R_TOP + 0.010;
-const float LID_T  = 0.010;     /* half thickness of the plate */
+const float LID_T  = 0.011;     /* half thickness of the plate */
 const float OPEN_A = 1.40;      /* rad: the lid stands up behind the mouth, in view */
 
 /* THE PAPER */
@@ -64,56 +66,76 @@ float seg(vec3 p, vec3 a, vec3 b, float r){
   return length(pa - ba * h) - r;
 }
 
-/* the can's radius at height y */
-float canR(float y){ return mix(R_BOT, R_TOP, clamp((y - FLOORY) / H, 0.0, 1.0)); }
+/* how much the footprint has narrowed at height y */
+float taperAt(float y){ return mix(TAPER, 1.0, clamp((y - FLOORY) / H, 0.0, 1.0)); }
+
+/* a rounded rectangle in the xz plane, half extents b, corner radius r */
+float rrect(vec2 p, vec2 b, float r){
+  vec2 q = abs(p) - b + r;
+  return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+}
+
+/* true while a point at (x, z, y) is inside the hollow */
+float innerRect(vec3 p){
+  float k = taperAt(p.y);
+  return rrect(p.xz / k, vec2(BW - WALL, BD - WALL), BR - WALL * 0.5) * TAPER;
+}
 
 float body(vec3 p){
-  float r = length(p.xz);
   float y = p.y;
-  /* FLUTES, carved into the outside: shallow vertical grooves between the
-     rims, so the body reads as a bin and not a plain jar */
-  float a = atan(p.z, p.x);
-  float flute = pow(0.5 + 0.5 * cos(18.0 * a), 6.0);
-  float band = smoothstep(FLOORY + 0.030, FLOORY + 0.045, y) * (1.0 - smoothstep(TOPY - 0.045, TOPY - 0.030, y));
-  /* the shell: a tapered tube, open at the top, with a floor */
-  float side  = (r - canR(y) + 0.0045 * flute * band) * 0.85;
-  float inner = r - (canR(y) - WALL);
-  float cap   = max(y - TOPY, FLOORY + 0.006 - y);
-  float d = max(max(side, cap), -max(inner, FLOORY + 0.014 - y));
-  /* the rolled rim and the rolled foot */
-  d = min(d, sdTorusY(p - vec3(0.0, TOPY - 0.004, 0.0), R_TOP, 0.0075));
-  d = min(d, sdTorusY(p - vec3(0.0, FLOORY + 0.012, 0.0), R_BOT + 0.002, 0.0085));
-  /* two carry handles, on the sides: loops standing off the wall */
-  vec3 h = vec3(abs(p.x) - canR(TOPY - 0.060) - 0.004, p.y - (TOPY - 0.060), p.z);
-  float handle = length(vec2(length(vec2(max(h.x, 0.0), h.z)) - 0.026, h.y)) - 0.0065;
-  d = min(d, max(handle, -h.x - 0.002));
+  float k = taperAt(y);
+  vec2 xz = p.xz / k;
+  float plan = rrect(xz, vec2(BW, BD), BR);
+  /* RIBS, carved: vertical grooves down every face between the rims, the
+     look of a pressed-steel bin */
+  float u = (abs(xz.y) / BD > abs(xz.x) / BW) ? xz.x : xz.y;
+  float rib = pow(0.5 + 0.5 * cos(u * 2.0 * PI / 0.040), 8.0);
+  float band = smoothstep(FLOORY + 0.035, FLOORY + 0.050, y) * (1.0 - smoothstep(TOPY - 0.050, TOPY - 0.035, y));
+  float side = (plan + 0.005 * rib * band) * TAPER * 0.85;
+  float cap  = max(y - TOPY, FLOORY + 0.006 - y);
+  float d = max(side, cap);
+  /* the hollow, open at the top, with a floor */
+  d = max(d, -max(innerRect(p), FLOORY + 0.016 - y));
+  /* a rolled rim and a heavy foot, both proud of the body */
+  float rimY = abs(y - (TOPY - 0.006)) - 0.008;
+  d = min(d, max(max(rrect(p.xz, vec2(BW + 0.006, BD + 0.006), BR + 0.006), rimY), -innerRect(p)) - 0.002);
+  float footY = abs(y - (FLOORY + 0.014)) - 0.012;
+  d = min(d, max(rrect(p.xz, vec2(BW * TAPER + 0.008, BD * TAPER + 0.008), BR), footY) - 0.003);
+  /* two carry handles, on the sides: a bar on two posts */
+  vec3 h = vec3(abs(p.x), p.y - (TOPY - 0.065), p.z);
+  float hx = BW * taperAt(TOPY - 0.065) + 0.024;
+  float handle = seg(h, vec3(hx, 0.0, -0.045), vec3(hx, 0.0, 0.045), 0.0085);
+  handle = min(handle, seg(h, vec3(hx - 0.026, 0.0, -0.045), vec3(hx, 0.0, -0.045), 0.0075));
+  handle = min(handle, seg(h, vec3(hx - 0.026, 0.0,  0.045), vec3(hx, 0.0,  0.045), 0.0075));
+  d = min(d, handle);
   /* the hinge block at the back, under the lid */
-  d = min(d, sdRoundBox3(p - vec3(0.0, TOPY - 0.012, -R_TOP - 0.010), vec3(0.030, 0.012, 0.010), 0.004));
+  d = min(d, sdRoundBox3(p - vec3(0.0, TOPY - 0.012, -BD - 0.012), vec3(0.050, 0.013, 0.012), 0.004));
   return d;
 }
 
 /* The lid, in hinge space: the hinge line runs along x at the back of the
-   rim; the lid's centre is LID_R forward of it. */
+   rim; the lid's centre is BD forward of it. */
 vec3 lidSpace(vec3 p){
-  vec3 hp = p - vec3(0.0, TOPY + LID_T, -R_TOP - 0.012);
+  vec3 hp = p - vec3(0.0, TOPY + LID_T, -BD - 0.014);
   return rotX(-gLid) * hp;   /* negative: the front edge rises */
 }
+vec3 lidLocal(vec3 p){ return lidSpace(p) - vec3(0.0, 0.0, BD + 0.014); }
 float lid(vec3 p){
-  vec3 q = lidSpace(p) - vec3(0.0, 0.0, LID_R + 0.012);
-  /* a plate with a rolled edge, and a low dome on it */
-  float d = sdRoundCylY(q, LID_T, LID_R, 0.006);
-  vec3 dm = (q - vec3(0.0, 0.004, 0.0)) / vec3(1.0, 0.30, 1.0);
-  d = smin(d, (length(dm) - (LID_R - 0.012)) * 0.30, 0.010);
-  /* the grip: a short bar on the crown of the dome */
-  d = min(d, sdRoundBox3(q - vec3(0.0, 0.046, 0.0), vec3(0.040, 0.009, 0.011), 0.008));
+  vec3 q = lidLocal(p);
+  /* a square plate overhanging the rim, and a low cushion on it */
+  float plate = max(rrect(q.xz, vec2(BW + 0.012, BD + 0.012), BR + 0.010), abs(q.y) - LID_T) - 0.004;
+  float pad = max(rrect(q.xz, vec2(BW - 0.020, BD - 0.020), BR), abs(q.y - LID_T - 0.006) - 0.008) - 0.006;
+  float d = smin(plate, pad, 0.008);
+  /* the grip: a bar across the front edge */
+  d = min(d, sdRoundBox3(q - vec3(0.0, LID_T + 0.010, BD - 0.004), vec3(0.050, 0.009, 0.012), 0.008));
   return d;
 }
 
-/* The pedal: a tab out from the foot at the front, pivoting at its root. */
+/* The pedal: a broad tab out from the foot at the front, pivoting at its root. */
 float pedal(vec3 p){
-  vec3 q = p - vec3(0.0, FLOORY + 0.020, R_BOT + 0.004);
+  vec3 q = p - vec3(0.0, FLOORY + 0.022, BD * TAPER + 0.008);
   q = rotX(-gPedal) * q;
-  return sdRoundBox3(q - vec3(0.0, 0.0, 0.030), vec3(0.042, 0.007, 0.032), 0.005);
+  return sdRoundBox3(q - vec3(0.0, 0.0, 0.032), vec3(0.060, 0.008, 0.034), 0.006);
 }
 
 /* The crumpled sheet: a ball with its surface pushed about by folds. */
@@ -184,11 +206,11 @@ void main(){
   float dens = shadeDensity(pos, rd);
   vec3  cs   = canSpace(pos);
   /* THE MOUTH IS DARK: the inside of the can, seen past the rim */
-  if(length(cs.xz) < canR(cs.y) - WALL + 0.002 && cs.y < TOPY - 0.006 && cs.y > FLOORY + 0.010
+  if(innerRect(cs) < 0.002 && cs.y < TOPY - 0.014 && cs.y > FLOORY + 0.010
      && paper(gYaw * pos) > 0.002) dens = max(dens, 0.88);
   /* THE LID'S UNDERSIDE IS DARK, so the pale paper reads in front of the
      open lid instead of vanishing into it */
-  if(lid(cs) < 0.002 && (lidSpace(cs) - vec3(0.0, 0.0, LID_R + 0.012)).y < -0.002) dens = max(dens, 0.74);
+  if(lid(cs) < 0.002 && lidLocal(cs).y < -0.002) dens = max(dens, 0.74);
   /* THE PAPER IS PAPER: pale, with its folds left to the shading */
   if(paper(gYaw * pos) < 0.002) dens = 0.06 + 0.55 * dens;
   gl_FragColor = inkFrom(dens);
@@ -199,7 +221,7 @@ void main(){
  * A pedal bin opens, a crumpled sheet drops in, and the lid slams shut.
  */
 export function Bin(props: SpotProps) {
-  return <SpotIllustration source={BIN} width={200} still={1.48} {...props} />;
+  return <SpotIllustration source={BIN} width={220} still={1.48} {...props} />;
 }
 
 export const BIN_SOURCE = BIN;

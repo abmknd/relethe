@@ -150,9 +150,9 @@ float bandSDF(vec3 p){
 /* THE BOW, on the front of the band: two loops either side of a knot and
    two short tails, flat against the crown. It rocks with the hat. */
 float ellip(vec3 p, vec3 r){ return (length(p / r) - 1.0) * min(r.x, min(r.y, r.z)); }
-/* where the bow's knot sits: low on the front of the crown, well clear of
-   the brim's shadow, standing just off the tapered wall at that height */
-const float BOW_Y = FLOORY + 0.120;
+/* where the bow's knot sits: high on the front of the crown, just under
+   the band and the brim, standing just off the tapered wall at that height */
+const float BOW_Y = FLOORY + H_TALL - 2.0 * BRIM_H - 2.0 * BAND_H - 0.034;
 vec3 bowC(){
   float k = (BOW_Y - FLOORY) / H_TALL;
   return vec3(0.0, BOW_Y, mix(R_FOOT, R_MOUTH, k) + 0.012);

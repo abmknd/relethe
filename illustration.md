@@ -41,7 +41,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
 | `success-butterfly.tsx` | a front-facing butterfly with patterned wings climbs on quickening beats until the card clips it out of the top, while confetti falls in behind it across the full width and never stops. Replaced `success-monument.tsx` (and briefly `success-fairy.tsx`) |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
-| `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
+| `claw-hat.tsx` | an arcade claw comes down into an upturned opera hat, closes on nothing, lifts out empty, snips twice and leaves. Nothing written yet. Replaced `pen.tsx` |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
 | `orbit.tsx` | a bead runs a tilted ring around a turning, grooved centre. The engine at work |
 | `carrier-bird.tsx` | a wind-up carrier pigeon stands on an undelivered scroll on its pedestal; it glances at the exit edge, then lifts off with the scroll gripped in its claws, lets go, hovers while it clatters to rest, and lands back on it, claws closing round it. Ready to go, waiting on you. Replaced `envelope.tsx` as #3 |
@@ -472,7 +472,7 @@ float twitch = sin(PI * clamp((phase - 2.0) / 0.5, 0.0, 1.0));
 Outside its window the argument pins at 0 or PI and the sine is exactly zero,
 so each gesture leaves and returns to rest with no conditional and no step.
 Verified by rendering with each gesture forced off and diffing: at a rest beat
-both change **exactly 0 pixels**. `pen.tsx` uses a ternary for the same job and
+both change **exactly 0 pixels**. The retired `pen.tsx` used a ternary for the same job and
 should move to this when it is next touched.
 
 **A non-uniform scale is a modelling tool, not just a cheat.** Squashing the
@@ -544,7 +544,7 @@ mark in the set carrying surface pattern. The four things that were actually
 wrong were all FORM — ends, ears, eyes, muzzle. Fix the form; do not reach for
 texture to cover a shape that is not reading.
 
-**Prove it before you measure it.** `pen.tsx` had one requirement — the nib may
+**Prove it before you measure it.** The retired `pen.tsx` had one requirement — the nib may
 never touch the sheet — and the first instinct was to check the gap frame by
 frame. The better move was to make the clearance a consequence of the
 arithmetic: the tip is a sphere of known radius at the point the gap is measured
@@ -671,6 +671,17 @@ border and veins fanning from a root are spaced by angle, so their size has
 to be angle times radius over the count, not times 2 pi: the first build was
 six times too big and every dot vanished into the band.
 
+**Clearance is a number, check it before the union.** The claw's jaws span
+about 0.17 fully open and the upturned hat's mouth is 0.23 across inside, so
+they can dip in and snip without ever touching the wall. Had they crossed it,
+the union would have grown false seams along the crossing.
+
+**Entering from above is fine when it is a mechanism.** The claw's shaft runs
+out of the top of the card on every frame and the claw itself arrives and
+leaves through that edge; only the left, right and bottom edges are kept
+clear. A falling object clipped at the top reads as a bug; a crane on a
+gantry clipped at the top reads as a crane.
+
 **A useful offscreen harness** creates its own canvas with
 `preserveDrawingBuffer: true`, compiles the shader, sets `u_time` explicitly and
 reads pixels back. `readPixels` returns zeros on a normally-composited canvas,
@@ -683,7 +694,7 @@ iterating, but re-importing the asset module after an edit tears the page's
 globals down with it and the next call dies on `__harness is not a function`.
 Define it inside each call instead of trusting it to survive.
 
-**`PX` is per-camera, not per-asset.** `pen.tsx` moves the camera and comes out
+**`PX` is per-camera, not per-asset.** The retired `pen.tsx` moved the camera and comes out
 at 230.5 px per world unit, so `PX` is 0.00434 there against the 0.00428 the
 earlier assets use. Measure it by translating something a known distance and
 counting the travel; do not inherit it.

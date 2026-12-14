@@ -68,7 +68,8 @@ WHERE WE ARE RIGHT NOW (9 Dec 2026). Two threads, in this order:
 
   1. BUILDING THE EMPTY-STATE MARKS. Eleven are specified in Notion's
      `Empty States: Copy Spec`, in build order, with motion and loop pattern
-     chosen for each. FIVE are shipped: `pen.tsx` (#10), `peeking-cat.tsx`
+     chosen for each. FIVE are shipped: `pen.tsx` (#10, since replaced by
+     `claw-hat.tsx`), `peeking-cat.tsx`
      (#1), `orbit.tsx` (#2), `carrier-bird.tsx` (#3, replaced `envelope.tsx`) and `choo-choo.tsx`
      (#4, not placed; it replaced `envelope-sent.tsx`). The cat, the orbit
      and the carrier bird are PLACED (14 Dec), reachable with
@@ -835,7 +836,9 @@ rebuild is `f780263`; the blue version is in the history before it.
   not built; the Insights and Signal log asides also stay populated.
   Follow `illustration.md`; verify by pixel count, not by eye.
 - ~~Neither `Pen` nor `PeekingCat` is placed.~~ CLOSED 2026-12-14 for the cat,
-  which is on its five surfaces behind `?empty`. `Pen` is still unplaced.
+  which is on its five surfaces behind `?empty`. `Pen` was never placed, and
+  on 14 Dec it was replaced outright by `ClawHat` (an arcade claw dipping
+  into an upturned hat and coming up empty), which is also unplaced.
 - ~~`messages.tsx` renders "turn on matches".~~ CLOSED 2026-12-14: it renders
   the spec's line. The same pass found `MessagesView`'s `empty` prop had never
   reached the left column, so the empty frame drew a full inbox.

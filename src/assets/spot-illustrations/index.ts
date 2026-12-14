@@ -34,7 +34,7 @@ export { BrokenBall, BALL_SOURCE } from './broken-ball';
 export { BrokenGear, GEAR_SOURCE } from './broken-gear';
 export { SuccessButterfly, BUTTERFLY_SOURCE } from './success-butterfly';
 export { Gavel, GAVEL_SOURCE } from './gavel';
-export { Pen, PEN_SOURCE } from './pen';
+export { ClawHat, CLAW_HAT_SOURCE } from './claw-hat';
 export { PeekingCat, CAT_SOURCE } from './peeking-cat';
 export { Orbit, ORBIT_SOURCE } from './orbit';
 export { CarrierBird, CARRIER_BIRD_SOURCE } from './carrier-bird';

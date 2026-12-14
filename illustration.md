@@ -49,6 +49,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
 | `upcoming-date.tsx` | **a meeting is coming** (booked, not here yet): a twin-bell alarm clock: the hands advance on the one chunky marker at twelve, the whole clock starts to shake like a cartoon alarm (a rattle, a rock about its feet, a hop) with the bells rocking on their mounts as the minute hand closes in, the hands stop just short with a visible gap, the bells settle. Never rings. Saturates at 5.0 s and holds; still from 4.12 s. The hands are ridged blades, diamond in section (a pointed minute hand, a spade hour hand) under a pale pivot cap, so they read as raised metal and not shadows; about 20% smaller than first built |
 | `handset.tsx` | Matches before any: a classic rotary desk telephone after the engraving reference: a narrow body whose front is mostly dial (pale finger plate, ten large dark holes, label, finger stop), a raised cradle on a central stem with a crossbar and two hooks holding the handset high, and a handset with broad flat-faced cups (the flared bells tried once read wrong and were reverted). Turned so its side shows. The handset lifts clear, turns its earpiece to you and back once, and settles back. No wire. 5.6 s, still from 3.74 s |
+| `premium-activated.tsx` | premium is on (the success pop-up: "You're now on premium. Synthesizer is now fully accessible to you."): two sculptural hands after the Creation of Adam reach in from sleeved cuffs (top left, bottom right) and stop a hair apart; a flat four-point spark lights between the index fingertips and pulses; confetti falls across the card as in success-flutter. Saturate, then loop: the reach is once, then the hands breathe. The cuffs stay inside the frame; only the rain crosses the edges. Still 1.65 s |
 | `in-progress.tsx` | work underway: a heavy, round-bellied pot with cast handles and a domed lid. The lid chatters on its rim the whole time from the boil; it lifts on one edge and puffs steam, then a second release shoves it half off to show dark broth with pale bubbles, and it slides back. Only the lid, steam and soup move. 5.6 s loop, no still hold (on direction): every frequency is a whole number of cycles per loop, so the seam is clean |
 | `bin.tsx` | a big square pedal bin, ribbed like pressed steel, with carry handles: the pedal goes down and the lid swings out sideways round its back corner on a tilt, a crumpled sheet tumbles in from above the card, and the lid slams shut with one bounce and a jolt. 5.0 s, still from 2.76 s. For the delete confirmations |
 | ~~`door.tsx`~~ | **retired 14 Dec** on direction (no surface for it yet). Two pale doors swung wide onto a turning galaxy; restore from `d1d1b99` if a "you're in" moment is built |
@@ -716,6 +717,11 @@ changes no pixel.
 two white diagonal glints are what say glass. On a pale tint (0.16) they
 vanished into the paper around them; at 0.38, deepening to the rim, they
 read at once. A highlight needs something darker to sit on.
+
+**A star turned in depth is a box.** The premium spark was first a 3D
+four-point star tilted on two axes; at this size the dither filled the
+gaps between its points and it read as a dark square. Facing the camera,
+with thinner spikes, it reads as a star.
 
 **Build for the silhouette first.** The first telephone was a low slab
 with a small dial and read as a box with a bar on it. The classic outline

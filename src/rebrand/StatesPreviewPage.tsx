@@ -1,6 +1,6 @@
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { CarrierBird, ChooChoo, Gavel, Orbit, PeekingCat, Pen, SuccessFairy } from '../assets/spot-illustrations';
+import { CarrierBird, ChooChoo, Gavel, Orbit, PeekingCat, Pen, SuccessButterfly } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -75,7 +75,7 @@ export default function StatesPreviewPage() {
             yet, because no screen has asked for one. Shown here on its own so
             it can be reviewed without inventing a surface for it. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
-          <SuccessFairy size={180} />
+          <SuccessButterfly size={180} />
           <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
             That's done.
           </h2>

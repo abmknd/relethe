@@ -39,7 +39,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `empty-box.tsx` | an open box, turning. Nothing is wrong |
 | `broken-ball.tsx` | a ball of bricks that spins up and comes apart. Their end |
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
-| `success-fairy.tsx` | a flying fairy toy hovers on her wing rotor, lifts, bursts into confetti and pulls herself back together; the rotor never stops. Replaced `success-monument.tsx` |
+| `success-butterfly.tsx` | a front-facing butterfly with patterned wings lifts off on quickening beats, then hovers while confetti rains round it, for good. Replaced `success-monument.tsx` (and briefly `success-fairy.tsx`) |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
 | `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
@@ -210,10 +210,10 @@ storytelling mistake rather than a technical one:
 
 | Pattern | Used by | Why |
 |---|---|---|
-| ping-pong | `broken-ball`, `broken-gear`, `gavel`, `success-fairy` | the event is reversible in kind — a collapse rebuilds, a strike lifts. The fairy ping-pongs one beat, not the clock: the burst is one number out and back, while the rotor runs on its own clock and never reverses |
+| ping-pong | `broken-ball`, `broken-gear`, `gavel` | the event is reversible in kind — a collapse rebuilds, a strike lifts |
 | never loops | `empty-box`, `orbit` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed |
 | **pass, breath, pass** | `choo-choo` | a journey has no reverse and no end state, so it repeats whole: in at one edge, out at the other, an empty card, again. The seam is an empty frame meeting an empty frame, so the pass must outlast its last puff |
-| **saturate, then loop a gesture** | `carrier-bird` (and the retired `success-monument`) | the build (or the landing) is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
+| **saturate, then loop a gesture** | `carrier-bird`, `success-butterfly` (and the retired `success-monument`) | the build (or the landing) is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
 
 Un-stacking the monument would undo the very thing the mark exists to say. Two
 clocks — one that saturates, one that loops — is how an asset arrives once and
@@ -648,7 +648,7 @@ be the only outline. A closed eye is one lash line along the bottom of the
 lens, not a ring.
 
 **A burst can be a substitution.** Fragmenting an arbitrary SDF is hard; the
-fairy does not try. She shrinks to nothing about her waist over the first
+retired fairy did not try. She shrinks to nothing about her waist over the first
 third of the burst while each piece of confetti grows from zero size at a
 point on her and flies out. At b = 0 the confetti has no size, so the
 unburst frames are her alone; coalescing is the same function of b run
@@ -657,6 +657,18 @@ down, so every piece returns to exactly where it left.
 **Author a face when the camera puts it in shadow.** Looking down on a small
 head, its lower half goes dark and reads as a visor. Write the density on the
 front of the head instead: pale skin, solid eyes, the contour untouched.
+
+**Rain that never crosses an edge.** Each piece of the butterfly's confetti
+is born at zero size near the top, grows, falls swaying and tumbling, and
+shrinks to nothing before the bottom, then is reborn on a fresh lane at its
+own phase. The rain is continuous and no piece ever touches the border. The
+first fall of each piece is staggered, so the rain begins a few pieces at a
+time instead of all at once.
+
+**Wing patterns are authored, and measured in arc length.** Dots set along a
+border and veins fanning from a root are spaced by angle, so their size has
+to be angle times radius over the count, not times 2 pi: the first build was
+six times too big and every dot vanished into the band.
 
 **A useful offscreen harness** creates its own canvas with
 `preserveDrawingBuffer: true`, compiles the shader, sets `u_time` explicitly and

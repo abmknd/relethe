@@ -160,7 +160,7 @@ is the first real page on the new shell and the template for the rest.
 **Seven animated marks live in `src/assets/spot-illustrations/`**, one file
 each, sharing `prelude.ts` and the `SpotIllustration` host: `empty-box`,
 `broken-ball`, `broken-gear`, `success-monument` (since replaced by
-`success-fairy`), `gavel`, and, added
+`success-butterfly`), `gavel`, and, added
 2026-12-09, `pen` and `peeking-cat`. They are GENERATED — a raymarched SDF,
 lit, dithered to one bit — not images.
 
@@ -313,7 +313,7 @@ writing copy**.
 page, the paid half of the Synthesizer, and the Communities pages. The spec
 gives the copy ("Paid plans aren't open yet" / "Everything is free while we
 build. We'll tell you before anything changes.") and assigns it a new mark,
-`scaffold.tsx`, which must not resemble `SuccessFairy` (or the retired
+`scaffold.tsx`, which must not resemble `SuccessButterfly` (or the retired
 monument): no landing, no bounce, the frame always visible.
 
 The spec lists **eleven spot illustrations** in build order, each with its
@@ -809,7 +809,7 @@ rebuild is `f780263`; the blue version is in the history before it.
 **In my court**
 - `/matches` still renders its own old page; it is the Matches row of the shell's
   own rail and should join it next.
-- **`SuccessFairy` replaced `SuccessMonument` (14 Dec)** everywhere the success
+- **`SuccessButterfly` replaced `SuccessMonument` (14 Dec, via a short-lived fairy)** everywhere the success
   state renders: `EmptyState kind="success"` (the Suggested run-out and the
   Invite modal's sent state).
 - **No state component wraps `Gavel`.** Earlier this line also named the

@@ -1,4 +1,4 @@
-import { UpcomingDate } from '../../assets/spot-illustrations';
+import { NoUpcoming } from '../../assets/spot-illustrations';
 import {
   AvatarStack, BadgeButton, BadgeText, Button, ButtonTextCap, EmptyState, InfoBanner,
   PageBar, Panel, SignalBanner, Tag, UserHeader,
@@ -116,14 +116,14 @@ export function UpcomingView({ empty = false }: {
   /** PRODUCTION's new user, with nothing booked. */
   empty?: boolean;
 } = {}) {
-  /* `Upcoming` in the copy spec, verbatim, with the upcoming-date calendar
+  /* `Upcoming` in the copy spec, verbatim, with the no-upcoming calendar
      (#5): a page turns and the clock finds nothing booked. */
   if (empty) {
     return (
       <div className={'overflow-hidden ' + CARD}>
         <EmptyState
           kind="empty"
-          art={UpcomingDate}
+          art={NoUpcoming}
           title="No meetings scheduled"
           body="Meetings land here once a match fits your availability."
           action="Set availability"

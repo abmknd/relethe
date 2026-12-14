@@ -2,303 +2,220 @@ import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
 
 /**
- * 5 · A DESK CALENDAR TURNS A PAGE, AND THE CLOCK FINDS NOTHING BOOKED.
+ * UPCOMING-DATE. A TWIN-BELL ALARM CLOCK THAT NEVER RINGS.
  *
- * For Upcoming and Events with nothing scheduled. An A-frame easel calendar
- * stands on the desk at a three-quarter turn, eight stout rings along its
- * top. The front page lifts, swings up and over the rings with a little bow
- * in the card, and slaps down on the back. The page it uncovers carries a
- * six-digit readout, and its digits roll through numbers and scrambled
- * segments like a departure board hunting for a time, slow, then lock back
- * to 00:00:00 pair by pair. Nothing is booked; the clock says so.
+ * Not the empty state: that is no-upcoming, the calendar whose readout locks
+ * to 00:00:00. This one is for a meeting that is booked and on its way.
  *
- * ONE CYCLE, 4.5 s:
+ * A meeting is coming, but it is not here yet. A solid old-fashioned alarm
+ * clock: a round, deep case with a stout bezel round a dished dial, two big
+ * bell domes on top with a short thick handle arching between them, and two
+ * chunky splayed feet. Its hands advance steadily toward the one chunky
+ * marker at twelve. As the minute hand closes in, the bells begin to wobble
+ * on their mounts, as though the alarm is about to go. The hands slow and
+ * stop just short of the marker, leaving a gap. The bells settle. Nothing
+ * rings.
  *
- *   0.00 to 0.90   the flip: up off the stack, over the rings, onto the back
- *   0.90           it lands, and the easel rocks a hair
- *   0.90 to 2.01   the scramble, slowing, locking left to right a pair at a
- *                  time; a last small nudge as the final pair locks
- *   2.01 to 4.50   00:00:00, perfectly still
+ * SATURATES, NEVER LOOPS. Time does not run backwards, so the clock plays
+ * once and holds its final pose: the hands just short of the mark, the
+ * bells still.
  *
- * THE LOOP IS SEAMLESS BY CONSTRUCTION. The flipping sheet is drawn only
- * while it is in the air. At rest it would lie exactly inside the top layer
- * of one stack or the other, so the front stack's face is what shows before
- * it lifts and the back stack's face is what it lands into: removing it at
- * either end changes no pixel. The readout reads 00:00:00 at both ends.
+ *   0.0 to 1.5   the hands advance steadily; the bells are still
+ *   1.5 to 2.7   the minute hand nears the marker; a restrained wobble
+ *   2.7 to 3.5   the hands slow and stop just short; one bigger wobble
+ *   3.5 to 4.2   the bells settle, windowed to exactly zero
+ *   4.2 on       still, waiting
  *
- * THE DIGITS ARE AUTHORED, not carved: at 180 rows a digit is about a dozen
- * pixels tall and a carved groove that narrow does not pool enough AO to
- * read. After the march, a hit on a page face is mapped into the page's own
- * flat coordinates and the seven segments are written as ink, the way the
- * cat's eyes and the bird's scroll are. The header strip across the top of
- * the page is written the same way.
+ * THE BELLS MOVE, NOTHING ELSE DOES. Each pivots about its own mount on
+ * the case, not its centre, slightly out of phase with the other. The case,
+ * the handle and the feet stay put, so it reads as bells about to ring and
+ * not as a clock wobbling.
  *
  * No backticks in the GLSL below: it lives inside a template literal.
  */
 export const UPCOMING_DATE = /* glsl */ `${PRELUDE}
-const float CYCLE  = 4.50;
-const float YAW    = 0.30;      /* three-quarter turn */
-const float SCALE_X = 1.25;     /* wider */
-const float SCALE_Y = 1.22;     /* and taller */
+const float END    = 5.00;      /* the clock saturates here and holds */
+const float YAW    = 0.26;      /* a little turned, so the case has depth */
 
-/* THE EASEL, an A-frame prism */
-const float APEX   = 0.035;     /* height of the ridge */
-const float SLOPE  = 0.28;      /* rad from vertical, each face */
-const float EHW    = 0.170;     /* half width */
-const float EBEV   = 0.014;
+/* THE CASE: a deep disc facing +z */
+const float R      = 0.150;
+const float DEPTH  = 0.058;     /* half depth */
+const float CY     = FLOORY + 0.198;
+const float RF     = R - 0.030; /* the dial's radius inside the bezel */
 
-/* THE PAGES, in each face's own frame: s down the slope from the ring axis,
-   t out from the easel face */
-const float PHW    = 0.185;     /* page half width */
-const float S0     = 0.016;     /* top edge, just past the ring axis */
-const float PLEN   = 0.240;
-const float T_FRONT = 0.030;    /* the stack still to come */
-const float T_BACK  = 0.012;    /* the pages already turned */
-const float SHEET  = 0.009;
-const float CURL   = 0.050;
+/* THE BELLS */
+const float BELL_A = 0.80;      /* rad from straight up, each side */
+const float BELL_R = 0.078;
+const float STEM   = 0.030;
 
-/* THE RINGS, eight across, about an axis along x through the ridge */
-const float RING_R = 0.028;
-const float RING_W = 0.0115;
-const float RING_SP = 0.046;
+/* THE HANDS: angles clockwise from twelve, in radians */
+const float MIN_START = -1.90;  /* about eighteen minutes to */
+const float MIN_END   = -0.40;  /* stops this far short of twelve: a gap of about 7 px at 180 */
+const float MIN_LEN   = 0.098;
+const float HR_LEN    = 0.054;
 
-/* THE READOUT, in page coordinates: u across, v down the page */
-const float DW     = 0.038;     /* digit width */
-const float DH     = 0.074;     /* digit height */
-const float DK     = 0.22;      /* segment thickness, as a share of the width */
-const float DV     = 0.122;     /* top of the digits, down the page */
-const float X0     = -0.155;    /* left edge of the first digit */
+float gMin, gHr, gWobL, gWobR;
+mat3  gYaw;
 
-float gFlip, gRock, gT;
-mat3 gYaw;
+/* local frame of the case: x right, y up, z out of the dial */
+vec3 caseLocal(vec3 o){ return o - vec3(0.0, CY, 0.0); }
 
-float hash1(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
+/* a cylinder along z, by swapping the prelude's y-axis one round */
+float cylZ(vec3 q, float h, float r, float b){ return sdRoundCylY(vec3(q.x, q.z, q.y), h, r, b); }
 
-/* the ring axis, in object space (y, z) */
-vec2 ringC(){ return vec2(APEX + 0.004, 0.0); }
-
-/* (y, z) to a face frame whose page runs down at angle phi from straight
-   down: phi = +SLOPE is the front face, -SLOPE the back. */
-vec2 faceST(vec2 yz, float phi){
-  vec2 v = yz - ringC();
-  vec2 d = vec2(-cos(phi), sin(phi));    /* down the page */
-  vec2 n = vec2(sin(phi), cos(phi));     /* out of its face */
-  return vec2(dot(v, d), dot(v, n));
+float caseBody(vec3 q){
+  float d = cylZ(q, DEPTH, R, 0.024);
+  /* the bezel: a stout ring standing proud round the dial */
+  d = smin(d, sdTorusY(vec3(q.x, q.z - DEPTH + 0.004, q.y), R - 0.016, 0.016), 0.006);
+  /* the dial, dished: deeper at the centre, carved out of the front */
+  float r = length(q.xy);
+  float zf = DEPTH - 0.004 - 0.016 * (1.0 - (r / RF) * (r / RF));
+  float dish = max(r - RF, zf - q.z);
+  d = max(d, -dish);
+  /* three quiet hour dots, carved, at three, six and nine */
+  for(int i = 1; i < 4; i++){
+    float a = float(i) * 0.5 * PI;
+    vec2 c = (RF - 0.017) * vec2(sin(a), cos(a));
+    float zc = DEPTH - 0.004 - 0.016 * (1.0 - ((RF - 0.017) / RF) * ((RF - 0.017) / RF));
+    d = max(d, -(length(vec3(q.xy - c, q.z - zc - 0.004)) - 0.0075));
+  }
+  return d;
 }
 
-float box2(vec2 p, vec2 c, vec2 h){
-  vec2 d = abs(p - c) - h;
-  return min(max(d.x, d.y), 0.0) + length(max(d, 0.0));
+/* the one marker that matters: a chunky raised block at twelve */
+float marker(vec3 q){
+  float zc = DEPTH - 0.004 - 0.016 * (1.0 - ((RF - 0.020) / RF) * ((RF - 0.020) / RF));
+  return sdRoundBox3(q - vec3(0.0, RF - 0.022, zc), vec3(0.011, 0.020, 0.008), 0.004);
 }
 
-/* A slab in a face frame: x across, s down, t out, between t0 and t1. */
-float slab(vec3 p, float phi, float t0, float t1, float r){
-  vec2 st = faceST(p.yz, phi);
-  vec3 q = vec3(p.x, st.x - S0 - 0.5 * PLEN, st.y - 0.5 * (t0 + t1));
-  return sdRoundBox3(q, vec3(PHW, 0.5 * PLEN, 0.5 * (t1 - t0)), r);   /* the prelude's box takes full extents */
+/* one hand: a flattened tapered cone from the pivot, rotated clockwise */
+float hand(vec3 q, float ang, float len, float r0, float r1, float z){
+  vec3 h = rotZ(-ang) * vec3(q.x, q.y, 0.0);   /* ang below zero: that far anticlockwise of twelve */
+  h.z = (q.z - z) * 2.6;
+  return sdRoundConeY(h, r0, r1, len) / 2.6;
 }
 
-/* iq's isosceles triangle: tip at the origin, base at y = q.y below it. */
-float sdTriIso(vec2 p, vec2 q){
-  p.x = abs(p.x);
-  vec2 a = p - q * clamp(dot(p, q) / dot(q, q), 0.0, 1.0);
-  vec2 b = p - q * vec2(clamp(p.x / q.x, 0.0, 1.0), 1.0);
-  float s = -sign(q.y);
-  vec2 d = min(vec2(dot(a, a), s * (p.x * q.y - p.y * q.x)),
-               vec2(dot(b, b), s * (p.y - q.y)));
-  return -sqrt(d.x) * sign(d.y);
+float hands(vec3 q){
+  float zc = DEPTH - 0.020;
+  float d = hand(q, gMin, MIN_LEN, 0.0105, 0.0045, zc + 0.012);
+  d = min(d, hand(q, gHr, HR_LEN, 0.0135, 0.0065, zc + 0.006));
+  /* the pivot boss */
+  d = min(d, cylZ(q - vec3(0.0, 0.0, zc + 0.012), 0.008, 0.016, 0.004));
+  return d;
 }
 
-float easel(vec3 p){
-  float H = APEX - FLOORY;
-  float d2 = sdTriIso(vec2(p.z, APEX - p.y), vec2(H * tan(SLOPE), H)) + EBEV;
-  vec2 w = vec2(d2, abs(p.x) - EHW + EBEV);
-  return min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - EBEV;
+/* one bell: pivots about its mount on the case, a domed shell opening
+   toward the case, on a short stem */
+float bell(vec3 q, float side, float wob){
+  float a = side * BELL_A;
+  vec2 dir = vec2(sin(a), cos(a));
+  vec3 m = vec3(dir * (R - 0.012), -0.030);        /* the mount, on the rim, behind the dial's plane so the bells never cover it */
+  vec3 b = rotZ(a + wob) * (q - m);                 /* bell frame: +y out from the case */
+  float d = sdCapsuleY(b - vec3(0.0, 0.5 * STEM, 0.0), 0.5 * STEM, 0.010);
+  vec3 c = b - vec3(0.0, STEM + 0.010, 0.0);
+  float dome = sdSphere(c, BELL_R);
+  dome = max(dome, -c.y);                            /* a hemisphere, broad base down */
+  dome = max(dome, -(sdSphere(c + vec3(0.0, 0.012, 0.0), BELL_R - 0.010)));   /* hollow, so the mouth pools dark */
+  /* a rolled lip round the base */
+  dome = min(dome, sdTorusY(c, BELL_R - 0.004, 0.0065));
+  /* a small knob on the crown */
+  dome = min(dome, sdSphere(c - vec3(0.0, BELL_R, 0.0), 0.011));
+  return min(d, dome);
 }
 
-float rings(vec3 p){
-  float k = clamp(floor(p.x / RING_SP), -4.0, 3.0);
-  float xc = (k + 0.5) * RING_SP;
-  vec2 q = vec2(length(p.yz - ringC()) - RING_R, p.x - xc);
-  return length(q) - RING_W;
+float handle(vec3 q){
+  /* a short thick arch over the top, rising straight out of the case */
+  vec3 t = q - vec3(0.0, R - 0.020, 0.0);
+  float arch = length(vec2(length(t.xy) - 0.052, t.z)) - 0.0125;
+  return max(arch, -t.y);
 }
 
-/* THE FLIPPING SHEET: the front page's top layer, swung about the ring axis
-   up and over, bowing as it goes. Only drawn in the air. */
-float flipPhi(){ return SLOPE + (2.0 * PI - 2.0 * SLOPE) * gFlip; }
-float sheet(vec3 p){
-  if(gFlip <= 0.0 || gFlip >= 1.0) return 1.0;
-  float phi = flipPhi();
-  vec2 st = faceST(p.yz, phi);
-  float sn = clamp((st.x - S0) / PLEN, 0.0, 1.0);
-  /* the bow: the free end trails the swing, most in the middle of it */
-  float bow = CURL * sin(PI * gFlip) * sn * sn;
-  vec3 q = vec3(p.x, st.x - S0 - 0.5 * PLEN, st.y - (T_FRONT - 0.5 * SHEET) + bow);
-  return 0.8 * sdRoundBox3(q, vec3(PHW, 0.5 * PLEN, 0.5 * SHEET), 0.003);
-}
-
-vec3 objSpace(vec3 p){
-  vec3 o = gYaw * p;
-  /* the rock tips about the front foot of the easel */
-  vec3 piv = vec3(0.0, FLOORY, (APEX - FLOORY) * tan(SLOPE));
-  o = rotX(gRock) * (o - piv) + piv;
-  /* BIGGER: the whole calendar stretched wider and taller about the floor.
-     Everything, readout included, is built and inked in this space, so it
-     all follows. The scales are above one, so a distance measured here is
-     never longer than the true one and the march stays safe. */
-  return vec3(o.x / SCALE_X, FLOORY + (o.y - FLOORY) / SCALE_Y, o.z);
+float feet(vec3 q){
+  vec3 m = vec3(abs(q.x), q.y, q.z);
+  float a = 2.42;
+  vec2 dir = vec2(sin(a), cos(a));
+  vec3 s = vec3(dir * (R - 0.020), 0.0);
+  vec3 e = vec3(dir * (R + 0.034), 0.0) + vec3(0.010, 0.0, 0.0);
+  vec3 pa = m - s, ba = e - s;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  float d = length(pa - ba * h) - mix(0.020, 0.016, h);
+  /* a flat sole at the floor */
+  return max(d, FLOORY - (q.y + CY));
 }
 
 float map(vec3 pw){
-  vec3 p = objSpace(pw);
-  float d = easel(p);
-  d = min(d, slab(p,  SLOPE, -0.002, T_FRONT, 0.004));
-  d = min(d, slab(p, -SLOPE, -T_BACK, 0.002, 0.004));   /* this frame's t points into the easel */
-  d = min(d, rings(p));
-  return min(d, sheet(p));
+  vec3 q = caseLocal(gYaw * pw);
+  float d = caseBody(q);
+  d = min(d, marker(q));
+  d = min(d, hands(q));
+  d = min(d, handle(q));
+  d = min(d, feet(q));
+  d = min(d, bell(q, -1.0, gWobL));
+  d = min(d, bell(q,  1.0, gWobR));
+  return d;
 }
 
-/* SEVEN SEGMENTS. Bits a..g are 1, 2, 4 ... 64: a top, b top right,
-   c bottom right, d bottom, e bottom left, f top left, g middle. */
-float digitMask(float n){
-  if(n < 0.5) return 63.0;
-  if(n < 1.5) return 6.0;
-  if(n < 2.5) return 91.0;
-  if(n < 3.5) return 79.0;
-  if(n < 4.5) return 102.0;
-  if(n < 5.5) return 109.0;
-  if(n < 6.5) return 125.0;
-  if(n < 7.5) return 7.0;
-  if(n < 8.5) return 127.0;
-  return 111.0;
-}
-float bit(float m, float i){ return mod(floor(m / exp2(i)), 2.0); }
-
-/* Is (u, v) in a lit segment of a cell with this mask? u, v in 0..1 across
-   and down the cell. */
-float segInk(vec2 c, float m){
-  float k = DK;
-  float kv = DK * DW / DH;          /* the same stroke, as a share of the height */
-  float hu = step(k * 0.6, c.x) * step(c.x, 1.0 - k * 0.6);
-  float on = 0.0;
-  on = max(on, bit(m, 0.0) * hu * step(c.y, kv));
-  on = max(on, bit(m, 3.0) * hu * step(1.0 - kv, c.y));
-  on = max(on, bit(m, 6.0) * hu * step(abs(c.y - 0.5), 0.5 * kv));
-  float top = step(kv * 0.5, c.y) * step(c.y, 0.5);
-  float bot = step(0.5, c.y) * step(c.y, 1.0 - kv * 0.5);
-  on = max(on, bit(m, 5.0) * step(c.x, k) * top);
-  on = max(on, bit(m, 1.0) * step(1.0 - k, c.x) * top);
-  on = max(on, bit(m, 4.0) * step(c.x, k) * bot);
-  on = max(on, bit(m, 2.0) * step(1.0 - k, c.x) * bot);
-  return on;
-}
-
-float cellLeft(float i){
-  if(i < 1.5) return X0 + i * (DW + 0.010);
-  if(i < 3.5) return X0 + 0.112 + (i - 2.0) * (DW + 0.010);
-  return X0 + 0.224 + (i - 4.0) * (DW + 0.010);
-}
-
-/* What slot i shows. Locked at zero outside the scramble; inside it, a
-   stepped hash that slows toward its lock time, sometimes a digit and
-   sometimes a garbled set of segments. */
-float slotMask(float i, float s, bool live){
-  if(!live) return 63.0;
-  float tau = s - 0.90;
-  float lockT = 0.55 + 0.25 * floor(i * 0.5) + 0.06 * mod(i, 2.0);
-  if(tau <= 0.0 || tau >= lockT) return 63.0;
-  float rate = 17.0 + 3.0 * i;
-  float step1 = floor(rate * (tau - 0.30 * tau * tau / lockT));
-  float h = hash1(step1 * 1.37 + i * 7.1);
-  if(h < 0.22) return 1.0 + floor(hash1(step1 + i * 3.3) * 126.0);
-  return digitMask(floor(hash1(step1 * 2.9 + i) * 10.0));
-}
-
-/* Ink for a page face at (u, v), or -1 for plain paper. */
-float pageInk(vec2 uv, float s, bool live){
-  /* the header strip under the rings */
-  if(uv.y > 0.050 && uv.y < 0.086 && abs(uv.x) < PHW - 0.016) return 0.94;
-  /* the colons */
-  float mid = DV + 0.5 * DH;
-  for(int c = 0; c < 2; c++){
-    float cx = X0 + (c == 0 ? 0.099 : 0.211);
-    if(length(vec2(uv.x - cx, abs(uv.y - mid) - 0.017)) < 0.0068) return 0.96;
-  }
-  /* the six digits */
-  for(int j = 0; j < 6; j++){
-    float i = float(j);
-    vec2 c = vec2((uv.x - cellLeft(i)) / DW, (uv.y - DV) / DH);
-    if(c.x >= 0.0 && c.x <= 1.0 && c.y >= 0.0 && c.y <= 1.0){
-      return segInk(c, slotMask(i, s, live)) > 0.5 ? 0.96 : -1.0;
-    }
-  }
-  return -1.0;
+/* the minute hand's progress: steady, then a slowing to rest at 3.5 s */
+float progress(float t){
+  float v = 1.0 / 3.1;                      /* so it covers 1 by the end */
+  if(t < 2.7) return v * t;
+  float x = clamp((t - 2.7) / 0.8, 0.0, 1.0);
+  return v * (2.7 + 0.8 * (x - 0.5 * x * x) * 2.0 * 0.5);
 }
 
 void main(){
-  gT = u_time;
-  float s = mod(gT, CYCLE);
+  float t = min(u_time, END);
   gYaw = rotY(YAW);
 
-  /* the flip: slow off the stack, gathering speed, landing with it */
-  float f = clamp(s / 0.90, 0.0, 1.0);
-  gFlip = f * f * (2.2 - 1.2 * f);
-  if(s >= 0.90) gFlip = 1.0;
+  float pr = clamp(progress(t), 0.0, 1.0);
+  float minA = mix(MIN_START, MIN_END, pr);          /* clockwise from twelve */
+  gMin = minA;
+  gHr  = minA / 12.0;                                /* the hour hand keeps pace, a twelfth as far */
 
-  /* the rock: a slap as it lands, a smaller nudge as the last pair locks */
-  float r1 = s - 0.90, r2 = s - 2.01;
-  /* each windowed to exactly zero, or its tail keeps nudging pixels long
-     after it can be seen and the hold is never still */
-  gRock = (r1 > 0.0 ? 0.012 * exp(-9.0 * r1) * sin(28.0 * r1) * (1.0 - smoothstep(0.20, 0.40, r1)) : 0.0)
-        + (r2 > 0.0 ? 0.006 * exp(-9.0 * r2) * sin(28.0 * r2) * (1.0 - smoothstep(0.20, 0.40, r2)) : 0.0);
+  /* THE WOBBLE: restrained from 1.5 s, one bigger swell 2.7 to 3.5 s,
+     settled to exactly zero by 4.2 s */
+  float amp = 0.030 * smoothstep(1.5, 1.9, t)
+            + 0.035 * smoothstep(2.7, 3.0, t) * (1.0 - smoothstep(3.1, 3.5, t));
+  amp *= 1.0 - smoothstep(3.5, 4.2, t);
+  float w = 2.0 * PI * 6.5 * t;
+  gWobL = amp * sin(w);
+  gWobR = amp * sin(w + 2.3);
 
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
-  vec3 ro = vec3(0.020, 0.40, 1.60);
-  vec3 ta = vec3(0.020, 0.075, 0.0);
-  vec3 rd = aimed(lookAt(ro, ta), p, 2.26);
+  vec3 ro = vec3(0.0, 0.10, 1.60);
+  vec3 ta = vec3(0.0, -0.012, 0.0);
+  vec3 rd = aimed(lookAt(ro, ta), p, 3.55);
 
-  float t = 0.9;
+  float tt = 0.9;
   bool hit = false;
   for(int i = 0; i < 110; i++){
-    float d = map(ro + rd * t);
+    float d = map(ro + rd * tt);
     if(d < 0.0009){ hit = true; break; }
-    t += d;
-    if(t > 3.0) break;
+    tt += d;
+    if(tt > 3.0) break;
   }
   if(!hit){ gl_FragColor = vec4(u_ink, 0.0); return; }
 
-  vec3  pos  = ro + rd * t;
+  vec3  pos  = ro + rd * tt;
   float dens = shadeDensity(pos, rd);
-  vec3  o    = objSpace(pos);
-
-  /* PAGE FACES. The front stack's face shows the live readout; the sheet's
-     front face, while it is in the air, shows the page it was: 00:00:00. */
-  vec2 fst = faceST(o.yz, SLOPE);
-  bool onFront = slab(o, SLOPE, -0.002, T_FRONT, 0.004) < 0.002 && fst.y > T_FRONT - 0.003;
-  bool onSheet = false;
-  vec2 sst = vec2(0.0);
-  if(sheet(o) < 0.002){
-    sst = faceST(o.yz, flipPhi());
-    float sn = clamp((sst.x - S0) / PLEN, 0.0, 1.0);
-    float bow = CURL * sin(PI * gFlip) * sn * sn;
-    onSheet = sst.y + bow > T_FRONT - 0.002;
-  }
-  float ink = -1.0;
-  if(onSheet)      ink = pageInk(vec2(o.x, sst.x), s, false);
-  else if(onFront) ink = pageInk(vec2(o.x, fst.x), s, true);
-  if(onSheet || onFront){
-    dens = ink >= 0.0 ? ink : 0.06 + 0.30 * dens;     /* paper, pale */
-  }
+  vec3  q    = caseLocal(gYaw * pos);
+  /* THE HANDS AND THE MARKER ARE INKED: they carry the meaning, so they are
+     the darkest things on the dial, and the dial itself is kept pale */
+  if(hands(q) < 0.002 || marker(q) < 0.002) dens = max(dens, 0.93);
+  /* THE BELLS ARE METAL: shaded a step darker than the case, so the two
+     domes read as solid bells and not pale ears */
+  else if(min(bell(q, -1.0, gWobL), bell(q, 1.0, gWobR)) < 0.002) dens = 0.30 + 0.70 * dens;
+  else if(length(q.xy) < RF - 0.002 && q.z > DEPTH - 0.024 && caseBody(q) < 0.002) dens = 0.04 + 0.45 * dens;
   gl_FragColor = inkFrom(dens);
 }
 `;
 
 /**
- * A desk calendar turns a page, and the readout on the new one rolls
- * through times and settles on 00:00:00. Nothing is booked.
+ * A twin-bell alarm clock: the hands stop just short of the mark, the
+ * bells wobble and settle, and it never rings. A meeting is coming.
  */
 export function UpcomingDate(props: SpotProps) {
-  return <SpotIllustration source={UPCOMING_DATE} width={270} still={3.0} {...props} />;
+  return <SpotIllustration source={UPCOMING_DATE} width={200} still={5.0} {...props} />;
 }
 
 export const UPCOMING_DATE_SOURCE = UPCOMING_DATE;

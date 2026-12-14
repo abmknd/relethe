@@ -839,12 +839,13 @@ rebuild is `f780263`; the blue version is in the history before it.
   which is on its five surfaces behind `?empty`. `Pen` was never placed, and
   on 14 Dec it was replaced outright by `ClawHat` (an arcade claw dipping
   into an upturned hat and coming up empty), which is also unplaced.
-- **`UpcomingDate` (#5, 14 Dec)** is built and placed on Upcoming behind
+- **`NoUpcoming` (#5, 14 Dec; was `UpcomingDate`)** is built and placed on Upcoming behind
   `?empty`, with the copy spec's text and no aside. Events (its second
   surface) waits on the Communities rail.
-- **`UpcomingMeeting` (14 Dec)**: a twin-bell alarm clock, hands stopping
-  just short of the mark. On `/rebrand/states` with the Upcoming copy; the
-  live Upcoming page still shows `UpcomingDate` until a swap is decided.
+- **`UpcomingDate` (14 Dec; built as `UpcomingMeeting`)**: a twin-bell
+  alarm clock, hands stopping just short of the mark: a meeting is booked
+  and coming. Distinct from `NoUpcoming`, the calendar for the empty state.
+  On `/rebrand/states`, art alone: no surface or copy for it yet.
 - **`Bin` (#9, 14 Dec)**: a big square pedal bin takes a crumpled sheet
   and slams shut, its lid swinging out to the side on a tilt. On
   `/rebrand/states` with delete copy written on direction ("Delete this for

@@ -1,6 +1,6 @@
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { CarrierBird, ChooChoo, Gavel, Bin, ClawHat, ComingSoon, Magnifier, Orbit, PeekingCat, SuccessFlutter, UpcomingDate, UpcomingMeeting } from '../assets/spot-illustrations';
+import { CarrierBird, ChooChoo, Gavel, Bin, ClawHat, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -97,9 +97,10 @@ export default function StatesPreviewPage() {
           </p>
         </div>
 
-        {/* upcoming-date (#5): nothing booked. Live on Upcoming behind ?empty. */}
+        {/* no-upcoming (#5): nothing booked, the readout locks to 00:00:00.
+            Live on Upcoming behind ?empty. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
-          <UpcomingDate size={180} />
+          <NoUpcoming size={180} />
           <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
             No meetings scheduled
           </h2>
@@ -120,16 +121,14 @@ export default function StatesPreviewPage() {
           </p>
         </div>
 
-        {/* upcoming-meeting: a twin-bell alarm clock whose hands stop just
-            short of the mark. An alternative for Upcoming, shown with that
-            page's copy; the live page still uses the calendar. */}
+        {/* upcoming-date: a meeting is coming but not here yet. A twin-bell
+            alarm clock whose hands stop just short of the mark. Not the empty
+            state (that is no-upcoming), and the copy spec has no copy for it,
+            so the card shows the art alone. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
-          <UpcomingMeeting size={180} />
-          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
-            No meetings scheduled
-          </h2>
-          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
-            Meetings land here once a match fits your availability.
+          <UpcomingDate size={180} />
+          <p className="mt-[16px] text-[13px] leading-[16px] text-[var(--text-default-caption)]">
+            Upcoming date: a meeting is coming up. Copy pending.
           </p>
         </div>
 

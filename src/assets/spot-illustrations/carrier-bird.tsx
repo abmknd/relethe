@@ -16,15 +16,24 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * contour through the dither. Nothing thinner than about seven pixels.
  *
  * SATURATE, THEN LOOP A GESTURE. It drops onto the perch once with one soft
- * bounce and that clock pins. A second clock then runs a 3.5 s gesture:
+ * bounce and that clock pins. A second clock then runs a 4.2 s gesture:
  *
  *   0.00 to 0.80   the head turns to the right edge, holds, comes back
- *   0.90 to 1.60   two wing ruffles, each a sine that starts and ends at zero,
- *                  with a small rock of the whole bird about its feet
- *   1.60 to 3.50   nothing moves at all
+ *   0.90 to 2.00   ALMOST TAKES OFF: a crouch, wings open and beat three
+ *                  times, it leans in and hops clear of the bar, comes back
+ *                  down onto it with a second little crouch, wings fold
+ *   2.00 to 4.20   nothing moves at all
  *
- * The rest is longer than the gesture on purpose: poised and waiting, not
- * restless.
+ * Every term is an envelope that is exactly zero outside its window, so the
+ * rest is truly still. The hop is lower than the arrival drop, so whatever
+ * the drop fits, the hop fits. The rest is longer than the gesture on
+ * purpose: ready to go, still waiting on you.
+ *
+ * THE SCROLL IS THE INVITE, SO IT IS DRAWN TO BE SEEN. It runs lengthwise
+ * along the back, where it adds to the silhouette instead of hiding behind
+ * the head, and it is the second authored density: pale parchment tied with one
+ * dark ribbon round the middle, so it reads as a rolled message at a glance
+ * whatever the light is doing to the body under it.
  *
  * THE EYES ARE AUTHORED, the cat's technique: after the march the hit point
  * is mapped back into head space and, on the front of an eyeball, the density
@@ -42,10 +51,20 @@ const float DROP    = 0.080;    /* starts inside the frame: 0.14 put the crown t
 const float GRAV    = 2.10;
 const float RELEASE = 0.15;
 const float SETTLE  = 0.68;     /* stillness after landing, before the first gesture */
-const float CYCLE   = 3.50;
+const float CYCLE   = 4.20;
 const float LOOK    = -0.75;    /* rad, the head to the exit edge */
-const float RUFFLE  = 0.22;     /* rad, each wing out about its shoulder */
-const float ROCK    = 0.035;    /* rad, the whole bird about its feet */
+const float SPREAD  = 0.62;     /* rad, wings open about their shoulders */
+const float BEATAMP = 0.38;     /* rad, each wingbeat either side of open */
+const float HOP     = 0.055;    /* clear of the bar, and lower than DROP */
+const float CROUCH  = 0.009;
+const float LEAN    = 0.14;     /* rad, into the take-off, about the feet */
+
+/* THE SCROLL, lengthwise on the back */
+const vec3  SCROLL  = vec3(-0.052, 0.378, 0.0);  /* high, on a saddle: it must clear the back's outline */
+const float SCR_L   = 0.054;    /* half length */
+const float SCR_R   = 0.034;
+const float BAND_W  = 0.010;
+const float SCR_YAW = 0.50;     /* undoes the body's turn: the scroll lies square to the viewer */    /* half width of the one ribbon */
 
 const vec3  NECK    = vec3(0.075, 0.0, 0.0);   /* the head turns about this vertical */
 const vec3  HEAD    = vec3(0.095, 0.385, 0.0);
@@ -99,6 +118,18 @@ float headSDF(vec3 h){
   return d;
 }
 
+vec3 scrollSpace(vec3 q){ return rotY(SCR_YAW) * (q - SCROLL); }
+float scrollSDF(vec3 q){
+  vec3 s = scrollSpace(q);
+  return sdRoundCylY(vec3(s.y, s.x, s.z), SCR_L, SCR_R, 0.007);
+}
+float bandSDF(vec3 q){
+  vec3 s = scrollSpace(q);
+  /* one ribbon round the middle: a flat ring standing just proud */
+  vec2 r = vec2(length(s.yz) - SCR_R - 0.002, abs(s.x) - BAND_W + 0.003);
+  return min(max(r.x, r.y), 0.0) + length(max(r, 0.0)) - 0.003;
+}
+
 float bird(vec3 q){
   /* torso, pitched breast-up, blended into a thicker chest */
   vec3 b = rotZ(-0.12) * (q - vec3(-0.005, 0.248, 0.0));
@@ -110,7 +141,7 @@ float bird(vec3 q){
   vec3 c = vec3(q.x, q.y, abs(q.z));
   float pocket = sdEll(rotZ(WING_A) * (c - WING_C), WING_R) - 0.006;
   d = max(d, -pocket);
-  vec3 w = rotX(-RUFFLE * gFlap) * (c - HINGE) + HINGE;
+  vec3 w = rotX(-gFlap) * (c - HINGE) + HINGE;
   float wing = sdEll(rotZ(WING_A) * (w - WING_C), WING_R);
 
   /* tail: a flat wedge back and up, fanning wider toward its end */
@@ -130,18 +161,17 @@ float bird(vec3 q){
   feet = min(feet, seg(f, vec3(0.000, 0.157, 0.0), vec3(0.000, 0.190, 0.0), 0.010));
   d = min(d, feet);
 
-  /* the scroll, crosswise on the back: flat ends, two raised bands */
-  vec3 s = q - vec3(0.000, 0.350, 0.0);
-  float scroll = sdRoundCylY(vec3(s.x, s.z, s.y), 0.072, 0.027, 0.006);
-  scroll = min(scroll, length(vec2(length(s.xy) - 0.028, abs(s.z) - 0.034)) - 0.0050);
-  d = min(d, scroll);
+  /* the scroll, lengthwise on the back: flat ends, two raised bands */
+  d = min(d, min(scrollSDF(q), bandSDF(q)));
+  d = min(d, sdRoundBox3(q - vec3(-0.050, 0.333, 0.0), vec3(0.034, 0.016, 0.028), 0.008));  /* saddle */
 
-  /* the wind-up key behind it: a stout shaft and a bow with two finger holes */
-  vec3 k = q - vec3(-0.090, 0.0, 0.0);
-  float key = sdRoundCylY(k - vec3(0.0, 0.335, 0.0), 0.028, 0.009, 0.003);
-  vec3 bw = k - vec3(0.0, 0.392, 0.0);
-  float bow = sdRoundBox3(bw, vec3(0.036, 0.022, 0.008), 0.010);
-  bow = max(bow, -sdRoundCylY(vec3(abs(bw.x) - 0.017, bw.z, bw.y), 0.020, 0.0085, 0.002));
+  /* the wind-up key on the rump, behind the scroll: a stout shaft and a bow
+     with two finger holes */
+  vec3 k = q - vec3(-0.150, 0.0, 0.0);
+  float key = sdRoundCylY(k - vec3(0.0, 0.300, 0.0), 0.035, 0.009, 0.003);
+  vec3 bw = k - vec3(0.0, 0.362, 0.0);
+  float bow = sdRoundBox3(bw, vec3(0.032, 0.020, 0.008), 0.010);
+  bow = max(bow, -sdRoundCylY(vec3(abs(bw.x) - 0.015, bw.z, bw.y), 0.020, 0.0080, 0.002));
   d = min(d, min(key, bow));
   return d;
 }
@@ -149,7 +179,7 @@ float bird(vec3 q){
 vec3 birdSpace(vec3 p){
   vec3 q = gYaw * p;
   q.y -= gY;
-  return rotZ(gRock) * (q - FEET) + FEET;
+  return rotZ(gRock) * (q - FEET) + FEET;   /* the lean pivots on the feet */
 }
 
 float map(vec3 p){
@@ -184,9 +214,16 @@ void main(){
      zero, where every gesture term is exactly zero. */
   float s = mod(max(lt - landed - SETTLE, 0.0), CYCLE);
   gLook = LOOK * (smoothstep(0.0, 0.25, s) - smoothstep(0.55, 0.80, s));
-  float beat = (s - 0.90) / 0.35;
-  gFlap = sin(PI * clamp(beat, 0.0, 1.0)) + sin(PI * clamp(beat - 1.0, 0.0, 1.0));
-  gRock = ROCK * gFlap;
+
+  /* the attempt: wings open over 0.90 to 1.05, beat three times, fold by 2.00 */
+  float open = smoothstep(0.90, 1.05, s) * (1.0 - smoothstep(1.70, 2.00, s));
+  gFlap = open * (SPREAD + BEATAMP * sin(2.0 * PI * (s - 1.05) / 0.25));
+  /* crouch, hop clear of the bar 1.10 to 1.55, crouch again on landing */
+  float u = clamp((s - 1.10) / 0.45, 0.0, 1.0);
+  float hop = HOP * 4.0 * u * (1.0 - u);
+  float dip = sin(PI * clamp((s - 0.92) / 0.18, 0.0, 1.0)) + sin(PI * clamp((s - 1.55) / 0.20, 0.0, 1.0));
+  gY += hop - CROUCH * dip;
+  gRock = -LEAN * open;           /* negative tips the head down and forward, into it */
 
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
   vec3 ro = vec3(0.0, 0.40, 1.60);
@@ -205,8 +242,15 @@ void main(){
 
   vec3  pos  = ro + rd * t;
   float dens = shadeDensity(pos, rd);
-  float ink  = eyeInk(headSpace(birdSpace(pos)));
+  vec3  bq   = birdSpace(pos);
+  float ink  = eyeInk(headSpace(bq));
   if(ink >= 0.0) dens = ink;
+  /* the scroll: parchment pale, bands and caps dark, contour kept */
+  else if(scrollSDF(bq) < 0.0020 || bandSDF(bq) < 0.0020){
+        bool band = bandSDF(bq) < 0.0020;
+    if(band) dens = max(dens, 0.92);
+    else if(dens < 0.85) dens = 0.08 + 0.35 * dens;
+  }
   gl_FragColor = inkFrom(dens);
 }
 `;

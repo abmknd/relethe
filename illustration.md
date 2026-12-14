@@ -44,7 +44,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
 | `orbit.tsx` | a bead runs a tilted ring around a turning, grooved centre. The engine at work |
-| `carrier-bird.tsx` | a wind-up carrier pigeon drops onto its pedestal perch, an undelivered scroll strapped to its back; it glances at the exit edge, ruffles its wings twice, then holds still. Ready to go, waiting on you. Replaced `envelope.tsx` as #3 |
+| `carrier-bird.tsx` | a wind-up carrier pigeon drops onto its pedestal perch, an undelivered scroll strapped to its back; it glances at the exit edge, then almost takes off: wings open and beat, it hops clear of the bar and drops back onto it, then holds still. Ready to go, waiting on you. Replaced `envelope.tsx` as #3 |
 | `choo-choo.tsx` | a small locomotive crosses the card right to left, piston, crosshead, main rod and coupling rod turning the wheels, puffing as it goes. On its way. Replaced `envelope-sent.tsx` as #4 |
 | `index.ts` | the barrel |
 
@@ -600,7 +600,13 @@ margin for the landing to fall through.
 **Wings as plates in pockets.** Carve the wing's rest shape, grown by 0.006,
 out of the body, then add the wing inside it. The gap is a groove all round
 that pools AO, so the wing reads as a separate part; rotating the plate about
-its shoulder for a ruffle opens that groove further, which is the motion.
+its shoulder for a wingbeat opens that groove further, which is the motion.
+
+**A prop that carries the meaning gets its own density and its own angle.**
+The bird's scroll first sat crosswise and then lengthwise on the back, and
+both times the head hid it and the body's shading swallowed it. It now lies
+square to the camera (its own yaw undoes the body's), sits high on a saddle
+so it clears the back's outline, and is authored pale with one dark ribbon.
 
 **Shrink by scale, not by distance.** Perspective alone needs hundreds of units
 to bring a body down to a pixel, far beyond the march. Scale the sample point

@@ -208,7 +208,15 @@ export default function AppPreviewPage() {
       ),
     },
     Endorsed: { view: <EndorsedView />, aside: <EndorsedAside /> },
-    Invited: { view: <InvitedView empty={prodEmpty} />, aside: <InvitedAside /> },
+    Invited: {
+      view: <InvitedView empty={prodEmpty} />,
+      /* UNDEFINED WHEN EMPTY, NOT A NULL-RENDERING ASIDE: `AppShell` branches
+         on the node, so only `undefined` drops the grid to two columns. The
+         aside lists the people you invited, which beside "You haven't
+         invited anyone" is a contradiction, and the spec gives it no empty
+         copy of its own. */
+      aside: prodEmpty ? undefined : <InvitedAside />,
+    },
     Upcoming: { view: <UpcomingView />, aside: <UpcomingAside /> },
     Disavowed: {
       view: <DisavowedView />,

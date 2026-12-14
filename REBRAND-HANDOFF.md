@@ -814,9 +814,9 @@ rebuild is `f780263`; the blue version is in the history before it.
   Suggested, Insights and Signal log behind `?empty`, every action wired. The
   envelope is placed on Invited and Notifications; its third surface,
   Community Invites, waits on the Communities rail being built.
-- **Under `?empty`, Invited's aside still lists "Endorsed by invite" people**,
-  which contradicts "You haven't invited anyone" on the same page. The spec
-  gives the aside no empty copy. The header bell also keeps its unread dot.
+- **Under `?empty`, Invited drops its aside** (14 Dec, on direction): it
+  listed the people you invited beside "You haven't invited anyone". The page
+  goes to two columns. The header bell still keeps its unread dot.
 - **`?empty` leaves Matches populated.** Its mark is #11, the handset, which is
   not built; the Insights and Signal log asides also stay populated.
   Follow `illustration.md`; verify by pixel count, not by eye.

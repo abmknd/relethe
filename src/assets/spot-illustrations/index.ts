@@ -47,5 +47,6 @@ export { NothingHere, NOTHING_HERE_SOURCE } from './nothing-here';
 export { InviteSomeone, INVITE_SOMEONE_SOURCE } from './invite-someone';
 export { PeekingCat, CAT_SOURCE } from './peeking-cat';
 export { Orbit, ORBIT_SOURCE } from './orbit';
-export { CarrierBird, CARRIER_BIRD_SOURCE } from './carrier-bird';
+export { NothingSent, NOTHING_SENT_SOURCE } from './nothing-sent';
+export { InviteSent, INVITE_SENT_SOURCE } from './invite-sent';
 export { ChooChoo, CHOO_CHOO_SOURCE } from './choo-choo';

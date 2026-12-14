@@ -6,7 +6,7 @@ import {
 } from '../ds';
 import { MessageAdd01Icon, PlusSignIcon, SearchIcon } from '../../assets/system_icons';
 import { useInvite } from './useInvite';
-import { CarrierBird } from '../../assets/spot-illustrations';
+import { NothingSent } from '../../assets/spot-illustrations';
 import {
   DISAVOWED, ENDORSED, ENDORSED_BY_INVITE, ENDORSED_TAGS,
   FAVES, FOLLOW, INVITED, INVITED_TAGS, POSTS, REVIEW_MATCHES,
@@ -209,7 +209,7 @@ export function InvitedView({ empty = false }: {
         <PageBar title="People you invited" />
         <EmptyState
           kind="empty"
-          art={CarrierBird}
+          art={NothingSent}
           title="You haven't invited anyone"
           body="Bring in someone you'd vouch for. You earn karma when they take their first meeting."
           action="Invite someone"

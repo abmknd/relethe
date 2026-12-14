@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CarrierBird } from '../../assets/spot-illustrations';
+import { NothingSent } from '../../assets/spot-illustrations';
 import {
   Avatar, CompactIcon, CountNob, EmptyState, Icon, NavItem, SearchBar, SettingRow,
   Sidebar, SwitchButton,
@@ -252,7 +252,7 @@ export function NotificationsView({
            keeps its own line. */
         <EmptyState
           kind="empty"
-          art={CarrierBird}
+          art={NothingSent}
           title="All caught up"
           body="Matches, replies and invites show up here."
         />

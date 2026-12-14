@@ -2,7 +2,9 @@ import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
 
 /**
- * 3 · CARRIER BIRD. READY TO GO, WAITING ON YOU.
+ * 3 · NOTHING SENT (the carrier bird; renamed from carrier-bird.tsx, 14 Dec).
+ * READY TO GO, WAITING ON YOU. Its sibling invite-sent.tsx is the same bird
+ * actually flying the scroll away.
  *
  * `Empty States: Copy Spec` #3, rethought. The sealed envelope sat on the
  * floor and did nothing, which is what an empty Invited page already says.
@@ -50,7 +52,7 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  *
  * No backticks in the GLSL below: it lives inside a template literal.
  */
-export const CARRIER_BIRD = /* glsl */ `${PRELUDE}
+export const NOTHING_SENT = /* glsl */ `${PRELUDE}
 const float YAW     = -0.50;    /* turned toward the viewer, beak to the right */
 
 const float DROP    = 0.075;    /* starts inside the frame, no higher than the hover: 0.14 put the crown through the top edge */
@@ -328,8 +330,8 @@ void main(){
  * A wind-up carrier pigeon standing on an undelivered scroll. It glances at
  * the way out, tries to take the scroll and drops it, and settles back on it.
  */
-export function CarrierBird(props: SpotProps) {
-  return <SpotIllustration source={CARRIER_BIRD} width={180} still={1.2} {...props} />;
+export function NothingSent(props: SpotProps) {
+  return <SpotIllustration source={NOTHING_SENT} width={180} still={1.2} {...props} />;
 }
 
-export const CARRIER_BIRD_SOURCE = CARRIER_BIRD;
+export const NOTHING_SENT_SOURCE = NOTHING_SENT;

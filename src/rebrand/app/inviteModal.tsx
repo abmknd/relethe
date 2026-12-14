@@ -7,7 +7,7 @@ import {
   Cancel01Icon, GlobalIcon, MailAtSign01Icon, PlusSignIcon, Share05Icon,
   Tick02Icon,
 } from '../../assets/system_icons';
-import { ChooChoo, InviteSomeone } from '../../assets/spot-illustrations';
+import { InviteSent, InviteSomeone } from '../../assets/spot-illustrations';
 import { ME } from './appDemo';
 import { InviteContext } from './useInvite';
 
@@ -120,10 +120,14 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
             heading at 30/110%, Body 3A under it and a fill Button. The same
             screen the Suggested deck ends on, which is the point: "you
             finished something good" already has a look in this product. */}
-        {/* The choo-choo (#4), on its way: the invite has left. */}
+        {/* invite-sent (14 Dec): the carrier pigeon flies the scroll off the
+            right of the card and comes back for the next. The wrapper spans
+            the dialog: on its own the state shrank to its content and sat
+            111px left of centre. */}
+        <div className="flex w-full justify-center">
         <EmptyState
           kind="success"
-          art={ChooChoo}
+          art={InviteSent}
           title={many ? 'On their way' : 'On its way'}
           body={
             <>
@@ -142,6 +146,7 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
           action="DONE"
           onAction={onClose}
         />
+        </div>
       </Modal>
     );
   }

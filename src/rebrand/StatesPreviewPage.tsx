@@ -1,6 +1,6 @@
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { CarrierBird, ChooChoo, Gavel, Bin, ClawHat, Handset, InProgress, InviteSomeone, NothingHere, PremiumActivated, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
+import { NothingSent, ChooChoo, Gavel, Bin, ClawHat, Handset, InProgress, InviteSent, InviteSomeone, NothingHere, PremiumActivated, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -26,6 +26,17 @@ export default function StatesPreviewPage() {
           </p>
         </div>
 
+        {/* invite-sent: the invite modal's sent state. Live in the modal. */}
+        <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
+          <InviteSent size={180} />
+          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            On its way
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            The karma lands when they sign up, and you can watch for it under Invited.
+          </p>
+        </div>
+
         {/* invite-someone: atop the invite form. Live in the modal. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
           <InviteSomeone size={180} />
@@ -33,14 +44,14 @@ export default function StatesPreviewPage() {
             Invite someone
           </h2>
           <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
-            Atop the invite form. The choo-choo above is the sent state.
+            Atop the invite form. invite-sent above is the sent state.
           </p>
         </div>
 
         {/* The carrier bird, #3, which replaced the sealed envelope. Placed on
             Invited and Notifications; kept here so the set can be compared. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
-          <CarrierBird size={180} />
+          <NothingSent size={180} />
           <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
             You haven't invited anyone
           </h2>

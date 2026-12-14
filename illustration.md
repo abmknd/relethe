@@ -61,8 +61,9 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `claw-hat.tsx` | an arcade claw comes down into an upturned opera hat, closes on nothing, lifts out empty, snips twice and leaves. Nothing written yet. Replaced `pen.tsx`. Since 14 Dec the two jaws are a single gaff hook (shank, round bend, needle point) on the same housing and shaft; it swings on its knuckle where the jaws opened and shut |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
 | `orbit.tsx` | a bead runs a tilted ring around a turning, grooved centre. The engine at work |
-| `carrier-bird.tsx` | a wind-up carrier pigeon stands on an undelivered scroll on its pedestal; it glances at the exit edge, then lifts off with the scroll gripped in its claws, lets go, hovers while it clatters to rest, and lands back on it, claws closing round it. Ready to go, waiting on you. Replaced `envelope.tsx` as #3 |
-| `choo-choo.tsx` | a small locomotive crosses the card right to left, piston, crosshead, main rod and coupling rod turning the wheels, puffing as it goes. On its way. Replaced `envelope-sent.tsx` as #4. Placed on the invite modal's sent state ("On its way") |
+| `nothing-sent.tsx` | a wind-up carrier pigeon stands on an undelivered scroll on its pedestal; it glances at the exit edge, then lifts off with the scroll gripped in its claws, lets go, hovers while it clatters to rest, and lands back on it, claws closing round it. Ready to go, waiting on you. Replaced `envelope.tsx` as #3. Renamed from `carrier-bird.tsx` on 14 Dec |
+| `invite-sent.tsx` | the invite modal's sent state ("On its way"): the same pigeon, pedestal and scroll as nothing-sent. It glances right, takes off with the scroll in its claws and flies off the right edge; the instant it is gone a fresh scroll drops onto the pedestal; it flies back in from the left empty-footed and lands on the new roll, claws closing. Loops every 5.2 s, the end the start. Crosses the side edges on direction. Replaced the choo-choo there |
+| `choo-choo.tsx` | a small locomotive crosses the card right to left, piston, crosshead, main rod and coupling rod turning the wheels, puffing as it goes. On its way. Replaced `envelope-sent.tsx` as #4 |
 | `index.ts` | the barrel |
 
 Every asset is `PRELUDE + its own map() + its own main()`. An asset file should

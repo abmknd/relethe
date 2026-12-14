@@ -26,10 +26,12 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  *   3.5 to 4.2   the bells settle, windowed to exactly zero
  *   4.2 on       still, waiting
  *
- * THE BELLS MOVE, NOTHING ELSE DOES. Each pivots about its own mount on
- * the case, not its centre, slightly out of phase with the other. The case,
- * the handle and the feet stay put, so it reads as bells about to ring and
- * not as a clock wobbling.
+ * THE WHOLE CLOCK SHAKES, the way a cartoon alarm does when it goes off: a
+ * fast side-to-side rattle, a rock about its feet and a tiny hop, with each
+ * bell also rocking on its own mount, out of phase. It rides one envelope:
+ * building from 1.5 s, strongest as the hands come to rest, and windowed to
+ * exactly zero by 4.2 s. (First built with only the bells moving; changed on
+ * direction.)
  *
  * No backticks in the GLSL below: it lives inside a template literal.
  */
@@ -55,6 +57,8 @@ const float MIN_LEN   = 0.098;
 const float HR_LEN    = 0.054;
 
 float gMin, gHr, gWobL, gWobR;
+vec3  gShakeT;   /* the whole clock's jitter */
+float gShakeR;
 mat3  gYaw;
 
 /* local frame of the case: x right, y up, z out of the dial */
@@ -143,8 +147,18 @@ float feet(vec3 q){
   return max(d, FLOORY - (q.y + CY));
 }
 
+/* THE WHOLE CLOCK SHAKES, cartoon style: a fast rattle side to side, a
+   rock about its feet and a tiny hop, so the entire object buzzes the way
+   a drawn alarm does when it goes off. */
+vec3 clockSpace(vec3 pw){
+  vec3 o = gYaw * pw - gShakeT;
+  vec3 piv = vec3(0.0, FLOORY, 0.0);
+  o = rotZ(gShakeR) * (o - piv) + piv;
+  return caseLocal(o);
+}
+
 float map(vec3 pw){
-  vec3 q = caseLocal(gYaw * pw);
+  vec3 q = clockSpace(pw);
   float d = caseBody(q);
   d = min(d, marker(q));
   d = min(d, hands(q));
@@ -174,12 +188,17 @@ void main(){
 
   /* THE WOBBLE: restrained from 1.5 s, one bigger swell 2.7 to 3.5 s,
      settled to exactly zero by 4.2 s */
-  float amp = 0.030 * smoothstep(1.5, 1.9, t)
-            + 0.035 * smoothstep(2.7, 3.0, t) * (1.0 - smoothstep(3.1, 3.5, t));
+  float amp = 0.040 * smoothstep(1.5, 1.9, t)
+            + 0.025 * smoothstep(2.7, 3.0, t) * (1.0 - smoothstep(3.1, 3.5, t));
   amp *= 1.0 - smoothstep(3.5, 4.2, t);
   float w = 2.0 * PI * 6.5 * t;
   gWobL = amp * sin(w);
   gWobR = amp * sin(w + 2.3);
+  /* the shake rides the same envelope, faster: a buzz, not a sway */
+  float sh = amp / 0.065;                    /* 0 to about 1 */
+  float z = 2.0 * PI * 15.0 * t;
+  gShakeT = vec3(0.011 * sh * sin(z), 0.006 * sh * abs(sin(1.5 * z + 0.7)), 0.0);
+  gShakeR = 0.085 * sh * sin(z * 1.31 + 1.1);
 
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
   vec3 ro = vec3(0.0, 0.10, 1.60);
@@ -198,7 +217,7 @@ void main(){
 
   vec3  pos  = ro + rd * tt;
   float dens = shadeDensity(pos, rd);
-  vec3  q    = caseLocal(gYaw * pos);
+  vec3  q    = clockSpace(pos);
   /* THE HANDS AND THE MARKER ARE INKED: they carry the meaning, so they are
      the darkest things on the dial, and the dial itself is kept pale */
   if(hands(q) < 0.002 || marker(q) < 0.002) dens = max(dens, 0.93);

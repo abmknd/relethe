@@ -261,7 +261,7 @@ void main(){
 
   float t = 0.9;
   bool hit = false;
-  for(int i = 0; i < 110; i++){
+  for(int i = 0; i < 160; i++){   /* the edge-on sheet needs the extra steps, or rays slip through it */
     float d = map(ro + rd * t);
     if(d < 0.0009){ hit = true; break; }
     t += d;
@@ -291,6 +291,11 @@ void main(){
   if(onSheet || onFront){
     dens = ink >= 0.0 ? ink : 0.06 + 0.30 * dens;     /* paper, pale */
   }
+  /* THE BACK OF THE FLYING SHEET is solid paper too. Shaded plainly it ran
+     from near-black to a sparse ghost as it turned, and at the top of the
+     swing it looked see-through. A steady mid tone, its edges still inked
+     by the shading, keeps it reading as one opaque page the whole way. */
+  else if(sheet(o) < 0.002) dens = 0.36 + 0.26 * dens;
   gl_FragColor = inkFrom(dens);
 }
 `;

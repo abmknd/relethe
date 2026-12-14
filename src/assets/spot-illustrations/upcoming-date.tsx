@@ -92,20 +92,35 @@ float marker(vec3 q){
   return sdRoundBox3(q - vec3(0.0, RF - 0.022, zc), vec3(0.011, 0.020, 0.008), 0.004);
 }
 
-/* one hand: a flattened tapered cone from the pivot, rotated clockwise */
-float hand(vec3 q, float ang, float len, float r0, float r1, float z){
+/* the pivot cap: a small pale domed button over the hands' centre */
+float pivotCap(vec3 q){
+  return sdSphere(vec3(q.x, q.y, (q.z - (DEPTH + 0.000)) * 1.6), 0.013) / 1.6;
+}
+
+/* one hand: a ridged blade, diamond in section, so its two faces catch the
+   light differently and it reads as a solid raised piece of metal and not a
+   flat shadow on the dial. A short tail behind the pivot, a point at the tip,
+   and an optional spade (a lozenge) partway along. */
+float hand(vec3 q, float ang, float len, float w0, float w1, float th, float spade, float z){
   vec3 h = rotZ(-ang) * vec3(q.x, q.y, 0.0);   /* ang below zero: that far anticlockwise of twelve */
-  h.z = (q.z - z) * 2.6;
-  return sdRoundConeY(h, r0, r1, len) / 2.6;
+  h.z = q.z - z;
+  float k = clamp(h.y / len, 0.0, 1.0);
+  float w = mix(w0, w1, k) * (1.0 - smoothstep(0.82, 1.0, k) * 0.85);   /* taper to a point */
+  float blade = (abs(h.x) / w + abs(h.z) / th - 1.0) * min(w, th) * 0.55;
+  blade = max(blade, max(-h.y - 0.016, h.y - len));
+  if(spade > 0.0){
+    float sy = h.y - 0.66 * len;
+    float lz = (abs(h.x) / spade + abs(sy) / (1.25 * spade) + abs(h.z) / th - 1.0) * min(spade, th) * 0.55;
+    blade = min(blade, lz);
+  }
+  return blade;
 }
 
 float hands(vec3 q){
   float zc = DEPTH - 0.020;
-  float d = hand(q, gMin, MIN_LEN, 0.0105, 0.0045, zc + 0.012);
-  d = min(d, hand(q, gHr, HR_LEN, 0.0135, 0.0065, zc + 0.006));
-  /* the pivot boss */
-  d = min(d, cylZ(q - vec3(0.0, 0.0, zc + 0.012), 0.008, 0.016, 0.004));
-  return d;
+  float d = hand(q, gMin, MIN_LEN, 0.0130, 0.0080, 0.0070, 0.0, zc + 0.016);
+  d = min(d, hand(q, gHr, HR_LEN, 0.0150, 0.0095, 0.0075, 0.0200, zc + 0.009));
+  return min(d, pivotCap(q));
 }
 
 /* one bell: pivots about its mount on the case, a domed shell opening
@@ -203,7 +218,7 @@ void main(){
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
   vec3 ro = vec3(0.0, 0.10, 1.60);
   vec3 ta = vec3(0.0, -0.012, 0.0);
-  vec3 rd = aimed(lookAt(ro, ta), p, 3.20);   /* about 10% smaller than first built */
+  vec3 rd = aimed(lookAt(ro, ta), p, 2.88);   /* about 20% smaller than first built */
 
   float tt = 0.9;
   bool hit = false;
@@ -220,7 +235,9 @@ void main(){
   vec3  q    = clockSpace(pos);
   /* THE HANDS AND THE MARKER ARE INKED: they carry the meaning, so they are
      the darkest things on the dial, and the dial itself is kept pale */
-  if(hands(q) < 0.002 || marker(q) < 0.002) dens = max(dens, 0.93);
+  if(pivotCap(q) < 0.002) dens = 0.10 + 0.40 * dens;
+  else if(hands(q) < 0.002) dens = 0.68 + 0.32 * dens;   /* dark, but the lit face shows */
+  else if(marker(q) < 0.002) dens = max(dens, 0.93);
   /* THE BELLS ARE METAL: shaded a step darker than the case, so the two
      domes read as solid bells and not pale ears */
   else if(min(bell(q, -1.0, gWobL), bell(q, 1.0, gWobR)) < 0.002) dens = 0.30 + 0.70 * dens;

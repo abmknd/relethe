@@ -7,34 +7,28 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * Sits atop the invite-someone form (the modal's compose state). In place
  * of the retired envelope, on direction: a scroll.
  *
- * THE MOTION, ONCE:
+ * THE LOOP, every 6.6 s, on direction. A stack: the front scroll stands on
+ * a rolled, tied invite lying on the floor, and two blank open scrolls peek
+ * out behind it, each a step back, up and right.
  *
- *   0.25 to 2.25   on the open scroll, eight lines of neat, illegible
- *                  cursive write themselves in, left to right, line by
- *                  line, until they cover most of the sheet
- *   2.60 to 4.00   the top roll winds down the sheet, swallowing it line by
- *                  line, and grows as it goes; the two rolls become one
- *   4.00 to 4.45   the roll lifts to the middle of the card
- *   4.45 to 5.05   a satin rope slides in from the right edge along the top
- *   5.05 to 5.65   it wraps once round the roll
- *   5.60 to 5.90   a knot, and two short tails drop down the front
- *
- *   6.00 to 7.40   two quick hops and a wiggle: ready to go
- *   7.45 to 8.25   and it goes, hopping off the right edge
- *
- * THE STACK, on direction: two more open scrolls, blank, peek out behind the
- * one being written, each a step back, up and to the right. As the written
- * one is rolled up and lifted clear, the stack steps forward (4.10 to 4.80):
- * the next scroll is already where the last one stood, and a new one grows
- * in at the back, from behind the others. So the end of the cycle is its
- * start, one scroll on: a continuous 8.4 s loop.
+ *   0.00 to 0.60   the next scroll steps forward into the front; its own
+ *                  bottom roll disappears into the tied roll; the stack
+ *                  behind steps up and a new blank grows in at the back
+ *   0.75 to 2.75   eight lines of neat, illegible cursive write themselves in
+ *   2.85 to 3.20   the two ropes slip off the tied roll
+ *   3.30 to 4.70   the top roll winds down the sheet, growing, and merges
+ *                  with the roll at the bottom: one roll
+ *   4.80 to 5.70   two satin ropes slap on, one from the right edge, one
+ *                  from the left, wrap once and knot, like the bands on the
+ *                  pigeon's scroll
+ *   then a still hold, and the next scroll steps forward
  *
  * THE WRITING IS PAINTED, NOT MODELLED: a density override on the sheet's
  * front face, read in the sheet's own coordinates, revealed by a write head
  * that runs along each line in turn.
  *
- * THE ROPE ENTERS ACROSS THE RIGHT EDGE, on direction. Nothing else crosses
- * a frame edge.
+ * THE ROPES ENTER ACROSS THE LEFT AND RIGHT EDGES, on direction (on a modal,
+ * its edges). Nothing else crosses a frame edge.
  *
  * No backticks in the GLSL below: it lives inside a template literal.
  */
@@ -48,31 +42,24 @@ const float PAPER   = 0.0050;             /* how fast a roll grows as it winds *
 const float RF      = 0.033;              /* the single roll at the end */
 const float KNOB_X  = SW + 0.020;
 
-const float WRITE_T0 = 0.25;
-const float WRITE_T1 = 2.25;
-const float ROLL_T0 = 2.60;
-const float ROLL_T1 = 4.00;
-const float LIFT_T0 = 4.00;
-const float LIFT_T1 = 4.45;
-const float LIFT_Y  = 0.165;              /* up off the floor to the middle of the card */
-const float SLIDE_T0 = 4.45;
-const float SLIDE_T1 = 5.05;
-const float WRAP_T1 = 5.65;
-const float KNOT_T0 = 5.60;
-const float KNOT_T1 = 5.90;
-const float DANCE_T0 = 6.00;
-const float BEAT    = 1.40;              /* the one dance before it goes */
-const float EXIT_T0 = 7.45;
-const float EXIT_T1 = 8.25;
-const float CYCLE   = 8.40;
-const float ADV_T0  = 4.10;
-const float ADV_T1  = 4.80;
-const float PACK_Z  = 0.100;             /* lifted clear, in front of the next sheet */
-const float ROPE_R  = 0.0060;
+const float ADV_T0   = 0.00;             /* the next scroll steps forward */
+const float ADV_T1   = 0.60;
+const float WRITE_T0 = 0.75;
+const float WRITE_T1 = 2.75;
+const float UNTIE_T0 = 2.85;             /* the ropes slip off the bottom roll */
+const float UNTIE_T1 = 3.20;
+const float ROLL_T0  = 3.30;
+const float ROLL_T1  = 4.70;
+const float TIE_T0   = 4.80;             /* and slap back on, one from each side */
+const float TIE_T1   = 5.70;
+const float CYCLE    = 6.60;
+const float ROPE_R   = 0.0060;
+const float BX       = 0.092;            /* the two ropes, either side of centre */
+const vec3  TIED     = vec3(0.0, FLOORY + RF, 0.0);   /* the bottom roll's axis */
 
-float gT, gL, gYt, gRt, gRb, gHop, gRock, gWrap, gSlideX, gIn, gKnot, gLift, gPZ, gEX, gEY, gAdv;
+float gT, gYt, gRt, gRb, gAdv, gSl, gIn, gWrap, gKnot, gHW;
 
-/* --- the open scroll --- */
+/* --- rolls and knobs --- */
 float rollX(vec3 p, float y, float r){
   vec3 q = p - vec3(0.0, y, 0.0);
   return sdRoundCylY(vec3(q.y, q.x, q.z), SW + 0.006, r, 0.003);
@@ -82,42 +69,98 @@ float knobs(vec3 p, float y){
   float d = sdSphere(q - vec3(KNOB_X, 0.0, 0.0), 0.011);
   return smin(d, sdRoundCylY(vec3(q.y, q.x - (SW + 0.008), q.z), 0.008, 0.006, 0.002), 0.004);
 }
-float sheet(vec3 p){
+
+/* --- the stack: slot 0 is the front, each further slot a step back, up
+   and right, far enough out that a good strip of each shows --- */
+vec3 slotPos(float s){ return vec3(0.034 * s, 0.036 * s, -0.050 * s); }
+const vec3 SHEET_C = vec3(0.0, 0.5 * (Y_TOP0 + Y_BOT), 0.0);
+
+/* THE FRONT SCROLL steps forward from slot 1 into slot 0, then is written
+   and rolled down. Its own bottom roll disappears into the tied roll as it
+   arrives: from then on the tied roll is its bottom. */
+vec3 frontSpace(vec3 p){ return p - slotPos(1.0 - gAdv); }
+float fSheet(vec3 q){
   float h = 0.5 * (gYt - Y_BOT);
   if(h < 0.0005) return 1.0;
-  return sdRoundBox3(p - vec3(0.0, 0.5 * (gYt + Y_BOT), 0.0), vec3(SW, h, 0.0015), 0.0008);
+  return sdRoundBox3(q - vec3(0.0, 0.5 * (gYt + Y_BOT), 0.0), vec3(SW, h, 0.0015), 0.0008);
 }
-float rolls(vec3 p){
-  float d = rollX(p, gYt, gRt);
-  if(gRb > 0.0008) d = min(d, rollX(p, Y_BOT, gRb));
+float fRolls(vec3 q){
+  float d = rollX(q, gYt, gRt);
+  if(gRb > 0.0008) d = min(d, rollX(q, Y_BOT, gRb));
   return d;
 }
-float allKnobs(vec3 p){
-  float d = knobs(p, gYt);
-  if(gRb > 0.0008) d = min(d, knobs(p, Y_BOT));
+float fKnobs(vec3 q){
+  float d = knobs(q, gYt);
+  if(gRb > 0.0008) d = min(d, (knobs((q - vec3(0.0, Y_BOT, 0.0)) / (gRb / R0), 0.0)) * (gRb / R0));
   return d;
 }
 
-/* --- the stack behind: blank open scrolls, a step back, up and right --- */
-vec3 slotPos(float s){ return vec3(0.020 * s, 0.024 * s, -0.050 * s); }
-const vec3 SHEET_C = vec3(0.0, 0.5 * (Y_TOP0 + Y_BOT), 0.0);
+/* THE TIED ROLL: always on the floor at slot 0, the last invite rolled up */
+float tRoll(vec3 p){ return rollX(p, TIED.y, RF); }
+float tKnobs(vec3 p){ return knobs(p, TIED.y); }
+
+/* ONE ROPE, in the tied roll's space, at band x = dir BX, coming in from
+   the dir side along the top, wrapping once toward the viewer, knotted */
+float rope1(vec3 q, float dir){
+  float rr = RF + 0.004;
+  float bx = dir * BX;
+  float d = 1.0;
+  if(gIn > 0.002){
+    float x0 = mix(gHW + 0.06, BX, gSl);
+    vec3 a = vec3(dir * x0, rr, 0.0), b = vec3(dir * (x0 + gIn), rr + 0.006, 0.0);
+    vec3 pa = q - a, ba = b - a;
+    float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+    d = length(pa - ba * h) - ROPE_R;
+  }
+  vec3 w = q - vec3(bx, 0.0, 0.0);
+  if(gWrap > 0.001){
+    float al = atan(w.z, w.y);
+    if(al < 0.0) al += 2.0 * PI;
+    float sweep = gWrap * 2.0 * PI;
+    float tor = length(vec2(length(w.yz) - rr, w.x)) - ROPE_R;
+    if(al <= sweep) d = min(d, tor);
+    else {
+      vec3 e0 = vec3(0.0, rr, 0.0);
+      vec3 e1 = vec3(0.0, rr * cos(sweep), rr * sin(sweep));
+      d = min(d, min(length(w - e0), length(w - e1)) - ROPE_R);
+    }
+  }
+  if(gKnot > 0.001){
+    vec3 k = vec3(0.0, rr * 0.80, rr * 0.62);
+    d = min(d, sdSphere(w - k, 0.011 * gKnot));
+    vec3 t1 = k + gKnot * vec3( 0.016 * dir, -0.044, 0.018);
+    vec3 t2 = k + gKnot * vec3(-0.010 * dir, -0.048, 0.016);
+    vec3 pa = w - k, b1 = t1 - k, b2 = t2 - k;
+    float h1 = clamp(dot(pa, b1) / max(dot(b1, b1), 1e-6), 0.0, 1.0);
+    float h2 = clamp(dot(pa, b2) / max(dot(b2, b2), 1e-6), 0.0, 1.0);
+    d = min(d, length(pa - b1 * h1) - ROPE_R * 0.9);
+    d = min(d, length(pa - b2 * h2) - ROPE_R * 0.9);
+  }
+  return d;
+}
+float ropes(vec3 p){
+  if(gIn < 0.002 && gWrap < 0.001) return 1.0;
+  vec3 q = p - TIED;
+  return min(rope1(q, 1.0), rope1(q, -1.0));
+}
+
+/* --- the two blank scrolls behind --- */
 float openScroll(vec3 q){
   float d = sdRoundBox3(q - SHEET_C, vec3(SW, 0.5 * SHEET_H, 0.0015), 0.0008);
   d = min(d, min(rollX(q, Y_TOP0, R0), rollX(q, Y_BOT, R0)));
   return min(d, min(knobs(q, Y_TOP0), knobs(q, Y_BOT)));
 }
-/* scroll k of the three behind, in its own space, and its scale: the two
-   nearer step forward one slot; the back one grows in from behind them */
+/* k = 0 steps from slot 2 to slot 1; k = 1 grows in at slot 2 from behind */
 vec3 backSpace(vec3 p, int k, out float sc){
   sc = 1.0;
-  if(k < 2) return p - slotPos(float(k) + 1.0 - gAdv);
+  if(k == 0) return p - slotPos(2.0 - gAdv);
   sc = mix(0.30, 1.0, gAdv);
   vec3 c = slotPos(2.0) + vec3(0.0, 0.0, -0.040 * (1.0 - gAdv)) + SHEET_C;
   return (p - c) / sc + SHEET_C;
 }
 float backScrolls(vec3 p){
   float d = 1.0;
-  for(int k = 0; k < 3; k++){
+  for(int k = 0; k < 2; k++){
     float sc;
     vec3 q = backSpace(p, k, sc);
     float b = sdRoundBox3(q - SHEET_C, vec3(SW + 0.035, 0.5 * SHEET_H + 0.025, 0.025), 0.0);
@@ -126,64 +169,15 @@ float backScrolls(vec3 p){
   return d;
 }
 
-/* --- the rope, in the roll's frame --- */
-float rope(vec3 p){
-  float rr = gRt + 0.004;                    /* the band sits on the paper */
-  vec3 c = vec3(0.0, gYt, 0.0);
-  vec3 q = p - c;
-  float top = rr;
-  float d = 1.0;
-  /* the incoming run, lying along the top of the roll */
-  if(gIn > 0.002){
-    vec3 a = vec3(gSlideX, top, 0.0), b = vec3(gSlideX + gIn, top + 0.006, 0.0);
-    vec3 pa = q - a, ba = b - a;
-    float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
-    d = length(pa - ba * h) - ROPE_R;
-  }
-  /* the wrap: a torus round the roll's axis, swept from the top toward
-     the viewer and on round, gWrap of the way */
-  if(gWrap > 0.001){
-    float al = atan(q.z, q.y);
-    if(al < 0.0) al += 2.0 * PI;
-    float sweep = gWrap * 2.0 * PI;
-    float tor = length(vec2(length(q.yz) - rr, q.x)) - ROPE_R;
-    if(al <= sweep) d = min(d, tor);
-    else {
-      vec3 e0 = vec3(0.0, rr, 0.0);
-      vec3 e1 = vec3(0.0, rr * cos(sweep), rr * sin(sweep));
-      d = min(d, min(length(q - e0), length(q - e1)) - ROPE_R);
-    }
-  }
-  /* the knot and its two tails */
-  if(gKnot > 0.001){
-    vec3 k = vec3(0.0, rr * 0.80, rr * 0.62);          /* on the upper front of the roll */
-    d = min(d, sdSphere(q - k, 0.0125 * gKnot));
-    vec3 t1 = k + gKnot * vec3(0.020, -0.052, 0.020);  /* two tails hanging down the front */
-    vec3 t2 = k + gKnot * vec3(-0.016, -0.056, 0.018);
-    vec3 pa = q - k;
-    vec3 b1 = t1 - k, b2 = t2 - k;
-    float h1 = clamp(dot(pa, b1) / max(dot(b1, b1), 1e-6), 0.0, 1.0);
-    float h2 = clamp(dot(pa, b2) / max(dot(b2, b2), 1e-6), 0.0, 1.0);
-    d = min(d, length(pa - b1 * h1) - ROPE_R * 0.9);
-    d = min(d, length(pa - b2 * h2) - ROPE_R * 0.9);
-  }
-  return d;
+float frontAll(vec3 p){
+  vec3 q = frontSpace(p);
+  return min(min(fSheet(q), fRolls(q)), fKnobs(q));
 }
-
-/* the dance moves the rolled, tied scroll as one: a hop, a rock about the
-   roll's centre */
-vec3 packSpace(vec3 p){
-  vec3 q = p - vec3(gEX, gHop + gLift + gEY, gPZ);
-  vec3 c = vec3(0.0, gYt, 0.0);
-  return rotZ(gRock) * (q - c) + c;
-}
-
-float map(vec3 pw){
-  vec3 p = packSpace(pw);
-  float d = min(sheet(p), rolls(p));
-  d = min(d, allKnobs(p));
-  d = min(d, rope(p));
-  return min(d, backScrolls(pw));
+float map(vec3 p){
+  float d = min(tRoll(p), tKnobs(p));
+  d = min(d, ropes(p));
+  d = min(d, frontAll(p));
+  return min(d, backScrolls(p));
 }
 
 /* --- the writing on the sheet: distances in the sheet's x, y --- */
@@ -225,44 +219,33 @@ float writing(vec2 p){
 void main(){
   gT = u_time;
   float t = mod(gT, CYCLE);
+  gHW = halfWidth(1.52, 2.95);
+
+  gAdv = smoothstep(ADV_T0, ADV_T1, t);
+  gRb  = R0 * (1.0 - smoothstep(0.55, 1.0, gAdv));
 
   /* THE WRITING */
   gWrote = float(NLINES) * clamp((t - WRITE_T0) / (WRITE_T1 - WRITE_T0), 0.0, 1.0);
 
-  /* THE ROLL-UP */
+  /* THE ROLL-DOWN, into the tied roll */
   float ur = clamp((t - ROLL_T0) / (ROLL_T1 - ROLL_T0), 0.0, 1.0);
-  gL = SHEET_H * ur * ur * (3.0 - 2.0 * ur);
-  float m = smoothstep(0.85, 1.0, gL / SHEET_H);
-  float rt = sqrt(R0 * R0 + PAPER * gL / PI);
-  gRt = mix(rt, RF, m);
-  gRb = R0 * (1.0 - m);
-  gYt = max(Y_TOP0 - gL, FLOORY + gRt);
-  gLift = LIFT_Y * smoothstep(LIFT_T0, LIFT_T1, t);
-  gPZ   = PACK_Z * smoothstep(3.70, LIFT_T1, t);
-  gAdv  = smoothstep(ADV_T0, ADV_T1, t);
+  float L = SHEET_H * ur * ur * (3.0 - 2.0 * ur);
+  float m = smoothstep(0.85, 1.0, L / SHEET_H);
+  gRt = mix(sqrt(R0 * R0 + PAPER * L / PI), RF, m);
+  gYt = max(Y_TOP0 - L, TIED.y - (RF - gRt));
+  gYt = mix(gYt, TIED.y, m);
 
-  /* THE ROPE */
-  float sl = smoothstep(SLIDE_T0, SLIDE_T1, t);
-  /* on a modal the canvas bleeds to the dialog's width: the rope comes in from its edge */
-  gSlideX = mix(0.36 + max(0.0, halfWidth(1.52, 2.95) - 0.5 * (220.0 / 180.0) * 1.52 / 2.95), 0.0, sl);
-  gWrap = smoothstep(SLIDE_T1, WRAP_T1, t);
-  gIn = t < SLIDE_T0 ? 0.0 : mix(0.26, 0.0, gWrap);
-  gKnot = smoothstep(KNOT_T0, KNOT_T1, t);
-
-  /* THE DANCE */
-  float ph = (t > DANCE_T0 && t < DANCE_T0 + BEAT) ? t - DANCE_T0 : -1.0;
-  gHop = (ph >= 0.0 && ph < 0.60) ? 0.032 * abs(sin(PI * ph / 0.30)) : 0.0;
-  gRock = (ph >= 0.60 && ph < 1.40) ? 0.20 * sin(2.0 * PI * (ph - 0.60) / 0.40) * sin(PI * (ph - 0.60) / 0.80) : 0.0;
-  gRock += (ph >= 0.0 && ph < 0.60) ? 0.06 * sin(2.0 * PI * ph / 0.60) : 0.0;
-
-  /* THE EXIT: hopping off the right edge, wherever that edge is */
-  float ue = clamp((t - EXIT_T0) / (EXIT_T1 - EXIT_T0), 0.0, 1.0);
-  gEX = (halfWidth(1.42, 2.95) + 0.24) * ue * ue;
-  gEY = 0.045 * abs(sin(PI * 2.5 * ue));
+  /* THE ROPES: tied from the start, slipped off before the roll, slapped
+     back on after it. One progress value, read three ways. */
+  float tp = 1.0 - smoothstep(UNTIE_T0, UNTIE_T1, t) + smoothstep(TIE_T0, TIE_T1, t);
+  gSl   = smoothstep(0.00, 0.40, tp);
+  gWrap = smoothstep(0.40, 0.82, tp);
+  gKnot = smoothstep(0.80, 1.00, tp);
+  gIn   = tp > 0.001 ? mix(0.22, 0.0, gWrap) : 0.0;
 
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
   vec3 ro = vec3(0.0, 0.10, 1.50);
-  vec3 ta = vec3(0.0, -0.030, 0.0);
+  vec3 ta = vec3(0.0, -0.020, 0.0);
   vec3 rd = aimed(lookAt(ro, ta), p, 2.95);
 
   float tt = 1.0;
@@ -277,11 +260,17 @@ void main(){
 
   vec3  pos  = ro + rd * tt;
   float dens = shadeDensity(pos, rd);
-  vec3  q    = packSpace(pos);
-  float front = min(min(sheet(q), rolls(q)), min(allKnobs(q), rope(q)));
-  if(front > 0.002){
-    /* one of the blank scrolls behind */
-    for(int k = 0; k < 3; k++){
+  vec3  q    = frontSpace(pos);
+  if(ropes(pos) < 0.002) dens = 0.50 + 0.50 * dens;                   /* satin */
+  else if(min(tKnobs(pos), fKnobs(q)) < 0.002) dens = 0.35 + 0.65 * dens;
+  else if(tRoll(pos) < 0.002) dens = 0.10 + 0.60 * dens;
+  else if(fSheet(q) < 0.002 && q.z > 0.0){
+    dens = 0.04 + 0.35 * dens;                                       /* pale paper */
+    if(writing(q.xy) < 0.0030) dens = 0.93;
+  }
+  else if(fRolls(q) < 0.002) dens = 0.10 + 0.60 * dens;
+  else {
+    for(int k = 0; k < 2; k++){
       float sc;
       vec3 b = backSpace(pos, k, sc);
       if(openScroll(b) * sc > 0.002) continue;
@@ -291,25 +280,17 @@ void main(){
       break;
     }
   }
-  else if(rope(q) < 0.002) dens = 0.50 + 0.50 * dens;                 /* satin, the darkest thing */
-  else if(allKnobs(q) < 0.002) dens = 0.35 + 0.65 * dens;        /* turned wood */
-  else if(sheet(q) < 0.002 && q.z > 0.0){
-    dens = 0.04 + 0.35 * dens;                                   /* pale paper */
-    vec2 s = q.xy;
-    if(writing(s) < 0.0030) dens = 0.93;
-  }
-  else if(rolls(q) < 0.002) dens = 0.10 + 0.60 * dens;
   gl_FragColor = inkFrom(dens);
 }
 `;
 
 /**
- * An invite writes itself, rolls up, is tied with a satin rope, hops, and
- * goes; the next scroll in the stack behind is already in its place.
- * Still at 2.40 s: the open scroll, fully written, the stack behind it.
+ * A stack of scrolls: the front one is written, rolls down into the tied
+ * roll at its foot, and two ropes slap on from either side; the next steps
+ * forward. Still at 2.80 s: the written scroll and the stack behind it.
  */
 export function InviteSomeone(props: SpotProps) {
-  return <SpotIllustration source={INVITE_SOMEONE} width={220} still={2.4} {...props} />;
+  return <SpotIllustration source={INVITE_SOMEONE} width={220} still={2.8} {...props} />;
 }
 
 export const INVITE_SOMEONE_SOURCE = INVITE_SOMEONE;

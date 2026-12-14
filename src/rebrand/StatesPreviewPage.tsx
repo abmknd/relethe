@@ -121,14 +121,17 @@ export default function StatesPreviewPage() {
           </p>
         </div>
 
-        {/* upcoming-date: a meeting is coming but not here yet. A twin-bell
-            alarm clock whose hands stop just short of the mark. Not the empty
-            state (that is no-upcoming), and the copy spec has no copy for it,
-            so the card shows the art alone. */}
+        {/* upcoming-date: a meeting is booked and coming, not here yet. A
+            twin-bell alarm clock whose hands stop just short of the mark. Not
+            the empty state (that is no-upcoming). Copy written on direction,
+            14 Dec, and added to the copy spec. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
           <UpcomingDate size={180} />
-          <p className="mt-[16px] text-[13px] leading-[16px] text-[var(--text-default-caption)]">
-            Upcoming date: a meeting is coming up. Copy pending.
+          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            Almost time
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            Your next meeting is coming up. We'll remind you before it starts.
           </p>
         </div>
 

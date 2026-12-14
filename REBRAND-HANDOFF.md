@@ -845,7 +845,8 @@ rebuild is `f780263`; the blue version is in the history before it.
 - **`UpcomingDate` (14 Dec; built as `UpcomingMeeting`)**: a twin-bell
   alarm clock, hands stopping just short of the mark: a meeting is booked
   and coming. Distinct from `NoUpcoming`, the calendar for the empty state.
-  On `/rebrand/states`, art alone: no surface or copy for it yet.
+  On `/rebrand/states` with copy written on direction ("Almost time");
+  no surface for it yet.
 - **`Bin` (#9, 14 Dec)**: a big square pedal bin takes a crumpled sheet
   and slams shut, its lid swinging out to the side on a tilt. On
   `/rebrand/states` with delete copy written on direction ("Delete this for

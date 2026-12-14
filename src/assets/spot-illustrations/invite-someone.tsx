@@ -19,8 +19,15 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  *   5.05 to 5.65   it wraps once round the roll
  *   5.60 to 5.90   a knot, and two short tails drop down the front
  *
- * THEN A GESTURE, FOREVER, every 2.4 s: two quick hops and a wiggle, then a
- * rest. Ready to go. Saturate, then loop a gesture.
+ *   6.00 to 7.40   two quick hops and a wiggle: ready to go
+ *   7.45 to 8.25   and it goes, hopping off the right edge
+ *
+ * THE STACK, on direction: two more open scrolls, blank, peek out behind the
+ * one being written, each a step back, up and to the right. As the written
+ * one is rolled up and lifted clear, the stack steps forward (4.10 to 4.80):
+ * the next scroll is already where the last one stood, and a new one grows
+ * in at the back, from behind the others. So the end of the cycle is its
+ * start, one scroll on: a continuous 8.4 s loop.
  *
  * THE WRITING IS PAINTED, NOT MODELLED: a density override on the sheet's
  * front face, read in the sheet's own coordinates, revealed by a write head
@@ -54,10 +61,16 @@ const float WRAP_T1 = 5.65;
 const float KNOT_T0 = 5.60;
 const float KNOT_T1 = 5.90;
 const float DANCE_T0 = 6.00;
-const float BEAT    = 2.40;
+const float BEAT    = 1.40;              /* the one dance before it goes */
+const float EXIT_T0 = 7.45;
+const float EXIT_T1 = 8.25;
+const float CYCLE   = 8.40;
+const float ADV_T0  = 4.10;
+const float ADV_T1  = 4.80;
+const float PACK_Z  = 0.100;             /* lifted clear, in front of the next sheet */
 const float ROPE_R  = 0.0060;
 
-float gT, gL, gYt, gRt, gRb, gHop, gRock, gWrap, gSlideX, gIn, gKnot, gLift;
+float gT, gL, gYt, gRt, gRb, gHop, gRock, gWrap, gSlideX, gIn, gKnot, gLift, gPZ, gEX, gEY, gAdv;
 
 /* --- the open scroll --- */
 float rollX(vec3 p, float y, float r){
@@ -82,6 +95,34 @@ float rolls(vec3 p){
 float allKnobs(vec3 p){
   float d = knobs(p, gYt);
   if(gRb > 0.0008) d = min(d, knobs(p, Y_BOT));
+  return d;
+}
+
+/* --- the stack behind: blank open scrolls, a step back, up and right --- */
+vec3 slotPos(float s){ return vec3(0.020 * s, 0.024 * s, -0.050 * s); }
+const vec3 SHEET_C = vec3(0.0, 0.5 * (Y_TOP0 + Y_BOT), 0.0);
+float openScroll(vec3 q){
+  float d = sdRoundBox3(q - SHEET_C, vec3(SW, 0.5 * SHEET_H, 0.0015), 0.0008);
+  d = min(d, min(rollX(q, Y_TOP0, R0), rollX(q, Y_BOT, R0)));
+  return min(d, min(knobs(q, Y_TOP0), knobs(q, Y_BOT)));
+}
+/* scroll k of the three behind, in its own space, and its scale: the two
+   nearer step forward one slot; the back one grows in from behind them */
+vec3 backSpace(vec3 p, int k, out float sc){
+  sc = 1.0;
+  if(k < 2) return p - slotPos(float(k) + 1.0 - gAdv);
+  sc = mix(0.30, 1.0, gAdv);
+  vec3 c = slotPos(2.0) + vec3(0.0, 0.0, -0.040 * (1.0 - gAdv)) + SHEET_C;
+  return (p - c) / sc + SHEET_C;
+}
+float backScrolls(vec3 p){
+  float d = 1.0;
+  for(int k = 0; k < 3; k++){
+    float sc;
+    vec3 q = backSpace(p, k, sc);
+    float b = sdRoundBox3(q - SHEET_C, vec3(SW + 0.035, 0.5 * SHEET_H + 0.025, 0.025), 0.0);
+    d = min(d, (b > 0.02 ? b : openScroll(q)) * sc);
+  }
   return d;
 }
 
@@ -132,7 +173,7 @@ float rope(vec3 p){
 /* the dance moves the rolled, tied scroll as one: a hop, a rock about the
    roll's centre */
 vec3 packSpace(vec3 p){
-  vec3 q = p - vec3(0.0, gHop + gLift, 0.0);
+  vec3 q = p - vec3(gEX, gHop + gLift + gEY, gPZ);
   vec3 c = vec3(0.0, gYt, 0.0);
   return rotZ(gRock) * (q - c) + c;
 }
@@ -141,7 +182,8 @@ float map(vec3 pw){
   vec3 p = packSpace(pw);
   float d = min(sheet(p), rolls(p));
   d = min(d, allKnobs(p));
-  return min(d, rope(p));
+  d = min(d, rope(p));
+  return min(d, backScrolls(pw));
 }
 
 /* --- the writing on the sheet: distances in the sheet's x, y --- */
@@ -182,7 +224,7 @@ float writing(vec2 p){
 
 void main(){
   gT = u_time;
-  float t = gT;
+  float t = mod(gT, CYCLE);
 
   /* THE WRITING */
   gWrote = float(NLINES) * clamp((t - WRITE_T0) / (WRITE_T1 - WRITE_T0), 0.0, 1.0);
@@ -196,26 +238,32 @@ void main(){
   gRb = R0 * (1.0 - m);
   gYt = max(Y_TOP0 - gL, FLOORY + gRt);
   gLift = LIFT_Y * smoothstep(LIFT_T0, LIFT_T1, t);
+  gPZ   = PACK_Z * smoothstep(3.70, LIFT_T1, t);
+  gAdv  = smoothstep(ADV_T0, ADV_T1, t);
 
   /* THE ROPE */
   float sl = smoothstep(SLIDE_T0, SLIDE_T1, t);
   /* on a modal the canvas bleeds to the dialog's width: the rope comes in from its edge */
-  gSlideX = mix(0.36 + max(0.0, halfWidth(1.52, 3.30) - 0.5 * (220.0 / 180.0) * 1.52 / 3.30), 0.0, sl);
+  gSlideX = mix(0.36 + max(0.0, halfWidth(1.52, 2.95) - 0.5 * (220.0 / 180.0) * 1.52 / 2.95), 0.0, sl);
   gWrap = smoothstep(SLIDE_T1, WRAP_T1, t);
   gIn = t < SLIDE_T0 ? 0.0 : mix(0.26, 0.0, gWrap);
   gKnot = smoothstep(KNOT_T0, KNOT_T1, t);
 
   /* THE DANCE */
-  float k = t - DANCE_T0;
-  float ph = k > 0.0 ? mod(k, BEAT) : -1.0;
+  float ph = (t > DANCE_T0 && t < DANCE_T0 + BEAT) ? t - DANCE_T0 : -1.0;
   gHop = (ph >= 0.0 && ph < 0.60) ? 0.032 * abs(sin(PI * ph / 0.30)) : 0.0;
   gRock = (ph >= 0.60 && ph < 1.40) ? 0.20 * sin(2.0 * PI * (ph - 0.60) / 0.40) * sin(PI * (ph - 0.60) / 0.80) : 0.0;
   gRock += (ph >= 0.0 && ph < 0.60) ? 0.06 * sin(2.0 * PI * ph / 0.60) : 0.0;
 
+  /* THE EXIT: hopping off the right edge, wherever that edge is */
+  float ue = clamp((t - EXIT_T0) / (EXIT_T1 - EXIT_T0), 0.0, 1.0);
+  gEX = (halfWidth(1.42, 2.95) + 0.24) * ue * ue;
+  gEY = 0.045 * abs(sin(PI * 2.5 * ue));
+
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
   vec3 ro = vec3(0.0, 0.10, 1.50);
-  vec3 ta = vec3(0.0, -0.055, 0.0);
-  vec3 rd = aimed(lookAt(ro, ta), p, 3.30);
+  vec3 ta = vec3(0.0, -0.030, 0.0);
+  vec3 rd = aimed(lookAt(ro, ta), p, 2.95);
 
   float tt = 1.0;
   bool hit = false;
@@ -230,7 +278,20 @@ void main(){
   vec3  pos  = ro + rd * tt;
   float dens = shadeDensity(pos, rd);
   vec3  q    = packSpace(pos);
-  if(rope(q) < 0.002) dens = 0.50 + 0.50 * dens;                 /* satin, the darkest thing */
+  float front = min(min(sheet(q), rolls(q)), min(allKnobs(q), rope(q)));
+  if(front > 0.002){
+    /* one of the blank scrolls behind */
+    for(int k = 0; k < 3; k++){
+      float sc;
+      vec3 b = backSpace(pos, k, sc);
+      if(openScroll(b) * sc > 0.002) continue;
+      if(min(knobs(b, Y_TOP0), knobs(b, Y_BOT)) * sc < 0.002) dens = 0.35 + 0.65 * dens;
+      else if(sdRoundBox3(b - SHEET_C, vec3(SW, 0.5 * SHEET_H, 0.0015), 0.0008) * sc < 0.002 && b.z > 0.0) dens = 0.04 + 0.35 * dens;
+      else dens = 0.10 + 0.60 * dens;
+      break;
+    }
+  }
+  else if(rope(q) < 0.002) dens = 0.50 + 0.50 * dens;                 /* satin, the darkest thing */
   else if(allKnobs(q) < 0.002) dens = 0.35 + 0.65 * dens;        /* turned wood */
   else if(sheet(q) < 0.002 && q.z > 0.0){
     dens = 0.04 + 0.35 * dens;                                   /* pale paper */
@@ -243,8 +304,9 @@ void main(){
 `;
 
 /**
- * An invite writes itself, rolls up, is tied with a satin rope, and hops:
- * ready to go. Still at 2.40 s: the open scroll, fully written.
+ * An invite writes itself, rolls up, is tied with a satin rope, hops, and
+ * goes; the next scroll in the stack behind is already in its place.
+ * Still at 2.40 s: the open scroll, fully written, the stack behind it.
  */
 export function InviteSomeone(props: SpotProps) {
   return <SpotIllustration source={INVITE_SOMEONE} width={220} still={2.4} {...props} />;

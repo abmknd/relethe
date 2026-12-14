@@ -56,7 +56,7 @@ const float LEAN    = 0.14;     /* rad, into the take-off, about the feet */
 /* THE SCROLL IS THE PERCH. It lies on the pedestal's lip along the bird's own
    length and the bird stands on it. In the yawed space, not the bird's, so it
    can leave the bird and come back. */
-const float SCR_L   = 0.082;    /* half length */
+const float SCR_L   = 0.150;    /* half length: long, like the invite form's rolled scroll */
 const float SCR_R   = 0.036;
 const vec3  SCR_C   = vec3(0.0, 0.115 + SCR_R, 0.0);
 const float BAND_X  = 0.050;    /* two ribbons, either side of the feet */
@@ -126,7 +126,9 @@ float bounceY(float t, float h0, out float t1){
 
 /* THE PEDESTAL: a heavy bevelled drum and a narrower lip. The roll lies on
    the lip, so the bar and its posts are gone. */
+const float PED_W = 1.40;   /* the drum stretched along the scroll, not deeper */
 float pedestal(vec3 P){
+  P.x /= PED_W;              /* a stretch only lowers the gradient: still a safe step */
   float d = sdRoundCylY(P - vec3(0.0, 0.048, 0.0), 0.048, 0.150, 0.012);
   return min(d, sdRoundCylY(P - vec3(0.0, 0.105, 0.0), 0.010, 0.122, 0.006));
 }

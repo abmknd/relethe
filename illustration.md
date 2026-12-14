@@ -632,6 +632,13 @@ the wheel faces' density: dark lines turning over pale discs.
 **Things left behind say "moving" better than speed does.** The puffs are
 released at the chimney and stay where they were released.
 
+**An eye's outline comes from its socket, so a round socket is a round eye.**
+The cat's almond eyes still read round until the carved socket went: its AO
+ring drew a circle whatever the override painted inside, and mid-blink it
+left an empty oval. Blend the ball into the face and let the painted shape
+be the only outline. A closed eye is one lash line along the bottom of the
+lens, not a ring.
+
 **A useful offscreen harness** creates its own canvas with
 `preserveDrawingBuffer: true`, compiles the shader, sets `u_time` explicitly and
 reads pixels back. `readPixels` returns zeros on a normally-composited canvas,

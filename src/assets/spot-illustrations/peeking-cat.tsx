@@ -34,6 +34,18 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  *   blended into the jaw with 'smin' so there is no seam across the face, and
  *   a small inverted-triangle nose between them.
  *
+ *   A ROUND DARK EYE IS A STARE (third pass, 14 Dec). Glossy was right but
+ *   round was not: a dark disc in a round socket read as scary, not as a
+ *   cat. The eye is now an ALMOND, tilted outer corner up, with a mid-tone
+ *   iris and a tall soft pupil, and the round socket is gone because its AO
+ *   ring drew a circle round the eye whatever was painted inside it. The
+ *   ball is blended into the face with 'smin', so the almond the override
+ *   draws is the only outline the eye has.
+ *
+ *   NO WHISKERS WAS NOT YET A CAT (same pass). Three a side, rooted in the
+ *   cheek pads and fanned up and out, so their outer halves clear the
+ *   cushion's top edge while the muzzle stays hidden behind it.
+ *
  * ── The one departure from the spec, and why ────────────────────────────────
  *
  * Every other asset here is a shape and a timeline, and the density falls out
@@ -120,8 +132,23 @@ const float HEAD_DROP = 0.2300;
 const float EYE_X = 0.0800;
 const float EYE_Y = -0.0050;
 const float EYE_Z = 0.1450;
-const float EYE_R = 0.0400;
+const float EYE_R = 0.0470;
 const vec3  EYE_FWD = vec3(0.3600, -0.0400, 0.9300);
+
+/* THE EYE SHAPE. A round dark eye read as a stare, not a cat. A cat's eye is
+   an ALMOND, tilted so the outer corner sits higher, with a pale iris and a
+   tall pupil. The ball and its socket are squashed EYE_SQ in y and tilted
+   EYE_TILT (outer corner up), and the almond itself is drawn by the override:
+   a lens of half width ALM_W and half height ALM_H in the eye's own frame. */
+const float EYE_SQ   = 1.4500;
+const float EYE_TILT = 0.2200;
+const float ALM_W    = 0.9000;
+const float ALM_H    = 0.8000;
+const float PUPIL_W  = 0.2400;   /* half width of the pupil at its middle: a soft slit, not a blade */
+
+/* THE WHISKERS, three a side, rooted in the cheek pads and fanned up and out
+   so their outer halves clear the cushion's top edge when the cat is up. */
+const float WHISK_R  = 0.0048;
 
 const float CYCLE = 6.0000;
 
@@ -180,6 +207,27 @@ float ear(vec3 e){
   return max(outer, -inner);
 }
 
+float seg(vec3 p, vec3 a, vec3 b, float r){
+  vec3 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - r;
+}
+
+/* Mirrored head space to the eye's own space: centred, tilted, squashed. */
+vec3 eyeSpace(vec3 c){
+  vec3 e = rotZ(EYE_TILT) * (c - vec3(EYE_X, EYE_Y, EYE_Z));
+  e.y *= EYE_SQ;
+  return e;
+}
+
+float whiskers(vec3 c){
+  vec3 a = vec3(0.0950, -0.0620, 0.1500);
+  float w = seg(c, a + vec3(0.0, 0.0100, 0.0), vec3(0.3300,  0.0000, 0.0800), WHISK_R);
+  w = min(w, seg(c, a,                         vec3(0.3400, -0.0340, 0.0850), WHISK_R));
+  w = min(w, seg(c, a - vec3(0.0, 0.0100, 0.0), vec3(0.3250, -0.0660, 0.0900), WHISK_R));
+  return w;
+}
+
 float head(vec3 q, float flick){
   /* Skull: wider than tall and a little shallow, which is a cat's proportion
      and not a bear's. */
@@ -219,10 +267,14 @@ float head(vec3 q, float flick){
   /* EYEBALLS. Convex domes standing proud of a shallow socket rim, so the
      eye is a bulge catching light and not a hole. Carved first, added second:
      the rim is where the AO pools and gives the eye its setting. */
-  vec3 ec = c - vec3(EYE_X, EYE_Y, EYE_Z);
-  d = max(d, -sdSphere(ec, EYE_R + 0.0100));
-  d = min(d, sdSphere(ec, EYE_R));
-  return d;
+  /* No socket any more. A carved round socket pools AO in a ring, and that
+     ring drew a round eye whatever the override painted inside it, worst of
+     all mid-blink. The ball is blended into the face instead, so the only
+     outline the eye has is the almond the override draws. */
+  vec3 ec = eyeSpace(c);
+  d = smin(d, sdSphere(ec, EYE_R) / EYE_SQ, 0.0200);
+
+  return min(d, whiskers(c));
 }
 
 float map(vec3 p){
@@ -242,46 +294,60 @@ float map(vec3 p){
  */
 float eyeInk(vec3 q, float blink){
   vec3 c = q; c.x = abs(c.x);
-  vec3 e = c - vec3(EYE_X, EYE_Y, EYE_Z);
-  float L = length(e);
-  if(L > EYE_R + 0.0040) return -1.0;
+  vec3 e = eyeSpace(c);
+  if(length(e) > EYE_R + 0.0100) return -1.0;
 
   vec3 n = normalize(e);
   vec3 f = normalize(EYE_FWD);
   /* Only the front of the eyeball. The back of it is inside the head and the
      rim belongs to the socket, which must keep its own AO. */
-  if(dot(n, f) < 0.4200) return -1.0;
+  if(dot(n, f) < 0.3000) return -1.0;
 
-  /* THE LID, as a line rather than a solid.
-   *
-   * The first version let points above the line fall through to ordinary
-   * shading, on the theory that the lit curve of the eyeball would read as a
-   * pale lid. IT DID NOT, and the render said so: the blink frame was
-   * indistinguishable from the hold. The eyeball sits in a carved socket, the
-   * socket pools AO, and so the fallback shading there is DARK. Falling
-   * through to the thing that is already dark cannot close an eye.
-   *
-   * So the lid authors its own density too: pale skin above the line, with a
-   * hard crease right at the edge. That crease is the lash, and it is the
-   * part that actually reads at 180px, because a pale lid alone is just the
-   * eye vanishing. */
-  float lid = mix(1.2000, -1.1000, blink);
-  float ny  = e.y / EYE_R;
-  if(ny > lid){
-    float crease = smoothstep(0.1600, 0.0000, ny - lid);
-    return clamp(mix(0.1600, 1.0000, crease), 0.0, 1.0);
+  /* The eye's own frame: r outward, u up, both across the face of the ball. */
+  vec3 r = normalize(cross(vec3(0.0, 1.0, 0.0), f));
+  vec3 u = cross(f, r);
+  float ux = dot(n, r), uy = dot(n, u);
+
+  /* THE ALMOND: a lens, pointed at both corners. The blink brings the top
+     edge down to the bottom one, so the eye still closes from the top. */
+  float lim = ALM_H * max(1.0 - (ux * ux) / (ALM_W * ALM_W), 0.0);
+  float outside = max(abs(uy) - lim, abs(ux) - ALM_W);
+
+  /* Outside the lens it is skin, pale, with a hard dark rim right at the
+     edge. That rim is the eye's outline and it is what reads at 180px. It
+     fades as the eye closes: a closed eye is one line, not an empty ring. */
+  if(outside > 0.0){
+    float crease = smoothstep(0.1600, 0.0000, outside) * (1.0 - blink);
+    /* past the rim, the face's own shading stands */
+    if(crease < 0.0500) return -1.0;
+    return clamp(crease, 0.0, 1.0);
   }
 
-  /* Iris across most of the opening, easing to a narrow rim so the eye does
-     not weld itself to the socket shadow. */
-  float iris = smoothstep(0.4400, 0.5600, dot(n, f));
+  /* THE LID comes down inside the lens: pale above its edge, with the lash
+     as a hard line at the edge itself. Fully down, that line lies along the
+     bottom of the lens, which is what a closed cat's eye is. */
+  float top = lim * mix(1.0000, -1.0000, blink);
+  if(uy > top){
+    float lash = smoothstep(0.1600, 0.0000, uy - top) * blink;
+    return clamp(mix(0.1600, 1.0000, lash), 0.0, 1.0);
+  }
+  if(blink > 0.0 && top - uy < 0.1600) return 1.0;   /* the lash, from below */
 
-  /* THE CATCHLIGHT: up and outward, hard-edged on purpose. A soft one is a
-     smudge at this size; a hard one is the glint. */
-  vec3  cl   = normalize(f + vec3(0.4600, 0.6200, 0.0));
+  /* THE PUPIL: tall, tapering to the corners of the lens, a little soft so
+     the cat looks curious rather than cold. */
+  float pw = PUPIL_W * sqrt(max(1.0 - (uy * uy) / (ALM_H * ALM_H), 0.0));
+  if(abs(ux) < pw) {
+    vec3  cl   = normalize(f + 0.4600 * r + 0.6200 * u);
+    float spec = smoothstep(0.9820, 0.9930, dot(n, cl));
+    return 1.0 - spec;
+  }
+
+  /* THE IRIS: pale, darkening under the upper lid, so the eye has light in
+     it instead of being a hole. */
+  float iris = 0.5000 + 0.2500 * smoothstep(-0.2000, 1.0000, uy / max(lim, 0.0010));
+  vec3  cl   = normalize(f + 0.4600 * r + 0.6200 * u);
   float spec = smoothstep(0.9820, 0.9930, dot(n, cl));
-
-  return clamp(mix(0.2000, 1.0000, iris) * (1.0 - spec), 0.0, 1.0);
+  return clamp(iris * (1.0 - spec), 0.0, 1.0);
 }
 
 void main(){
@@ -319,8 +385,9 @@ void main(){
 /**
  * A cat looking over a bolster cushion to see whether anything has happened.
  *
- * NATURAL BOX set by measurement: the ink runs 187 x 157 inside 210 x 180,
- * margins 12 / 11 / 12 / 11, no inked pixel on any border across 121 frames.
+ * NATURAL BOX set by measurement: the ink runs 188 x 157 inside 210 x 180,
+ * margins 11 / 12 / 11 / 12, no inked pixel on any border across 740 frames
+ * (re-measured with the whiskers, which stay inside the cushion's width).
  * The cushion runs horizontally and the swing carries it, so this is the
  * widest asset in the set.
  *

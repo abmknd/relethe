@@ -16,9 +16,12 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  *   2.20 to 2.50   it gives up waiting and leans into a writing pose
  *   2.50 to 3.90   it scribbles a nonsense doodle (four loose loops) across
  *                  the page; the line stays where it went
- *   4.05 to 4.35   it tips over about its nib
- *   4.35 to 5.10   and clatters on the page, bouncing to a stop
- *   from 5.10      still: a pen lying beside its doodle
+ *   3.95 to 4.40   it hops off the doodle to the lower part of the sheet,
+ *                  turning side-on (on direction: it must not cover the line)
+ *   4.45 to 4.75   it tips over about its nib
+ *   4.75 to 5.50   and clatters on the page, bouncing to a stop
+ *   from 5.50      still: a pen lying across the bottom of the sheet, below
+ *                  its doodle
  *
  * NEVER LOOPS (illustration.md, loop patterns): the doodle cannot un-draw,
  * so the clock saturates at END and the mark holds its final pose. Every
@@ -44,13 +47,16 @@ const float TILT    = 0.640;     /* the writing lean, off vertical */
 const float UPRIGHT = 0.060;     /* standing on its nib, barely leaning */
 const float REST    = 1.410;     /* lying down: barrel on the page, tip on the page */
 const float YAW     = 0.620;
-const float END     = 5.20;
+const float END     = 5.60;
 
 const float DANCE_T0 = 0.30;
 const float LEAN_T0  = 2.20;
 const float LEAN_T1  = 2.50;
 const float SCRIB_T1 = 3.90;
-const float FALL_T0  = 4.05;
+const float MOVE_T0  = 3.95;     /* it hops off the doodle to the lower page */
+const float MOVE_T1  = 4.40;
+const float LAND_TILT = 0.30;    /* the lean it falls from, down there */
+const float FALL_T0  = 4.45;
 const float FALL_DT  = 0.30;
 
 vec3  gTip;
@@ -101,12 +107,17 @@ void main(){
   vec2 at = mix(start, doodle(0.0), lean);
   if(t > LEAN_T1) at = doodle(s);
   float scrib = (t > LEAN_T1 && t < SCRIB_T1) ? 1.0 : 0.0;
+  /* OFF THE DOODLE: a little hop down to the lower part of the sheet,
+     turning side-on, so it falls across the bottom and not over the line */
+  float mv = smoothstep(MOVE_T0, MOVE_T1, t);
+  at = mix(at, vec2(0.150, 0.170), mv);
+  float hopC = 0.045 * sin(PI * clamp((t - MOVE_T0) / (MOVE_T1 - MOVE_T0), 0.0, 1.0));
 
   float tf = t - FALL_T0;
   float fall = 0.0;
   if(tf > 0.0){
     float a = clamp(tf / FALL_DT, 0.0, 1.0);
-    fall = (REST - TILT) * a * a;                       /* tipping over, gathering speed */
+    fall = (REST - LAND_TILT) * a * a;                  /* tipping over, gathering speed */
     float tb = tf - FALL_DT;
     if(tb > 0.0) fall -= 0.20 * abs(sin(PI * tb / 0.17)) * exp(-5.0 * tb) * (1.0 - smoothstep(0.55, 0.75, tb));
   }
@@ -116,9 +127,9 @@ void main(){
     rattle = 0.10 * sin(2.0 * PI * tb / 0.12) * exp(-6.0 * tb) * (1.0 - smoothstep(0.55, 0.75, tb));
   }
 
-  gTip  = vec3(at.x, PAPER_Y + hopA + hopB + 0.0045, at.y);
-  gTilt = mix(UPRIGHT + swayA + wig, TILT + 0.05 * sin(30.0 * t) * scrib, lean) + fall;
-  gYaw  = YAW + twist + rattle;
+  gTip  = vec3(at.x, PAPER_Y + hopA + hopB + hopC + 0.0045, at.y);
+  gTilt = mix(mix(UPRIGHT + swayA + wig, TILT + 0.05 * sin(30.0 * t) * scrib, lean), LAND_TILT, mv) + fall;
+  gYaw  = mix(YAW, 0.0, mv) + twist + rattle;   /* yaw 0: it lies along the bottom of the page */
 
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
   vec3 ro = vec3(0.0, 0.7800, 1.1600);
@@ -158,11 +169,11 @@ void main(){
 
 /**
  * A pen dances on its nib, waiting to be picked up, scribbles a doodle and
- * falls over beside it. Nothing posted yet. Still at 5.2 s: the pen lying
- * by its doodle.
+ * falls over below it. Nothing posted yet. Still at 5.6 s: the pen lying
+ * across the bottom of the sheet, under its doodle.
  */
 export function NothingHere(props: SpotProps) {
-  return <SpotIllustration source={NOTHING_HERE} width={200} still={5.2} {...props} />;
+  return <SpotIllustration source={NOTHING_HERE} width={200} still={5.6} {...props} />;
 }
 
 export const NOTHING_HERE_SOURCE = NOTHING_HERE;

@@ -41,6 +41,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
 | `success-flutter.tsx` | a front-facing butterfly with patterned wings climbs on quickening beats until the card clips it out of the top, while confetti falls in behind it across the full width and never stops. Replaced `success-monument.tsx` (and briefly `success-fairy.tsx`). Renamed from `success-butterfly.tsx` on 14 Dec |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
+| `door.tsx` | a pair of panelled doors in a standing frame swing open toward you, overshoot and settle; through the doorway is open space, an authored spiral galaxy that turns slowly among stars that twinkle and flare. Opens once and stays open |
 | `coming-soon.tsx` | a classic rocket (pointed nose, one porthole, three fin legs) standing on a low pad sputters twice, rocking on its feet and coughing out a puff each time, then settles upright and waits. It never launches. Replaced the planned scaffold |
 | `magnifier.tsx` | a magnifying glass held upright, handle down, sweeps across an empty surface, stops at each end to look closer, finds nothing, faces you square, then drops flat on the slab (handle landing to the right) and clatters still in resignation. Explore, no results |
 | `upcoming-date.tsx` | an A-frame desk calendar with eight rings turns a page over the top; the readout on the new page scrambles like a departure board and locks back to 00:00:00. Nothing booked |
@@ -705,6 +706,12 @@ changes no pixel.
 two white diagonal glints are what say glass. On a pale tint (0.16) they
 vanished into the paper around them; at 0.38, deepening to the rim, they
 read at once. A highlight needs something darker to sit on.
+
+**A scene seen through an opening is authored, not modelled.** The door's
+galaxy is written on a flat panel just inside the frame, in the panel's own
+coordinates: space as near-solid ink, light as paper, every star a clean
+hole. Inverting the usual mapping is what makes a doorway read as a window
+onto something bright, and it costs one panel in the march.
 
 **At 180 rows the outline is the object.** The rocket's first build was
 stubby, four fins on the diagonals, held in a cradle: it read as a capsule.

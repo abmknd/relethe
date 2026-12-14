@@ -842,6 +842,9 @@ rebuild is `f780263`; the blue version is in the history before it.
 - **`UpcomingDate` (#5, 14 Dec)** is built and placed on Upcoming behind
   `?empty`, with the copy spec's text and no aside. Events (its second
   surface) waits on the Communities rail.
+- **`Door` (#8, 14 Dec)**: two doors swing open onto a turning galaxy
+  with glittering stars. On `/rebrand/states` only; none of its three
+  Communities surfaces is built.
 - **`ComingSoon` (#7, 14 Dec)** replaces the planned scaffold on direction:
   a rocket that sputters twice and never launches. On `/rebrand/states`
   only; neither coming-soon surface (Communities, Subscription) is built.

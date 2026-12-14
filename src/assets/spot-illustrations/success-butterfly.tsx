@@ -208,7 +208,7 @@ void main(){
  * A butterfly lifts off and hovers while confetti rains round it, for good.
  */
 export function SuccessButterfly(props: SpotProps) {
-  return <SpotIllustration source={BUTTERFLY} width={220} still={3.07} {...props} />;
+  return <SpotIllustration source={BUTTERFLY} width={220} still={5.905} {...props} />;
 }
 
 export const BUTTERFLY_SOURCE = BUTTERFLY;

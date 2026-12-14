@@ -38,6 +38,8 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
 export const UPCOMING_DATE = /* glsl */ `${PRELUDE}
 const float CYCLE  = 4.50;
 const float YAW    = 0.30;      /* three-quarter turn */
+const float SCALE_X = 1.25;     /* wider */
+const float SCALE_Y = 1.22;     /* and taller */
 
 /* THE EASEL, an A-frame prism */
 const float APEX   = 0.035;     /* height of the ridge */
@@ -139,7 +141,12 @@ vec3 objSpace(vec3 p){
   vec3 o = gYaw * p;
   /* the rock tips about the front foot of the easel */
   vec3 piv = vec3(0.0, FLOORY, (APEX - FLOORY) * tan(SLOPE));
-  return rotX(gRock) * (o - piv) + piv;
+  o = rotX(gRock) * (o - piv) + piv;
+  /* BIGGER: the whole calendar stretched wider and taller about the floor.
+     Everything, readout included, is built and inked in this space, so it
+     all follows. The scales are above one, so a distance measured here is
+     never longer than the true one and the march stays safe. */
+  return vec3(o.x / SCALE_X, FLOORY + (o.y - FLOORY) / SCALE_Y, o.z);
 }
 
 float map(vec3 pw){
@@ -246,9 +253,9 @@ void main(){
         + (r2 > 0.0 ? 0.006 * exp(-9.0 * r2) * sin(28.0 * r2) * (1.0 - smoothstep(0.20, 0.40, r2)) : 0.0);
 
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
-  vec3 ro = vec3(0.020, 0.34, 1.60);
-  vec3 ta = vec3(0.020, 0.020, 0.0);
-  vec3 rd = aimed(lookAt(ro, ta), p, 2.56);
+  vec3 ro = vec3(0.020, 0.40, 1.60);
+  vec3 ta = vec3(0.020, 0.075, 0.0);
+  vec3 rd = aimed(lookAt(ro, ta), p, 2.26);
 
   float t = 0.9;
   bool hit = false;
@@ -291,7 +298,7 @@ void main(){
  * through times and settles on 00:00:00. Nothing is booked.
  */
 export function UpcomingDate(props: SpotProps) {
-  return <SpotIllustration source={UPCOMING_DATE} width={220} still={3.0} {...props} />;
+  return <SpotIllustration source={UPCOMING_DATE} width={270} still={3.0} {...props} />;
 }
 
 export const UPCOMING_DATE_SOURCE = UPCOMING_DATE;

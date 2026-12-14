@@ -184,6 +184,11 @@ void main(){
   vec3  pos  = ro + rd * t;
   float dens = shadeDensity(pos, rd);
   vec3  o    = objSpace(pos);
+  /* THE DOORS AND FRAME ARE PALE: paper with a light stipple, the shading
+     kept only as a whisper, so they stand apart from the dark of open space
+     instead of melting into it. Edges and the carved panels keep a line. */
+  vec3 om = vec3(abs(o.x), o.y, o.z);
+  if(leaf(om) < 0.0020 || frame(o) < 0.0020) dens = 0.10 + 0.52 * dens;
   /* the portal's face: the galaxy, written */
   if(portal(o) < 0.0020 && o.z > PORTAL_Z + 0.002){
     float yc = 0.5 * (OPEN_B + OPEN_T);

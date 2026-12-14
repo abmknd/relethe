@@ -121,12 +121,15 @@ export default function StatesPreviewPage() {
         </div>
 
         {/* door (#8): "you're in", after accepting a community invite. Two
-            doors swing wide onto a galaxy. The copy spec has no copy for this
-            moment yet, so the card shows the art alone. */}
+            doors swing wide onto a galaxy. Copy written on direction, 14 Dec,
+            and added to the copy spec. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
           <Door size={180} />
-          <p className="mt-[16px] text-[13px] leading-[16px] text-[var(--text-default-caption)]">
-            Door: after accepting a community invite. Copy pending.
+          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            You're in
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            The door's open. Say hello to the people already inside.
           </p>
         </div>
 

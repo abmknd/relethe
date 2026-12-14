@@ -120,12 +120,15 @@ export default function StatesPreviewPage() {
           </p>
         </div>
 
-        {/* bin (#9): the delete confirmations. The modals are not built and
-            the copy spec has no delete copy, so the card shows the art alone. */}
+        {/* bin (#9): the delete confirmations. The modals are not built yet;
+            copy written on direction, 14 Dec, and added to the copy spec. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
           <Bin size={180} />
-          <p className="mt-[16px] text-[13px] leading-[16px] text-[var(--text-default-caption)]">
-            Bin: delete confirmations. Copy pending.
+          <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            Delete this for good?
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            Once it's gone, it's gone. There's no getting it back.
           </p>
         </div>
 

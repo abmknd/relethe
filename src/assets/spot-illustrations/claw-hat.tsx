@@ -147,30 +147,8 @@ float bandSDF(vec3 p){
   return max(band, -(length(p.xz) - R_MOUTH + 0.012));
 }
 
-/* THE BOW, on the front of the band: two loops either side of a knot and
-   two short tails, flat against the crown. It rocks with the hat. */
-float ellip(vec3 p, vec3 r){ return (length(p / r) - 1.0) * min(r.x, min(r.y, r.z)); }
-/* where the bow's knot sits: high on the front of the crown, just under
-   the band and the brim, standing just off the tapered wall at that height */
-const float BOW_Y = FLOORY + H_TALL - 2.0 * BRIM_H - 2.0 * BAND_H - 0.034;
-vec3 bowC(){
-  float k = (BOW_Y - FLOORY) / H_TALL;
-  return vec3(0.0, BOW_Y, mix(R_FOOT, R_MOUTH, k) + 0.012);
-}
-float bowSDF(vec3 p){
-  vec3 b = p - bowC();
-  vec3 m = vec3(abs(b.x), b.y, b.z);
-  /* the loops, big, tipped up at their outer ends */
-  vec3 l = rotZ(-0.30) * (m - vec3(0.060, 0.008, -0.004));
-  float d = ellip(l, vec3(0.058, 0.036, 0.015));
-  d = smin(d, ellip(b, vec3(0.021, 0.024, 0.016)), 0.007);   /* the knot */
-  /* the tails, down and out over the crown */
-  d = min(d, seg(m, vec3(0.008, -0.014, -0.003), vec3(0.044, -0.080, -0.006), 0.011));
-  return d;
-}
-
 float map(vec3 p){
-  return min(min(hat(p), bowSDF(hatSpace(p))), claw(p));
+  return min(hat(p), claw(p));
 }
 
 void main(){
@@ -219,12 +197,7 @@ void main(){
   vec3  pos  = ro + rd * t;
   float dens = shadeDensity(pos, rd);
   vec3 hp = hatSpace(pos);
-  if(bowSDF(hp) < 0.0020){
-    /* the bow is inked dark against the pale crown, the knot darkest */
-    dens = length((hp - bowC()) / vec3(0.021, 0.024, 0.016)) < 1.12
-         ? max(dens, 0.95) : 0.16 + 0.84 * dens * dens * dens;   /* pale faces, dark grazing edges: an outline on any crown */
-  }
-  else if(abs(bandSDF(hp)) < 0.0020) dens = max(dens, 0.92);    /* the hatband's outside only */
+  if(abs(bandSDF(hp)) < 0.0020) dens = max(dens, 0.92);    /* the hatband's outside only */
   gl_FragColor = inkFrom(dens);
 }
 `;

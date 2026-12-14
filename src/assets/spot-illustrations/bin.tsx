@@ -5,23 +5,26 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * 9 · A PEDAL BIN TAKES ONE CRUMPLED SHEET AND SLAMS SHUT.
  *
  * For the delete confirmations: delete post, community, account, signal
- * log. A pedal bin stands on the floor. Its pedal goes down and its lid
- * swings up and back on the hinge; a crumpled ball of paper drops in from
- * above the card, tumbling, straight into the mouth; the pedal lets go and
- * the lid slams shut, hard enough to bounce once and jolt the whole bin.
- * Then it stands still.
+ * log. A big square pedal bin stands on the floor. Its pedal goes down and
+ * its lid swings out sideways round a post at its back left corner, tipping
+ * up as it goes, so it opens to the side and stays inside the card; a
+ * crumpled ball of paper drops in from above the card, tumbling, straight
+ * into the mouth; the pedal lets go and the lid swings back and slams shut,
+ * hard enough to bounce once and jolt the whole bin. Then it stands still.
  *
  * THE BODY SAYS BIN without help: square and buff, a little wider at the
  * top, ribbed down every face like pressed steel between a rolled rim and a
  * heavy foot, a carry handle on each side, a cushioned lid with a grip, the
- * hinge at the back and a broad pedal at the front. The first build was a
- * round can and read thin; square fills the card. The inside is hollow and pools dark, so the
+ * hinge post at the back corner and a broad pedal at the front. The first
+ * build was a round can and read thin; square fills the card. A lid hinged
+ * along the back stood up out of the top of the card once the bin was this
+ * tall, hence the side swing. The inside is hollow and pools dark, so the
  * open mouth reads as an opening.
  *
  * ONE CYCLE, 5.0 s, clock-driven:
  *
  *   0.00 to 0.35   shut and still
- *   0.35 to 0.85   the pedal goes down, the lid swings open
+ *   0.35 to 0.85   the pedal goes down, the lid swings out to the side
  *   1.28 to 1.64   the paper falls in from above the card, tumbling,
  *                  and drops out of sight inside
  *   2.00 to 2.16   the pedal lets go: the lid slams
@@ -39,9 +42,9 @@ const float CYCLE  = 5.00;
 const float YAW    = 0.30;      /* turned so the hinge, a handle and the pedal all read */
 
 /* THE BIN: square, buff, a little wider at the top */
-const float H      = 0.310;     /* body height */
-const float BW     = 0.150;     /* half width at the top */
-const float BD     = 0.122;     /* half depth at the top */
+const float H      = 0.360;     /* body height */
+const float BW     = 0.190;     /* half width at the top */
+const float BD     = 0.140;     /* half depth at the top */
 const float TAPER  = 0.90;      /* the foot is this share of the top */
 const float BR     = 0.030;     /* corner rounding */
 const float WALL   = 0.010;
@@ -49,14 +52,15 @@ const float TOPY   = FLOORY + H;
 
 /* THE LID, hinged at the back */
 const float LID_T  = 0.011;     /* half thickness of the plate */
-const float OPEN_A = 1.40;      /* rad: the lid stands up behind the mouth, in view */
+const float OPEN_A = 2.25;      /* rad: the lid swings out round its back corner to the side */
+const float TILT_A = -0.55;     /* rad: and tips up as it goes, so it reads as swinging open */
 
 /* THE PAPER */
 const float BALL_R = 0.048;
 const float BALL_Y0 = 0.60;     /* above the card's top edge */
 const float BALL_YS = FLOORY + 0.075;   /* where it comes to rest, inside */
 
-float gLid, gPedal, gHop, gT;
+float gLid, gTilt, gLift, gPedal, gHop, gT;
 vec3  gBall;
 mat3  gYaw, gSpin;
 
@@ -108,18 +112,20 @@ float body(vec3 p){
   handle = min(handle, seg(h, vec3(hx - 0.026, 0.0, -0.045), vec3(hx, 0.0, -0.045), 0.0075));
   handle = min(handle, seg(h, vec3(hx - 0.026, 0.0,  0.045), vec3(hx, 0.0,  0.045), 0.0075));
   d = min(d, handle);
-  /* the hinge block at the back, under the lid */
-  d = min(d, sdRoundBox3(p - vec3(0.0, TOPY - 0.012, -BD - 0.012), vec3(0.050, 0.013, 0.012), 0.004));
+  /* the hinge post at the back left corner, the lid's pivot */
+  d = min(d, sdRoundCylY(p - vec3(-BW - 0.006, TOPY - 0.004, -BD - 0.006), 0.024, 0.014, 0.004));
   return d;
 }
 
-/* The lid, in hinge space: the hinge line runs along x at the back of the
-   rim; the lid's centre is BD forward of it. */
+/* The lid, in hinge space: it pivots on the post at the back left corner,
+   swinging out sideways round it (about y) and tipping up as it goes, so
+   it opens to the side and never climbs out of the card. */
 vec3 lidSpace(vec3 p){
-  vec3 hp = p - vec3(0.0, TOPY + LID_T, -BD - 0.014);
-  return rotX(-gLid) * hp;   /* negative: the front edge rises */
+  vec3 hp = p - vec3(-BW - 0.006, TOPY + LID_T + gLift, -BD - 0.006);
+  hp = rotY(gLid) * hp;
+  return rotX(gTilt) * hp;
 }
-vec3 lidLocal(vec3 p){ return lidSpace(p) - vec3(0.0, 0.0, BD + 0.014); }
+vec3 lidLocal(vec3 p){ return lidSpace(p) - vec3(BW + 0.006, 0.0, BD + 0.006); }
 float lid(vec3 p){
   vec3 q = lidLocal(p);
   /* a square plate overhanging the rim, and a low cushion on it */
@@ -174,7 +180,10 @@ void main(){
   float shut = c * c;                                 /* gathering speed: a slam */
   float b = s - 2.16;
   float bounce = b > 0.0 ? 0.30 * abs(sin(9.0 * b)) * exp(-9.0 * b) * (1.0 - smoothstep(0.40, 0.64, b)) : 0.0;
-  gLid = (OPEN_A * o + settle) * (1.0 - shut) + bounce;
+  float open = (o + settle) * (1.0 - shut) + bounce / OPEN_A;
+  gLid  = OPEN_A * open;
+  gTilt = TILT_A * clamp(open, 0.0, 1.2);
+  gLift = 0.014 * clamp(open, 0.0, 1.0);
   gPedal = 0.42 * o * (1.0 - smoothstep(1.98, 2.06, s));
   /* the jolt: the bin hops on the slam and lands */
   gHop = b > 0.0 ? 0.010 * abs(sin(14.0 * b)) * exp(-10.0 * b) * (1.0 - smoothstep(0.30, 0.50, b)) : 0.0;
@@ -188,9 +197,9 @@ void main(){
   gSpin = rotX(spin) * rotZ(0.7 * spin);
 
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
-  vec3 ro = vec3(0.0, 0.40, 1.60);
-  vec3 ta = vec3(0.0, 0.040, 0.0);
-  vec3 rd = aimed(lookAt(ro, ta), p, 2.20);
+  vec3 ro = vec3(-0.085, 0.44, 1.60);
+  vec3 ta = vec3(-0.085, 0.002, 0.0);
+  vec3 rd = aimed(lookAt(ro, ta), p, 2.12);
 
   float t = 0.9;
   bool hit = false;
@@ -221,7 +230,7 @@ void main(){
  * A pedal bin opens, a crumpled sheet drops in, and the lid slams shut.
  */
 export function Bin(props: SpotProps) {
-  return <SpotIllustration source={BIN} width={220} still={1.48} {...props} />;
+  return <SpotIllustration source={BIN} width={280} still={1.48} {...props} />;
 }
 
 export const BIN_SOURCE = BIN;

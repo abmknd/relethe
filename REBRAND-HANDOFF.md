@@ -842,9 +842,10 @@ rebuild is `f780263`; the blue version is in the history before it.
 - **`UpcomingDate` (#5, 14 Dec)** is built and placed on Upcoming behind
   `?empty`, with the copy spec's text and no aside. Events (its second
   surface) waits on the Communities rail.
-- **`Bin` (#9, 14 Dec)**: a pedal bin takes a crumpled sheet and slams
-  shut. On `/rebrand/states` only, art alone: the delete modals are not
-  built and the copy spec has no delete copy.
+- **`Bin` (#9, 14 Dec)**: a big square pedal bin takes a crumpled sheet
+  and slams shut, its lid swinging out to the side on a tilt. On
+  `/rebrand/states` with delete copy written on direction ("Delete this for
+  good?"); the delete modals are not built.
 - **`Door` (#8) retired 14 Dec** on direction: no surface for it yet.
   Restore from `d1d1b99`.
 - **`ComingSoon` (#7, 14 Dec)** replaces the planned scaffold on direction:

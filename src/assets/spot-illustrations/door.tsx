@@ -4,20 +4,26 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
 /**
  * 8 · TWO DOORS SWING OPEN ONTO A GALAXY.
  *
- * For the Communities pages before you are in any: Timeline, All
- * communities, Open spaces. A door frame stands on the desk with a pair of
- * panelled doors in it. They swing open toward you, overshoot a little and
- * settle, and through the doorway is not a room but open space: a spiral
- * galaxy, turning slowly, and stars that glitter. A whole world on the other
- * side of a door you have not walked through yet.
+ * YOU'RE IN. Shown once you accept an invite to a community. A door frame
+ * stands on the desk with a pair of panelled doors in it. They swing right
+ * round toward you, overshoot a little and settle, standing open either side
+ * of the frame with their panels to you, and through the doorway is not a
+ * room but open space: a spiral galaxy, turning slowly, and stars that
+ * glitter. The door was opened for you; a whole world is on the other side.
+ *
+ * THE DOORS SWING WIDE, about 146 degrees, so both stay in the picture once
+ * open; at 60 they went edge-on and vanished. Their hinges stand proud of
+ * the frame's moulding so a door swung that far clears it, and the panels
+ * and knobs are on both faces, because it is the back that ends up facing
+ * you. The card is 260 wide to hold them.
  *
  * SATURATE, THEN LOOP. The doors open once and stay open. The galaxy turns
  * and the stars twinkle for as long as the card is up; neither has an event
  * to replay, so there is no seam to hide.
  *
  *   0.00 to 0.40   shut
- *   0.40 to 1.40   they swing open toward you
- *   1.40 to 2.20   a small overshoot and settle, windowed to exactly zero
+ *   0.40 to 1.60   they swing open toward you, right round
+ *   1.60 to 2.40   a small overshoot and settle, windowed to exactly zero
  *   then           the galaxy turns, the stars glitter, forever
  *
  * THE GALAXY IS AUTHORED, on a panel set just inside the frame. Space is ink
@@ -29,7 +35,7 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * No backticks in the GLSL below: it lives inside a template literal.
  */
 export const DOOR = /* glsl */ `${PRELUDE}
-const float YAW    = 0.28;      /* turned a little toward the light, so the faces read pale and the frame has depth */
+const float YAW    = 0.14;      /* turned a little toward the light, so the faces read pale and the frame has depth */
 
 /* THE FRAME, standing on the floor, opening facing +z */
 const float OPEN_W = 0.130;     /* half width of the doorway */
@@ -40,7 +46,9 @@ const float DEPTH  = 0.032;     /* half depth of the frame */
 
 /* THE DOORS */
 const float LEAF_T = 0.016;     /* thickness */
-const float OPEN_A = 1.00;      /* rad: wide, but neither door goes edge-on to the camera */
+const float OPEN_A = 2.55;      /* rad, about 146 degrees: swung right round, each door stands open beside
+                                   the frame at an angle, its panels toward you */
+const float HINGE_Z = DEPTH + 0.010;   /* the hinge stands proud of the moulding, so a door swung wide clears it */
 
 float gT, gSwing;
 mat3 gYaw;
@@ -75,8 +83,8 @@ float portal(vec3 p){
 /* One door, in the folded half-space x > 0: hinged on the jamb at the
    front face, swinging its free edge out toward the viewer. */
 vec3 leafSpace(vec3 m){
-  vec3 h = m - vec3(OPEN_W, 0.0, DEPTH);
-  return rotY(-gSwing) * h;
+  vec3 h = m - vec3(OPEN_W, 0.0, HINGE_Z);
+  return rotY(gSwing) * h;   /* positive: the free edge comes toward the viewer */
 }
 float leaf(vec3 m){
   vec3 q = leafSpace(m);
@@ -85,11 +93,13 @@ float leaf(vec3 m){
   float d = sdRoundBox3(q - c, vec3(0.5 * OPEN_W - 0.002, 0.5 * (OPEN_T - OPEN_B) - 0.002, 0.5 * LEAF_T), 0.003);
   /* two sunk panels on the front, an upper and a lower */
   float px = -0.5 * OPEN_W;
-  float up = sdRoundBox3(q - vec3(px, yc + 0.090, 0.0), vec3(0.040, 0.075, 0.004), 0.004);
-  float lo = sdRoundBox3(q - vec3(px, yc - 0.095, 0.0), vec3(0.040, 0.070, 0.004), 0.004);
+  /* on both faces, so a door swung right round still reads as a door */
+  vec3 qf = vec3(q.x, q.y, abs(q.z + 0.5 * LEAF_T) + 0.5 * LEAF_T);
+  float up = sdRoundBox3(qf - vec3(px, yc + 0.090, LEAF_T), vec3(0.040, 0.075, 0.004), 0.004);
+  float lo = sdRoundBox3(qf - vec3(px, yc - 0.095, LEAF_T), vec3(0.040, 0.070, 0.004), 0.004);
   d = max(d, -min(up, lo));
-  /* the knob, near the meeting edge */
-  d = min(d, sdSphere(q - vec3(-OPEN_W + 0.020, yc - 0.008, 0.008), 0.0105));
+  /* a knob each side, near the meeting edge */
+  d = min(d, sdSphere(qf - vec3(-OPEN_W + 0.020, yc - 0.008, LEAF_T + 0.008), 0.0105));
   return d;
 }
 
@@ -150,16 +160,16 @@ void main(){
   gYaw = rotY(YAW);
 
   /* the swing: open over 0.4 to 1.4, a small overshoot and settle */
-  float u = clamp((gT - 0.40) / 1.00, 0.0, 1.0);
+  float u = clamp((gT - 0.40) / 1.20, 0.0, 1.0);
   float open = u * u * (3.0 - 2.0 * u);
-  float k = gT - 1.40;
+  float k = gT - 1.60;
   float settle = k > 0.0 ? 0.10 * sin(11.0 * k) * exp(-5.0 * k) * (1.0 - smoothstep(0.50, 0.80, k)) : 0.0;
   gSwing = OPEN_A * open + settle;
 
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
   vec3 ro = vec3(0.0, 0.10, 1.60);
   vec3 ta = vec3(0.0, -0.025, 0.0);
-  vec3 rd = aimed(lookAt(ro, ta), p, 2.70);
+  vec3 rd = aimed(lookAt(ro, ta), p, 2.70);  /* the card is wider instead */
 
   float t = 0.9;
   bool hit = false;
@@ -184,10 +194,11 @@ void main(){
 `;
 
 /**
- * A pair of doors swings open, and on the other side is a galaxy.
+ * You're in: a pair of doors swings wide open, and on the other side is a
+ * galaxy.
  */
 export function Door(props: SpotProps) {
-  return <SpotIllustration source={DOOR} width={200} still={4.0} {...props} />;
+  return <SpotIllustration source={DOOR} width={260} still={4.0} {...props} />;
 }
 
 export const DOOR_SOURCE = DOOR;

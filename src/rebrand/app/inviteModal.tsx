@@ -7,7 +7,7 @@ import {
   Cancel01Icon, GlobalIcon, MailAtSign01Icon, PlusSignIcon, Share05Icon,
   Tick02Icon,
 } from '../../assets/system_icons';
-import { InviteScroll } from '../../assets/spot-illustrations';
+import { ChooChoo, InviteSomeone } from '../../assets/spot-illustrations';
 import { ME } from './appDemo';
 import { InviteContext } from './useInvite';
 
@@ -120,11 +120,10 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
             heading at 30/110%, Body 3A under it and a fill Button. The same
             screen the Suggested deck ends on, which is the point: "you
             finished something good" already has a look in this product. */}
-        {/* The invite scroll (14 Dec): the written invite rolls up, is tied
-            and hops, ready to go. Replaces the default success mark here. */}
+        {/* The choo-choo (#4), on its way: the invite has left. */}
         <EmptyState
           kind="success"
-          art={InviteScroll}
+          art={ChooChoo}
           title={many ? 'On their way' : 'On its way'}
           body={
             <>
@@ -165,6 +164,11 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
       />
 
       <div className="flex w-full flex-col gap-[16px] p-[20px]">
+        {/* invite-someone (14 Dec): atop the form, an invite writes itself,
+            rolls up, is tied and hops, ready to go. */}
+        <div className="flex justify-center">
+          <InviteSomeone size={150} />
+        </div>
         {/* `info-banner` 1107:17298 — Blue 50, radius 8, `px-20 py-24`. The
             kit's own tinted note, which is what the reference's karma strip
             was. Title 2 over Body 3A, not a bold heading over small grey. */}

@@ -842,6 +842,9 @@ rebuild is `f780263`; the blue version is in the history before it.
 - **`UpcomingDate` (#5, 14 Dec)** is built and placed on Upcoming behind
   `?empty`, with the copy spec's text and no aside. Events (its second
   surface) waits on the Communities rail.
+- **`Magnifier` (#6, 14 Dec)** is built and on `/rebrand/states`, but has no
+  live surface: Explore's search box is decorative and never filters, so
+  there is no no-results state to put it on yet.
 - ~~`messages.tsx` renders "turn on matches".~~ CLOSED 2026-12-14: it renders
   the spec's line. The same pass found `MessagesView`'s `empty` prop had never
   reached the left column, so the empty frame drew a full inbox.

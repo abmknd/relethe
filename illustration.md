@@ -41,6 +41,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
 | `success-butterfly.tsx` | a front-facing butterfly with patterned wings climbs on quickening beats until the card clips it out of the top, while confetti falls in behind it across the full width and never stops. Replaced `success-monument.tsx` (and briefly `success-fairy.tsx`) |
 | `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
+| `magnifier.tsx` | a magnifying glass sweeps across an empty surface, stops at each end to look closer, and finds nothing. Explore, no results |
 | `upcoming-date.tsx` | an A-frame desk calendar with eight rings turns a page over the top; the readout on the new page scrambles like a departure board and locks back to 00:00:00. Nothing booked |
 | `claw-hat.tsx` | an arcade claw comes down into an upturned opera hat, closes on nothing, lifts out empty, snips twice and leaves. Nothing written yet. Replaced `pen.tsx` |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
@@ -698,6 +699,11 @@ Window every decaying term to exactly zero.
 while it is in the air. At rest it would lie exactly inside the top layer of
 one stack or the other, so adding it at lift-off and removing it at landing
 changes no pixel.
+
+**Glass needs a tint to show its glints.** The magnifier's lens is authored:
+two white diagonal glints are what say glass. On a pale tint (0.16) they
+vanished into the paper around them; at 0.38, deepening to the rim, they
+read at once. A highlight needs something darker to sit on.
 
 **A useful offscreen harness** creates its own canvas with
 `preserveDrawingBuffer: true`, compiles the shader, sets `u_time` explicitly and

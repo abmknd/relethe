@@ -36,8 +36,9 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  *
  *   A ROUND DARK EYE IS A STARE (third pass, 14 Dec). Glossy was right but
  *   round was not: a dark disc in a round socket read as scary, not as a
- *   cat. The eye is now an ALMOND, tilted outer corner up, with a mid-tone
- *   iris and a tall soft pupil, and the round socket is gone because its AO
+ *   cat. The eye is now an ALMOND, tilted outer corner up, with a dark
+ *   iris (a pale one read as a white eye with a ring in it), a soft glow
+ *   along its lower rim and a tall solid pupil, and the round socket is gone because its AO
  *   ring drew a circle round the eye whatever was painted inside it. The
  *   ball is blended into the face with 'smin', so the almond the override
  *   draws is the only outline the eye has.
@@ -342,9 +343,14 @@ float eyeInk(vec3 q, float blink){
     return 1.0 - spec;
   }
 
-  /* THE IRIS: pale, darkening under the upper lid, so the eye has light in
-     it instead of being a hole. */
-  float iris = 0.5000 + 0.2500 * smoothstep(-0.2000, 1.0000, uy / max(lim, 0.0010));
+  /* THE IRIS: dark, like the first build, because a pale iris against the
+     dark rim read as a white eye with a ring in it. Two touches keep it from
+     being a hole: it deepens toward the upper lid, and a soft crescent of
+     light pools along the lower rim, the way light sits in the bottom of a
+     glossy eye. The pupil stays solid, a shade past the iris. */
+  float v    = uy / max(lim, 0.0010);
+  float iris = mix(0.8200, 0.9600, smoothstep(-0.4000, 0.8000, v));
+  iris = mix(iris, 0.5200, smoothstep(-0.5500, -0.9000, v) * smoothstep(ALM_W, 0.3000, abs(ux)));
   vec3  cl   = normalize(f + 0.4600 * r + 0.6200 * u);
   float spec = smoothstep(0.9820, 0.9930, dot(n, cl));
   return clamp(iris * (1.0 - spec), 0.0, 1.0);

@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import './rebrand.css';
 import { EmptyState } from './ds';
-import { Envelope, EnvelopeSent, Gavel, Orbit, PeekingCat, Pen, SuccessMonument } from '../assets/spot-illustrations';
+import { ChooChoo, Envelope, Gavel, Orbit, PeekingCat, Pen, SuccessMonument } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -11,31 +10,20 @@ import { Envelope, EnvelopeSent, Gavel, Orbit, PeekingCat, Pen, SuccessMonument 
  * `/rebrand/*` routes, once these are placed on the real screens.
  */
 export default function StatesPreviewPage() {
-  /* #4 ends on an empty canvas and never comes back, so its card needs a way
-     to watch it again. A new key remounts the host, which restarts its
-     clock. Review surface only: in the product it plays once. */
-  const [sentRun, setSentRun] = useState(0);
   return (
     <div className="rebrand-root min-h-screen bg-[var(--surface-page-beta)] p-[24px]">
       <div className="mx-auto flex max-w-[1080px] flex-col gap-[24px]">
-        {/* NEW — the envelope leaving, #4 in the copy spec's build order. The
-            spec has no copy row for it, so the card borrows the Invite modal's
-            own sent-state text, which is what a departing envelope says. */}
+        {/* NEW — the choo-choo, #4 in the copy spec's build order, which
+            replaced the departing envelope. The spec has no copy row for it,
+            so the card borrows the Invite modal's own sent-state text. */}
         <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
-          <EnvelopeSent key={sentRun} size={180} />
+          <ChooChoo size={180} />
           <h2 className="rebrand-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
             On its way
           </h2>
           <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
             The karma lands when they sign up, and you can watch for it under Invited.
           </p>
-          <button
-            type="button"
-            onClick={() => setSentRun((n) => n + 1)}
-            className="mt-[20px] text-[13px] uppercase tracking-[0.04em] text-[var(--text-default-highlight-blue)]"
-          >
-            Replay
-          </button>
         </div>
 
         {/* The sealed envelope arriving, #3. Placed on Invited and

@@ -69,8 +69,8 @@ WHERE WE ARE RIGHT NOW (9 Dec 2026). Two threads, in this order:
   1. BUILDING THE EMPTY-STATE MARKS. Eleven are specified in Notion's
      `Empty States: Copy Spec`, in build order, with motion and loop pattern
      chosen for each. FIVE are shipped: `pen.tsx` (#10), `peeking-cat.tsx`
-     (#1), `orbit.tsx` (#2), `envelope.tsx` (#3) and `envelope-sent.tsx`
-     (#4, not placed). The cat, the orbit
+     (#1), `orbit.tsx` (#2), `envelope.tsx` (#3) and `choo-choo.tsx`
+     (#4, not placed; it replaced `envelope-sent.tsx`). The cat, the orbit
      and the envelope are PLACED (14 Dec), reachable with
      `/rebrand/app?empty`; the envelope on Invited and Notifications only,
      because Community Invites is unbuilt. The pen is placed nowhere. SIX
@@ -168,8 +168,9 @@ carries the full list of eleven in build order, each with its motion and loop
 pattern already chosen, plus which surfaces it covers and how many of those
 are actually reachable in the demo today. That page is the tracker for this
 work; do not re-derive the order. **#2 Orbit, #3 Envelope and #4
-Envelope-sent shipped 2026-12-14**; the sent envelope is reviewable at the top
-of `/rebrand/states`, with a Replay. Next up is **#5 Calendar**
+Envelope-sent shipped 2026-12-14**, and #4 was then rebuilt as **Choo-choo**
+the same day: a locomotive crossing right to left with a working rod linkage,
+looping. It is reviewable at the top of `/rebrand/states`. Next up is **#5 Calendar**
 (`calendar.tsx`), the one that needs a bend added to the prelude.
 
 **The cat is placed (2026-12-14)** on all five surfaces the spec gives it:
@@ -316,7 +317,7 @@ The spec lists **eleven spot illustrations** in build order, each with its
 motion and loop pattern already chosen (reordered twice on 2026-12-09, first
 by live surface coverage and then on direction). **Two are shipped**, `pen`
 at #10 and `peeking-cat` at #1; the order runs `peeking-cat`, `orbit`,
-`envelope`, `envelope-sent`, `calendar`, `magnifier`, `scaffold`, `door`,
+`envelope`, `choo-choo` (was `envelope-sent`), `calendar`, `magnifier`, `scaffold`, `door`,
 `bin`, `pen`, `handset`. `illustration.md` stays normative for how they are
 made; the Notion page is normative for what they are and in what order.
 
@@ -812,7 +813,8 @@ rebuild is `f780263`; the blue version is in the history before it.
 - **Six spot illustrations left to build** of eleven specified in
   `Empty States: Copy Spec`. Motion and loop pattern are already chosen for
   each. `pen` and `peeking-cat` shipped 2026-12-09, `orbit`, `envelope` and
-  `envelope-sent` 2026-12-14; **`#5 calendar` is next**. Where #4 goes is
+  `envelope-sent` 2026-12-14, #4 then rebuilt as `choo-choo`; **`#5 calendar`
+  is next**. Where #4 goes is
   open: the spec says the Invite modal's compose state, while its sent state
   already carries the monument. Orbit is placed on Feed,
   Suggested, Insights and Signal log behind `?empty`, every action wired. The

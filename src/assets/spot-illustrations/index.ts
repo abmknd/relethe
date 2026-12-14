@@ -38,4 +38,4 @@ export { Pen, PEN_SOURCE } from './pen';
 export { PeekingCat, CAT_SOURCE } from './peeking-cat';
 export { Orbit, ORBIT_SOURCE } from './orbit';
 export { Envelope, ENVELOPE_SOURCE } from './envelope';
-export { EnvelopeSent, ENVELOPE_SENT_SOURCE } from './envelope-sent';
+export { ChooChoo, CHOO_CHOO_SOURCE } from './choo-choo';

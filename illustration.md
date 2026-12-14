@@ -45,7 +45,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
 | `orbit.tsx` | a bead runs a tilted ring around a turning, grooved centre. The engine at work |
 | `envelope.tsx` | a sealed envelope drops, bounces once, settles and rocks on its edges. Something can arrive; nothing has |
-| `envelope-sent.tsx` | the same envelope lifts, leading edge up, and travels away shrinking until it is gone. Sent, not coming back |
+| `choo-choo.tsx` | a small locomotive crosses the card right to left, piston, crosshead, main rod and coupling rod turning the wheels, puffing as it goes. On its way. Replaced `envelope-sent.tsx` as #4 |
 | `index.ts` | the barrel |
 
 Every asset is `PRELUDE + its own map() + its own main()`. An asset file should
@@ -211,7 +211,8 @@ storytelling mistake rather than a technical one:
 | Pattern | Used by | Why |
 |---|---|---|
 | ping-pong | `broken-ball`, `broken-gear`, `gavel` | the event is reversible in kind — a collapse rebuilds, a strike lifts |
-| never loops | `empty-box`, `orbit`, `envelope-sent` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed. The sent envelope ends on an empty canvas, so its `still` is a frame in flight |
+| never loops | `empty-box`, `orbit` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed |
+| **pass, breath, pass** | `choo-choo` | a journey has no reverse and no end state, so it repeats whole: in at one edge, out at the other, an empty card, again. The seam is an empty frame meeting an empty frame, so the pass must outlast its last puff |
 | **saturate, then loop a gesture** | `success-monument`, `envelope` | the build (or the landing) is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
 
 Un-stacking the monument would undo the very thing the mark exists to say. Two
@@ -585,7 +586,7 @@ other side's floor contact, and swaps pivots at a beat boundary where the angle
 is zero, so the swap cannot be seen.
 
 **Two marks that are one object share the body through the prelude.**
-`sdEnvelope` serves #3 and #4. Prove a move like that changed nothing: hash
+`sdEnvelope` served #3 and the old #4. Prove a move like that changed nothing: hash
 the old mark's pixels over a handful of frames before and after; #3's hash was
 identical.
 
@@ -598,7 +599,20 @@ from the viewer climbs the frame: 0.90 left through the top edge, 0.45 grazed
 it, 0.22 fits.
 
 **A mark that ends on nothing needs `still` mid-motion** and, on the review
-page, a Replay: a remount with a new `key` restarts the host's clock.
+page, a Replay: a remount with a new `key` restarts the host's clock. (The
+sent envelope was retired for the train; the lesson stands.)
+
+**Solve a mechanism from one number.** The train's wheel angle is distance
+over radius; the crank pin, crosshead and both rods follow from it in closed
+form, so the linkage cannot drift out of step with the rolling.
+
+**Ink a mechanism solid when it overlaps its own parts.** Honestly shaded, the
+rods and the wheel faces land in the same mid stipple and the linkage vanishes.
+main() asks the linkage SDF again at the hit point, inks it solid, and halves
+the wheel faces' density: dark lines turning over pale discs.
+
+**Things left behind say "moving" better than speed does.** The puffs are
+released at the chimney and stay where they were released.
 
 **A useful offscreen harness** creates its own canvas with
 `preserveDrawingBuffer: true`, compiles the shader, sets `u_time` explicitly and

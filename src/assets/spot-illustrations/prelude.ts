@@ -209,10 +209,10 @@ float sdRoundConeY(vec3 p, float r1, float r2, float h){
 }
 
 /* ── THE SEALED ENVELOPE ─────────────────────────────────────────────────────
-   Shared by 'envelope' (#3, arriving) and 'envelope-sent' (#4, departing):
-   the same body with opposite vectors, so it is the same object by
-   construction, not by two copies kept in step. Lying flat, flap up, in its
-   own space: bottom face at y = -ENV_T, so it rests at FLOORY + ENV_T. */
+   Used by 'envelope' (#3). It lives here because #4 once flew the same body
+   away; #4 is now the train, and the envelope stays shareable for whichever
+   mark next needs a letter. Lying flat, flap up, in its own space: bottom
+   face at y = -ENV_T, so it rests at FLOORY + ENV_T. */
 const float ENV_W = 0.195;      /* half across */
 const float ENV_D = 0.128;      /* half front to back: about the 1.5 of a letter */
 const float ENV_T = 0.010;      /* half thickness at the edges */

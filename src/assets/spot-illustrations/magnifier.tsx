@@ -5,10 +5,16 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * 6 · A MAGNIFYING GLASS SEARCHES AN EMPTY SURFACE.
  *
  * For Explore when a search finds nothing. A plain slab lies on the desk. A
- * magnifying glass, held at a lean toward the viewer, sweeps across it to
- * the right, stops, dips closer to look, finds nothing, and sweeps back to
- * the left to do the same. There is nothing on the surface to find. It turns
- * to face you, and gives up: it drops flat on the slab and clatters still.
+ * magnifying glass is held UPRIGHT above it, lens to the viewer, handle
+ * hanging down and a little right, twisted slightly so it reads as round.
+ * It sweeps right, stops, dips to look, finds nothing, and sweeps back to
+ * the left to do the same. There is nothing on the surface to find. It
+ * untwists to face you square, and gives up: it tips back and drops flat on
+ * the slab, twisting a quarter turn as it falls so the handle lands
+ * pointing right, and clatters still.
+ *
+ * A low, near-frontal camera: from above, the upright glass and the flat
+ * one both read as ellipses and the two poses looked alike.
  *
  * THE SEARCH, THEN GIVING UP. 8.8 s:
  *
@@ -38,30 +44,34 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
 export const MAGNIFIER = /* glsl */ `${PRELUDE}
 const float CYCLE  = 8.80;
 const float SWEEP  = 0.095;     /* the glass's centre, either side of middle */
-const float GLASS_Y = -0.060;  /* low over the surface, the handle clear of it even mid-peer */
-const float GLASS_Z = 0.075;   /* forward, so it reads as over the surface, not beyond it */
-const float TILT   = 0.62;      /* rad, the lens leaned back to face up and out */
+const float GLASS_Y = 0.075;    /* held UPRIGHT, the handle hanging down: high
+                                   enough that its end clears the slab mid-peer */
+const float GLASS_Z = 0.030;
+const float TILT   = 0.08;      /* rad, upright: just enough lean back to face the camera */
+const float TWIST  = 0.22;      /* rad about the vertical while it searches */
 const float LEAN   = 0.16;      /* rad, into the direction of travel */
-const float PEER   = 0.022;     /* how far it dips to look */
+const float PEER   = 0.012;     /* how far it dips to look */
 
 /* THE GLASS */
 const float RIM_R  = 0.090;     /* lens radius, to the rim's centre line */
 const float RIM_W  = 0.0135;
 const float LENS_T = 0.0045;
-const float HANDLE_A = -0.55;   /* rad, the handle's angle off the rim, down and right */
+const float HANDLE_A = -1.27;   /* rad, the handle's angle off the rim: down, a little right */
 
 /* THE SURFACE */
 const vec3  SLAB   = vec3(0.205, 0.014, 0.135);
 
 /* THE RESIGNATION */
-const float FRONT  = 0.20;      /* rad of tilt that faces the lens at the camera */
-const float Y_HANG = -0.030;    /* where it hangs, facing you, before it drops */
+const float FRONT  = 0.08;      /* rad of tilt that faces the lens at the camera */
+const float Y_HANG = 0.085;     /* where it hangs, facing you, before it drops */
 const float Y_REST = -0.188;    /* lying flat: the slab's top plus the collar's radius */
-const float Z_FLAT = -0.010;    /* it falls back, so it lies a little further in */
+const float Z_FLAT = -0.005;
+const float X_FLAT = -0.070;    /* lying flat it shifts left, so the handle fits on the slab */
+const float YAW_FLAT = -1.57;   /* rad: falling, it twists so the handle ends up pointing right */
 const float REST_E = 0.42;      /* restitution of the clatter */
 const float GRAV   = 2.10;
 
-float gX, gY, gZ, gTilt, gLean;
+float gX, gY, gZ, gTilt, gLean, gTwist;
 
 float sdSeg(vec3 p, vec3 a, vec3 b, float r){
   vec3 pa = p - a, ba = b - a;
@@ -73,6 +83,7 @@ float sdSeg(vec3 p, vec3 a, vec3 b, float r){
    The lens lies in this frame's xy plane, its face toward +z. */
 vec3 glassSpace(vec3 p){
   vec3 q = p - vec3(gX, gY, gZ);
+  q = rotY(gTwist) * q;
   q = rotZ(gLean) * q;
   return rotX(gTilt) * q;
 }
@@ -144,6 +155,7 @@ void main(){
   gY = GLASS_Y + lift - PEER * look;
   gZ = GLASS_Z;
   gTilt = TILT;
+  gTwist = TWIST;
   gLean = -LEAN * (sin(PI * legR) - sin(PI * legL));
 
   /* THE TURN, 4.0 to 4.7: to the middle, up a little, and round to face you.
@@ -153,6 +165,7 @@ void main(){
     gX = mix(-SWEEP, 0.0, turn);
     gY = mix(GLASS_Y, Y_HANG, turn);
     gTilt = mix(TILT, FRONT, turn);
+    gTwist = mix(TWIST, 0.0, turn);
   }
 
   /* THE CLATTER, from 5.0: it tips back and falls flat, rotating onto its
@@ -168,7 +181,8 @@ void main(){
     float env = k > 0.0 ? exp(-5.5 * k) * (1.0 - smoothstep(0.55, 0.85, k)) : 0.0;
     float rattle = -0.16 * env * cos(34.0 * k);
     float wobble =  0.10 * env * sin(27.0 * k + 0.6);
-    gX = 0.0;
+    gX = mix(0.0, X_FLAT, fall);
+    gTwist = mix(0.0, YAW_FLAT, smoothstep(0.0, 1.0, fall));
     gZ = mix(GLASS_Z, Z_FLAT, fall);
     gTilt = mix(FRONT, 0.5 * PI, fall * fall) + rattle;
     gLean = wobble;
@@ -179,17 +193,18 @@ void main(){
      so the loop closes on itself. */
   if(s > 7.8){
     float up = ease((s - 7.8) / 1.0);
-    gX = mix(0.0, -SWEEP, up);
+    gX = mix(X_FLAT, -SWEEP, up);
     gY = mix(Y_REST, GLASS_Y, up) + 0.035 * sin(PI * up);
     gZ = mix(Z_FLAT, GLASS_Z, up);
     gTilt = mix(0.5 * PI, TILT, up);
+    gTwist = mix(YAW_FLAT, TWIST, up);
     gLean = 0.0;
   }
 
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
-  vec3 ro = vec3(0.042, 0.52, 1.50);
-  vec3 ta = vec3(0.042, -0.142, 0.0);
-  vec3 rd = aimed(lookAt(ro, ta), p, 3.05);
+  vec3 ro = vec3(0.0, 0.24, 1.55);    /* lower and more frontal */
+  vec3 ta = vec3(0.0, -0.040, 0.0);
+  vec3 rd = aimed(lookAt(ro, ta), p, 2.95);
 
   float t = 0.9;
   bool hit = false;

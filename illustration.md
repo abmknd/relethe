@@ -44,7 +44,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
 | `orbit.tsx` | a bead runs a tilted ring around a turning, grooved centre. The engine at work |
-| `carrier-bird.tsx` | a wind-up carrier pigeon stands on an undelivered scroll on its pedestal; it glances at the exit edge, then lifts off with the scroll in its feet, drops it, hovers while it clatters to rest, and lands back on it. Ready to go, waiting on you. Replaced `envelope.tsx` as #3 |
+| `carrier-bird.tsx` | a wind-up carrier pigeon stands on an undelivered scroll on its pedestal; it glances at the exit edge, then lifts off with the scroll gripped in its claws, lets go, hovers while it clatters to rest, and lands back on it, claws closing round it. Ready to go, waiting on you. Replaced `envelope.tsx` as #3 |
 | `choo-choo.tsx` | a small locomotive crosses the card right to left, piston, crosshead, main rod and coupling rod turning the wheels, puffing as it goes. On its way. Replaced `envelope-sent.tsx` as #4 |
 | `index.ts` | the barrel |
 

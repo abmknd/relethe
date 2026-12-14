@@ -20,13 +20,18 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  *
  *   0.00 to 0.80   the head turns to the right edge, holds, comes back
  *   0.90 to 1.40   ALMOST TAKES OFF: a crouch, wings open and beating, it
- *                  leans in and rises with the roll gripped in its feet
- *   1.40           the roll slips free
+ *                  leans in and rises with the roll gripped in its claws
+ *   1.40           the claws open and the roll slips free
  *   1.40 to 2.25   it falls and CLATTERS: a run of bounces, each 0.55 of the
  *                  last, with an end-over-end rattle that dies with them,
  *                  while the bird hovers on its wingbeats above
- *   2.30 to 2.90   the bird comes down onto the settled roll, a crouch on
- *                  landing, wings fold
+ *   2.30 to 2.90   the bird comes down onto the settled roll, the claws
+ *                  close round it, a crouch on landing, wings fold
+ *
+ * THE CLAWS GRIP. Two toes a foot, each an arc about the roll's own axis,
+ * curled from just off the top round the side and under, the way a bird
+ * holds a branch. How far round is one number, so letting go and taking
+ * hold again are the same arc opening and closing.
  *   2.90 to 5.00   nothing moves at all
  *
  * Every term is an envelope that is exactly zero outside its window, so the
@@ -91,7 +96,16 @@ const vec3  WING_R  = vec3(0.088, 0.048, 0.016);
 const vec3  HINGE   = vec3(0.045, 0.285, 0.064);
 const float WING_A  = 0.22;     /* rad, the wing's slope down toward the tail */
 
-float gT, gY, gLook, gFlap, gRock, gSY, gTilt;
+/* THE GRIP. The roll's axis in bird space at rest, and how far round it each
+   toe curls: from just off the top to past the side when gripping, back to
+   barely over the top when the claws let go. Angles from straight up, toward
+   the bird's own side. */
+const float ROLL_YB = 0.120;    /* SCR_C.y less RAISE */
+const float TOE_R   = 0.0085;
+const float CURL_ON = 2.05;     /* rad: round the side and under */
+const float CURL_OFF = 0.70;    /* rad: open, the roll falls free */
+
+float gT, gY, gLook, gFlap, gRock, gSY, gTilt, gGrip;
 mat3 gYaw;
 
 /* iq's ellipsoid bound: not exact, close enough near the surface. */
@@ -183,10 +197,18 @@ float bird(vec3 q){
   d = smin(d, headSDF(headSpace(q)), 0.035);
   d = min(d, wing);
 
-  /* feet: a toe along the roll each side, and the leg into the body */
-  vec3 f = vec3(q.x, q.y, abs(q.z) - FOOT_Z);
-  float feet = seg(f, vec3(-0.030, 0.157, 0.0), vec3(0.026, 0.157, 0.0), 0.0105);
-  feet = min(feet, seg(f, vec3(0.000, 0.157, 0.0), vec3(0.000, 0.190, 0.0), 0.010));
+  /* feet: the leg into the body, then two toes each side that curl round the
+     roll's girth like a grip on a branch. Each toe is an arc about the roll's
+     axis, from just off the top round toward the bird's own side, as far as
+     the grip says. */
+  vec3 f = vec3(q.x, q.y, abs(q.z));
+  float feet = seg(f - vec3(0.0, 0.0, FOOT_Z), vec3(0.000, 0.160, 0.0), vec3(0.000, 0.190, 0.0), 0.010);
+  vec2  yz   = vec2(f.y - ROLL_YB, f.z);
+  float ang  = clamp(atan(yz.y, yz.x), 0.30, mix(CURL_OFF, CURL_ON, gGrip));
+  vec2  on   = (SCR_R + TOE_R) * vec2(cos(ang), sin(ang));
+  float arc  = length(yz - on);
+  feet = min(feet, length(vec2(arc, f.x - 0.016)) - TOE_R);   /* front toe */
+  feet = min(feet, length(vec2(arc, f.x + 0.016)) - TOE_R);   /* back toe */
   d = min(d, feet);
 
   /* the wind-up key in the middle of the back: a stout shaft and a bow with
@@ -255,6 +277,8 @@ void main(){
   float dip = sin(PI * clamp((s - 0.92) / 0.18, 0.0, 1.0)) + sin(PI * clamp((s - 2.62) / 0.20, 0.0, 1.0));
   gY += hopAt(s) - CROUCH * dip;
   gRock = -LEAN * open;           /* negative tips the head down and forward, into it */
+  /* claws let go as the roll slips, and close again as the bird lands on it */
+  gGrip = 1.0 - (smoothstep(RELS - 0.06, RELS + 0.06, s) - smoothstep(2.52, 2.72, s));
 
   /* THE ROLL. Carried in the feet until RELS, then dropped from wherever the
      feet were: the fall, the bounces, and an end-over-end rattle that starts

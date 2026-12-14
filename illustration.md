@@ -44,7 +44,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `pen.tsx` | a pen comes to a blank sheet and hovers, never touching it. Nothing written yet |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
 | `orbit.tsx` | a bead runs a tilted ring around a turning, grooved centre. The engine at work |
-| `carrier-bird.tsx` | a wind-up carrier pigeon drops onto its pedestal perch, an undelivered scroll strapped to its back; it glances at the exit edge, then almost takes off: wings open and beat, it hops clear of the bar and drops back onto it, then holds still. Ready to go, waiting on you. Replaced `envelope.tsx` as #3 |
+| `carrier-bird.tsx` | a wind-up carrier pigeon stands on an undelivered scroll on its pedestal; it glances at the exit edge, then lifts off with the scroll in its feet, drops it, hovers while it clatters to rest, and lands back on it. Ready to go, waiting on you. Replaced `envelope.tsx` as #3 |
 | `choo-choo.tsx` | a small locomotive crosses the card right to left, piston, crosshead, main rod and coupling rod turning the wheels, puffing as it goes. On its way. Replaced `envelope-sent.tsx` as #4 |
 | `index.ts` | the barrel |
 
@@ -607,6 +607,14 @@ The bird's scroll first sat crosswise and then lengthwise on the back, and
 both times the head hid it and the body's shading swallowed it. It now lies
 square to the camera (its own yaw undoes the body's), sits high on a saddle
 so it clears the back's outline, and is authored pale with one dark ribbon.
+(Later on direction it moved under the feet and became the perch, which is
+both more visible and the whole story.)
+
+**A clatter is a bounce run plus a rattle.** Bounces alone (restitution 0.42)
+showed one 4 px rebound and read as a thud. At 0.55 three show, and an
+end-over-end tilt, decaying and faded to exactly zero by a window, lifts the
+centre by |sin(tilt)| times the half length so the low end rides the surface
+instead of sinking into it. Settle it before anything lands on it.
 
 **Shrink by scale, not by distance.** Perspective alone needs hundreds of units
 to bring a body down to a pixel, far beyond the march. Scale the sample point

@@ -172,7 +172,7 @@ Envelope-sent shipped 2026-12-14**, and #4 was then rebuilt as **Choo-choo**
 the same day: a locomotive crossing right to left with a working rod linkage,
 looping. It is reviewable at the top of `/rebrand/states`. #3 was likewise
 rebuilt as **Carrier bird** (a wind-up pigeon on a pedestal with an
-undelivered scroll, which almost takes off and hops back down) and took the envelope's two placements. Next up is **#5 Calendar**
+undelivered scroll under its feet; it lifts the scroll, drops it, and lands back on it) and took the envelope's two placements. Next up is **#5 Calendar**
 (`calendar.tsx`), the one that needs a bend added to the prelude.
 
 **The cat is placed (2026-12-14)** on all five surfaces the spec gives it:

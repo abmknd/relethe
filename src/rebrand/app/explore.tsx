@@ -1,5 +1,5 @@
 import {
-  BadgeText, InviteCard, PeopleCard, Post, SearchBar,
+  BadgeText, InviteCard, PeopleCard, Post, SearchBar, Tilt,
   BODY_4B, BODY_5B, TITLE_2, TITLE_3,
 } from '../ds';
 import { PlusSignIcon } from '../../assets/system_icons';
@@ -33,10 +33,13 @@ function CategoryRail() {
     <section className={'relative w-full overflow-hidden ' + CARD} data-node="1019:8122">
       <div className="flex gap-[20px] overflow-x-auto p-[20px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {CATEGORIES.map((c) => (
+          /* TILT on hover (owner's reference, 2026-12-14): the card leans
+             toward the pointer, 10deg at most in an 800 perspective. The
+             rail's 20 padding is the room its corners lean into. */
+          <Tilt key={c.title} className="w-[200px] shrink-0">
           <article
-            key={c.title}
             className={
-              'flex w-[200px] shrink-0 flex-col items-center overflow-hidden rounded-[16px] ' +
+              'flex w-full flex-col items-center overflow-hidden rounded-[16px] ' +
               'bg-[var(--surface-primary-subtle)] shadow-[inset_0_0_0_1px_var(--border-primary-on-color-focus)]'
             }
             data-node="1019:8123"
@@ -78,6 +81,7 @@ function CategoryRail() {
               </span>
             </div>
           </article>
+          </Tilt>
         ))}
       </div>
     </section>

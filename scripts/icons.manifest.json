@@ -853,6 +853,83 @@
       "size": 16,
       "file": "scripts/icons/wifi-location.svg",
       "note": "The ECHO action's glyph — `action-icon` 1054:5152 Type=echo — a location pin under two signal arcs. REPLACES `keyframes-double`, which Type=echo drew when the component was first read and does not draw now. Exported by hand from Status=default 1054:5125, so it is stroke-only; Status=active 1054:5135 is the same three paths in `icons/success/default` with a fill on the pin, which is a state rather than a second icon. NAME NOT CONFIRMED against the Figma layer: the export carries the instance's name, not the glyph's, and `wifi-location` is the library entry whose drawing this matches. If the layer says otherwise, rename here and re-run."
+    },
+    {
+      "name": "copy",
+      "nodeId": "644:19159",
+      "size": 32,
+      "file": "scripts/icons/copy.svg",
+      "note": "Post menu / Copy link. Exported by hand by the owner, 2026-12-14; nodeId is `copy-01` in the library index, matched by name."
+    },
+    {
+      "name": "hide",
+      "nodeId": "671:555",
+      "size": 32,
+      "file": "scripts/icons/hide.svg",
+      "note": "Post menu / Hide post. Exported by hand by the owner, 2026-12-14; `view-off` in the library index."
+    },
+    {
+      "name": "mute",
+      "nodeId": "671:1755",
+      "size": 32,
+      "file": "scripts/icons/mute.svg",
+      "note": "Post menu / Mute. Exported by hand by the owner, 2026-12-14; a `volume-mute` glyph, matched by name."
+    },
+    {
+      "name": "block",
+      "nodeId": "671:126",
+      "size": 32,
+      "file": "scripts/icons/block.svg",
+      "note": "Post menu / Block. Exported by hand by the owner, 2026-12-14; `unavailable` in the library index."
+    },
+    {
+      "name": "volume-high",
+      "nodeId": "671:1759",
+      "size": 12,
+      "file": "scripts/icons/volume-high.svg",
+      "note": "Video controls, sound on. Exported by hand by the owner, 2026-12-14 (12px, the media button's glyph box)."
+    },
+    {
+      "name": "volume-off-02",
+      "nodeId": "671:1754",
+      "size": 12,
+      "file": "scripts/icons/volume-off-02.svg",
+      "note": "Video controls, sound off. Exported by hand by the owner, 2026-12-14, on the media button's 12px glyph grid."
+    },
+    {
+      "name": "pause",
+      "nodeId": "671:1776",
+      "size": 12,
+      "file": "scripts/icons/pause.svg",
+      "note": "Video controls, pause. Exported by hand by the owner, 2026-12-14, on the media button's 12px glyph grid."
+    },
+    {
+      "name": "play-media",
+      "nodeId": "671:1777",
+      "size": 12,
+      "file": "scripts/icons/play-media.svg",
+      "note": "Video controls, play: the filled triangle on the 12 grid. Named apart from `play`, the 16px library glyph the centre button uses. Exported by hand by the owner, 2026-12-14, on the media button's 12px glyph grid."
+    },
+    {
+      "name": "arrow-expand-round",
+      "nodeId": "671:1500",
+      "size": 12,
+      "file": "scripts/icons/arrow-expand-round.svg",
+      "note": "Video controls, full view. Exported by hand by the owner, 2026-12-14, on the media button's 12px glyph grid."
+    },
+    {
+      "name": "arrow-shrink-round",
+      "nodeId": "671:1501",
+      "size": 12,
+      "file": "scripts/icons/arrow-shrink-round.svg",
+      "note": "Video controls, exit full view. Exported by hand by the owner, 2026-12-14, on the media button's 12px glyph grid."
+    },
+    {
+      "name": "more-vertical-circle-01",
+      "nodeId": "671:1814",
+      "size": 12,
+      "file": "scripts/icons/more-vertical-circle-01.svg",
+      "note": "Video controls, more options. Exported by hand by the owner, 2026-12-14, on the media button's 12px glyph grid."
     }
   ]
 }

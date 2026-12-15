@@ -7,7 +7,7 @@ import {
   SubstackIcon,
 } from '../../assets/system_icons';
 import {
-  Avatar, BirthdayMeta, Button, GenderMeta, HOVER_GLYPH, HOVER_PRESS, Icon, LocationMeta, RippleLabel, SectionLabel, Tag,
+  Avatar, BirthdayMeta, BREATHE_BUTTON, BREATHE_SURFACE, Button, GenderMeta, HOVER_GLYPH, HOVER_PRESS, Icon, LocationMeta, RippleLabel, SectionLabel, Tag,
 } from '../ds';
 
 /**
@@ -328,13 +328,10 @@ function SignalPanel({ id, suggestion, onClose }: { id: string; suggestion: Sugg
                 target="_blank"
                 rel="noreferrer noopener"
                 aria-label={def.label}
-                className={
-                  'grid size-[32px] place-items-center rounded-[40px] bg-[var(--surface-primary-subtle)] text-[var(--icons-primary-default)] ' +
-                  HOVER_PRESS + ' ' +
-                  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue-600)]'
-                }
+                className={BREATHE_BUTTON + ' relative size-[32px] text-[var(--icons-primary-default)]'}
               >
-                <Icon as={def.icon} className={HOVER_GLYPH} />
+                <span aria-hidden className={BREATHE_SURFACE + ' bg-[var(--surface-primary-subtle)]'} />
+                <Icon as={def.icon} className="relative" />
               </a>
             );
           })}

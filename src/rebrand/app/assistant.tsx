@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Avatar, AvatarStack, Bubble, Button, Chip, FieldBadgeButton, MessageField,
-  HOVER_GLYPH, HOVER_PRESS, MessageMeta, BODY_6, TITLE_4B, TITLE_5,
+  BREATHE_BUTTON, BREATHE_SURFACE, MessageMeta, BODY_6, TITLE_4B, TITLE_5,
 } from '../ds';
 import { Cancel01Icon, SentIcon } from '../../assets/system_icons';
 import { Brandmark } from '../brand';
@@ -180,14 +180,14 @@ export function Assistant({
            for messages, and two of the same glyph meaning two different things
            is how a surface stops being read. */
         className={
-          'fixed bottom-[24px] right-[24px] z-[50] grid size-[48px] place-items-center ' +
-          'rounded-[var(--border-radius-round)] bg-[var(--surface-primary-default)] ' +
-          'text-[var(--text-neutral-heading)] ' + HOVER_PRESS + ' ' + PANEL_SHADOW
+          BREATHE_BUTTON + ' fixed bottom-[24px] right-[24px] z-[50] size-[48px] text-[var(--text-neutral-heading)]'
         }
       >
+        {/* The disc breathes; the mark holds still. */}
+        <span aria-hidden className={BREATHE_SURFACE + ' bg-[var(--surface-primary-default)] ' + PANEL_SHADOW} />
         {/* `surface="blue"` is the WHITE mark. The default is the blue one,
             which on a Blue 600 disc is invisible. */}
-        <span className={'flex ' + HOVER_GLYPH}>
+        <span className="relative flex">
           <Brandmark size={24} surface="blue" />
         </span>
       </button>

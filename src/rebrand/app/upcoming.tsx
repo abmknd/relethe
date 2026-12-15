@@ -82,7 +82,7 @@ function MeetingMatch({ meeting }: { meeting: Meeting }) {
         size="lg"
         status={meeting.badge && <BadgeText tone="primary">{meeting.badge}</BadgeText>}
         trailing={
-          <BadgeButton label={`Message ${meeting.name}`} glyph={MessageAdd01Icon} tone="outline" />
+          <BadgeButton label={`Message ${meeting.name}`} glyph={MessageAdd01Icon} tone="subtle" />
         }
       />
       <SignalBanner parts={meeting.signal} />

@@ -250,7 +250,7 @@ export function PersonCard({
         }
         trailing={
           trailing === undefined ? (
-            <BadgeButton label={`Message ${person.name}`} glyph={MessageAdd01Icon} tone="outline" />
+            <BadgeButton label={`Message ${person.name}`} glyph={MessageAdd01Icon} tone="subtle" />
           ) : (
             trailing
           )

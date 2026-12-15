@@ -1,9 +1,12 @@
-import { useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
 import { MediaViewer, VideoPlayer } from './Media';
-import { usePersonLink } from './personLink';
+import { usePersonLink, ViewerHandleContext } from './personLink';
+import { PostMenu, type PostOutcome } from './PostMenu';
+import { ButtonText } from './Button';
+import { Tooltip } from './Tooltip';
 import { VerifiedBadge } from './VerifiedBadge';
 import {
   Bookmark02Icon, FavouriteIcon, MessageMultiple02Icon,
@@ -437,25 +440,33 @@ function ExpandedMedia({ media, at, onClose }: { media: PostMediaSpec; at: numbe
  * folder's rule 4. That leaves `active` as the only argument.
  */
 const ACTION_TONE = {
+  /* `fill` is the hover pill, in the action's OWN family at its 50 step
+     (owner's direction, 2026-12-14): a red heart lifts on Red 50, a blue
+     reply on Blue 50, a green echo on Green 50, a yellow bookmark on Yellow
+     50. Share has no colour of its own, so it keeps Grey 50. */
   like: {
     on: 'text-[var(--icons-error-default)] [&_path]:fill-current',
     off: 'hover:text-[var(--icons-error-default-hover)]',
+    fill: 'hover:bg-[var(--surface-error-subtle)]',
   },
   comment: {
     on: 'text-[var(--icons-primary-default)]',
     off: 'hover:text-[var(--icons-primary-default-hover)]',
+    fill: 'hover:bg-[var(--surface-primary-subtle)]',
   },
   echo: {
     on: 'text-[var(--icons-success-default-hover)] [&_path[d$="Z"]]:fill-current',
     off: 'hover:text-[var(--icons-success-default-hover)]',
+    fill: 'hover:bg-[var(--surface-success-subtle)]',
   },
   bookmark: {
     on: 'text-[var(--icons-secondary-default)] [&_path]:fill-current',
     off: 'hover:text-[var(--icons-secondary-default-hover)]',
+    fill: 'hover:bg-[var(--surface-secondary-subtle)]',
   },
   /** `action-share` is NOT an Action Icon. It has no Status axis in the file,
    *  so it stays `icons/disabled/default` and only the cursor reacts. */
-  share: { on: '', off: '' },
+  share: { on: '', off: '', fill: 'hover:bg-[var(--surface-neutral-subtle)]' },
 } as const;
 
 export type ActionType = keyof typeof ACTION_TONE;
@@ -552,69 +563,71 @@ function Action({
   const [press, setPress] = useState<{ n: number; on: boolean }>({ n: 0, on: false });
   const toggles = type === 'like' || type === 'echo' || type === 'bookmark';
   return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={type === 'share' ? undefined : active}
-      onClick={() => {
-        if (toggles) setPress((p) => ({ n: p.n + 1, on: !active }));
-        onClick?.();
-      }}
-      className={
-        'flex shrink-0 items-center gap-[6px] p-[6px] transition-[color,background-color] duration-[300ms] ' +
-        'ease-[cubic-bezier(.37,0,.63,1)] ' +
-        (dark ? 'hover:bg-[rgb(255_255_255/0.1)] ' : 'hover:bg-[var(--surface-neutral-subtle)] ') +
-        'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
-        (round ? 'justify-center rounded-[36px] ' : 'rounded-[40px] ') +
-        BODY_5B + ' ' +
-        (active
-          ? tone.on
-          : /* On the viewer's black the resting grey all but vanishes, so the
-               dark bar rests on Neutral 100 and keeps the set's hover inks. */
-            (dark ? 'text-[var(--text-neutral-deep)] ' : 'text-[var(--icons-disabled-default)] ') + tone.off)
-      }
-      data-node="1054:5152"
-    >
-      <span className="relative flex">
-        <span
-          key={press.n}
-          className={
-            'flex ' +
-            (press.n === 0
-              ? ''
-              : press.on
-                ? 'motion-safe:animate-[rb-squash_520ms_cubic-bezier(.37,0,.63,1)_both]'
-                : 'motion-safe:animate-[rb-dip_300ms_cubic-bezier(.37,0,.63,1)_both]')
-          }
-        >
-          <Icon as={glyph} size={16} />
+    <Tooltip label={label}>
+      <button
+        type="button"
+        aria-label={label}
+        aria-pressed={type === 'share' ? undefined : active}
+        onClick={() => {
+          if (toggles) setPress((p) => ({ n: p.n + 1, on: !active }));
+          onClick?.();
+        }}
+        className={
+          'flex shrink-0 items-center gap-[6px] p-[6px] transition-[color,background-color] duration-[300ms] ' +
+          'ease-[cubic-bezier(.37,0,.63,1)] ' +
+          (dark ? 'hover:bg-[rgb(255_255_255/0.1)] ' : tone.fill + ' ') +
+          'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
+          (round ? 'justify-center rounded-[36px] ' : 'rounded-[40px] ') +
+          BODY_5B + ' ' +
+          (active
+            ? tone.on
+            : /* On the viewer's black the resting grey all but vanishes, so the
+                 dark bar rests on Neutral 100 and keeps the set's hover inks. */
+              (dark ? 'text-[var(--text-neutral-deep)] ' : 'text-[var(--icons-disabled-default)] ') + tone.off)
+        }
+        data-node="1054:5152"
+      >
+        <span className="relative flex">
+          <span
+            key={press.n}
+            className={
+              'flex ' +
+              (press.n === 0
+                ? ''
+                : press.on
+                  ? 'motion-safe:animate-[rb-squash_520ms_cubic-bezier(.37,0,.63,1)_both]'
+                  : 'motion-safe:animate-[rb-dip_300ms_cubic-bezier(.37,0,.63,1)_both]')
+            }
+          >
+            <Icon as={glyph} size={16} />
+          </span>
+          {type === 'like' && press.n > 0 && press.on && (
+            <span key={'burst' + press.n} aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-0">
+              {BURST.map((d, i) => (
+                <span
+                  key={i}
+                  className={
+                    'absolute rounded-full bg-current opacity-0 ' +
+                    (d.big ? '-left-[2.5px] -top-[2.5px] size-[5px] ' : '-left-[2px] -top-[2px] size-[4px] ') +
+                    'motion-safe:animate-[rb-burst_550ms_cubic-bezier(.22,1,.36,1)_both]'
+                  }
+                  style={{ ['--dx' as string]: d.dx, ['--dy' as string]: d.dy }}
+                />
+              ))}
+            </span>
+          )}
         </span>
-        {type === 'like' && press.n > 0 && press.on && (
-          <span key={'burst' + press.n} aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-0">
-            {BURST.map((d, i) => (
-              <span
-                key={i}
-                className={
-                  'absolute rounded-full bg-current opacity-0 ' +
-                  (d.big ? '-left-[2.5px] -top-[2.5px] size-[5px] ' : '-left-[2px] -top-[2px] size-[4px] ') +
-                  'motion-safe:animate-[rb-burst_550ms_cubic-bezier(.22,1,.36,1)_both]'
-                }
-                style={{ ['--dx' as string]: d.dx, ['--dy' as string]: d.dy }}
-              />
-            ))}
+        {/* THE COUNT TAKES THE BUTTON'S INK, so on hover it turns with the glyph
+            (owner's direction, 2026-12-14). At rest that ink is the disabled
+            grey anyway; once the action is ON the count goes back to grey,
+            which is the set's own active variant. */}
+        {count !== undefined && (
+          <span className={active ? 'flex text-[var(--icons-disabled-default)]' : 'flex'}>
+            <RollingCount value={count} />
           </span>
         )}
-      </span>
-      {/* THE COUNT TAKES THE BUTTON'S INK, so on hover it turns with the glyph
-          (owner's direction, 2026-12-14). At rest that ink is the disabled
-          grey anyway; once the action is ON the count goes back to grey,
-          which is the set's own active variant. */}
-      {count !== undefined && (
-        <span className={active ? 'flex text-[var(--icons-disabled-default)]' : 'flex'}>
-          <RollingCount value={count} />
-        </span>
-      )}
-    </button>
+      </button>
+    </Tooltip>
   );
 }
 
@@ -652,6 +665,11 @@ export function Post({
   /* The expanded viewer: which photo, or where the clip was when EXPAND was
      pressed. `null` is closed. */
   const [viewing, setViewing] = useState<number | null>(null);
+  /* What the post menu did to this post. Anything but `null` folds the post
+     to a one-line notice with UNDO, which is how the reference treats Hide,
+     Mute, Block and Report: the choice lands at once and can be taken back. */
+  const [outcome, setOutcome] = useState<PostOutcome | null>(null);
+  const viewer = useContext(ViewerHandleContext);
 
   /* ONE ACTION BAR, DRAWN TWICE: under the post, and under the media in the
      viewer. Same state, so a like in the viewer is the like on the post. */
@@ -700,6 +718,32 @@ export function Post({
     </div>
   );
 
+  if (outcome) {
+    const notice: Record<PostOutcome, string> = {
+      hidden: 'Post hidden. You won’t see it in your feed again.',
+      muted: `You muted ${post.handle}. Their posts won’t show in your feed.`,
+      blocked: `You blocked ${post.handle}.`,
+      reported: 'Thanks for reporting. We’ll review this post.',
+      deleted: 'Post deleted.',
+    };
+    return (
+      <article
+        className={
+          'flex w-full items-center justify-between gap-[12px] px-[20px] py-[16px] ' +
+          (divided ? 'border-b border-[var(--border-neutral-default)]' : '')
+        }
+        aria-live="polite"
+      >
+        <p className={'min-w-0 flex-1 text-[var(--text-default-caption)] ' + BODY_4A}>{notice[outcome]}</p>
+        {outcome !== 'deleted' && (
+          <ButtonText color="blue" onClick={() => setOutcome(null)}>
+            UNDO
+          </ButtonText>
+        )}
+      </article>
+    );
+  }
+
   return (
     <article
       className={
@@ -719,6 +763,15 @@ export function Post({
               avatarSrc={post.avatarSrc}
               verified={post.verified}
               onProfile={onProfile}
+              trailing={
+                <PostMenu
+                  name={post.name}
+                  handle={post.handle}
+                  own={viewer !== undefined && viewer === post.handle}
+                  link={`${window.location.origin}/rebrand/app#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`}
+                  onOutcome={setOutcome}
+                />
+              }
             />
             <div
               className={'flex w-full items-center justify-center ' + (onOpen ? 'cursor-pointer' : '')}

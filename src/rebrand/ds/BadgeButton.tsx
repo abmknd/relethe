@@ -1,6 +1,7 @@
-import { HOVER_GLYPH, HOVER_PRESS } from './Hover';
+import { BREATHE_BUTTON, BREATHE_GLYPH, BREATHE_SURFACE } from './breathe';
 import { Icon, type Glyph } from './Icon';
 import { BadgeIcon } from './BadgeIcon';
+import { Tooltip } from './Tooltip';
 
 /**
  * BADGE BUTTON — Figma `Badge Button` 865:5792.
@@ -70,27 +71,37 @@ export function BadgeButton({
 }) {
   const sm = size === 'sm';
   return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      className={
-        'relative grid shrink-0 place-items-center rounded-[var(--border-radius-round)] ' + HOVER_PRESS + ' ' +
-        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
-        (sm ? 'size-[20px] ' : 'size-[32px] ') +
-        (ink === 'primary' ? 'text-[var(--icons-primary-default)] ' : 'text-[var(--icons-neutral-default)] ') +
-        (tone === 'subtle'
-          ? 'bg-[var(--surface-primary-subtle)]'
-          : 'shadow-[inset_0_0_0_1px_var(--text-neutral-deep)] bg-[var(--surface-neutral-default)]')
-      }
-      data-node={sm ? '1278:26474' : '865:5792'}
-    >
-      <Icon as={glyph} size={sm ? 12 : (glyphSize ?? 16)} className={mirrored ? '-scale-x-100' : HOVER_GLYPH} />
-      {dot && (
-        <span className="absolute right-[1.5px] top-[1.5px] flex">
-          <BadgeIcon size="sm" ring />
-        </span>
-      )}
-    </button>
+    <Tooltip label={label}>
+      <button
+        type="button"
+        aria-label={label}
+        onClick={onClick}
+        /* THE BREATHE, not the text buttons' ripple: the fill and ring are
+           their own layer and grow 2px on every side on hover while the
+           glyph holds its size and centre. See `breathe.ts`. */
+        className={
+          BREATHE_BUTTON + ' relative ' +
+          (sm ? 'size-[20px] ' : 'size-[32px] ') +
+          (ink === 'primary' ? 'text-[var(--icons-primary-default)]' : 'text-[var(--icons-neutral-default)]')
+        }
+        data-node={sm ? '1278:26474' : '865:5792'}
+      >
+        <span
+          aria-hidden
+          className={
+            BREATHE_SURFACE + ' ' +
+            (tone === 'subtle'
+              ? 'bg-[var(--surface-primary-subtle)]'
+              : 'shadow-[inset_0_0_0_1px_var(--text-neutral-deep)] bg-[var(--surface-neutral-default)]')
+          }
+        />
+        <Icon as={glyph} size={sm ? 12 : (glyphSize ?? 16)} className={BREATHE_GLYPH + (mirrored ? ' -scale-x-100' : '')} />
+        {dot && (
+          <span className="absolute right-[1.5px] top-[1.5px] flex">
+            <BadgeIcon size="sm" ring />
+          </span>
+        )}
+      </button>
+    </Tooltip>
   );
 }

@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Cancel01Icon, PlayIcon } from '../../assets/system_icons';
-import playGlyph from '../assets/media-glyphs/play.png';
-import pauseGlyph from '../assets/media-glyphs/pause.png';
-import volumeGlyph from '../assets/media-glyphs/volume.png';
-import muteGlyph from '../assets/media-glyphs/mute.png';
-import expandGlyph from '../assets/media-glyphs/expand.png';
-import shrinkGlyph from '../assets/media-glyphs/shrink.png';
-import moreGlyph from '../assets/media-glyphs/more.png';
-import { HOVER_GLYPH, HOVER_PRESS } from './Hover';
-import { Icon } from './Icon';
+import {
+  ArrowExpandRoundIcon, ArrowShrinkRoundIcon, Cancel01Icon, MoreVerticalCircle01Icon, PauseIcon, PlayIcon,
+  PlayMediaIcon, VolumeHighIcon, VolumeOff02Icon,
+} from '../../assets/system_icons';
+import { Icon, type Glyph } from './Icon';
+import { Tooltip } from './Tooltip';
+import { BREATHE_BUTTON, BREATHE_SURFACE } from './breathe';
 import { BODY_5A, TITLE_6 } from './type';
 
 /**
@@ -27,86 +24,251 @@ import { BODY_5A, TITLE_6 } from './type';
  *                Neutral 500 (`text/default/subtle`, read 112,108,108), the
  *                rest Blue 50 (`surface/primary/subtle`, read 242,242,254)
  *
- * THE GLYPHS ARE LIFTED FROM THE PICTURE, NOT FROM FIGMA. The icon set has no
- * pause, volume, mute, expand, shrink or vertical more, and the Figma MCP was
- * out of calls. Each is the button's disc cut from the picture and turned into
- * an alpha mask the size of the disc, so the glyph keeps its exact proportion
- * at any button size and only the colour is applied in code. Swap for the
- * Hugeicons nodes (pause 671:1776, volume-high 671:1759, more-vertical
- * 671:1814) through `scripts/import-figma-icons.mjs` when Figma can export.
+ * GLYPHS. All from the icon set, exported by hand by the owner on the media
+ * button's own 12px grid (2026-12-14): play, pause, volume on and off,
+ * expand, shrink and the vertical more. They replace alpha masks once cut
+ * from a picture of the buttons.
  */
 
-export type MediaGlyphName = 'play' | 'pause' | 'volume' | 'mute' | 'expand' | 'shrink' | 'more';
+/** The media glyphs by role, so callers name what the button does. */
+const GLYPH = {
+  play: PlayMediaIcon,
+  pause: PauseIcon,
+  expand: ArrowExpandRoundIcon,
+  shrink: ArrowShrinkRoundIcon,
+  more: MoreVerticalCircle01Icon,
+} as const;
 
-const GLYPH: Record<MediaGlyphName, string> = {
-  play: playGlyph,
-  pause: pauseGlyph,
-  volume: volumeGlyph,
-  mute: muteGlyph,
-  expand: expandGlyph,
-  shrink: shrinkGlyph,
-  more: moreGlyph,
-};
+export type MediaGlyphName = keyof typeof GLYPH;
 
 /**
- * The buttons' material: dark glass with a light rim, as the picture draws it.
- * A 40% heading-black over the frame with a 4px blur behind, and a 1px white
- * ring at 40% for the rim. Alpha is the material, which is the one thing
- * tokens.css allows it to be.
+ * The buttons' material, from the owner's Figma export of the media button
+ * (`Type=volume`, 2026-12-14): black at 40% for the body, and a 1px rim of
+ * black at 50% CENTRED ON THE EDGE (the export draws the body at 0.5..20.5
+ * and the rim as the band 0..1), so half the rim sits outside the body and
+ * half over it: a 0.5 shadow out plus a 0.5 inset is exactly that band. An
+ * outline at -0.5px is not, since Chrome rounds the offset to a whole pixel. The 4px
+ * blur behind is the GLASS 4 effect, which an SVG export cannot carry.
+ *
+ * It replaces a white-rimmed glass inferred from a photo before the export
+ * existed.
  */
 const MEDIA_GLASS =
-  'bg-[var(--surface-neutral-deep)]/40 backdrop-blur-[4px] ' +
-  'shadow-[inset_0_0_0_1px_rgb(255_255_255/0.4)] text-[var(--text-neutral-heading)]';
+  'bg-[rgb(0_0_0/0.4)] backdrop-blur-[4px] shadow-[0_0_0_0.5px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(0_0_0/0.5)] ' +
+  'text-[var(--text-neutral-heading)]';
 
 /**
  * `Video Media` 1206:26114's RESTING play button, which is not the control
  * bar's. Figma draws the frame before play as a 15% black wash and one WHITE
  * glass button in the centre: `action-glass`, `rgba(255,255,255,0.5)` with a
  * GLASS 4 effect (a 4px background blur) and a `border-neutral-default`
- * hairline, around a 16 Play in `icons/neutral/default`, `p-8`.
+ * (#f2f2f2) hairline, around a SOLID WHITE 16 play, `p-8`. Checked against
+ * the owner's picture: the fill reads exactly white at 50% over the frame,
+ * the ring #f2f2f2 at 1px, the triangle white.
  */
 const ACTION_GLASS =
   'bg-[rgba(255,255,255,0.5)] backdrop-blur-[4px] ' +
   'border-[length:var(--border-width-sm)] border-[var(--border-neutral-default)]';
 
 /** A round glass media button. `size` is the disc; the glyph is drawn at the
- *  disc's size because each mask already carries its own margin. The hover
- *  is the content's: the glyph drifts up, the glass does not change. */
+ *  disc's size because each mask already carries its own margin. The hover is
+ *  the breathe above. */
 export function GlassButton({
-  glyph, label, onClick, size = 20, pressed,
+  glyph, icon, label, onClick, size = 20, pressed,
 }: {
-  glyph: MediaGlyphName;
+  /** One of the media glyphs, by role. */
+  glyph?: MediaGlyphName;
+  /** Any other glyph from the icon set. Wins over `glyph`. Either way it is
+   *  drawn at 12 in every 20 of the disc, its box in the owner's export. */
+  icon?: Glyph;
   label: string;
   onClick?: () => void;
   size?: number;
   pressed?: boolean;
 }) {
-  const url = GLYPH[glyph];
+  const G = icon ?? (glyph ? GLYPH[glyph] : undefined);
   return (
-    <button
-      type="button"
-      aria-label={label}
-      aria-pressed={pressed}
-      onClick={(e) => {
-        e.stopPropagation();
-        onClick?.();
-      }}
-      className={
-        'grid shrink-0 place-items-center rounded-[var(--border-radius-round)] ' + MEDIA_GLASS + ' ' + HOVER_PRESS + ' ' +
-        'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)]'
-      }
-      style={{ width: size, height: size }}
-    >
-      <span
-        aria-hidden
-        className={'block bg-current ' + HOVER_GLYPH}
-        style={{
-          width: size, height: size,
-          maskImage: `url("${url}")`, WebkitMaskImage: `url("${url}")`,
-          maskSize: '100% 100%', WebkitMaskSize: '100% 100%',
+    <Tooltip label={label}>
+      <button
+        type="button"
+        aria-label={label}
+        aria-pressed={pressed}
+        onClick={(e) => {
+          e.stopPropagation();
+          onClick?.();
         }}
-      />
-    </button>
+        className={BREATHE_BUTTON + ' relative text-[var(--text-neutral-heading)]'}
+        style={{ width: size, height: size }}
+      >
+        <span aria-hidden className={BREATHE_SURFACE + ' ' + MEDIA_GLASS} />
+        {G && <Icon as={G} size={Math.round((size * 12) / 20)} className="relative" />}
+      </button>
+    </Tooltip>
+  );
+}
+
+/**
+ * THE VOLUME CONTROL (owner's export, 2026-12-14: `Type=volume, Status=active
+ * | inactive`, 75 x 21 at the 20px button).
+ *
+ * ONE ELEMENT THAT MORPHS, not a button swapped for a pill. Closed it is a
+ * 20 disc with the speaker centred; tapping it widens the same glass to the
+ * left, anchored at its right edge, and the slider is uncovered from behind
+ * the speaker as the glass grows. Tapping the speaker again folds it back the
+ * same way; so does a press anywhere outside. The speaker never mutes from a
+ * tap: the level does that, by dragging it to the start.
+ *
+ * Measured off the export, in units of the 20 button (`u`):
+ *
+ *     glass    74 x 20, round, the media material above
+ *     track    6 in from the left, 46 long, 3 tall, white, round
+ *     level    from the track's start to 3 past the thumb's centre, in
+ *              Neutral 200 (`border/neutral/subtle`, #dbdada)
+ *     thumb    a 6 white disc whose centre runs from 3 to 43 along the track
+ *     speaker  a 12 box, 4 after the track and 6 in from the right (4 when
+ *              closed, which is what centres it in the disc)
+ *
+ * Muted is `Status=inactive`: the thumb at the start, the level a 6 stub and
+ * the sound-off speaker. Arrow keys step the level by 10%.
+ *
+ * Motion: the width on a long ease-out (520ms), so the glass stretches out
+ * and settles; the slider fades in once the glass is under way and out first
+ * on the way back. Closed, the glass breathes on hover like every icon button.
+ */
+function VolumeControl({
+  size, muted, volume, onVolume, onOpenChange,
+}: {
+  size: number;
+  muted: boolean;
+  volume: number;
+  onVolume: (v: number) => void;
+  onOpenChange?: (open: boolean) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+  const u = size / 20;
+  const level = muted ? 0 : volume;
+
+  useEffect(() => {
+    onOpenChange?.(open);
+    if (!open) return;
+    const down = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', down, true);
+    document.addEventListener('keydown', key);
+    return () => {
+      document.removeEventListener('pointerdown', down, true);
+      document.removeEventListener('keydown', key);
+    };
+  }, [open, onOpenChange]);
+
+  const setFrom = (clientX: number) => {
+    const r = track.current?.getBoundingClientRect();
+    if (!r) return;
+    const t = (clientX - r.left - 3 * u) / (r.width - 6 * u);
+    onVolume(Math.min(1, Math.max(0, t)));
+  };
+
+  const EASE = 'cubic-bezier(.22,1,.36,1)';
+
+  return (
+    <div ref={wrap} className="relative shrink-0" style={{ width: size, height: size }}>
+      <div
+        role="group"
+        aria-label="Volume"
+        onClick={(e) => {
+          e.stopPropagation();
+          if (!open) setOpen(true);
+        }}
+        className={'group/breathe absolute right-0 top-0 h-full ' + (open ? '' : 'cursor-pointer')}
+        style={{ width: open ? 74 * u : size, transition: `width 520ms ${EASE}` }}
+      >
+        {/* The glass. Closed, it breathes out 2px on hover; open, it holds. */}
+        <span
+          aria-hidden
+          className={
+            'pointer-events-none absolute inset-0 rounded-[var(--border-radius-round)] ' + MEDIA_GLASS + ' ' +
+            'transition-[inset] duration-[450ms] ease-[cubic-bezier(.37,0,.63,1)] motion-reduce:transition-none ' +
+            (open ? '' : 'group-hover/breathe:-inset-[2px]')
+          }
+        />
+        <div
+          className="relative flex h-full items-center justify-end overflow-hidden rounded-[var(--border-radius-round)]"
+          style={{
+            paddingRight: open ? 6 * u : 4 * u,
+            gap: 4 * u,
+            transition: `padding 520ms ${EASE}`,
+          }}
+        >
+          <div
+            ref={track}
+            role="slider"
+            tabIndex={open ? 0 : -1}
+            aria-hidden={!open}
+            aria-label="Volume level"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(level * 100)}
+            className={
+              'relative shrink-0 cursor-pointer touch-none outline-none ' +
+              'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
+              (open ? '' : 'pointer-events-none')
+            }
+            style={{
+              width: 46 * u,
+              height: size,
+              opacity: open ? 1 : 0,
+              transition: open ? `opacity 280ms ${EASE} 140ms` : `opacity 160ms ${EASE}`,
+            }}
+            onPointerDown={(e) => {
+              dragging.current = true;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              setFrom(e.clientX);
+            }}
+            onPointerMove={(e) => { if (dragging.current) setFrom(e.clientX); }}
+            onPointerUp={() => { dragging.current = false; }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight' || e.key === 'ArrowUp') onVolume(Math.min(1, level + 0.1));
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') onVolume(Math.max(0, level - 0.1));
+            }}
+          >
+            <span
+              className="absolute left-0 top-1/2 w-full -translate-y-1/2 rounded-[var(--border-radius-round)] bg-[var(--surface-neutral-default)]"
+              style={{ height: 3 * u }}
+            />
+            <span
+              className="absolute left-0 top-1/2 -translate-y-1/2 rounded-[var(--border-radius-round)] bg-[var(--border-neutral-subtle)]"
+              style={{ height: 3 * u, width: (6 + 40 * level) * u }}
+            />
+            <span
+              className="absolute top-1/2 -translate-y-1/2 rounded-[var(--border-radius-round)] bg-[var(--surface-neutral-default)]"
+              style={{ width: 6 * u, height: 6 * u, left: 40 * level * u }}
+            />
+          </div>
+          <Tooltip label={open ? 'Close volume' : 'Volume'}>
+            <button
+              type="button"
+              aria-label={open ? 'Close volume' : 'Volume'}
+              aria-expanded={open}
+              onClick={(e) => {
+                e.stopPropagation();
+                setOpen((o) => !o);
+              }}
+              className="grid shrink-0 place-items-center rounded-[var(--border-radius-round)] text-[var(--text-neutral-heading)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)]"
+              style={{ width: 12 * u, height: 12 * u }}
+            >
+              <Icon as={muted || volume === 0 ? VolumeOff02Icon : VolumeHighIcon} size={12 * u} />
+            </button>
+          </Tooltip>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -147,6 +309,8 @@ export function VideoPlayer({
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(1);
+  const [volOpen, setVolOpen] = useState(false);
   const [time, setTime] = useState(startAt);
   const [duration, setDuration] = useState(0);
   const [awake, setAwake] = useState(true);
@@ -173,7 +337,10 @@ export function VideoPlayer({
 
   const btn = large ? 32 : 20;
   const inset = large ? 'px-[20px] pb-[20px]' : 'px-[12px] pb-[8px]';
-  const shown = awake || !playing || menu;
+  const shown = awake || !playing || menu || volOpen;
+  useEffect(() => {
+    if (ref.current) ref.current.volume = volume;
+  }, [volume]);
 
   return (
     <div
@@ -213,14 +380,18 @@ export function VideoPlayer({
             type="button"
             aria-label="Play video"
             onClick={toggle}
+            /* 34 = 16 glyph + 8 + 8 + the 1px ring each side, as measured
+               off the owner's picture (98px at 2.94x). Centred by inset, not
+               by translate, so the press scale has nothing to fight. */
             className={
-              'absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center ' +
-              'rounded-[var(--border-radius-round)] p-[8px] text-[var(--icons-neutral-default)] ' +
-              ACTION_GLASS + ' ' + HOVER_PRESS + ' ' +
-              'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)]'
+              BREATHE_BUTTON + ' absolute inset-0 m-auto size-[34px] text-[var(--text-neutral-heading)]'
             }
           >
-            <Icon as={PlayIcon} size={16} className={HOVER_GLYPH} />
+            <span aria-hidden className={BREATHE_SURFACE + ' ' + ACTION_GLASS} />
+            {/* SOLID WHITE. The glyph is the stroked `play`; filling it with
+                the same ink gives Figma's filled triangle with its rounded
+                corners kept by the stroke. */}
+            <Icon as={PlayIcon} size={16} className="relative [&_svg]:fill-current" />
           </button>
         </>
       )}
@@ -246,12 +417,15 @@ export function VideoPlayer({
             </span>
           </div>
           <div className="relative flex items-center gap-[10px]">
-            <GlassButton
-              glyph={muted ? 'mute' : 'volume'}
-              label={muted ? 'Unmute' : 'Mute'}
-              pressed={muted}
-              onClick={() => setMuted((m) => !m)}
+            <VolumeControl
               size={btn}
+              muted={muted}
+              volume={volume}
+              onVolume={(v) => {
+                setVolume(v);
+                setMuted(v === 0);
+              }}
+              onOpenChange={setVolOpen}
             />
             {onShrink ? (
               <GlassButton glyph="shrink" label="Exit full view" onClick={onShrink} size={btn} />
@@ -370,13 +544,10 @@ export function MediaViewer({
         type="button"
         aria-label="Close"
         onClick={onClose}
-        className={
-          'absolute left-[20px] top-[20px] grid size-[40px] place-items-center rounded-[var(--border-radius-round)] ' +
-          MEDIA_GLASS + ' ' + HOVER_PRESS + ' ' +
-          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)]'
-        }
+        className={BREATHE_BUTTON + ' absolute left-[20px] top-[20px] size-[40px] text-[var(--text-neutral-heading)]'}
       >
-        <Icon as={Cancel01Icon} size={20} className={HOVER_GLYPH} />
+        <span aria-hidden className={BREATHE_SURFACE + ' ' + MEDIA_GLASS} />
+        <Icon as={Cancel01Icon} size={20} className="relative" />
       </button>
       <div className="flex min-h-0 w-full flex-1 items-center justify-center">{children}</div>
       {actions && <div className="flex shrink-0 items-center">{actions}</div>}

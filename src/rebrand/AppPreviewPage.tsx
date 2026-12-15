@@ -37,7 +37,7 @@ import { InviteProvider } from './app/inviteModal';
 import { type SynthesizerTab } from './app/synthesizerData';
 import { type SettingsTab } from './app/settingsData';
 import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './app/appDemo';
-import { PersonLinkContext, type PersonRef, type PostRecord } from './ds';
+import { PersonLinkContext, ViewerHandleContext, type PersonRef, type PostRecord } from './ds';
 
 /**
  * THE DEMO COMPOSITION, AND THE PROTOTYPE'S ROUTER.
@@ -126,9 +126,14 @@ export default function AppPreviewPage() {
     setOpenProfile(person);
   };
   // A profile opens at its top, not at the scroll the feed was left at. After
-  // render, so the page being scrolled is the profile's.
+  // render, so the page being scrolled is the profile's. BOTH scrollers: the
+  // legacy page styles make `<body>` the scroll container on this route, so
+  // `window.scrollTo` alone leaves it where it was.
   useEffect(() => {
-    if (openProfile) window.scrollTo({ top: 0 });
+    if (!openProfile) return;
+    window.scrollTo({ top: 0 });
+    document.body.scrollTop = 0;
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
   }, [openProfile]);
   // The header's chat mark opens `messages / default` 1163:17419. Like a
   // profile it owns the whole 1200 grid, so it rides the same `wide` path.
@@ -387,6 +392,7 @@ export default function AppPreviewPage() {
        threaded through every aside. See `app/inviteModal`. */
     <InviteProvider>
     <PersonLinkContext.Provider value={showProfile}>
+    <ViewerHandleContext.Provider value={PROFILE_MINE.handle}>
     <AppShell
       /* NO SECTION IS LIT OFF THE THREE SECTIONS. Profiles, messages and the
          Profile Menu's pages (settings, synthesizer, notifications, support)
@@ -517,6 +523,7 @@ export default function AppPreviewPage() {
         portals to the body anyway; placing it here keeps the shell's own
         children to the page the modal is covering. */}
     {editing && <EditProfileModal onClose={() => setEditing(false)} />}
+    </ViewerHandleContext.Provider>
     </PersonLinkContext.Provider>
     </InviteProvider>
   );

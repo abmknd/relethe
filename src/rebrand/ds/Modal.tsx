@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { HOVER_GLYPH, HOVER_PRESS } from './Hover';
 import { createPortal } from 'react-dom';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
 import { Button, ButtonText } from './Button';
+import { Tooltip } from './Tooltip';
 import { Icon, type Glyph } from './Icon';
 import { VerifiedBadge } from './VerifiedBadge';
 import {
@@ -275,20 +275,27 @@ function ComposerToolbar({
       <div className="h-px w-full bg-[var(--border-neutral-default)]" data-node="1073:7201" />
       <div className="flex w-full items-center justify-between px-[16px] pb-[16px] pt-[12px]" data-node="1073:7202">
         <div className="flex items-center gap-[16px] text-[var(--icons-neutral-default)]">
-          {tools.map((t) => (
-            <button key={t.label} type="button" aria-label={t.label} className="flex shrink-0 items-center justify-center">
-              <Icon as={t.glyph} size={16} />
-            </button>
+          {/* ONE KIND OF BUTTON, ON ONE 16 GAP (owner's correction,
+              2026-12-14). `btn-plus` 1073:7206 carried a p-8 box the other
+              tools did not, which opened a 24 gap before it against 16
+              between the rest, and gave it a glyph lift nothing else had.
+              These are transparent icon buttons, so like the post's More
+              they are the bare glyph with a tooltip: no breathe, since a
+              breathe with no surface behind it has nothing to show. */}
+          {[...tools, { glyph: PlusSignIcon, label: 'More options' }].map((t) => (
+            <Tooltip key={t.label} label={t.label}>
+              <button
+                type="button"
+                aria-label={t.label}
+                className={
+                  'flex shrink-0 items-center justify-center rounded-[var(--border-radius-md)] ' +
+                  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)]'
+                }
+              >
+                <Icon as={t.glyph} size={16} />
+              </button>
+            </Tooltip>
           ))}
-          {/* `btn-plus` 1073:7206 is the only one with a box: p-8 on an 8
-              radius. The others are bare glyphs. */}
-          <button
-            type="button"
-            aria-label="More options"
-            className={'flex shrink-0 items-center justify-center rounded-[var(--border-radius-md)] p-[8px] ' + HOVER_PRESS}
-          >
-            <Icon as={PlusSignIcon} size={16} className={HOVER_GLYPH} />
-          </button>
         </div>
         <div className="flex items-center gap-[16px]">
           <ButtonText color="black" onClick={onCancel}>Cancel</ButtonText>

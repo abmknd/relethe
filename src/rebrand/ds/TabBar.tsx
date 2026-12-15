@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { BadgeIcon } from './BadgeIcon';
+import { RippleLabel } from './Hover';
 import { BUTTON_2A } from './type';
 
 /**
@@ -62,8 +63,16 @@ export function NavButtonText({
   selected?: boolean;
 }) {
   return (
-    <span className={'flex items-center justify-center whitespace-nowrap ' + BUTTON_2A + ' ' + INK[color][selected ? 'selected' : 'unselected']}>
-      {children}
+    /* The FLOWY TEXT on hover, the same letter ripple the text buttons
+       carry (owner's direction, 2026-12-14: top nav and every tab), and the
+       ink eases between selected and resting so a switch is smooth. */
+    <span
+      className={
+        'flex items-center justify-center whitespace-nowrap transition-colors duration-[300ms] ease-[cubic-bezier(.37,0,.63,1)] ' +
+        BUTTON_2A + ' ' + INK[color][selected ? 'selected' : 'unselected']
+      }
+    >
+      <RippleLabel>{children}</RippleLabel>
     </span>
   );
 }
@@ -265,14 +274,9 @@ export function TabBar({
       <span
         ref={pill}
         aria-hidden="true"
-        /* WHITE ON THE BLUE 50 TRACK, BLUE 50 WITHOUT ONE. A trackless bar
-           (`profile-nav`) sits on a white card, where a white pill is
-           invisible and so is its slide; the tint is the track's own colour
-           moved onto the pill. */
-        className={
-          'pointer-events-none absolute left-0 top-0 z-0 rounded-[var(--border-radius-round)] opacity-0 will-change-[transform,width] ' +
-          (track ? 'bg-[var(--surface-neutral-default)]' : 'bg-[var(--surface-primary-subtle)]')
-        }
+        /* Always WHITE: every fill tab bar sits on Blue 50, either its own
+           track or (profile-nav) a Blue 50 row. */
+        className="pointer-events-none absolute left-0 top-0 z-0 rounded-[var(--border-radius-round)] bg-[var(--surface-neutral-default)] opacity-0 will-change-[transform,width]"
       />
       {children}
     </nav>

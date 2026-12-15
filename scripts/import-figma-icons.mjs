@@ -179,7 +179,14 @@ mkdirSync(OUT, { recursive: true });
 const built = [];
 const skipped = [];
 
+// ONLY=name,name builds just those entries and leaves every other committed
+// icon as it is. Without it a run re-fetches every `url` entry, most of which
+// have expired, and any that still answer re-export icons nobody asked to
+// change. The dropped-icon sweep and the barrel below still see the full set.
+const only = process.env.ONLY ? new Set(process.env.ONLY.split(',').map((s) => s.trim())) : null;
+
 for (const entry of manifest.icons) {
+  if (only && !only.has(entry.name)) continue;
   const { name, size = 16, weight = 1, url, file: localFile, note } = entry;
 
   /**

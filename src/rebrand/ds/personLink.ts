@@ -21,3 +21,10 @@ export function usePersonLink(who: PersonRef, onProfile?: () => void): (() => vo
   if (!open || (!who.avatar && !who.handle)) return undefined;
   return () => open(who);
 }
+
+/**
+ * WHO IS LOOKING. The signed-in member's handle, so a post can tell its
+ * author's menu (Copy link, Delete) from everyone else's (Follow, Hide,
+ * Mute, Block, Report).
+ */
+export const ViewerHandleContext = createContext<string | undefined>(undefined);

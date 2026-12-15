@@ -1,3 +1,4 @@
+import { Tooltip } from './Tooltip';
 import { AVATARS, type AvatarName } from '../../assets/avatars';
 
 /**
@@ -132,17 +133,33 @@ export function AvatarStack({
   const shown = people.slice(0, 3);
 
   return (
+    /* THE HOVER (owner's reference, 2026-12-14: animate-ui's AvatarGroup).
+       The face under the pointer lifts by 30% of itself on a springy curve
+       and comes to the front, and its name opens above it in our Tooltip.
+       Resting order is unchanged: later faces paint over earlier ones, the
+       lean the component has. */
     <span className="flex shrink-0 items-center">
       {shown.map((p, i) => (
         <span
           key={p.person}
-          className="flex shrink-0 items-center"
-          // Every child but the last pulls the next one back over it. No
-          // z-index: the DOM order already paints later over earlier, which is
-          // the lean the component has.
+          className="relative flex shrink-0 hover:z-10 focus-within:z-10"
+          // Every child but the last pulls the next one back over it.
           style={i < shown.length - 1 ? { marginRight: -overlap } : undefined}
         >
-          <Avatar name={p.name} src={p.src} person={p.person} size={size === 'md' ? 'sm' : 'xs'} />
+          <Tooltip label={p.person}>
+            <span
+              tabIndex={0}
+              className={
+                'flex shrink-0 items-center rounded-[var(--border-radius-round)] outline-none ' +
+                'transition-[translate] duration-[500ms] ease-[cubic-bezier(.34,1.56,.64,1)] ' +
+                'hover:-translate-y-[30%] focus-visible:-translate-y-[30%] ' +
+                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
+                'motion-reduce:transition-none motion-reduce:hover:translate-y-0'
+              }
+            >
+              <Avatar name={p.name} src={p.src} person={p.person} size={size === 'md' ? 'sm' : 'xs'} />
+            </span>
+          </Tooltip>
         </span>
       ))}
     </span>

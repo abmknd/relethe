@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeIcon, Button, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
+  Avatar, AvatarStack, BadgeButton, Button, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
   PersonLinkContext, Post, Tag, TabBar, ToggleButton, VerifiedBadge,
   BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6,
 } from '../ds';
@@ -191,7 +191,7 @@ function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
   onEdit?: () => void;
 }) {
   return (
-    <div className={own ? 'flex w-full flex-col' : CARD} data-node={own ? '1173:17189' : '1241:55505'}>
+    <div className="flex w-full flex-col" data-node={own ? '1173:17189' : '1241:55505'}>
       <div className="relative h-[130px] w-full overflow-hidden" data-node="1241:55506">
         {/* The crop differs by a third of a percent between the two frames and
             it is the file's, not a rounding: `others` hangs its 472 square at
@@ -234,7 +234,7 @@ function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
               />
               {/* `md-fill-subtle` 768:3483, with the `Scale/500` padding the
                   FOLLOW instance sets in place of the variant's `Scale/400`. */}
-              <FollowButton following={following === true} onToggle={onFollow} person={person.name} />
+              <FollowButton following={following === true} onToggle={onFollow} person={person.name} handle={person.handle} />
             </>
           )}
         </div>
@@ -256,7 +256,10 @@ function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
 
           <div className="flex items-center gap-[6px]" data-node="1241:55515">
             <LocationMeta>{person.location}</LocationMeta>
-            <BadgeIcon size="xs" />
+            {/* A SEPARATOR, not a badge: a plain 4px Grey 300 dot (owner's
+                correction, 2026-12-14). It was `BadgeIcon`, the blue unread
+                mark, which read as something to act on. */}
+            <span aria-hidden className="size-[4px] shrink-0 rounded-[var(--border-radius-round)] bg-[var(--color-neutral-300)]" />
             <GenderMeta type={person.gender}>{person.pronouns}</GenderMeta>
           </div>
         </div>
@@ -334,7 +337,9 @@ function ProfileRight({ person }: { person: ProfileRecord }) {
   );
 }
 
-const PROFILE_TABS = ['FOR YOU', 'MATCHES', 'COMMUNITIES', 'ECHOES'] as const;
+/* The owner's update to `profile / others` (2026-12-14): a person's page
+   sorts what THEY wrote, so the tabs are their posts, replies and echoes. */
+const PROFILE_TABS = ['POSTS', 'REPLIES', 'ECHOES'] as const;
 
 export function ProfileOthersView({
   person = PROFILE_OTHER,
@@ -345,7 +350,7 @@ export function ProfileOthersView({
   posts?: PostRecord[];
   onOpenPost?: (p: PostRecord) => void;
 }) {
-  const [tab, setTab] = useState<(typeof PROFILE_TABS)[number]>('FOR YOU');
+  const [tab, setTab] = useState<(typeof PROFILE_TABS)[number]>('POSTS');
   const [following, setFollowing] = useState(false);
 
   return (
@@ -367,28 +372,36 @@ export function ProfileOthersView({
     >
       <ProfileLeft person={person} />
 
-      <div className="flex min-w-0 flex-col gap-[20px]">
+      {/* ONE CARD: the profile card, its tab bar and the posts run on without
+          a gap (owner's update, 2026-12-14). They were two cards 20 apart,
+          which detached the tabs from the person they sort. */}
+      <div className={'min-w-0 ' + CARD}>
         <ProfileCard
           person={person}
           following={following}
           onFollow={() => setFollowing(!following)}
         />
-        <div className={CARD}>
           {/* `profile-nav` 1241:56529 — 64 tall: the Tab Bar is 32 at y=16, so
-              `py-16`, and it is inset by 12 rather than the usual 16. */}
+              `py-16`, and it is inset by 12 rather than the usual 16. The
+              row is a BLUE 50 BAR across the card (owner's update,
+              2026-12-14, measured #f2f2fd edge to edge), so the white pill
+              reads on it as it does on the activity and messages tracks. */}
           <div
-            className={'flex w-full items-center px-[12px] py-[16px] ' + RULE}
+            className={'flex w-full items-center bg-[var(--surface-primary-subtle)] px-[12px] py-[16px] ' + RULE}
             data-node="1241:56529"
           >
-            {/* 358 wide and 32 tall, so NO track — and the first three tabs
-                carry `Scale/200` padding where ECHOES carries `Scale/400`.
-                That is the file's own spacing, not a rounding of it. */}
+            {/* 32 tall and no rounded track of its own: the bar is the row.
+                `Scale/200` padding on every tab, read off the update's spacing
+                (labels about 14 apart). */}
             <TabBar label="Profile sections">
-              {PROFILE_TABS.map((t, i) => (
+              {/* NO PILL: the active and resting tabs are both clear, and the
+                  active one is told by its blue ink alone; hover is the
+                  label's ripple, and the ink eases between tabs. */}
+              {PROFILE_TABS.map((t) => (
                 <ToggleButton
                   key={t}
-                  fill
-                  pad={i < 3 ? 6 : 12}
+                  color="blue"
+                  pad={6}
                   active={t === tab}
                   onClick={() => setTab(t)}
                 >
@@ -410,7 +423,6 @@ export function ProfileOthersView({
               />
             ))}
           </PersonLinkContext.Provider>
-        </div>
       </div>
 
       <ProfileRight person={person} />

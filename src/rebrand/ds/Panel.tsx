@@ -222,10 +222,14 @@ export function FollowRow({
         trailing={
           trailing ??
           (action ? (
+            /* Blue 50, no ring (owner's call, 2026-12-14): in a panel row the
+               fill is what makes the breathe visible, and it sits cleaner than
+               an outline. The same goes for every Message badge button in a
+               panel card. */
             <BadgeButton
               label={actionLabel ? actionLabel(person.name) : person.name}
               glyph={action}
-              tone="outline"
+              tone="subtle"
             />
           ) : null)
         }

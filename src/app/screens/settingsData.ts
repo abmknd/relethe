@@ -1,3 +1,4 @@
+import { PROFILE_MINE } from './profileData';
 /**
  * SETTINGS DATA — the copy and the tab list, kept out of `settings.tsx`.
  *
@@ -16,6 +17,18 @@
  * string here is plain text; `{ link }` is a blue phrase.
  */
 export type TipPart = string | { link: string };
+
+/**
+ * ELENA'S ACCOUNT, for `settings / account`. The frame draws every field as a
+ * grey placeholder; the pitch build is always populated, so her details fill
+ * them (owner's direction, 2026-12-16). The location is her profile's; the
+ * email and birthday are crafted for the persona, as the rest of her is.
+ */
+export const ACCOUNT = {
+  email: 'elena@voss.design',
+  birthday: '14/03/1991',
+  location: PROFILE_MINE.location,
+} as const;
 
 
 /**

@@ -20,7 +20,7 @@ export function KYCModal({ isOpen, onClose, onComplete, userId, accessToken }: K
 
   return (
     <div
-      className="rebrand-root fixed inset-0 z-[200] flex items-center justify-center bg-[var(--color-black-700)]/80 p-[12px] backdrop-blur-sm sm:p-5"
+      className="app-root fixed inset-0 z-[200] flex items-center justify-center bg-[var(--color-black-700)]/80 p-[12px] backdrop-blur-sm sm:p-5"
       // The notch and the home indicator are not padding the browser gives you.
       style={{
         paddingTop: 'max(12px, env(safe-area-inset-top))',

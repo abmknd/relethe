@@ -24,45 +24,42 @@ import AdminConnectPage from "./admin/AdminConnectPage";
 import AdminReviewPage from "./admin/AdminReviewPage";
 import AdminEventsPage from "./admin/AdminEventsPage";
 import ErrorBoundary from "./ErrorBoundary";
-import RebrandPage from "../rebrand/RebrandPage";
-import OnboardingPreviewPage from "../rebrand/OnboardingPreviewPage";
-import AppPreviewPage from "../rebrand/AppPreviewPage";
-import StatesPreviewPage from "../rebrand/StatesPreviewPage";
+import OnboardingPrototypePage from "./OnboardingPrototypePage";
+import PrototypePage from "./PrototypePage";
+import FeedbackStatesPage from "./FeedbackStatesPage";
+import { DemoGateRoute } from "./screens/demoGate";
 
 const baseUrl = import.meta.env.BASE_URL;
 const routerOptions = baseUrl === "/" ? undefined : { basename: baseUrl.replace(/\/$/, "") };
 
 // Router configuration for Relethe app
 export const router = createBrowserRouter([
-  // Staged rebrand previews — full-bleed, outside the app shell (sunset later).
-  // One route per rebranded surface, so every surface can be clicked through in
-  // the real router while it is being built rather than reviewed as a picture.
-  //
-  // `/rebrand/connect` IS GONE. The Connect design it previewed — CONNECT/FEED
-  // in the top bar, a three-up tab rail, the 600-wide profile card — is retired.
-  // `/rebrand/app` is the surface we are building on: FEED / MATCHES /
-  // COMMUNITIES, `relethe-feed` 750:184 / 907:22311 / 911:4246. Keeping a review
-  // route pointed at a retired design is how a retired design keeps getting
-  // reviewed.
+  // Every prototype page sits behind the demo door (screens/demoGate.tsx).
   {
-    path: "/rebrand",
-    Component: RebrandPage,
-    ErrorBoundary,
-  },
-  {
-    path: "/rebrand/onboarding",
-    Component: OnboardingPreviewPage,
-    ErrorBoundary,
-  },
-  {
-    path: "/rebrand/app",
-    Component: AppPreviewPage,
-    ErrorBoundary,
-  },
-  {
-    path: "/rebrand/states",
-    Component: StatesPreviewPage,
-    ErrorBoundary,
+    Component: DemoGateRoute,
+    children: [
+      // THE PROTOTYPE: the pitch build, fully populated from crafted personas,
+      // outside the live app's sign-in. It shares the design system and the
+      // screens with the live app and nothing else (HANDOFF.md, "Two
+      // environments"). The website's landing page is "/" below.
+      {
+        path: "/prototype",
+        Component: PrototypePage,
+        ErrorBoundary,
+      },
+      {
+        path: "/prototype/onboarding",
+        Component: OnboardingPrototypePage,
+        ErrorBoundary,
+      },
+      // Every feedback state (empty, error, success, coming soon...) with its
+      // illustration, for review.
+      {
+        path: "/prototype/states",
+        Component: FeedbackStatesPage,
+        ErrorBoundary,
+      },
+    ],
   },
   {
     path: "/",

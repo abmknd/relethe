@@ -87,7 +87,7 @@ export const HOW_IT_WORKS = [
   },
 ] as const;
 
-/** Shown under the intro field. Formerly italic Cormorant; the rebrand has no
+/** Shown under the intro field. Formerly italic Cormorant; the brand has no
  *  italic display face, so they are Body 5A quotes in a well — same role,
  *  different signal. */
 export const INTRO_EXAMPLES = [

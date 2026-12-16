@@ -1,11 +1,11 @@
 import type { StepProps } from './kycData';
 import { MAX_OBJECTIVES, OBJECTIVES } from '../../constants/kyc';
-import { SelectRow, StepHeader, StepSection } from '../../../rebrand/primitives';
+import { SelectRow, StepHeader, StepSection } from '../landing/primitives';
 
 /**
  * Step 3.
  *
- * The source tiles carried emoji (🔨 🤝 🌐). Dropped: the rebrand's type system
+ * The source tiles carried emoji (🔨 🤝 🌐). Dropped: the brand's type system
  * has no emoji in it, and eight of them in a grid is a fifth typeface. Rows
  * carry a numeric index instead, which also gives the eye a left edge to run
  * down.

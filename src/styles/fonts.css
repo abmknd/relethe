@@ -1,6 +1,6 @@
-/* The rebrand's two faces. Loaded app-wide because Phase 4 mounts rebrand
+/* The brand's two faces. Loaded app-wide because Phase 4 mounts design-system
    components (onboarding, match card) inside the real app, not only under
-   /rebrand. Archivo 300 is included: redesign.md 8 specifies it for Body 6 and
+   the landing page. Archivo 300 is included: design.md 8 specifies it for Body 6 and
    the timezone label. */
 @import url('https://fonts.googleapis.com/css2?family=Parkinsans:wght@400;600&family=Archivo:wght@300;400;500&display=swap');
 

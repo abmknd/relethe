@@ -1,0 +1,106 @@
+import type { AvatarName } from '../../assets/avatars';
+
+/**
+ * THE UPCOMING SCHEDULE, from `matches / upcoming` 1085:19187.
+ *
+ * Split out of `upcoming.tsx` so that file exports components only and keeps
+ * its fast-refresh boundary, the same reason `messagesData.ts` exists.
+ *
+ * EVERY STRING HERE IS THE FRAME'S. The three meetings, both date lines per
+ * card, the signal copy with its two highlighted spans, the six availability
+ * rows and the footer note are transcribed rather than written.
+ *
+ * TWO OF THE DATES SAY "THU" AND THEY ARE A DAY APART. `oct 17, THU` and
+ * `oct 18, THU` are both in the file (1094:11921 and 1094:11995). It is a slip
+ * in the design, not a reading error, and it is kept verbatim: silently
+ * correcting the copy of a frame we are being measured against is how the
+ * build and the file drift apart.
+ */
+
+/** One `meet-info` Tag. The frame runs `next up` green then `upcoming` amber. */
+export type MeetTag = { label: string; tone: 'success' | 'warning' };
+
+export type Meeting = {
+  name: string;
+  handle: string;
+  avatar: AvatarName;
+  verified?: boolean;
+  tag: MeetTag;
+  /** `oct 16, wed` — Regular, `text/default/caption`. */
+  day: string;
+  /** `7:00 PM (est)` — Medium, `text/default/body`. */
+  time: string;
+  /** The `Badge Text` inside `user-meta`, beside the name. */
+  badge?: string;
+  /** `signal-banner` 1085:19219 — plain strings and highlighted spans. */
+  signal: (string | { link: string })[];
+  /** `action-buttons` 1094:12139. Only the next meeting carries them. */
+  actions?: boolean;
+};
+
+export const MEETINGS: Meeting[] = [
+  {
+    name: 'Iris Morrow', handle: '@irismorrow', avatar: 'iris-morrow', verified: true,
+    tag: { label: 'next up', tone: 'success' },
+    day: 'oct 16, wed', time: '7:00 PM (est)', badge: 'Upcoming',
+    signal: [
+      'Meet ', { link: 'Iris' }, ', your next Relethe meetup; based in ', { link: 'London' },
+      '. You are both interested in Simulation Theory, AGI and Alignment Policies.',
+    ],
+    actions: true,
+  },
+  {
+    name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark', verified: true,
+    tag: { label: 'upcoming', tone: 'warning' },
+    day: 'oct 17, THU', time: '5:00 PM (est)', badge: 'Upcoming',
+    signal: [
+      'Meet ', { link: 'Theo' }, ', your upcoming Relethe meetup; based in ', { link: 'New York' },
+      '. You are both interested in RPG, Running and Animal Rights.',
+    ],
+  },
+  {
+    name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', verified: true,
+    tag: { label: 'upcoming', tone: 'warning' },
+    day: 'oct 18, THU', time: '6:00 PM (est)', badge: 'Upcoming',
+    signal: [
+      'Meet ', { link: 'Marcus' }, ', your upcoming Relethe meetup; based in ', { link: 'Tokyo' },
+      '. You are both interested in Tennis, Turkish Coffee and Rembrandt.',
+    ],
+  },
+];
+
+/**
+ * One row of `week-stack` 1101:15954. A day, one or two availability badges,
+ * and the people booked into them.
+ *
+ *   open     a window you have offered and nobody has taken
+ *   booked   a window with a meeting in it, which carries the tick
+ *   blocked  a window you have closed
+ */
+export type Slot = { time: string; state: 'open' | 'booked' | 'blocked' };
+export type WeekRow = {
+  day: string;
+  slots: Slot[];
+  /** `match-meta` — an Avatar Stack and a name, or a count once it overflows. */
+  people?: { names: AvatarName[]; label: string };
+};
+
+export const WEEK: WeekRow[] = [
+  { day: 'MON', slots: [{ time: '5:00 PM', state: 'open' }] },
+  {
+    day: 'WED', slots: [{ time: '7:00 PM', state: 'booked' }],
+    people: { names: ['iris-morrow'], label: 'Iris' },
+  },
+  {
+    day: 'THU',
+    slots: [{ time: '5:00 PM', state: 'blocked' }, { time: '6:00 PM', state: 'booked' }],
+    people: { names: ['theo-lark', 'marcus-jin'], label: '1+' },
+  },
+  { day: 'FRI', slots: [{ time: '6:00 PM', state: 'open' }] },
+  { day: 'SAT', slots: [{ time: '11:00 AM', state: 'open' }] },
+  { day: 'SUN', slots: [{ time: '11:00 AM', state: 'open' }] },
+];
+
+/** `progress-stack` 1101:15944 — five segments, three of them filled. */
+export const MEETINGS_DONE = 3;
+export const MEETINGS_TARGET = 5;

@@ -2,8 +2,8 @@
   "$comment": [
     "THE ENFORCED TYPECHECK.",
     "",
-    "`npm run typecheck` runs this, and it is green. It covers the rebrand",
-    "surface, the design system and the generated icon set — the code the next",
+    "`npm run typecheck` runs this, and it is green. It covers the design",
+    "system, the screens, the landing page and the generated icon set — the code the next",
     "30+ pages are built on.",
     "",
     "It is scoped rather than whole-project on purpose. `npm run typecheck:all`",
@@ -29,7 +29,14 @@
   },
   "include": [
     "src/vite-env.d.ts",
-    "src/rebrand",
+    "src/app/ds",
+    "src/app/screens",
+    "src/app/components/landing",
+    "src/app/LandingPage.tsx",
+    "src/app/PrototypePage.tsx",
+    "src/app/OnboardingPrototypePage.tsx",
+    "src/app/FeedbackStatesPage.tsx",
+    "src/app/GalleryPage.tsx",
     "src/assets",
     "src/styles"
   ]

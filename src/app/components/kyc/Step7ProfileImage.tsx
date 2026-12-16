@@ -2,14 +2,14 @@ import { useState, useRef } from 'react';
 import { toast } from 'sonner';
 import type { StepProps } from './kycData';
 import { supabase } from '../../../lib/supabase';
-import { Button, StepHeader } from '../../../rebrand/primitives';
+import { Button, StepHeader } from '../landing/primitives';
 
 /**
  * Step 7.
  *
  * Light, like the rest of the flow — and here the convention earns it twice
  * over: the photo is the first thing that becomes KNOWN about you, and known
- * reads light. (redesign.md 5.11, surface encodes what is known.)
+ * reads light. (design.md 5.11, surface encodes what is known.)
  */
 export function Step7ProfileImage({ data, updateData, userId }: StepProps & { userId?: string }) {
   // `data.profileImage` is the public URL that will be persisted to

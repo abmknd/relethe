@@ -401,8 +401,8 @@
 
   /* The KYC step animations that lived here are gone with the old onboarding.
      They stacked every step absolutely inside the card and gave each one its
-     own scroll region, which the rebrand replaces with one scroll region per
-     card and a single enter animation in rebrand-surface.css. */
+     own scroll region, which the new design replaces with one scroll region per
+     card and a single enter animation in surface.css. */
 }
 
 /* Communities page animations */

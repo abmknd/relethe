@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { StepProps } from './kycData';
 import { WHERE_OPTIONS, WHO_OPTIONS } from '../../constants/kyc';
-import { Accordion, SelectRow, StepHeader } from '../../../rebrand/primitives';
+import { Accordion, SelectRow, StepHeader } from '../landing/primitives';
 
 /** Step 4. Two disclosures, one open at a time — the step is long enough that
  *  both open at 375 is a scroll with no shape to it. */

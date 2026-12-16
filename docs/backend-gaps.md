@@ -25,7 +25,7 @@ Everything else in this file is a column. This one is a product decision, and
 it changes what the other entries even mean.
 
 **The model today.** Relethe matches double-blind: you decide before you see who
-it is. `redesign.md` 5.11 specifies it and the API enforces it — while a match
+it is. `design.md` 5.11 specifies it and the API enforces it — while a match
 is blind, `Recommendation.candidate` is `null` and only `blindRationale` ships.
 The type carries a comment saying so. The stated reason is that the gate stops
 anyone browsing or targeting a specific person, and stops identity crossing
@@ -46,7 +46,7 @@ an assumption.** Three data points, in order:
 3. The **new Figma frames** show identity again.
 
 So the gate was added after the prototype and the new design returns to the
-earlier model. Neither direction is a mistake — but the API, `redesign.md` 5.11
+earlier model. Neither direction is a mistake — but the API, `design.md` 5.11
 and the frames currently describe two different products, and the fields in 2b
 only matter under one of them.
 
@@ -54,7 +54,7 @@ Two ways this resolves, and they lead to different work:
 
 | | What changes |
 |---|---|
-| **Blind gate dropped** | API ships identity at suggestion time. `redesign.md` 5.11 and the match card get rewritten. Every gap below becomes real work. |
+| **Blind gate dropped** | API ships identity at suggestion time. `design.md` 5.11 and the match card get rewritten. Every gap below becomes real work. |
 | **Blind gate stays** | This screen is the POST-REVEAL view. Suggestions needs a separate blind variant, and the gaps below apply only after reveal. |
 
 Until this is answered, `ConnectPage` maps what exists and leaves the rest

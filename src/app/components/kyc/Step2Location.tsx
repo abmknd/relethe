@@ -21,7 +21,7 @@ import {
   SectionLabel,
   StepHeader,
   Well,
-} from '../../../rebrand/primitives';
+} from '../landing/primitives';
 
 /**
  * Step 2, redesigned rather than restyled.
@@ -32,7 +32,7 @@ import {
  * is drawn on YOUR 24-hour line, and picking a city re-frames every other row
  * against it.
  *
- * The new component this produced is DaylightBand (redesign.md 5.12). Step 10
+ * The new component this produced is DaylightBand (design.md 5.12). Step 10
  * reuses it.
  */
 export function Step2Location({ data, updateData }: StepProps) {
@@ -60,7 +60,7 @@ export function Step2Location({ data, updateData }: StepProps) {
       <SectionLabel>YOUR CITY</SectionLabel>
       <Well className="mt-[8px] flex flex-col gap-[12px]">
         <div className="flex items-baseline justify-between gap-[12px]">
-          <span className="rebrand-display text-[20px] font-medium leading-[100%] text-[var(--color-black-700)]">
+          <span className="type-display text-[20px] font-medium leading-[100%] text-[var(--color-black-700)]">
             {me.name}
           </span>
           <span className="whitespace-nowrap text-[12px] leading-[120%] text-[var(--color-black-500)]">

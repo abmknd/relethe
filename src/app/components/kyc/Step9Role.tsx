@@ -1,6 +1,6 @@
 import type { StepProps } from './kycData';
 import { MEETABLE_ROLE_OPTIONS, ROLE_OPTIONS, ROLE_OTHER_INDEX } from '../../constants/roles';
-import { Chip, FieldInput, FieldShell, SelectRow, StepHeader, StepSection } from '../../../rebrand/primitives';
+import { Chip, FieldInput, FieldShell, SelectRow, StepHeader, StepSection } from '../landing/primitives';
 
 /**
  * Step 9. Role FAMILIES, not job titles — see constants/roles.ts for why.

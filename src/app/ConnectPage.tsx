@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router';
 import { listUserRecommendations, markMatchesSeen, respondToRecommendation } from './api';
 import type { Recommendation } from './types';
 import { useAuth } from './context/AuthContext';
-import '../rebrand/rebrand.css';
-import { AppShell, MessageView, SuggestionsView } from '../rebrand/app/AppShell';
-import { MATCH_RAIL } from '../rebrand/app/appDemo';
-import type { Profile } from '../rebrand/app/appDemo';
+import '../styles/app.css';
+import { AppShell, MessageView, SuggestionsView } from './screens/AppShell';
+import { MATCH_RAIL } from './screens/appDemo';
+import type { Profile } from './screens/appDemo';
 
 /**
  * SUGGESTED — `relethe-feed` 911:4246, on real recommendations.

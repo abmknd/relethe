@@ -1,6 +1,6 @@
 import type { KYCData, StepProps } from './kycData';
 import { SOCIAL_FIELDS } from '../../constants/kyc';
-import { FieldInput, FieldShell, IconTile, StepHeader } from '../../../rebrand/primitives';
+import { FieldInput, FieldShell, IconTile, StepHeader } from '../landing/primitives';
 
 export function Step8Socials({ data, updateData }: StepProps) {
   const update = (platform: keyof KYCData['socials'], value: string) => {

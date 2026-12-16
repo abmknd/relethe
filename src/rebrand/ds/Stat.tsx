@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowDown01SharpIcon } from '../../assets/system_icons';
+import { ArrowDown01SharpIcon, KarmaFilledIcon } from '../../assets/system_icons';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
@@ -14,7 +14,7 @@ import { BODY_5L, BODY_6B, DATA_1, DATA_1R, LABEL_6, TITLE_2, TITLE_3, TITLE_4B,
  * REBUILT 2026-12-16 FROM THE OWNER'S INSIGHTS REDESIGN (`Relethe Insights
  * redesign.html`), which replaces `home / insights` 1001:4623. Names the
  * library already had keep their names and take the new drawing (`Section`,
- * `StatTile`, `MeterRow`, `TrendBadge`, `KarmaGlyph`); `MetricCard` and
+ * `StatTile`, `MeterRow`, `TrendBadge`); `MetricCard` and
  * `ColumnChart` are gone with the sections that used them. The charts live in
  * `Charts.tsx`.
  *
@@ -38,9 +38,9 @@ import { BODY_5L, BODY_6B, DATA_1, DATA_1R, LABEL_6, TITLE_2, TITLE_3, TITLE_4B,
 
 // ---------------------------------------------------------------- glyphs
 //
-// `trend-icon` 1012:2987 / 1012:2993 and `karma-icon` 1019:3366, COPIED
-// VERBATIM from Figma's SVG export. The redesign's read-back sparkle is the
-// same path as `karma-icon`, so it is this glyph too.
+// `trend-icon` 1012:2987 / 1012:2993, COPIED VERBATIM from Figma's SVG
+// export. Karma is no longer drawn here: it is the owner's `karma-filled` and
+// `karma-outlined` in system_icons (2026-12-16).
 
 function Glyph({ d, size = 16 }: { d: string; size?: number }) {
   return (
@@ -54,13 +54,6 @@ const TREND_UP =
   'M7.14251 3.42916C7.53091 2.78182 8.46909 2.78182 8.85749 3.42915L13.0913 10.4855C13.4912 11.152 13.0111 12 12.2338 12H3.76619C2.9889 12 2.50878 11.152 2.9087 10.4855L7.14251 3.42916Z';
 const TREND_DOWN =
   'M7.14251 12.5708C7.53091 13.2182 8.46909 13.2182 8.85749 12.5708L13.0913 5.5145C13.4912 4.84797 13.0111 4 12.2338 4H3.76619C2.9889 4 2.50878 4.84797 2.9087 5.5145L7.14251 12.5708Z';
-const KARMA =
-  'M7.99987 2C7.99987 2 8.85321 4.69555 10.0788 5.9211C11.3043 7.14665 13.9999 8 13.9999 8C13.9999 8 11.3043 8.85334 10.0788 10.0789C8.85321 11.3044 7.99987 14 7.99987 14C7.99987 14 7.14652 11.3044 5.92097 10.0789C4.69542 8.85334 1.99987 8 1.99987 8C1.99987 8 4.69542 7.14665 5.92097 5.9211C7.14652 4.69555 7.99987 2 7.99987 2Z';
-
-export function KarmaGlyph({ size = 16 }: { size?: number }) {
-  return <Glyph d={KARMA} size={size} />;
-}
-
 /**
  * TREND BADGE — `trend-badge` 1004:4044 / `trend-badge-neg` 1004:4060.
  *
@@ -195,7 +188,7 @@ export function InsightPanel({
 
 /**
  * READ-BACK — what the section's numbers mean, in one sentence, with the
- * place to act on it. The karma sparkle in Blue 600, a Body 5L sentence whose
+ * place to act on it. The filled karma mark in Blue 600, a Body 5L sentence whose
  * `<b>` figures are Medium heading, and a link pinned right.
  */
 export function ReadBack({ children, action, flush = false }: { children: ReactNode; action?: ReactNode; flush?: boolean }) {
@@ -206,8 +199,8 @@ export function ReadBack({ children, action, flush = false }: { children: ReactN
         (flush ? '' : 'mt-[20px]')
       }
     >
-      <span className="mt-[3px] flex text-[var(--icons-primary-default)]">
-        <KarmaGlyph size={14} />
+      <span className="mt-[2px] flex text-[var(--icons-primary-default)]">
+        <Icon as={KarmaFilledIcon} size={16} />
       </span>
       <p
         className={

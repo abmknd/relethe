@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Orbit } from '../../assets/spot-illustrations';
-import { ArrowDown01SharpIcon, ArrowRight01SharpIcon } from '../../assets/system_icons';
+import { ArrowDown01SharpIcon, ArrowRight01SharpIcon, KarmaFilledIcon } from '../../assets/system_icons';
 import {
-  ButtonText, ChartHead, ChartKey, Collapse, DayGrid, DisclosureRow, EmptyState, Gauge, InsightCard, InsightPanel,
-  KarmaGlyph, KarmaRow, KpiRow, MeterRow, MetricRow, PillBar, Podium, RangeRows, RankRows, ReadBack, Rhythm,
+  ButtonText, ChartHead, ChartKey, Collapse, DayGrid, DisclosureRow, EmptyState, Gauge, Icon, InsightCard, InsightPanel,
+  KarmaRow, KpiRow, MeterRow, MetricRow, PillBar, Podium, RangeRows, RankRows, ReadBack, Rhythm,
   Section, Sieve, StatTile, StatTiles, Stream, TabBar, Tag, TipLines, ToggleButton, TraitGrid, TraitTile, TrendBadge,
   BODY_5L, BODY_6B, DATA_1, TITLE_4B,
   type DayCell,
@@ -382,7 +382,7 @@ export function InsightsAside({ onGo }: { onGo?: (to: InsightsLink) => void }) {
           <span className={'inline-flex items-center gap-[8px] text-[var(--text-default-heading)] ' + DATA_1}>
             156
             <span className="flex text-[var(--icons-primary-default)]">
-              <KarmaGlyph />
+              <Icon as={KarmaFilledIcon} size={20} />
             </span>
           </span>
           <span className="ml-auto flex">

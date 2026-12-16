@@ -1,12 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
-  BadgeText, Button, EmptyState, FieldBadgeButton, Icon, InfoBanner, Label,
-  LabelNote, Modal, SettingsBar, SettingsField, BODY_4A,
+  BadgeText, Button, EmailFields, EmptyState, FieldBadgeButton, FieldGroup, Icon, isEmail,
+  Modal, ModalForm, SettingsBanner, SettingsBar, SettingsField, BODY_4A,
 } from '../ds';
-import {
-  Cancel01Icon, GlobalIcon, MailAtSign01Icon, PlusSignIcon, Share05Icon,
-  Tick02Icon,
-} from '../../assets/system_icons';
+import { GlobalIcon, KarmaOutlinedIcon, Share05Icon, Tick02Icon } from '../../assets/system_icons';
 import { InviteSent, InviteSomeone } from '../../assets/spot-illustrations';
 import { ME } from './appDemo';
 import { InviteContext } from './useInvite';
@@ -79,9 +76,6 @@ const NOTE_MAX = 140;
  *  link is the signed-in account's rather than a string. */
 const LINK = `relethe.com/i/${ME.handle.replace(/^@/, '')}`;
 
-/** Enough to tell a typo from an address. Anything stricter belongs on the
- *  server, which is the only place that can actually know. */
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function InviteModal({ onClose }: { onClose: () => void }) {
   const [emails, setEmails] = useState<string[]>(['']);
@@ -90,15 +84,7 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
   /** The addresses it went to, which is also what says the modal has sent. */
   const [sent, setSent] = useState<string[] | null>(null);
 
-  const valid = emails.map((e) => e.trim()).filter((e) => EMAIL.test(e));
-
-  function set(i: number, v: string) {
-    setEmails((xs) => xs.map((x, j) => (j === i ? v : x)));
-  }
-
-  function remove(i: number) {
-    setEmails((xs) => (xs.length === 1 ? [''] : xs.filter((_, j) => j !== i)));
-  }
+  const valid = emails.map((e) => e.trim()).filter(isEmail);
 
   async function copy() {
     try {
@@ -169,83 +155,29 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
         }
       />
 
-      <div className="flex w-full flex-col gap-[16px] p-[20px]">
+      <ModalForm>
         {/* invite-someone (14 Dec): atop the form, an invite writes itself,
             rolls up, is tied and hops, ready to go. */}
         <div className="flex justify-center">
           <InviteSomeone size={150} bleed />
         </div>
-        {/* `info-banner` 1107:17298 — Blue 50, radius 8, `px-20 py-24`. The
-            kit's own tinted note, which is what the reference's karma strip
-            was. Title 2 over Body 3A, not a bold heading over small grey. */}
-        <InfoBanner
-          title="Earn 9 karma"
-          body={
-            <>
-              <span className="font-medium text-[var(--text-default-highlight-blue)]">3 karma</span>
-              {' '}when they sign up, and 6 more when they take their first meeting.
-            </>
-          }
+        {/* `SettingsBanner` with the karma glyph: the same blue note
+            `settings / availability` places, one text style, the two values
+            in blue. It had a Title 2 heading over Body 3A grey, which made a
+            note into a second title under the bar's. */}
+        <SettingsBanner
+          glyph={KarmaOutlinedIcon}
+          parts={[
+            'Earn ', { link: '3 karma' }, ' when they sign up, and ', { link: '6 more' },
+            ' when they take their first meeting.',
+          ]}
         />
 
-        <div className="flex w-full flex-col gap-[8px]">
-          <Label caps trailing={<LabelNote>Up to {MAX_EMAILS} at a time</LabelNote>}>
-            Email addresses
-          </Label>
-          {emails.map((v, i) => (
-            <SettingsField
-              // Index as the key, because the rows ARE positions here: there
-              // is no id to hold on to and a row's identity is where it sits.
-              key={i}
-              id={i === 0 ? 'invite-email' : undefined}
-              type="email"
-              value={v}
-              onChange={(next) => set(i, next)}
-              placeholder="name@company.com"
-              lead={
-                <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
-                  <Icon as={MailAtSign01Icon} size={16} />
-                </span>
-              }
-              /* The remove control is `Badge Button` at `sm`, the same 20 the
-                 handle field's pencil is. It appears only from the second row
-                 down: on a one-row form it would clear the field you are
-                 typing in, which the keyboard already does. */
-              action={
-                emails.length > 1 ? (
-                  <FieldBadgeButton
-                    glyph={Cancel01Icon}
-                    label={`Remove address ${i + 1}`}
-                    onClick={() => remove(i)}
-                  />
-                ) : undefined
-              }
-            />
-          ))}
-          {emails.length < MAX_EMAILS && (
-            /* `flex`, so the button hugs its label instead of being stretched
-               by the column's default `stretch`. `tone="subtle"` with a glyph
-               is EDIT AVATAR on `profile / setting` — Blue 50 behind blue ink
-               on the round radius, 32 tall. */
-            <span className="flex">
-              <Button
-                tone="subtle"
-                glyph={PlusSignIcon}
-                onClick={() => setEmails((xs) => [...xs, ''])}
-              >
-                ADD ANOTHER
-              </Button>
-            </span>
-          )}
-        </div>
+        <FieldGroup label="Email addresses" htmlFor="invite-email" note={`Up to ${MAX_EMAILS} at a time`}>
+          <EmailFields emails={emails} onChange={setEmails} max={MAX_EMAILS} idPrefix="invite" />
+        </FieldGroup>
 
-        <div className="flex w-full flex-col gap-[8px]">
-          <Label caps htmlFor="invite-note" trailing={<LabelNote>{note.length}/{NOTE_MAX}</LabelNote>}>
-            Your note
-          </Label>
-          {/* 76 of area inside the field's `py-8`, so 92 — three lines and a
-              bit. The bio on `profile / setting` is 116 for 200 characters;
-              140 wants proportionally less, and the same arithmetic. */}
+        <FieldGroup label="Your note" htmlFor="invite-note" note={`${note.length}/${NOTE_MAX}`}>
           <SettingsField
             id="invite-note"
             rows={76}
@@ -253,21 +185,11 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
             onChange={(v) => setNote(v.slice(0, NOTE_MAX))}
             placeholder="Start typing..."
           />
-        </div>
+        </FieldGroup>
 
-        <div className="flex w-full flex-col gap-[8px]">
-          <Label caps trailing={<LabelNote>Same karma either way</LabelNote>}>
-            Your invite link
-          </Label>
-          {/* `children` REPLACES THE INPUT, which is the escape hatch the
-              Languages field already uses for its chips. The link is not
-              editable — it is yours, the server made it — so it is text in a
-              field rather than a field you can ruin. The `py-2` wrapper is
-              the one the input carries, kept so the box still comes to 48.
-
-              The copy control is `subtle`, not `outline`: it is the only
-              thing to press in the row, which is the same reason the camera
-              on the avatar is subtle and the handle's pencil is not. */}
+        <FieldGroup label="Your invite link" note="Same karma either way">
+          {/* The link is not editable, so it is text in a field rather than a
+              field you can ruin; `children` replaces the input. */}
           <SettingsField
             lead={
               <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
@@ -289,8 +211,8 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
               </span>
             </div>
           </SettingsField>
-        </div>
-      </div>
+        </FieldGroup>
+      </ModalForm>
     </Modal>
   );
 }

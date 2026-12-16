@@ -407,7 +407,7 @@ export function InviteCard({ onAction }: { onAction?: () => void }) {
       onAction={onAction}
       body={
         <>
-          Help grow the Relethe community by inviting someone. Earn{' '}
+          Help grow the Relethe network by inviting someone. Earn{' '}
           <span className="font-medium text-[var(--text-default-highlight-blue)]">3 karma</span>
           {' '}when they sign up, and earn 6 more when they take their first meeting.
         </>

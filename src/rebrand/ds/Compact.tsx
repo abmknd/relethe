@@ -54,6 +54,9 @@ const COMPACT_BOX = {
 const COMPACT_FILL = {
   primary: 'bg-[var(--surface-primary-subtle)]',
   neutral: 'bg-[var(--surface-neutral-subtle-hover)]',
+  /* White, for a tile that sits ON a Blue 50 surface: the icon banner. A
+     Blue 50 tile on a Blue 50 banner has no edge at all. */
+  surface: 'bg-[var(--surface-neutral-default)]',
 } as const;
 
 export type CompactTile = keyof typeof COMPACT_BOX;

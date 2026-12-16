@@ -82,12 +82,12 @@ export {
 export { VerifiedBadge } from './VerifiedBadge';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';
 export {
-  FieldBadgeButton, FieldChip, PillButton, RadioSelection, SaveButton, SettingRow,
+  EmailFields, FieldBadgeButton, FieldChip, FieldGroup, ModalForm, PillButton, RadioSelection, SaveButton, SettingRow,
   SettingsBanner, SettingsBar, SettingsBlock, SettingsField, SettingsList,
   TagSelection, type BannerPart,
 } from './Settings';
 export {
-  ChartKey, Collapse, DisclosureRow, InsightCard, InsightPanel, KarmaGlyph, KarmaRow, KpiRow, MeterRow, MetricRow,
+  ChartKey, Collapse, DisclosureRow, InsightCard, InsightPanel, KarmaRow, KpiRow, MeterRow, MetricRow,
   PillBar, Podium, RankBadge, RankRows, ReadBack, Section, Spark, StatTile, StatTiles, TickMeter, TrendBadge,
   type BarPart, type KeyItem, type KpiSpec, type MetricSpec, type RankedPerson,
 } from './Stat';
@@ -96,6 +96,7 @@ export {
   type DayCell, type DayState, type GaugeRun, type RangeRow, type RhythmWeek, type SieveStage, type StreamSeries,
 } from './Charts';
 export { BLEED } from './bleed';
+export { isEmail } from './email';
 export { useHoverTip } from './useHoverTip';
 export * from './mobile-design';
 export { SwitchButton, SwitchToggle } from './Switch';

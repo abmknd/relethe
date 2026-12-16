@@ -18,7 +18,7 @@ import {
   Message01Icon, MessageAdd01Icon,
   Notification01Icon, PlusSignCircleIcon, PlusSignIcon, PuzzleIcon,
   SearchingIcon, SentIcon, Setting03Icon, SubstackIcon, UserAdd02Icon,
-  UserCheck02Icon, UserGroupIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
+  UserCheck02Icon, PyramidIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
 } from '../../assets/system_icons';
 import {
   FAVES, FEED_RAIL, FOLLOW, MATCHES, ME, NAV, POSTS, RAILS,
@@ -162,12 +162,12 @@ const RAIL_ICON: Record<string, typeof Home01Icon> = {
   Invited: UserAdd02Icon,
   Disavowed: UserRemove02Icon,
   // Type=communities, 908:22878
-  Rooms: UserGroupIcon,
+  Rooms: PyramidIcon,
   Invites: MailOpenIcon,
   'Open-house': VolleyballIcon,
   Events: CalendarFavorite02Icon,
   Manage: Setting03Icon,
-  'Start a room': PlusSignCircleIcon,
+  'Create a room': PlusSignCircleIcon,
 };
 
 function Rail({ items, active, onPick }: { items: readonly string[]; active: number; onPick: (i: number) => void }) {
@@ -928,7 +928,7 @@ export function AppShell({
         tabs={[
           { label: 'Home', glyph: Home01Icon, active: nav === 0, onClick: () => onNav(0) },
           { label: 'Matches', glyph: PuzzleIcon, active: nav === 1, onClick: () => onNav(1) },
-          { label: 'Rooms', glyph: UserGroupIcon, active: nav === 2, onClick: () => onNav(2) },
+          { label: 'Rooms', glyph: PyramidIcon, active: nav === 2, onClick: () => onNav(2) },
           { label: 'Messages', glyph: Message01Icon, dot: true, onClick: onChat },
           { label: 'Notifs', glyph: Notification01Icon, onClick: onBell },
         ]}

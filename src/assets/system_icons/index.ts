@@ -134,3 +134,6 @@ export { PlayMediaIcon } from './play-media';
 export { ArrowExpandRoundIcon } from './arrow-expand-round';
 export { ArrowShrinkRoundIcon } from './arrow-shrink-round';
 export { MoreVerticalCircle01Icon } from './more-vertical-circle-01';
+export { PyramidIcon } from './pyramid';
+export { KarmaFilledIcon } from './karma-filled';
+export { KarmaOutlinedIcon } from './karma-outlined';

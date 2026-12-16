@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  Avatar, BadgeButton, Button, FieldBadgeButton, Label, LabelNote, Modal,
+  Avatar, BadgeButton, Button, FieldBadgeButton, FieldGroup, Modal, ModalForm,
   SaveButton, SettingRow, SettingsBar, SettingsField, SettingsList, BODY_4A,
   BODY_6B,
 } from '../ds';
@@ -203,19 +203,17 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
           a `Label` over its field at 8, which is `SettingsBlock`'s `account`
           gap without `SettingsBlock`'s own p-16 and rule: this card rules only
           under the avatar row. */}
-      <div className="flex w-full flex-col gap-[16px] p-[20px]">
-        <div className="flex w-full flex-col gap-[8px]">
-          <Label caps htmlFor="edit-name">Full name</Label>
+      <ModalForm>
+        <FieldGroup label="Full name" htmlFor="edit-name">
           <SettingsField
             id="edit-name"
             value={name}
             onChange={setName}
             placeholder="Jamie Smith"
           />
-        </div>
+        </FieldGroup>
 
-        <div className="flex w-full flex-col gap-[8px]">
-          <Label caps htmlFor="edit-handle">Your handle</Label>
+        <FieldGroup label="Your handle" htmlFor="edit-handle">
           {/* The pencil is `Badge Button` 1278:26474, the same control the
               Password field on `settings / security` places. */}
           <SettingsField
@@ -225,10 +223,9 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
             placeholder="@jamiesmith"
             action={<FieldBadgeButton glyph={Edit02Icon} label="Edit your handle" />}
           />
-        </div>
+        </FieldGroup>
 
-        <div className="flex w-full flex-col gap-[8px]">
-          <Label caps htmlFor="edit-vocation">Vocation</Label>
+        <FieldGroup label="Vocation" htmlFor="edit-vocation">
           {/* `arrow-down-01-sharp` on the right: a picker, not free text. The
               list behind it is not drawn on this frame, so the field takes
               typing and the caret stands in for the menu. */}
@@ -239,10 +236,9 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
             placeholder="Software Engineer"
             iconRight={ArrowDown01SharpIcon}
           />
-        </div>
+        </FieldGroup>
 
-        <div className="flex w-full flex-col gap-[8px]">
-          <Label caps htmlFor="edit-pronouns">Pronouns</Label>
+        <FieldGroup label="Pronouns" htmlFor="edit-pronouns">
           <SettingsField
             id="edit-pronouns"
             value={pronouns}
@@ -250,16 +246,9 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
             placeholder="They/Them/Theirs"
             iconRight={ArrowDown01SharpIcon}
           />
-        </div>
+        </FieldGroup>
 
-        <div className="flex w-full flex-col gap-[8px]">
-          <Label
-            caps
-            htmlFor="edit-bio"
-            trailing={<LabelNote>{bio.length}/{BIO_MAX}</LabelNote>}
-          >
-            Bio
-          </Label>
+        <FieldGroup label="Bio" htmlFor="edit-bio" note={`${bio.length}/${BIO_MAX}`}>
           {/* 132 tall: `py-8` around a 116 area. */}
           <SettingsField
             id="edit-bio"
@@ -268,15 +257,9 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
             onChange={(v) => setBio(v.slice(0, BIO_MAX))}
             placeholder="Start typing..."
           />
-        </div>
+        </FieldGroup>
 
-        <div className="flex w-full flex-col gap-[8px]">
-          <Label
-            caps
-            trailing={<LabelNote>Add up to 2 socials</LabelNote>}
-          >
-            Social links
-          </Label>
+        <FieldGroup label="Social links" note="Add up to 2 socials">
           {/* 282 = 2 of border and five 56 rows. */}
           <SettingsList>
             {SOCIALS.map((s, i) => (
@@ -290,8 +273,8 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
               />
             ))}
           </SettingsList>
-        </div>
-      </div>
+        </FieldGroup>
+      </ModalForm>
     </Modal>
   );
 }

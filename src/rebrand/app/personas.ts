@@ -561,8 +561,8 @@ const SEEDS: Seed[] = [
   },
   {
     name: 'Sofia Mendes', avatar: 'sofia-mendes', banner: blueprintPlaytime, verified: true,
-    vocation: 'Community Lead at Relethe', location: 'Bogotá, Colombia', gender: 'Woman',
-    bio: 'I look after the Relethe community: events, cohorts, and the messages you send when something feels off. Bogotá born, Lisbon trained, everywhere online.',
+    vocation: 'Network Lead at Relethe', location: 'Bogotá, Colombia', gender: 'Woman',
+    bio: 'I look after the Relethe network: events, cohorts, and the messages you send when something feels off. Bogotá born, Lisbon trained, everywhere online.',
     ice: [
       'Building communities that outlive their launch, and keeping them warm.',
       'How to run cohorts that people actually finish.',

@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
 import { BadgeButton } from './BadgeButton';
+import { Button } from './Button';
 import { Check } from './Check';
 import { Chip } from './Chip';
 import { CompactIcon } from './Compact';
 import { Icon, type Glyph } from './Icon';
-import { Label } from './Label';
+import { Label, LabelNote } from './Label';
 import {
-  ArrowDown01SharpIcon, ArrowLeft02RoundIcon, Cancel01Icon, HelpCircleIcon,
+  ArrowDown01SharpIcon, ArrowLeft02RoundIcon, Cancel01Icon, HelpCircleIcon, MailAtSign01Icon, PlusSignIcon,
 } from '../../assets/system_icons';
 import { BODY_4A, BODY_5A, BODY_6, BUTTON_2A, TITLE_2, TITLE_5 } from './type';
 
@@ -51,8 +52,17 @@ export function SettingsBar({
       data-node="1328:32806"
     >
       <div className="flex min-w-0 flex-1 items-center gap-[8px]">
+        {/* THE ARROW IS A 20 BOX ON THE TITLE'S 20 LINE. As a bare block
+            button it inherited the surface's 24px line, came out 27 tall and
+            sat 3.5px above the title. `flex size-20` makes the box the glyph,
+            so `items-center` lines the arrow up with Title 2's 20 line. */}
         {onBack && (
-          <button type="button" onClick={onBack} aria-label="Back" className="shrink-0 text-[var(--icons-neutral-default)]">
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Back"
+            className="flex size-[20px] shrink-0 items-center justify-center text-[var(--icons-neutral-default)]"
+          >
             <Icon as={ArrowLeft02RoundIcon} size={20} />
           </button>
         )}
@@ -424,23 +434,69 @@ export function TagSelection({
  */
 export type BannerPart = string | { link: string };
 
-export function SettingsBanner({ parts }: { parts: readonly BannerPart[] }) {
+/**
+ * `glyph` IS THE ONE VARIANT: the icon goes in a `CompactIcon` tile in front
+ * of the sentence (32, white, so it holds on the Blue 50), centred against
+ * it at a 12 gap. The invite modal's karma note is this banner with the
+ * outlined karma mark, the create-a-room note with the pyramid: one text
+ * style, the values picked out in blue, the tile saying what they are of.
+ */
+export function SettingsBanner({ parts, glyph }: { parts: readonly BannerPart[]; glyph?: Glyph }) {
+  const text = parts.map((part, i) =>
+    typeof part === 'string' ? (
+      part
+    ) : (
+      <span key={i} className="text-[var(--text-default-highlight-blue)]">{part.link}</span>
+    ),
+  );
   return (
-    <p
+    <div
       className={
-        'w-full rounded-[8px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px] ' +
+        'flex w-full items-center gap-[12px] rounded-[8px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px] ' +
         'text-[var(--text-default-heading)] ' + BODY_4A
       }
       data-node="1317:46939"
     >
-      {parts.map((part, i) =>
-        typeof part === 'string' ? (
-          part
-        ) : (
-          <span key={i} className="text-[var(--text-default-highlight-blue)]">{part.link}</span>
-        ),
-      )}
-    </p>
+      {glyph && <CompactIcon glyph={glyph} tile={32} tone="surface" />}
+      <p className="min-w-0 flex-1">{text}</p>
+    </div>
+  );
+}
+
+/**
+ * MODAL FORM — the body every form modal opens under its `SettingsBar`:
+ * `p-20` around a column, 16 between groups. `profile / setting`'s `fields`
+ * frame, which the invite and start-a-room modals share rather than restate.
+ */
+export function ModalForm({ children }: { children: ReactNode }) {
+  return <div className="flex w-full flex-col gap-[16px] p-[20px]">{children}</div>;
+}
+
+/**
+ * FIELD GROUP — a caps `Label` over its field, 8 apart, with the hint in the
+ * label's trailing slot (a counter, a cap, a reassurance). The block
+ * `profile / setting`, the invite and start-a-room modals repeat field by
+ * field.
+ */
+export function FieldGroup({
+  label,
+  note,
+  htmlFor,
+  children,
+}: {
+  label: string;
+  /** Right of the label, in `LabelNote` ink: "0/140", "Up to 3 at a time". */
+  note?: ReactNode;
+  htmlFor?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex w-full flex-col gap-[8px]">
+      <Label caps htmlFor={htmlFor} trailing={note === undefined ? undefined : <LabelNote>{note}</LabelNote>}>
+        {label}
+      </Label>
+      {children}
+    </div>
   );
 }
 
@@ -756,5 +812,66 @@ export function PillButton({
     >
       {children}
     </button>
+  );
+}
+
+/**
+ * EMAIL FIELDS — one to `max` address rows, added with ADD ANOTHER and taken
+ * away with the field's cancel badge. The invite modal's list, lifted here so
+ * every "put names forward" form (invite, create a room) is the same control.
+ *
+ * The cancel badge shows only from the second row down: on a one-row form it
+ * would clear the field you are typing in, which the keyboard already does.
+ * `ADD ANOTHER` is `Button` at `tone="subtle"` with a plus, EDIT AVATAR's
+ * drawing, wrapped in `flex` so it hugs its label.
+ */
+export function EmailFields({
+  emails,
+  onChange,
+  max = 3,
+  idPrefix,
+}: {
+  emails: readonly string[];
+  onChange: (next: string[]) => void;
+  max?: number;
+  /** The first row's id is `${idPrefix}-email`, for a `FieldGroup` htmlFor. */
+  idPrefix?: string;
+}) {
+  const list = emails.length ? [...emails] : [''];
+  return (
+    <>
+      {list.map((v, i) => (
+        <SettingsField
+          // Index as the key: the rows ARE positions, with no id of their own.
+          key={i}
+          id={i === 0 && idPrefix ? `${idPrefix}-email` : undefined}
+          type="email"
+          value={v}
+          onChange={(next) => onChange(list.map((x, j) => (j === i ? next : x)))}
+          placeholder="name@company.com"
+          lead={
+            <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
+              <Icon as={MailAtSign01Icon} size={16} />
+            </span>
+          }
+          action={
+            list.length > 1 ? (
+              <FieldBadgeButton
+                glyph={Cancel01Icon}
+                label={`Remove address ${i + 1}`}
+                onClick={() => onChange(list.filter((_, j) => j !== i))}
+              />
+            ) : undefined
+          }
+        />
+      ))}
+      {list.length < max && (
+        <span className="flex">
+          <Button tone="subtle" glyph={PlusSignIcon} onClick={() => onChange([...list, ''])}>
+            ADD ANOTHER
+          </Button>
+        </span>
+      )}
+    </>
   );
 }

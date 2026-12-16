@@ -1,4 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { RoomsComingSoon, CreateRoomModal } from './app/rooms';
+import type { RoomRow } from './app/roomsData';
 import { useLocation, useNavigate } from 'react-router';
 import './rebrand.css';
 import {
@@ -65,6 +67,7 @@ type Screen = { view: ReactNode; aside?: ReactNode };
 export default function AppPreviewPage() {
   const [nav, setNav] = useState(0);
   const [rail, setRail] = useState(0);
+  const [creatingRoom, setCreatingRoom] = useState(false);
   const [idx, setIdx] = useState(0);
   const [done, setDone] = useState(1);
   // The `Profile Menu` destinations are not rail rows, so they are their own
@@ -525,6 +528,8 @@ export default function AppPreviewPage() {
             screen.view
           ) : unbuilt ? (
             <UnbuiltView title={railLabel} node={unbuilt.node} what={unbuilt.what} />
+          ) : nav === 2 && !menu ? (
+            <RoomsComingSoon row={railLabel as RoomRow} onStart={() => setCreatingRoom(true)} />
           ) : (
             <MessageView
               title={`${railLabel} is not built yet.`}
@@ -539,6 +544,7 @@ export default function AppPreviewPage() {
         portals to the body anyway; placing it here keeps the shell's own
         children to the page the modal is covering. */}
     {editing && <EditProfileModal onClose={() => setEditing(false)} />}
+    {creatingRoom && <CreateRoomModal onClose={() => setCreatingRoom(false)} />}
     </ViewerHandleContext.Provider>
     </PersonLinkContext.Provider>
     </InviteProvider>

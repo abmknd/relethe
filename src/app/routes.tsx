@@ -27,32 +27,39 @@ import ErrorBoundary from "./ErrorBoundary";
 import OnboardingPrototypePage from "./OnboardingPrototypePage";
 import PrototypePage from "./PrototypePage";
 import FeedbackStatesPage from "./FeedbackStatesPage";
+import { DemoGateRoute } from "./screens/demoGate";
 
 const baseUrl = import.meta.env.BASE_URL;
 const routerOptions = baseUrl === "/" ? undefined : { basename: baseUrl.replace(/\/$/, "") };
 
 // Router configuration for Relethe app
 export const router = createBrowserRouter([
-  // THE PROTOTYPE: the pitch build, fully populated from crafted personas,
-  // outside the live app's sign-in. It shares the design system and the
-  // screens with the live app and nothing else (HANDOFF.md, "Two
-  // environments"). The website's landing page is "/" below.
+  // Every prototype page sits behind the demo door (screens/demoGate.tsx).
   {
-    path: "/prototype",
-    Component: PrototypePage,
-    ErrorBoundary,
-  },
-  {
-    path: "/prototype/onboarding",
-    Component: OnboardingPrototypePage,
-    ErrorBoundary,
-  },
-  // Every feedback state (empty, error, success, coming soon...) with its
-  // illustration, for review.
-  {
-    path: "/prototype/states",
-    Component: FeedbackStatesPage,
-    ErrorBoundary,
+    Component: DemoGateRoute,
+    children: [
+      // THE PROTOTYPE: the pitch build, fully populated from crafted personas,
+      // outside the live app's sign-in. It shares the design system and the
+      // screens with the live app and nothing else (HANDOFF.md, "Two
+      // environments"). The website's landing page is "/" below.
+      {
+        path: "/prototype",
+        Component: PrototypePage,
+        ErrorBoundary,
+      },
+      {
+        path: "/prototype/onboarding",
+        Component: OnboardingPrototypePage,
+        ErrorBoundary,
+      },
+      // Every feedback state (empty, error, success, coming soon...) with its
+      // illustration, for review.
+      {
+        path: "/prototype/states",
+        Component: FeedbackStatesPage,
+        ErrorBoundary,
+      },
+    ],
   },
   {
     path: "/",

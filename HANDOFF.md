@@ -27,8 +27,10 @@ before touching anything, in this order:
   4. illustration.md       how the animated spot illustrations are made.
                            Read before touching src/assets/spot-illustrations.
 
-FIRST, run `git status`. The 2026-12-16 restructure (below) may still be
-uncommitted; if it is, ask the owner whether to ship it before new work.
+FIRST, run `git status`. The 2026-12-16 restructure shipped as 9dbcf21.
+
+LAUNCH SCOPE (owner, 2026-12-16): 20 Dec ships the DESKTOP PROTOTYPE ONLY,
+behind the landing page. No phone pass, no live-app migration before it.
 
 THE FOLDER, and how to keep it (the owner is AuDHD and needs it clean):
   src/app/                 the app: routes.tsx, pages (*Page.tsx), api, auth
@@ -103,15 +105,17 @@ every change the same session), `Roadmap to Sanity` (launch date: 20 Dec
 2026; ask before assuming it moved).
 
 NEXT, in order (section 1, "Next up", has detail):
-  1. Ship the restructure if it is uncommitted (ask first).
-  2. Ask the owner what ships on 20 Dec: desktop only or phone too,
-     prototype only or the live app.
-  3. Go live: relethe.com (Vercel, deploys from main) still serves the old
+  1. The demo door is BUILT (screens/demoGate.tsx). It needs the owner to
+     set VITE_DEMO_PASSWORD_SHA256 in Vercel; unset, production stays shut.
+  2. Go live: relethe.com (Vercel, deploys from main) still serves the old
      landing page. The new one is "/" on this branch; it needs a PR into
-     main, with /prototype gated or left out of the live build.
+     main (119 commits behind as of 16 Dec).
+  3. Desktop polish of the prototype for the pitch; then pressed and
+     focus states.
+  AFTER 20 DEC:
   4. Move the live app page by page: sign-in, then For you, matches,
      messages, profile, settings, each wired to the API.
-  5. Phone pass at 375 on every page; then pressed and focus states.
+  5. Phone pass at 375 on every page.
   6. Rooms after launch (30 Jan) from the owner's communities.html draft.
   7. Dark mode, after the marks get a dark-surface ink rule.
 
@@ -380,9 +384,18 @@ DropdownButton, the 20 padding on every page, and the folder restructure
 removed). This is the order now; the older page list after it is the
 standing backlog behind it.
 
-0a. **Ship the restructure** if `git status` shows it uncommitted (ask).
-0b. **Ask the owner what ships on 20 Dec**: desktop only or phone too,
-    prototype only or the live app. Sizes everything below.
+0a. ~~Ship the restructure.~~ DONE 2026-12-16, `9dbcf21`.
+0b. ~~What ships on 20 Dec.~~ DECIDED 2026-12-16: **the desktop prototype
+    only.** The landing's forms only capture emails (`signup()`), so no
+    live-app page is reachable from it; 0d to 0h move after launch.
+0b2. ~~**The door.**~~ BUILT 2026-12-16. The landing nav's SIGN IN (which
+    led nowhere) is now EXPLORE DEMO, to `/prototype`. `screens/demoGate.tsx`
+    is a layout route over all three `/prototype` pages: the form-modal kit
+    with one PASSWORD field. The password is set as its SHA-256 in
+    `VITE_DEMO_PASSWORD_SHA256` (the command is in the file's header).
+    Unset, a production build stays SHUT and `npm run dev` stays open. A
+    browser remembers the hash it opened with, so changing the password
+    re-locks everyone. The landing's nav JOIN NOW still has no action.
 0c. **Go live.** relethe.com is Vercel, deploying from `main`, which has not
     moved since 4 Sep and still serves the old landing. The new landing is
     "/" on this branch. A PR into `main` carries it; decide first whether
@@ -935,9 +948,10 @@ rebuild is `f780263`; the blue version is in the history before it.
 - **Rooms after launch copy** in the Notion spec is a draft reworded from the
   old Communities copy. It needs the owner's approval before those screens
   are built.
-- **What ships on 20 Dec.** Mobile, dark mode and prod-from-prototype are
-  each days of work on top of the page fixes. Desktop light only, or move
-  the date.
+- ~~What ships on 20 Dec.~~ CLOSED 2026-12-16: the desktop prototype only.
+- **The demo password.** Browser-side gate chosen 2026-12-16. Pick the
+  password and set its SHA-256 as `VITE_DEMO_PASSWORD_SHA256` in Vercel
+  (Production) before the PR into `main` merges, or the demo stays shut.
 - **Profile banner images**, to be generated in Gemini.
 - **Launch checks**: Vercel off Hobby (commercial use), OAuth providers in
   Supabase, the full loop smoke-tested on prod with two real accounts, the

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router';
 import { Button } from './primitives';
 import { Logomark } from './brand';
 import { signup } from '../../../lib/signup';
@@ -68,6 +69,7 @@ function JoinForm() {
 }
 
 export default function Hero() {
+  const navigate = useNavigate();
   return (
     <section className="relative flex h-[100svh] min-h-[640px] max-h-[1260px] w-full flex-col items-center gap-[clamp(32px,8vh,120px)] overflow-hidden bg-[var(--color-blue-600)] pb-[clamp(24px,6vh,80px)]">
       {/* Hero art. Sits behind everything, bled to the frame. */}
@@ -106,7 +108,12 @@ export default function Hero() {
             </div>
 
             <div className="flex shrink-0 items-center gap-[12px]">
-              <Button variant="secondary" surface="blue">SIGN IN</Button>
+              {/* The door to the prototype (HANDOFF.md, "Two environments"). It was
+                  SIGN IN, which led nowhere: launch on 20 Dec ships the
+                  prototype only, so there is no account to sign in to yet. */}
+              <Button variant="secondary" surface="blue" onClick={() => navigate('/prototype')}>
+                EXPLORE DEMO
+              </Button>
               <Button surface="blue">JOIN NOW</Button>
             </div>
           </div>

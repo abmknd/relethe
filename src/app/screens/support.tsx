@@ -141,7 +141,7 @@ function LongField({
       className={
         'w-full resize-none rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] ' +
         'px-[16px] py-[14px] text-[var(--text-default-body)] outline-none ' +
-        'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
+        'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus:shadow-[inset_0_0_0_1px_var(--border-primary-default)] ' +
         'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
       }
       data-node="1278:26470"
@@ -444,7 +444,7 @@ function ComplaintModal({ c, onClose }: { c: Complaint; onClose: () => void }) {
                 className={
                   'w-full rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] ' +
                   'px-[16px] py-[14px] text-[var(--text-default-body)] outline-none ' +
-                  'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
+                  'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus:shadow-[inset_0_0_0_1px_var(--border-primary-default)] ' +
                   'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
                 }
                 data-node="1278:26470"

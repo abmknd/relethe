@@ -407,7 +407,9 @@ standing backlog behind it.
     older page in `src/app` (and its parts, and `assets/old-app/` images) as
     its replacement lands. Backend gaps per page: `docs/backend-gaps.md`.
 0e. **Phone pass at 375** on every page; only Insights has been checked.
-0f. **Pressed and focus states.** Hover is done.
+0f. ~~**Pressed and focus states.**~~ DONE 2026-12-16: one focus rule and
+    one press rule for the whole app in `surface.css` (design.md 6), live
+    focus borders on the bordered text fields, the website's buttons ripple.
 0g. **Rooms after launch**, for 30 Jan: rebuild the owner's
     `communities.html` draft from the kit.
 0h. **Dark mode**, after the marks get a dark-surface ink rule.
@@ -448,11 +450,12 @@ Three things in the Figma file have no counterpart in this repo's docs. All
 three are long-standing product architecture, not new scope. Confirmed with the
 product owner 2026-12-01.
 
-### Synthesizer IS Superconnector, properly fleshed out
+### Synthesizer (once called Superconnector), properly fleshed out
 
 The eleven `synthesizer/*` frames are the user-facing surface of **CEP**, the
 Chat Extraction Point, which the canonical roadmap defines as the Beta signal
-layer. `superconnector` already exists as a sidebar item in `AppShell.tsx`.
+layer. The name is SYNTHESIZER everywhere (owner, 2026-12-16): never
+"Superconnector" in copy, labels or comments.
 
 | Frame | What it is |
 |---|---|
@@ -610,7 +613,8 @@ These came from the user directly. Violating one is a defect, not a preference.
 2. **No opacity produces a colour.** Hover moves a ramp step, pressed moves two,
    disabled has its own fill. Alpha survives only as a material effect
    (overlapping ink in the spirograph), never as a stand-in for a token.
-3. **Website hover is a TEXT change only.** Fills and borders hold.
+3. **Website hover moves the TEXT only.** Fills and borders hold; the label
+   ripples, as in the app (`RippleLabel`, 2026-12-16).
 4. **Everything must be replicable.** No one-off button or card. If it is built,
    it registers in `design.md` as a component or a convention.
 5. **Two fonts only:** Parkinsans display, Archivo everything else. Any "Inter"

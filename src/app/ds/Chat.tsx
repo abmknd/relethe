@@ -143,7 +143,7 @@ export function MessageField({
         className={
           'flex w-full items-center gap-[8px] rounded-[var(--border-radius-md)] ' +
           'bg-[var(--surface-neutral-default)] px-[16px] py-[8px] ' +
-          'shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
+          'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]'
         }
         data-node="1163:16243"
       >

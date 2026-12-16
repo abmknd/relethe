@@ -77,7 +77,13 @@ export function FieldNormal({
         'flex w-full items-center gap-[8px] bg-[var(--surface-neutral-default)] px-[16px] py-[4px] transition-shadow ' +
         (shape === 'rounded' ? 'rounded-[var(--border-radius-round)] ' : 'rounded-[var(--border-radius-md)] ') +
         STATUS[disabled ? 'disabled' : status] +
-        (status === 'focus' ? ' outline outline-2 outline-offset-2 outline-[var(--border-primary-default)]' : '')
+        (status === 'focus' ? ' outline outline-2 outline-offset-2 outline-[var(--border-primary-default)]' : '') +
+        /* LIVE hover and focus. `status` draws a state for a review page; a
+           default field also reaches Status=hover under the pointer and
+           Status=focus while typed in, which it did not until 2026-12-16. */
+        (status === 'default' && !disabled
+          ? ' hover:shadow-[inset_0_0_0_1.5px_var(--border-primary-default)] focus-within:shadow-[inset_0_0_0_1.5px_var(--border-primary-default)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--border-primary-default)]'
+          : '')
       }
     >
       <span className={'flex min-w-0 flex-1 items-center gap-[8px] ' + (size === 'lg' ? 'py-[10px]' : size === 'md' ? 'py-[4px]' : 'py-[8px]')}>

@@ -274,7 +274,7 @@ function PromptBar({ inputRef }: { inputRef?: Ref<HTMLInputElement> }) {
               className={
                 'flex min-w-0 flex-1 items-center gap-[8px] rounded-[var(--border-radius-md)] ' +
                 'bg-[var(--surface-neutral-default)] px-[16px] py-[8px] ' +
-                'shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
+                'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]'
               }
             >
               <div className="flex min-w-0 flex-1 items-center gap-[8px] py-[4px]">

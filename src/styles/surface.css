@@ -98,6 +98,30 @@
   }
 }
 
+/* FOCUS AND PRESS, app-wide (2026-12-16).
+   Hover was done control by control; focus and press were not, and 63 of 80
+   controls had no focus ring and 75 no pressed state. One rule each, in
+   `base`, so a control that declares its own (`focus-visible:outline-*`,
+   `HOVER_PRESS`) still wins.
+
+   FOCUS is the ring `Field` 771:5115 draws at Status=focus and that `Button`
+   already used: 2px of `border/primary/default`, 2px off the edge, keyboard
+   only (`:focus-visible`), so a mouse click draws nothing.
+   PRESS is `HOVER_PRESS`'s: the control eases to 0.98 while held, on the
+   sine in-out. No fill change, per design.md 2. */
+@layer base {
+  .app-root :is(button, [role="button"], [role="tab"], [role="menuitem"], [role="option"], a[href], summary, input[type="checkbox"], input[type="radio"]):focus-visible {
+    outline: 2px solid var(--border-primary-default);
+    outline-offset: 2px;
+  }
+  .app-root :is(button, [role="button"], [role="tab"], [role="menuitem"], [role="option"]):not(:disabled):not([aria-disabled="true"]) {
+    transition: scale 300ms cubic-bezier(.37, 0, .63, 1);
+  }
+  .app-root :is(button, [role="button"], [role="tab"], [role="menuitem"], [role="option"]):not(:disabled):not([aria-disabled="true"]):active {
+    scale: .98;
+  }
+}
+
 /* No platform scrollbar anywhere on an app surface.
    `Relethe App.dc.html` suppresses it globally and the app frames are drawn
    without one, so a default grey bar down the feed column is a visible foreign

@@ -711,10 +711,8 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
           />
           <IllustratedCard
             variant="blue"
-            title="Activate Superconnector"
-            /* The frame reads INVITE here and titles the card "Activate
-               Synthesizer"; both are stale copy in Figma. The label is ACTIVATE
-               and the feature is the Superconnector. Confirmed, not assumed. */
+            title="Activate Synthesizer"
+            /* The frame reads INVITE here; the label is ACTIVATE. */
             action="ACTIVATE"
             /* FIVE, not ten. The frame says "weekly ten"; the weekly cap is
                five introductions and the Empty States copy spec makes any copy

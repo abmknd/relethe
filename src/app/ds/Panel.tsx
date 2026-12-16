@@ -77,7 +77,7 @@ export function SearchBar({
     <div
       className={
         'flex w-full items-center gap-[6px] rounded-[40px] px-[12px] py-[8px] ' + CARD +
-        ' shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
+        ' shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]'
       }
       data-node="907:22405"
     >

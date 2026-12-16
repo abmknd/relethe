@@ -240,16 +240,30 @@ export function ButtonText({
   children,
   color = 'blue',
   glyph,
+  trail,
+  turned = false,
+  expanded,
   onClick,
 }: {
   children: ReactNode;
   color?: keyof typeof BUTTON_TEXT_COLOR;
   glyph?: Glyph;
+  /**
+   * A 16 glyph AFTER the label: the chevron on a "See all" or "Calendar"
+   * link, and the disclosure chevron on "Show 5 more" (Insights redesign,
+   * 2026-12-16). `glyph` stays the leading one.
+   */
+  trail?: Glyph;
+  /** Turns `trail` half round, on a slow ease: a disclosure that is open. */
+  turned?: boolean;
+  /** For a disclosure: sets `aria-expanded`. */
+  expanded?: boolean;
   onClick?: () => void;
 }) {
   return (
     <button
       type="button"
+      aria-expanded={expanded}
       onClick={onClick}
       className={
         // NOT an underline on hover. `Status=hover` keeps the size, the leading
@@ -262,6 +276,16 @@ export function ButtonText({
     >
       {glyph && <Icon as={glyph} size={16} />}
       {children}
+      {trail && (
+        <Icon
+          as={trail}
+          size={16}
+          className={
+            'transition-[rotate] duration-[280ms] ease-[cubic-bezier(.23,1,.32,1)] motion-reduce:transition-none ' +
+            (turned ? 'rotate-180' : '')
+          }
+        />
+      )}
     </button>
   );
 }

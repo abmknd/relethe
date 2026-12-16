@@ -19,6 +19,7 @@ import {
   InvitedView, MatchesAside,
 } from './app/pages';
 import { InsightsAside, InsightsView } from './app/insights';
+import type { InsightsLink } from './app/insightsData';
 import { ExploreView } from './app/explore';
 import { PostPageView } from './app/post';
 import { MessagesView } from './app/messages';
@@ -185,6 +186,20 @@ export default function AppPreviewPage() {
     setSynthTab('Synthesizer');
     setMenu('Synthesizer');
   };
+  /** An Insights read-back or panel link, to the page that owns it. */
+  const insightsGo = (to: InsightsLink) => {
+    closeOverlays();
+    if (to === 'endorsed') {
+      setNav(1);
+      setRail(3);
+    } else if (to === 'availability') {
+      setSettingsTab('Availability');
+      setMenu('Settings');
+    } else {
+      setSynthTab(to === 'goals' ? 'Goals' : to === 'interests' ? 'Interests' : 'Synthesizer');
+      setMenu('Synthesizer');
+    }
+  };
   /** FINISH YOUR PROFILE, from the empty feed: `profile / setting`, the Edit
    *  Profile modal, open over `profile / yours`. */
   const finishProfile = () => {
@@ -208,8 +223,8 @@ export default function AppPreviewPage() {
     },
     Following: { view: <FollowingView />, aside: <FollowingAside /> },
     Insights: {
-      view: <InsightsView empty={prodEmpty} onAction={goToMatches} />,
-      aside: <InsightsAside />,
+      view: <InsightsView empty={prodEmpty} onAction={goToMatches} onGo={insightsGo} />,
+      aside: <InsightsAside onGo={insightsGo} />,
     },
     // `1019:8691` is 764 wide and nests its own right column, so it owns the
     // whole grid area and the shell is handed no aside. See `bare` below.
@@ -444,6 +459,7 @@ export default function AppPreviewPage() {
         setMessages(true);
       }}
       aside={screen?.aside}
+      dashboard={screen === SCREENS.Insights}
       /* The six `settings / *` frames place `Sidebar` Type=settings where the
          feed places Type=feed, so the settings surface brings its own rail
          rather than leaving whichever match or feed rail was last open. */

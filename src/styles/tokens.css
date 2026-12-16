@@ -277,6 +277,35 @@
   --icons-disabled-default:  var(--color-neutral-600); /* an action-bar count */
   --icons-disabled-on-color: var(--color-neutral-300);
 
+  /* ---- Data -------------------------------------------------------------- */
+  /* THE CHART MARKS (Insights redesign, 2026-12-16). A chart's marks are the
+     one place colour carries a value rather than a role, so they get their own
+     names instead of borrowing a surface or a border token for its hex. Every
+     one is a ramp step; the redesign drew them from the Blue and Black ramps
+     and these are exactly those steps. The rule the redesign states: a BLUE
+     FILL on a container means a control. Blue lives in the marks, the links
+     and an active control, and data containers stay white or neutral. */
+  --data-primary:       var(--color-blue-600); /* the leading series, "met" */
+  --data-primary-hover: var(--color-blue-700);
+  --data-strong:        var(--color-blue-500);
+  --data-mid:           var(--color-blue-400);
+  --data-soft:          var(--color-blue-300);
+  --data-faint:         var(--color-blue-200);
+  --data-wash:          var(--color-blue-100);
+  --data-highlight:     var(--color-yellow-600); /* "asked for", "booked" */
+  --data-negative:      var(--color-warning-600); /* points lost */
+  --data-positive:      var(--color-success-700); /* points gained */
+  --data-empty:         var(--color-black-100); /* an empty cell, a track */
+  --data-muted:         var(--color-black-200); /* an unlit tick, filtered out */
+  --data-quiet:         var(--color-black-300); /* the grey series */
+  /* MOBILE GLASS. The floating tab bar's material: white at 76% over a 24px
+     blur, a hairline from two 5% inset shadows, and 5% black behind the
+     current tab. Raised UI over moving content is the one place a fill takes
+     alpha, the same exception `action-glass` is (redesign.md 5.17.1). */
+  --glass-mobile-fill:   rgb(255 255 255 / 0.76);
+  --glass-mobile-active: rgb(0 0 0 / 0.05);
+  --glass-mobile-edge:   rgb(0 0 0 / 0.05);
+
   /* ---- Semantic aliases -------------------------------------------------- */
   /* Semantic aliases. Each resolves to a ramp token; none carries its own
      hex. Blue surfaces are a three-level elevation model, and a border is

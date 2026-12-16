@@ -39,87 +39,119 @@ export function Tooltip({
   offset?: number;
 }) {
   const anchor = useRef<HTMLSpanElement>(null);
+  const [rect, setRect] = useState<DOMRect | null>(null);
+  const show = () => {
+    const r = anchor.current?.getBoundingClientRect();
+    if (r) setRect(r);
+  };
+  return (
+    <span
+      ref={anchor}
+      className="inline-flex"
+      onPointerEnter={(e) => { if (e.pointerType !== 'touch') show(); }}
+      onPointerLeave={() => setRect(null)}
+      onPointerDown={() => setRect(null)}
+      onFocus={(e) => { if (e.target.matches(':focus-visible')) show(); }}
+      onBlur={() => setRect(null)}
+    >
+      {children}
+      {rect && <TipAt rect={rect} label={label} side={side} offset={offset} onDismiss={() => setRect(null)} />}
+    </span>
+  );
+}
+
+/**
+ * THE BUBBLE ON ITS OWN, anchored to a rectangle rather than wrapped round a
+ * child. `Tooltip` is this plus its trigger. Charts use it directly (through
+ * `useHoverTip`), because their marks are cells in a grid, segments in a flex
+ * row and lines in an SVG, and wrapping any of those in a span would break the
+ * layout or the SVG. Same look, same placement rules, one implementation.
+ */
+export function TipAt({
+  rect,
+  label,
+  side = 'top',
+  offset = 4,
+  onDismiss,
+}: {
+  rect: DOMRect;
+  label: ReactNode;
+  side?: 'top' | 'bottom';
+  offset?: number;
+  /** Called when the page scrolls: a fixed bubble would be left floating. */
+  onDismiss?: () => void;
+}) {
   const tip = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ x: number; y: number; arrow: number; side: 'top' | 'bottom' } | null>(null);
 
   useLayoutEffect(() => {
-    if (!open) {
-      setPos(null);
-      return;
-    }
-    const a = anchor.current?.getBoundingClientRect();
     const t = tip.current?.getBoundingClientRect();
-    if (!a || !t) return;
-    const centre = a.left + a.width / 2;
-    // Keep 8px inside the window; the arrow stays on the trigger's centre.
+    if (!t) return;
+    const centre = rect.left + rect.width / 2;
     const x = Math.min(Math.max(centre - t.width / 2, 8), window.innerWidth - t.width - 8);
-    const above = a.top - offset - t.height - 5;
-    const below = a.bottom + offset + 5;
+    const above = rect.top - offset - t.height - 5;
+    const below = rect.bottom + offset + 5;
     const placed: 'top' | 'bottom' =
       side === 'top'
         ? above >= 8 ? 'top' : 'bottom'
         : below + t.height <= window.innerHeight - 8 ? 'bottom' : 'top';
     setPos({ x, y: placed === 'top' ? above : below, arrow: centre - x, side: placed });
-  }, [open, side, offset, label]);
+  }, [rect, side, offset, label]);
 
-  // A tooltip never outlives a scroll: the trigger has moved out from under it.
   useEffect(() => {
-    if (!open) return;
-    const hide = () => setOpen(false);
-    window.addEventListener('scroll', hide, true);
-    return () => window.removeEventListener('scroll', hide, true);
-  }, [open]);
+    if (!onDismiss) return;
+    window.addEventListener('scroll', onDismiss, true);
+    return () => window.removeEventListener('scroll', onDismiss, true);
+  }, [onDismiss]);
 
-  return (
-    <span
-      ref={anchor}
-      className="inline-flex"
-      onPointerEnter={(e) => { if (e.pointerType !== 'touch') setOpen(true); }}
-      onPointerLeave={() => setOpen(false)}
-      onPointerDown={() => setOpen(false)}
-      onFocus={(e) => { if (e.target.matches(':focus-visible')) setOpen(true); }}
-      onBlur={() => setOpen(false)}
+  return createPortal(
+    <div
+      ref={tip}
+      aria-hidden
+      /* `bg-transparent`: `rebrand-root` paints Blue 600 on whatever
+         carries it, and this wrapper hugs the bubble, so the blue
+         showed round its corners and arrow. */
+      className="rebrand-root pointer-events-none fixed left-0 top-0 z-[130] bg-transparent"
+      style={{
+        transform: pos ? `translate(${pos.x}px, ${pos.y}px)` : undefined,
+        visibility: pos ? 'visible' : 'hidden',
+      }}
     >
-      {children}
-      {open &&
-        createPortal(
-          <div
-            ref={tip}
-            aria-hidden
-            /* `bg-transparent`: `rebrand-root` paints Blue 600 on whatever
-               carries it, and this wrapper hugs the bubble, so the blue
-               showed round its corners and arrow. */
-            className="rebrand-root pointer-events-none fixed left-0 top-0 z-[130] bg-transparent"
-            style={{
-              transform: pos ? `translate(${pos.x}px, ${pos.y}px)` : undefined,
-              visibility: pos ? 'visible' : 'hidden',
-            }}
-          >
-            <div
-              className={
-                'relative w-fit max-w-[320px] rounded-[var(--border-radius-md)] px-[12px] py-[6px] ' +
-                'whitespace-nowrap bg-[var(--surface-neutral-deep)] text-[var(--text-neutral-heading)] ' + BODY_6 + ' ' +
-                (pos
-                  ? pos.side === 'top'
-                    ? 'origin-bottom motion-safe:animate-[rb-tip-in_220ms_cubic-bezier(.34,1.4,.64,1)_both]'
-                    : 'origin-top motion-safe:animate-[rb-tip-in_220ms_cubic-bezier(.34,1.4,.64,1)_both]'
-                  : '')
-              }
-              style={pos ? { transformOrigin: `${pos.arrow}px ${pos.side === 'top' ? '100%' : '0%'}` } : undefined}
-            >
-              {label}
-              <span
-                className={
-                  'absolute size-[10px] -translate-x-1/2 rotate-45 rounded-[2px] bg-[var(--surface-neutral-deep)] ' +
-                  ((pos?.side ?? side) === 'top' ? '-bottom-[4px]' : '-top-[4px]')
-                }
-                style={{ left: pos?.arrow ?? '50%' }}
-              />
-            </div>
-          </div>,
-          document.body,
-        )}
-    </span>
+      <div
+        className={
+          'relative w-fit max-w-[320px] rounded-[var(--border-radius-md)] px-[12px] py-[6px] ' +
+          'whitespace-nowrap bg-[var(--surface-neutral-deep)] text-[var(--text-neutral-heading)] ' + BODY_6 + ' ' +
+          (pos
+            ? pos.side === 'top'
+              ? 'origin-bottom motion-safe:animate-[rb-tip-in_220ms_cubic-bezier(.34,1.4,.64,1)_both]'
+              : 'origin-top motion-safe:animate-[rb-tip-in_220ms_cubic-bezier(.34,1.4,.64,1)_both]'
+            : '')
+        }
+        style={pos ? { transformOrigin: `${pos.arrow}px ${pos.side === 'top' ? '100%' : '0%'}` } : undefined}
+      >
+        {label}
+        <span
+          className={
+            'absolute size-[10px] -translate-x-1/2 rotate-45 rounded-[2px] bg-[var(--surface-neutral-deep)] ' +
+            ((pos?.side ?? side) === 'top' ? '-bottom-[4px]' : '-top-[4px]')
+          }
+          style={{ left: pos?.arrow ?? '50%' }}
+        />
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** A chart tooltip's two lines: what the mark is, then its number. The
+ *  redesign sets the first line heavier; ours is Body 6, so Medium. */
+export function TipLines({ title, lines }: { title: ReactNode; lines: ReactNode[] }) {
+  return (
+    <>
+      <span className="block font-medium">{title}</span>
+      {lines.map((l, i) => (
+        <span key={i} className="block">{l}</span>
+      ))}
+    </>
   );
 }

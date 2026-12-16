@@ -52,11 +52,19 @@ export function Tag({
   children,
   tone = 'default',
   size = 'md',
+  live = false,
   onRemove,
 }: {
   children: ReactNode;
   tone?: keyof typeof TAG_TONE;
   size?: keyof typeof TAG_SIZE;
+  /**
+   * A 6px dot in the tag's own ink before the label, breathing slowly: the
+   * Synthesizer's ACTIVE status on Insights (redesign, 2026-12-16). It says
+   * the thing is running now, which a static tag cannot. Still under reduced
+   * motion.
+   */
+  live?: boolean;
   /** `Cancel=true`. A removable Tag gets a 12px `cancel-01` after an 8 gap. */
   onRemove?: () => void;
 }) {
@@ -67,6 +75,12 @@ export function Tag({
         TAG_SIZE[size] + ' ' + TAG_TONE[tone]
       }
     >
+      {live && (
+        <span
+          aria-hidden
+          className="size-[6px] shrink-0 rounded-[var(--border-radius-round)] bg-current motion-safe:animate-[rb-pulse_2.4s_ease-in-out_infinite]"
+        />
+      )}
       {children}
       {onRemove && (
         <button type="button" onClick={onRemove} aria-label="Remove" className="shrink-0">

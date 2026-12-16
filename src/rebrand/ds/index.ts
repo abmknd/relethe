@@ -35,7 +35,7 @@
 export * from './EmptyState';
 export * from './SuggestedProfile';
 export * from './type';
-export { Tooltip } from './Tooltip';
+export { TipAt, TipLines, Tooltip } from './Tooltip';
 export { PersonLinkContext, usePersonLink, ViewerHandleContext, type PersonRef } from './personLink';
 export { PostMenu, type PostOutcome } from './PostMenu';
 export { Tilt } from './Tilt';
@@ -87,8 +87,17 @@ export {
   TagSelection, type BannerPart,
 } from './Settings';
 export {
-  ColumnChart, KarmaGlyph, MeterRow, MetricCard, Section, StatTile, TrendBadge,
+  ChartKey, Collapse, DisclosureRow, InsightCard, InsightPanel, KarmaGlyph, KarmaRow, KpiRow, MeterRow, MetricRow,
+  PillBar, Podium, RankBadge, RankRows, ReadBack, Section, Spark, StatTile, StatTiles, TickMeter, TrendBadge,
+  type BarPart, type KeyItem, type KpiSpec, type MetricSpec, type RankedPerson,
 } from './Stat';
+export {
+  ChartHead, DayGrid, Gauge, RangeRows, Rhythm, Sieve, Stream, TraitGrid, TraitTile,
+  type DayCell, type DayState, type GaugeRun, type RangeRow, type RhythmWeek, type SieveStage, type StreamSeries,
+} from './Charts';
+export { BLEED } from './bleed';
+export { useHoverTip } from './useHoverTip';
+export * from './mobile-design';
 export { SwitchButton, SwitchToggle } from './Switch';
 export { NumberSymbol, Symbols } from './Symbols';
 export { NavButtonText, TabBar, ToggleButton, type NavButtonColor } from './TabBar';

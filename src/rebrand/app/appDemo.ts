@@ -417,51 +417,10 @@ export const PROFILES: Profile[] = [
 ];
 
 // ------------------------------------------------------------------ insights
-
-/**
- * `recent-endorsements` 1004:4160. The three people and their handles are the
- * frame's own; the `Badge Text` instances in it carry no override, so the
- * labels below are written rather than read.
- */
-export const ENDORSEMENTS: PersonRow[] = [
-  { name: 'Kai Shore', handle: '@kaishore', avatar: 'kai-shore', note: 'Led to a meeting' },
-  { name: 'River Castellano', handle: '@rivercastellano', avatar: 'river-castellano', note: 'Endorsed back' },
-  { name: 'Anya Kurosawa', handle: '@anyakurosawa', avatar: 'anya-kurosawa', note: 'Led to a meeting' },
-];
-
-/** `karma-events` 1004:4328 — verbatim, including the hyphen in the first one. */
-export const KARMA_EVENTS = [
-  { karma: 6, when: '2 days ago', what: 'Invited Kai Shore - first meeting taken' },
-  { karma: 2, when: '4 days ago', what: 'Endorsed by River Castellano' },
-  { karma: 5, when: '1 week ago', what: 'Completed 5th meeting this week' },
-];
-
-/**
- * `community-list` 1004:4410. Names and counts are the frame's. `share` is the
- * bar's drawn width over its 192 track — 155.14, 130, 90 and 60 — rounded to
- * whole percent, because the designer sized those by hand and they do not
- * track the counts.
- */
-export const COMMUNITY_RANK = [
-  { name: 'Second-time Founders', count: 47, share: 81 },
-  { name: 'The Tuesday Room', count: 31, share: 68 },
-  { name: 'Updating Priors', count: 22, share: 47 },
-  { name: 'Climate Capital', count: 15, share: 31 },
-];
-
-/**
- * `stat-tiles-grid` 1009:3001 on the Synthesizer card. THE NUMBERS ARE THE
- * FRAME'S; THE LABELS ARE NOT. Figma leaves all four text layers named
- * `stat-label-1`..`stat-label-4`, so there is no copy to read. These are
- * written to agree with the card's own body line, which does name what the
- * first two counts are.
- */
-export const SYNTH_TILES = [
-  { value: '14', label: 'Profiles filtered' },
-  { value: '3', label: 'Pending review' },
-  { value: '8', label: 'Met your standards' },
-  { value: '2', label: 'Meetings booked' },
-];
+//
+// Insights keeps its own data in `insightsData.ts` since the 2026-12-16
+// redesign; the old ledger, community and synthesizer-tile lists went with the
+// panels that drew them.
 
 // ------------------------------------------------------------------- explore
 

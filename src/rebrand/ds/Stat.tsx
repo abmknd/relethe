@@ -1,30 +1,46 @@
-import type { ReactNode } from 'react';
-import { BODY_5A, BODY_6, TITLE_2, TITLE_5, TITLE_6 } from './type';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowDown01SharpIcon } from '../../assets/system_icons';
+import type { AvatarName } from '../../assets/avatars';
+import { Avatar } from './Avatar';
+import { Icon } from './Icon';
+import { Tag } from './Tag';
+import { useHoverTip } from './useHoverTip';
+import { BLEED } from './bleed';
+import { BODY_5L, BODY_6B, DATA_1, DATA_1R, LABEL_6, TITLE_2, TITLE_3, TITLE_4B, TITLE_6 } from './type';
 
 /**
- * THE ANALYTICS KIT — the pieces `home / insights` 1001:4623 is made of.
+ * THE ANALYTICS KIT — the pieces the Insights page is made of.
  *
- * These are not Figma components. The insights page draws its own sections
- * rather than placing library instances, so there is no node to point at for a
- * `MetricCard`; what there is, is four of them side by side with identical
- * geometry. Each piece here is read off the first instance of its shape and
- * carries that node id.
+ * REBUILT 2026-12-16 FROM THE OWNER'S INSIGHTS REDESIGN (`Relethe Insights
+ * redesign.html`), which replaces `home / insights` 1001:4623. Names the
+ * library already had keep their names and take the new drawing (`Section`,
+ * `StatTile`, `MeterRow`, `TrendBadge`, `KarmaGlyph`); `MetricCard` and
+ * `ColumnChart` are gone with the sections that used them. The charts live in
+ * `Charts.tsx`.
  *
- * THE THREE GLYPHS ON THIS PAGE ARE NOT LIBRARY ICONS. `trend-icon` and
- * `karma-icon` export as bare filled paths with no `<g id="elements">`, which
- * is the importer's test for a library symbol, and it rejects them. They are
- * shapes the designer drew on the page: two rounded triangles and a
- * four-pointed sparkle. So they live here rather than in
- * `src/assets/system_icons`, whose `index.ts` is generated from the manifest
- * and would orphan a hand-written file.
+ * HOW THE REDESIGN MAPS ONTO OUR TOKENS, once, so no component re-decides it:
  *
- * The `d` strings below are COPIED VERBATIM from Figma's own SVG export of
- * nodes 1012:2987, 1012:2993 and 1019:3366. Nothing about them is authored
- * here — that is the whole point of exporting rather than drawing. Their fills
- * were `#00920C`, `#FF0004` and `#0000F2`, which are `text/success/deep`,
- * `text/error/default` and `text/default/highlight-blue`; they are
- * `currentColor` here so the caller sets the token, as every other icon does.
+ *     ink / ink-2 / ink-3     text/default/heading / body / subtle
+ *     line (Black 200)        border/neutral/subtle   a panel's own rules
+ *     Black 100 rules         border/neutral/default  a row's hairline
+ *     blue links              text/primary/default (ButtonText)
+ *     delta, up / down        TrendBadge, our triangles and inks
+ *     chart marks             the --data-* tokens (tokens.css)
+ *     18/20 Medium titles     Title 2
+ *     24 numbers              Data 1 / Data 1R
+ *     12 labels and keys      Body 6B
+ *     13/20 sentences         Body 5L
+ *
+ * PANEL EDGES. A panel carries no padding of its own; each block inside
+ * carries `--px`, so a rule runs edge to edge of the card. `InsightCard` sets
+ * it: 24 in the main column, 20 in the side column, 16 on a phone.
  */
+
+// ---------------------------------------------------------------- glyphs
+//
+// `trend-icon` 1012:2987 / 1012:2993 and `karma-icon` 1019:3366, COPIED
+// VERBATIM from Figma's SVG export. The redesign's read-back sparkle is the
+// same path as `karma-icon`, so it is this glyph too.
 
 function Glyph({ d, size = 16 }: { d: string; size?: number }) {
   return (
@@ -34,13 +50,10 @@ function Glyph({ d, size = 16 }: { d: string; size?: number }) {
   );
 }
 
-/** `trend-icon` 1012:2987 — the rising triangle. */
 const TREND_UP =
   'M7.14251 3.42916C7.53091 2.78182 8.46909 2.78182 8.85749 3.42915L13.0913 10.4855C13.4912 11.152 13.0111 12 12.2338 12H3.76619C2.9889 12 2.50878 11.152 2.9087 10.4855L7.14251 3.42916Z';
-/** `trend-icon` 1012:2993, inside `trend-badge-neg` 1004:4060 — the falling one. */
 const TREND_DOWN =
   'M7.14251 12.5708C7.53091 13.2182 8.46909 13.2182 8.85749 12.5708L13.0913 5.5145C13.4912 4.84797 13.0111 4 12.2338 4H3.76619C2.9889 4 2.50878 4.84797 2.9087 5.5145L7.14251 12.5708Z';
-/** `karma-icon` 1019:3366 — the four-pointed sparkle in `karma-balance`. */
 const KARMA =
   'M7.99987 2C7.99987 2 8.85321 4.69555 10.0788 5.9211C11.3043 7.14665 13.9999 8 13.9999 8C13.9999 8 11.3043 8.85334 10.0788 10.0789C8.85321 11.3044 7.99987 14 7.99987 14C7.99987 14 7.14652 11.3044 5.92097 10.0789C4.69542 8.85334 1.99987 8 1.99987 8C1.99987 8 4.69542 7.14665 5.92097 5.9211C7.14652 4.69555 7.99987 2 7.99987 2Z';
 
@@ -49,231 +62,618 @@ export function KarmaGlyph({ size = 16 }: { size?: number }) {
 }
 
 /**
- * TREND BADGE — `trend-badge` 1004:4044 and `trend-badge-neg` 1004:4060.
+ * TREND BADGE — `trend-badge` 1004:4044 / `trend-badge-neg` 1004:4060.
  *
- * `py-2` on a 4 radius with a 1px gap, which is not a typo: Figma's gap on this
- * row really is `gap-px`, and at 16px the triangle already carries its own
- * optical margin.
- *
- * The two variants differ in GLYPH AND INK ONLY. There is no fill behind either
- * one, so "badge" names the shape it would have, not one it has.
+ * The redesign's `.delta`, in our glyph and inks: up in `text/success/deep`
+ * with the rising triangle, down in `text/error/default`. `flat` is the
+ * redesign's third state, a change of zero: subtle ink and no glyph.
  */
-export function TrendBadge({ delta, down = false }: { delta: string; down?: boolean }) {
+export function TrendBadge({ delta, down = false, flat = false }: { delta: string; down?: boolean; flat?: boolean }) {
   return (
     <span
       className={
-        'inline-flex shrink-0 items-start gap-px rounded-[4px] py-[2px] ' + TITLE_6 + ' ' +
-        (down ? 'text-[var(--text-error-default)]' : 'text-[var(--text-success-deep)]')
+        'inline-flex shrink-0 items-start gap-px whitespace-nowrap rounded-[4px] py-[2px] tabular-nums ' + TITLE_6 + ' ' +
+        (flat
+          ? 'text-[var(--text-default-subtle)]'
+          : down ? 'text-[var(--text-error-default)]' : 'text-[var(--text-success-deep)]')
       }
       data-node={down ? '1004:4060' : '1004:4044'}
     >
-      <Glyph d={down ? TREND_DOWN : TREND_UP} />
+      {!flat && <Glyph d={down ? TREND_DOWN : TREND_UP} />}
       {delta}
     </span>
   );
 }
 
+// ---------------------------------------------------------------- chrome
+
+
 /**
- * SECTION — `section-profile-overview` 1004:4034 and its three siblings.
- *
- * `p-20` with a 16 gap, and a rule along the bottom. THE RULE IS INSIDE THE
- * 244: the next section starts at y=244 and the content measures 20 + 20 + 16 +
- * 168 + 20 = 244 exactly, so a real `border-b` would make it 245. Inset
- * box-shadow, per the stroke rule in `index.ts`.
- *
- * `last` drops the rule, because the four sections sit in one rounded card and
- * the bottom one would draw its line over the card's own edge.
+ * INSIGHT CARD — a white 16-radius panel whose sections are divided by a
+ * `border/neutral/subtle` rule, never by a gap. `side` sets the 20 inset of
+ * the right column; a phone takes 16 either way.
  */
-export function Section({
-  title,
-  meta,
-  note,
-  action,
-  last = false,
-  children,
-}: {
-  title: string;
-  /** The right-hand note — "Last 30 days", "Past 8 weeks". */
-  meta?: string;
-  /**
-   * The SECOND LINE of the header, on `section-signal-strength` 1004:4105.
-   *
-   * It belongs to the header and not to the body, which is the whole reason it
-   * is a prop rather than a child. `section-header` is 40 tall there against 20
-   * everywhere else — 20 + 4 + 16 — and the gap below it grows from 16 to 20.
-   * Passing it as a child instead puts a third 16 gap in the stack and makes
-   * the section 276 where the frame says 268, which is exactly what the first
-   * version of this did and what the browser caught.
-   */
-  note?: string;
-  /** Or a control, where the frame places a `Button Text` instead. */
-  action?: ReactNode;
-  last?: boolean;
-  children: ReactNode;
-}) {
+export function InsightCard({ side = false, children }: { side?: boolean; children: ReactNode }) {
   return (
     <section
       className={
-        'flex w-full flex-col items-start p-[20px] ' +
-        (note ? 'gap-[20px] ' : 'gap-[16px] ') +
-        (last ? '' : 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]')
+        'relative flex w-full min-w-0 flex-col divide-y divide-[var(--border-neutral-subtle)] rounded-[16px] ' +
+        'bg-[var(--surface-neutral-default)] max-[640px]:[--px:16px] ' +
+        (side ? '[--px:20px]' : '[--px:24px]')
       }
-      data-node="1004:4034"
     >
-      <div className="flex w-full flex-col gap-[4px]">
-        <div className="flex w-full items-center justify-between">
-          <h2 className={'text-[var(--text-default-heading)] ' + TITLE_2}>{title}</h2>
-          {meta && <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_5A}>{meta}</span>}
-          {action}
-        </div>
-        {note && <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_6}>{note}</p>}
-      </div>
       {children}
     </section>
   );
 }
 
 /**
- * METRIC CARD — `metric-card-views` 1004:4039.
- *
- * `px-12 py-16` with a 10 gap on a 12 radius, a 1px ring, and `flex-1` with a
- * 124 floor — the row is `flex-wrap gap-12`, so two land per 384 and the rest
- * wrap. The 186 in the frame is what that arithmetic produces, not a width the
- * card carries.
- *
- * 16 + 16 + 10 + 20 + 16 = 78, which is the frame's height with NO border in
- * it, so the ring is inset and not a `border`.
+ * SECTION — one block of a card: `--px` all round, a header row of a Title 2
+ * and either a Body 6B meta pinned right or a control. `note` is the sentence
+ * under the header, Body 5L subtle.
  */
-export function MetricCard({ label, value, trend }: { label: string; value: string; trend?: ReactNode }) {
+export function Section({
+  title,
+  meta,
+  action,
+  note,
+  heading = 'h2',
+  lead = false,
+  children,
+}: {
+  title: ReactNode;
+  meta?: ReactNode;
+  action?: ReactNode;
+  note?: ReactNode;
+  /** The Patterns section is the page's title, so it is the `h1`. */
+  heading?: 'h1' | 'h2';
+  /**
+   * The page's lead question, set as a Data 1R result at most 20 characters
+   * wide, with the meta held to its first line: the Patterns section.
+   */
+  lead?: boolean;
+  children?: ReactNode;
+}) {
+  const H = heading;
+  return (
+    <div className="relative min-w-0 p-[var(--px)]">
+      <div className={'flex flex-wrap gap-x-[12px] gap-y-[8px] ' + (lead ? 'items-start' : 'items-center')}>
+        <H className={'text-[var(--text-default-heading)] ' + (lead ? 'max-w-[20ch] ' + DATA_1R : TITLE_2)}>{title}</H>
+        {meta && (
+          <span className={'ml-auto whitespace-nowrap text-[var(--text-default-subtle)] ' + (lead ? 'mt-[8px] ' : '') + BODY_6B}>
+            {meta}
+          </span>
+        )}
+        {action && <span className="ml-auto flex">{action}</span>}
+      </div>
+      {note && <p className={'mt-[8px] text-[var(--text-default-subtle)] ' + BODY_5L}>{note}</p>}
+      {children}
+    </div>
+  );
+}
+
+/**
+ * INSIGHT PANEL — a right-column card: a 20-inset head (title, then a
+ * control or meta), a body under a 16 gap, and an optional ruled foot that
+ * pairs a short sentence with a link.
+ */
+export function InsightPanel({
+  title,
+  trailing,
+  foot,
+  flush = false,
+  children,
+}: {
+  title: ReactNode;
+  trailing?: ReactNode;
+  /** No gap between head and body, for a body that opens on its own sub-line. */
+  flush?: boolean;
+  foot?: { text: ReactNode; action: ReactNode };
+  children: ReactNode;
+}) {
+  return (
+    <section className="relative flex w-full min-w-0 flex-col rounded-[16px] bg-[var(--surface-neutral-default)] [--px:20px] max-[640px]:[--px:16px]">
+      <div className="flex items-center gap-[12px] px-[var(--px)] pt-[20px]">
+        <h2 className={'text-[var(--text-default-heading)] ' + TITLE_2}>{title}</h2>
+        {trailing && <span className="ml-auto flex">{trailing}</span>}
+      </div>
+      <div className={'relative px-[var(--px)] pb-[20px] ' + (flush ? 'pt-0' : 'pt-[16px]')}>{children}</div>
+      {foot && (
+        <div
+          className={
+            'flex items-center gap-[24px] border-t border-[var(--border-neutral-default)] px-[var(--px)] pb-[20px] pt-[16px] ' +
+            'text-[var(--text-default-body)] ' + BODY_5L
+          }
+        >
+          <span className="max-w-[176px]">{foot.text}</span>
+          <span className="ml-auto flex">{foot.action}</span>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * READ-BACK — what the section's numbers mean, in one sentence, with the
+ * place to act on it. The karma sparkle in Blue 600, a Body 5L sentence whose
+ * `<b>` figures are Medium heading, and a link pinned right.
+ */
+export function ReadBack({ children, action, flush = false }: { children: ReactNode; action?: ReactNode; flush?: boolean }) {
   return (
     <div
       className={
-        'flex min-w-[124px] flex-1 flex-col items-start gap-[10px] rounded-[12px] bg-[var(--surface-neutral-default)] ' +
-        'px-[12px] py-[16px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
+        'flex items-start gap-[8px] border-t border-[var(--border-neutral-default)] pt-[16px] ' + BLEED + ' ' +
+        (flush ? '' : 'mt-[20px]')
       }
-      data-node="1004:4039"
     >
-      <span className={'text-[var(--text-default-subtle)] ' + BODY_6}>{label}</span>
-      <span className="flex items-start gap-[6px]">
-        <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>{value}</span>
-        {trend}
+      <span className="mt-[3px] flex text-[var(--icons-primary-default)]">
+        <KarmaGlyph size={14} />
       </span>
-    </div>
-  );
-}
-
-/**
- * STAT TILE — `stat-tile-meetings` 1004:4068.
- *
- * The yellow one. `p-14` with a 6 gap on a 10 radius over
- * `surface/secondary/subtle-hover`, which is the only place in the app that
- * token appears as a resting fill rather than a hover.
- *
- * `badge` is the `trend` frame in `tile-header` 1012:3211. EVERY ONE OF THEM IS
- * `hidden="true"` in the file — six tiles across two sections, all with a badge
- * drawn and all switched off. They are not rendered, and the prop exists so the
- * day one is switched back on there is a place for it.
- */
-export function StatTile({ value, label, badge }: { value: string; label: string; badge?: ReactNode }) {
-  return (
-    <div
-      className="flex min-w-[100px] flex-1 flex-col items-start gap-[6px] rounded-[10px] bg-[var(--surface-secondary-subtle-hover)] p-[14px]"
-      data-node="1004:4068"
-    >
-      <div className="flex w-full items-center justify-between">
-        <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>{value}</span>
-        {badge}
-      </div>
-      {/* `whitespace-nowrap`, as the frame has it. "Invite Acceptance" measures
-          94 inside a 120 tile with 28 of padding, so it overruns its 92 by two
-          pixels and Figma lets it. Allowed to wrap it is 86 tall, not 70, and
-          the section goes 328 against the frame's 312. */}
-      <span className={'whitespace-nowrap text-[var(--text-default-subtle)] ' + BODY_6}>{label}</span>
-    </div>
-  );
-}
-
-/**
- * COLUMN CHART — `chart-bars` 1004:4079.
- *
- * Eight columns, `items-end` so they grow off a shared baseline, each `flex-1`
- * with a 4 gap between bar and label. The bar heights are the designer's own
- * numbers in pixels against a 72 ceiling; `value` is that pixel height rather
- * than a percentage, because scaling it would move W4 and W8 off the marks the
- * frame puts them on.
- *
- * TWO OF THE EIGHT ARE BLUE and the rest are `surface/primary/subtle`. The blue
- * ones are W4 and W8, the two tallest: the chart highlights its peaks, it does
- * not highlight "now".
- */
-export function ColumnChart({
-  title,
-  bars,
-}: {
-  title: string;
-  bars: { label: string; h: number; lit?: boolean }[];
-}) {
-  return (
-    <div className="flex w-full flex-col gap-[10px] rounded-[12px] bg-[var(--surface-neutral-subtle)] p-[16px]" data-node="1004:4077">
-      <span className={'text-[var(--text-default-subtle)] ' + BODY_6}>{title}</span>
-      <div className="flex h-[92px] w-full items-end gap-[8px]" data-node="1004:4079">
-        {bars.map((b) => (
-          <div key={b.label} className="flex min-w-px flex-1 flex-col items-center gap-[4px]">
-            <div
-              className={
-                'w-full shrink-0 rounded-[4px] ' +
-                (b.lit ? 'bg-[var(--surface-primary-default-focus)]' : 'bg-[var(--surface-primary-subtle)]')
-              }
-              style={{ height: b.h }}
-            />
-            <span className={'text-[var(--text-default-placeholder)] ' + BODY_6}>{b.label}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/**
- * METER ROW — `interest-row-1` 1007:2978.
- *
- * A fixed 160 chip, a meter, and a 56 right-aligned percentage on a 12 gap.
- *
- * THE METER IS THIRTY SEPARATE BARS, not one bar with a width. Each is
- * `flex-1 max-w-4` inside a `gap-2` row, and the fill is carried by how many of
- * them are blue — 90% is 27 of 30. A continuous bar would be simpler and would
- * not look like this at any width.
- *
- * The chip's fill is `border/primary/subtle`, a BORDER token used as a paint.
- * It resolves to the same `#f2f2fe` as `surface/primary/subtle`, so this is
- * cosmetically invisible and recorded rather than corrected.
- */
-const METER_SEGMENTS = 30;
-
-export function MeterRow({ label, pct }: { label: string; pct: number }) {
-  const lit = Math.round((pct / 100) * METER_SEGMENTS);
-  return (
-    <div className="flex w-full items-center gap-[12px]" data-node="1007:2978">
-      <span
+      <p
         className={
-          'flex w-[160px] shrink-0 items-start overflow-hidden rounded-[6px] bg-[var(--border-primary-subtle)] ' +
-          'px-[10px] py-[4px] text-[var(--text-default-heading)] ' + TITLE_5
+          'max-w-[440px] flex-[0_1_auto] text-[var(--text-default-body)] max-[640px]:max-w-none ' +
+          '[&_b]:font-medium [&_b]:text-[var(--text-default-heading)] ' + BODY_5L
         }
       >
-        <span className="min-w-px flex-1 truncate">{label}</span>
+        {children}
+      </p>
+      {action && <span className="ml-auto flex shrink-0 pl-[24px]">{action}</span>}
+    </div>
+  );
+}
+
+/**
+ * STAT TILE — a number over its label, in a Blue 50 well: `p-16` on a 10
+ * radius, Data 1 over Body 6B subtle. Tiles share a row on a 12 gap and split
+ * it evenly. On a phone the padding drops to 12 and the label may wrap.
+ */
+export function StatTile({ value, label }: { value: ReactNode; label: string }) {
+  return (
+    <div
+      className={
+        'flex min-w-0 flex-[1_1_0] flex-col gap-[8px] rounded-[10px] bg-[var(--surface-primary-subtle)] p-[16px] ' +
+        'max-[640px]:p-[12px]'
+      }
+    >
+      <b className={'text-[var(--text-default-heading)] ' + DATA_1}>{value}</b>
+      <span
+        className={
+          'truncate text-[var(--text-default-subtle)] max-[640px]:whitespace-normal ' + BODY_6B
+        }
+      >
+        {label}
       </span>
-      <span className="flex h-[6px] min-w-px flex-1 items-center gap-[2px]">
-        {Array.from({ length: METER_SEGMENTS }, (_, i) => (
-          <span
-            key={i}
+    </div>
+  );
+}
+
+export function StatTiles({ children }: { children: ReactNode }) {
+  return <div className="mt-[20px] flex gap-[12px] max-[640px]:gap-[8px]">{children}</div>;
+}
+
+/**
+ * CHART KEY — the legend under a chart: an 8 dot (or a 2x8 tick, for a
+ * series drawn in ticks) before a Body 6B label in body ink. `columns`
+ * sets it as a two-column grid; `ruled` puts a dashed rule above it, as the
+ * gauge and the stream carry.
+ */
+export type KeyItem = { label: string; color: string; mark?: 'dot' | 'tick' };
+
+export function ChartKey({
+  items,
+  columns = false,
+  stack = false,
+  ruled = false,
+  className = '',
+}: {
+  items: KeyItem[];
+  columns?: boolean;
+  /** One item per line, 12 apart: a key that stands beside its chart. */
+  stack?: boolean;
+  ruled?: boolean;
+  className?: string;
+}) {
+  return (
+    <div
+      className={
+        (stack
+          ? 'flex flex-col gap-[12px] whitespace-nowrap '
+          : columns ? 'grid grid-cols-2 gap-x-[20px] gap-y-[8px] ' : 'flex flex-wrap gap-x-[16px] gap-y-[8px] ') +
+        (ruled ? 'border-t border-dashed border-[var(--border-neutral-subtle)] pt-[12px] ' : '') +
+        'text-[var(--text-default-body)] ' + BODY_6B + ' ' + className
+      }
+    >
+      {items.map((k) => (
+        <span key={k.label} className="flex min-w-0 items-center gap-[8px]">
+          <i
+            aria-hidden
             className={
-              'h-[6px] max-w-[4px] min-w-px flex-1 rounded-[100px] ' +
-              (i < lit ? 'bg-[var(--surface-primary-default-focus)]' : 'bg-[var(--surface-primary-subtle)]')
+              'shrink-0 ' +
+              (k.mark === 'tick' ? 'mx-[3px] h-[8px] w-[2px] rounded-[1px]' : 'size-[8px] rounded-[var(--border-radius-round)]')
+            }
+            style={{ background: k.color }}
+          />
+          <span className="truncate">{k.label}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * TICK METER — THE TICK. One component, one pitch: every tick is 2 wide on a
+ * 4 gap wherever it appears, so only the length of the lit run changes. The
+ * count comes from the width it is given, measured, so a meter never shows a
+ * part tick and two meters side by side always share a pitch.
+ *
+ * `soft` lights it in Blue 300 instead of 600: a signal too broad to count.
+ */
+export function TickMeter({ pct, soft = false, className = '' }: { pct: number; soft?: boolean; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setN(Math.max(1, Math.floor((el.clientWidth + 4) / 6))));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const on = Math.round((pct / 100) * n);
+  return (
+    <span aria-hidden ref={ref} className={'flex h-[16px] min-w-0 gap-[4px] overflow-hidden ' + className}>
+      {Array.from({ length: n }, (_, i) => (
+        <i
+          key={i}
+          className="w-[2px] shrink-0 grow-0 rounded-[1px]"
+          style={{ background: i < on ? (soft ? 'var(--data-soft)' : 'var(--data-primary)') : 'var(--data-muted)' }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * PILL BAR — the original Insights bar: 4 tall, fully rounded, and stacked
+ * parts sit 4 apart. Each part takes its share by `flex`, and hovering one
+ * opens our tooltip with what it is.
+ */
+export type BarPart = { value: number; color: string; tip?: ReactNode };
+
+export function PillBar({ parts, className = '' }: { parts: BarPart[]; className?: string }) {
+  const { bind, tip } = useHoverTip();
+  return (
+    <div aria-hidden className={'flex h-[4px] gap-[4px] ' + className}>
+      {parts.map((p, i) => (
+        <i
+          key={i}
+          className="rounded-[var(--border-radius-round)]"
+          style={{ flex: p.value, background: p.color }}
+          {...(p.tip ? bind(p.tip) : {})}
+        />
+      ))}
+      {tip}
+    </div>
+  );
+}
+
+/**
+ * METER ROW — one shared tag and how much it pulled: the tag as our `Tag`
+ * (Blue 50; `broad` takes the neutral fill), a tick meter, the percentage in
+ * Title 4B, and how many meetings it decided. A phone narrows the tag column
+ * and drops the meetings.
+ */
+export function MeterRow({
+  label,
+  pct,
+  meetings,
+  broad = false,
+}: {
+  label: string;
+  pct: number;
+  meetings?: number;
+  broad?: boolean;
+}) {
+  return (
+    <div
+      className={
+        'grid grid-cols-[156px_minmax(0,1fr)_40px_80px] items-center gap-[16px] py-[8px] ' +
+        'max-[640px]:grid-cols-[136px_minmax(0,1fr)_40px] max-[640px]:gap-[12px]'
+      }
+    >
+      <span className="flex min-w-0 [&>span]:max-w-full [&>span]:overflow-hidden">
+        <Tag tone={broad ? 'neutral' : 'default'}>
+          <span className="truncate">{label}</span>
+        </Tag>
+      </span>
+      <TickMeter pct={pct} soft={broad} />
+      <span className={'text-right tabular-nums text-[var(--text-default-heading)] ' + TITLE_4B}>{pct}%</span>
+      {meetings !== undefined && (
+        <span className={'whitespace-nowrap text-right text-[var(--text-default-subtle)] max-[640px]:hidden ' + BODY_6B}>
+          {meetings} meeting{meetings === 1 ? '' : 's'}
+        </span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * KPI — a headline number with its unit, its change and a tick meter of how
+ * full it is. Three share a row, divided by `border/neutral/subtle` rules; a
+ * phone stacks them with the rules on top.
+ */
+export type KpiSpec = {
+  label: string;
+  value: string;
+  unit?: string;
+  delta: string;
+  down?: boolean;
+  vs: string;
+  pct: number;
+};
+
+export function KpiRow({ items }: { items: KpiSpec[] }) {
+  return (
+    <div className="mt-[20px] grid grid-cols-3 max-[640px]:grid-cols-1">
+      {items.map((k, i) => (
+        <div
+          key={k.label}
+          className={
+            'min-w-0 px-[20px] first:pl-0 last:pr-0 ' +
+            (i ? 'border-l border-[var(--border-neutral-subtle)] ' : '') +
+            'max-[640px]:border-l-0 max-[640px]:px-0 ' +
+            (i ? 'max-[640px]:mt-[20px] max-[640px]:border-t max-[640px]:pt-[20px]' : '')
+          }
+        >
+          <span className={'text-[var(--text-default-subtle)] ' + BODY_6B}>{k.label}</span>
+          <div className="mt-[12px] flex items-baseline gap-[8px]">
+            <span className={'text-[var(--text-default-heading)] ' + DATA_1}>{k.value}</span>
+            {k.unit && <span className={'text-[var(--text-default-subtle)] ' + BODY_5L}>{k.unit}</span>}
+          </div>
+          <div className="mt-[8px] flex items-center gap-[8px]">
+            <TrendBadge delta={k.delta} down={k.down} />
+            <span className={'whitespace-nowrap text-[var(--text-default-subtle)] ' + BODY_6B}>{k.vs}</span>
+          </div>
+          <TickMeter pct={k.pct} className="mt-[16px]" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** SPARK — a run of 2-wide bars on the tick pitch, the last one in Blue 600:
+ *  a metric's recent trend, read at a glance and never as numbers. */
+export function Spark({ values }: { values: number[] }) {
+  const max = Math.max(...values);
+  // Midpoints between neighbours double the resolution without inventing a
+  // reading: the redesign draws its sparks this way.
+  const bars = values.flatMap((t, k) => (k < values.length - 1 ? [t, (t + values[k + 1]) / 2] : [t]));
+  return (
+    <span aria-hidden className="flex h-[22px] items-end gap-[4px] overflow-hidden max-[640px]:hidden">
+      {bars.map((t, i) => (
+        <i
+          key={i}
+          className="w-[2px] shrink-0 rounded-[1px]"
+          style={{
+            height: `${Math.round((t / max) * 100)}%`,
+            background: i === bars.length - 1 ? 'var(--data-primary)' : 'var(--data-soft)',
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * METRIC ROW — one line of a numbers table: a label with its explanation, the
+ * value, its spark and its change. Hairline-ruled, edge to edge.
+ */
+export type MetricSpec = {
+  label: string;
+  detail: string;
+  value: string;
+  delta: string;
+  down?: boolean;
+  flat?: boolean;
+  trend: number[];
+};
+
+export function MetricRow({ m }: { m: MetricSpec }) {
+  return (
+    <div
+      className={
+        'grid grid-cols-[minmax(0,1.3fr)_76px_minmax(0,1.6fr)_64px] items-center gap-[16px] border-b ' +
+        'border-[var(--border-neutral-default)] py-[12px] last:border-b-0 ' + BLEED + ' ' +
+        'max-[640px]:grid-cols-[minmax(0,1fr)_64px_64px]'
+      }
+    >
+      <span className={'text-[var(--text-default-body)] ' + TITLE_4B.replace('font-medium', 'font-normal')}>
+        {m.label}
+        <small className={'mt-[4px] block text-[var(--text-default-subtle)] ' + BODY_6B}>{m.detail}</small>
+      </span>
+      <span className={'text-right tabular-nums text-[var(--text-default-heading)] ' + TITLE_3}>{m.value}</span>
+      <Spark values={m.trend} />
+      <span className="flex justify-end">
+        <TrendBadge delta={m.delta} down={m.down} flat={m.flat} />
+      </span>
+    </div>
+  );
+}
+
+/**
+ * DISCLOSURE — a ruled, full-width row that opens what is under it: label,
+ * a subtle count, and a chevron that turns. `Collapse` is the drawer: it
+ * animates its own height from nothing, so the page grows rather than jumps.
+ */
+export function DisclosureRow({
+  label,
+  count,
+  open,
+  onToggle,
+}: {
+  label: string;
+  count?: string;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      onClick={onToggle}
+      className={
+        'mt-[24px] flex w-[calc(100%+2*var(--px))] items-center gap-[8px] border-t border-[var(--border-neutral-subtle)] pt-[16px] ' +
+        'text-left text-[var(--text-default-body)] transition-colors hover:text-[var(--text-default-heading)] ' +
+        BLEED + ' ' + LABEL_6.replace('12px', '13px')
+      }
+    >
+      {label}
+      {count && <span className="font-normal text-[var(--text-default-subtle)]">{count}</span>}
+      <span
+        className={
+          'ml-auto flex text-[var(--text-default-subtle)] transition-[rotate] duration-[280ms] ease-[cubic-bezier(.23,1,.32,1)] ' +
+          (open ? 'rotate-180' : '')
+        }
+      >
+        <Icon as={ArrowDown01SharpIcon} size={16} />
+      </span>
+    </button>
+  );
+}
+
+export function Collapse({ open, children }: { open: boolean; children: ReactNode }) {
+  return (
+    <div
+      className={
+        'grid transition-[grid-template-rows,opacity] duration-[320ms] ease-[cubic-bezier(.23,1,.32,1)] motion-reduce:transition-none ' +
+        (open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')
+      }
+      aria-hidden={!open}
+      // `inert` keeps a closed drawer's links out of the tab order. React 18
+      // does not type it, so it is set on the node.
+      ref={(el) => {
+        if (el) el.toggleAttribute('inert', !open);
+      }}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- ranking
+
+/** RANK BADGE — a 22 disc with the place in it: black, or Blue 600 for first,
+ *  ringed white so it can sit over an avatar's edge. */
+export function RankBadge({ n, first = false, className = '' }: { n: number; first?: boolean; className?: string }) {
+  return (
+    <span
+      className={
+        'grid size-[22px] shrink-0 place-items-center rounded-[var(--border-radius-round)] text-[12px] font-medium leading-[16px] ' +
+        'text-[var(--text-neutral-heading)] ' +
+        (first ? 'bg-[var(--surface-primary-default)] ' : 'bg-[var(--surface-neutral-deep)] ') + className
+      }
+    >
+      {n}
+    </span>
+  );
+}
+
+export type RankedPerson = { name: string; avatar: AvatarName; count: number; detail: string };
+
+/**
+ * PODIUM — a ranking's top three, standing. First is in the middle on the
+ * tallest step, ringed in Blue 600 at `xxl`; second and third flank it at
+ * `xl`. The DOM keeps 1, 2, 3 for a screen reader and CSS order lifts first
+ * into the middle.
+ */
+export function Podium({ people, unit }: { people: RankedPerson[]; unit: string }) {
+  const STEP = ['h-[60px] bg-[var(--data-muted)]', 'h-[38px] bg-[var(--data-empty)]', 'h-[22px] bg-[var(--data-empty)]'];
+  const ORDER = ['order-2', 'order-1', 'order-3'];
+  return (
+    <ol className="mt-[24px] grid grid-cols-3 items-end gap-[8px]" aria-label="Top three">
+      {people.slice(0, 3).map((p, i) => (
+        <li key={p.name} className={'flex min-w-0 flex-col items-center gap-[8px] ' + ORDER[i]}>
+          <span
+            className={
+              'relative flex rounded-[var(--border-radius-round)] ' +
+              (i === 0 ? 'shadow-[0_0_0_2px_var(--surface-neutral-default),0_0_0_4px_var(--surface-primary-default)]' : '')
+            }
+          >
+            <Avatar name={p.avatar} person={p.name} size={i === 0 ? 'xxl' : 'xl'} />
+            <RankBadge
+              n={i + 1}
+              first={i === 0}
+              className="absolute -bottom-[3px] -right-[3px] shadow-[0_0_0_2.5px_var(--surface-neutral-default)]"
+            />
+          </span>
+          <span className="w-full min-w-0 text-center">
+            <b className={'block truncate text-[var(--text-default-heading)] ' + TITLE_4B}>{p.name.split(' ')[0]}</b>
+            <span className={'mt-[4px] block tabular-nums text-[var(--text-default-subtle)] ' + BODY_6B}>
+              {p.count} {unit}
+            </span>
+          </span>
+          <span
+            aria-hidden
+            className={
+              'w-full rounded-t-[10px] transition-[height] duration-[300ms] ease-[cubic-bezier(.23,1,.32,1)] ' + STEP[i]
             }
           />
-        ))}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** RANK ROW — fourth place down: the place, the face, the name over what the
+ *  count is made of, and the count. Hairline-ruled. */
+export function RankRows({ people, from = 4 }: { people: RankedPerson[]; from?: number }) {
+  return (
+    <ol className="border-t border-[var(--border-neutral-subtle)] pt-[4px]" aria-label="The rest">
+      {people.map((p, i) => (
+        <li
+          key={p.name}
+          className="grid grid-cols-[22px_40px_minmax(0,1fr)_auto] items-center gap-[12px] border-b border-[var(--border-neutral-default)] py-[12px] last:border-b-0"
+        >
+          <RankBadge n={from + i} />
+          <Avatar name={p.avatar} person={p.name} size="lg" />
+          <span className="min-w-0">
+            <b className={'block truncate text-[var(--text-default-heading)] ' + TITLE_4B}>{p.name}</b>
+            <span className={'mt-[4px] block truncate text-[var(--text-default-subtle)] ' + BODY_6B}>{p.detail}</span>
+          </span>
+          <span className={'tabular-nums text-[var(--text-default-heading)] ' + TITLE_4B.replace('font-medium', 'font-normal')}>
+            {p.count}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** KARMA ROW — one source of points: what it was, the signed total, and a
+ *  pill bar of it against the largest source, lost points in Warning 600. */
+export function KarmaRow({ label, points, of }: { label: string; points: number; of: number }) {
+  const up = points > 0;
+  const n = Math.abs(points);
+  return (
+    <div>
+      <span className={'flex items-baseline gap-[8px] text-[var(--text-default-body)] ' + BODY_5L}>
+        {label}
+        <b
+          className={
+            'ml-auto tabular-nums ' + TITLE_4B + ' ' +
+            (up ? 'text-[var(--data-positive)]' : 'text-[var(--data-negative)]')
+          }
+        >
+          {up ? '+' : '−'}
+          {n}
+        </b>
       </span>
-      <span className={'w-[56px] shrink-0 text-right text-[var(--text-default-subtle)] ' + BODY_5A}>{pct}%</span>
+      <PillBar
+        className="mt-[8px]"
+        parts={[
+          { value: n, color: up ? 'var(--data-primary)' : 'var(--data-negative)' },
+          { value: of - n, color: 'var(--data-empty)' },
+        ]}
+      />
     </div>
   );
 }

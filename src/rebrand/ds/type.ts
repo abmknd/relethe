@@ -65,5 +65,24 @@ export const BODY_6B = 'text-[12px] font-normal leading-[16px]';
 /** Body 6 — 12/16 Light. Hint, Info Text, avatar initials, Number Symbol. */
 export const BODY_6 = 'text-[12px] font-light leading-[16px]';
 
+/** Label 6 — 12/16 Medium. The Insights redesign's control labels: a
+ *  segmented period, the mobile tab bar, a chart's session flag. Title 6 is
+ *  the same size at Regular, which reads as body text on a control. */
+export const LABEL_6 = 'text-[12px] font-medium leading-[16px]';
+
+/** Body 5L — 13/20 Regular. A sentence that runs to two lines, where 16 is
+ *  too tight: the Insights read-back, a panel footer, a section note. */
+export const BODY_5L = 'text-[13px] font-normal leading-[20px]';
+
+/** Data 1 — 24/24 Regular, tracked in, tabular. The Insights redesign's
+ *  number: a stat tile, a KPI, a panel's headline count. Tabular so a column
+ *  of them lines up and a changing period does not make the row jump. */
+export const DATA_1 = 'text-[24px] font-normal leading-[24px] tracking-[-0.03em] tabular-nums';
+
+/** Data 1R — 24/28 Regular. The same size set as a RESULT, a word or a
+ *  figure that answers a question ("Tuesday", "42%"), and the Patterns title
+ *  above them. The extra 4 of leading is for the word, not the digits. */
+export const DATA_1R = 'text-[24px] font-normal leading-[28px] tracking-[-0.03em]';
+
 /** Button 2A — 14/16 Medium, tracking 0, uppercase. Every 32-tall Button. */
 export const BUTTON_2A = 'text-[14px] font-medium uppercase leading-[16px] tracking-[0px]';

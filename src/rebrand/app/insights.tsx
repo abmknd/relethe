@@ -1,68 +1,108 @@
+import { useState } from 'react';
 import { Orbit } from '../../assets/spot-illustrations';
+import { ArrowDown01SharpIcon, ArrowRight01SharpIcon } from '../../assets/system_icons';
 import {
-  Avatar, BadgeText, EmptyState, ButtonText, ColumnChart, KarmaGlyph, MeterRow, MetricCard,
-  Panel, Section, StatTile, Tag, TrendBadge,
-  BODY_5A, BODY_6, TITLE_2, TITLE_5,
+  ButtonText, ChartHead, ChartKey, Collapse, DayGrid, DisclosureRow, EmptyState, Gauge, InsightCard, InsightPanel,
+  KarmaGlyph, KarmaRow, KpiRow, MeterRow, MetricRow, PillBar, Podium, RangeRows, RankRows, ReadBack, Rhythm,
+  Section, Sieve, StatTile, StatTiles, Stream, TabBar, Tag, TipLines, ToggleButton, TraitGrid, TraitTile, TrendBadge,
+  BODY_5L, BODY_6B, DATA_1, TITLE_4B,
+  type DayCell,
 } from '../ds';
-import { ENDORSEMENTS, KARMA_EVENTS, COMMUNITY_RANK, SYNTH_TILES } from './appDemo';
+import {
+  BOOKED, CONVERSATIONS, CONVERSATIONS_KEY, DAY_NAMES, DAYPICK, DAYS_CLOSED, ENDORSE, FIRST_MOVE, GROUPS,
+  INITIATIVE, KARMA_OF, KARMA_SOURCES, KPI, MORE, ORBIT, ORBIT_SCOPES, OUTCOMES, PARTS, PATTERNS_KEY, PERIODS,
+  RHYTHM, RHYTHM_KEY, SESSIONS, SIEVE_KEY, SIGNAL_STREAM, SIGNALS, STAGES, WHEN_CELLS, WK12, endorseLine,
+  type InsightsLink, type OrbitScope, type Period,
+} from './insightsData';
 
 /**
- * HOME / INSIGHTS — `home / insights` 1001:4623.
+ * HOME / INSIGHTS — rebuilt 2026-12-16 to the owner's Insights redesign
+ * (`Relethe Insights redesign.html`), which replaces `home / insights`
+ * 1001:4623.
  *
- * The one page in the app that is a dashboard. Four sections in a single
- * rounded card, separated by their own inset rules rather than by gaps, which
- * is why they are `Section`s and not four cards: the frame draws
- * `main-content` as ONE 424x1178 surface and divides it from the inside.
+ * Five cards in the middle column, each one question:
  *
- *     section-profile-overview     244   four metric cards, 2x2
- *     section-network-velocity     312   three stat tiles + an 8-week chart
- *     section-signal-strength      268   five meter rows
- *     section-endorsement-impact   354   three stat tiles + three people
- *                                 ----
- *                                 1178   ✓ 1001:4637
+ *     1 Patterns        who you ask for against who you meet, and four traits
+ *     2 At a glance     three KPIs by period, and every other number on demand
+ *     3 Meeting rhythm  twelve weeks of days, with the sessions that moved them
+ *     4 Signals         which shared tags pulled people into meetings
+ *     5 Endorsements    what you give against what comes back
  *
- * THE SIX STAT-TILE TREND BADGES ARE ALL HIDDEN IN FIGMA. Every `trend` frame
- * inside a `tile-header` carries `hidden="true"` — "Top 20%", "+4", "+8" and
- * three more are drawn and switched off. They are not rendered here. The four
- * badges that ARE visible all live in `section-profile-overview`, on the metric
- * cards, which is a different component.
+ * and three panels in the right column: Primary orbit (a podium), the
+ * Synthesizer (what the engine did with your cohort) and Karma (where it came
+ * from). Every piece is a library component (`ds/Stat.tsx`, `ds/Charts.tsx`);
+ * this file only arranges them and hands them the data in `insightsData.ts`.
  */
 
-const CARD = 'rounded-[16px] bg-[var(--surface-neutral-default)]';
+const go = (onGo: ((to: InsightsLink) => void) | undefined, to: InsightsLink) => () => onGo?.(to);
 
-/** `chart-bars` 1004:4079. Heights are Figma's own pixels against a 72 ceiling,
- *  and the two lit columns are the two tallest. */
-const WEEKS = [
-  { label: 'W1', h: 24 },
-  { label: 'W2', h: 40 },
-  { label: 'W3', h: 32 },
-  { label: 'W4', h: 56, lit: true },
-  { label: 'W5', h: 48 },
-  { label: 'W6', h: 64 },
-  { label: 'W7', h: 56 },
-  { label: 'W8', h: 72, lit: true },
-];
+/** A read-back or panel link: our Button Text with the trailing chevron. */
+function Link({ children, onClick }: { children: string; onClick?: () => void }) {
+  return (
+    <ButtonText trail={ArrowRight01SharpIcon} onClick={onClick}>
+      {children}
+    </ButtonText>
+  );
+}
 
-/** `interests-list` 1004:4108. */
-const SIGNALS = [
-  { label: 'Systems Thinking', pct: 90 },
-  { label: 'Design Ethics', pct: 78 },
-  { label: 'Decision Science', pct: 67 },
-  { label: 'Cities', pct: 50 },
-  { label: 'Coffee', pct: 33 },
-];
+/** A segmented choice on our Tab Bar track: Week / Month / Quarter, or
+ *  Month / All time. */
+function Segmented<K extends string>({ items, value, onPick, label }: {
+  items: { key: K; label: string }[];
+  value: K;
+  onPick: (k: K) => void;
+  label: string;
+}) {
+  return (
+    <TabBar track label={label}>
+      {items.map((i) => (
+        <ToggleButton key={i.key} fill pad={6} active={value === i.key} onClick={() => onPick(i.key)}>
+          {i.label}
+        </ToggleButton>
+      ))}
+    </TabBar>
+  );
+}
 
-export function InsightsView({ empty = false, onAction }: {
+/** A: each meeting day coloured by when it happened. */
+const WHEN_GRID: DayCell[] = WHEN_CELLS.flatMap((week, w) =>
+  Array.from({ length: 6 }, (_, d) => {
+    const c = week.find((x) => x.d === d);
+    return c
+      ? { color: PARTS[c.part].color, tip: <TipLines title={`${DAY_NAMES[d]}, week of ${WK12[w]}`} lines={[PARTS[c.part].label]} /> }
+      : null;
+  }),
+);
+
+/** B: each meeting day coloured by who made the first move. */
+const MOVE_GRID: DayCell[] = (() => {
+  let q = 0;
+  return DAYPICK.flatMap((days, w) =>
+    Array.from({ length: 6 }, (_, d) => {
+      if (!days.includes(d)) return null;
+      const t = Number(FIRST_MOVE[q++]);
+      return { color: INITIATIVE[t].color, tip: <TipLines title={`${DAY_NAMES[d]}, week of ${WK12[w]}`} lines={[INITIATIVE[t].label]} /> };
+    }),
+  );
+})();
+
+export function InsightsView({ empty = false, onAction, onGo }: {
   /** PRODUCTION's new user, before a first meeting. */
   empty?: boolean;
   /** SEE YOUR MATCHES. */
   onAction?: () => void;
+  /** A read-back or panel link was followed. */
+  onGo?: (to: InsightsLink) => void;
 }) {
+  const [period, setPeriod] = useState<Period>('week');
+  const [allNumbers, setAllNumbers] = useState(false);
+  const [allSignals, setAllSignals] = useState(false);
+
   /* `Insights` in the copy spec, verbatim, with Orbit (#2): the numbers are
      not missing, they have not been produced yet. */
   if (empty) {
     return (
-      <div className={'overflow-hidden ' + CARD}>
+      <div className="overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
         <EmptyState
           kind="empty"
           art={Orbit}
@@ -74,152 +114,297 @@ export function InsightsView({ empty = false, onAction }: {
       </div>
     );
   }
+
+  const e = endorseLine(ENDORSE);
+  const eTotal = ENDORSE.given + ENDORSE.received;
+  const share = (n: number) => `${n} of ${eTotal}, ${Math.round((n / eTotal) * 100)}%`;
+
   return (
-    <div className={'overflow-hidden ' + CARD} data-node="1001:4637">
-      <Section title="Profile Overview" meta="Last 30 days">
-        <div className="flex w-full flex-wrap content-start items-start gap-[12px]">
-          <MetricCard label="Profile Views" value="2,847" trend={<TrendBadge delta="12.4%" />} />
-          <MetricCard label="Post Views" value="18.3K" trend={<TrendBadge delta="8.1%" />} />
-          <MetricCard label="Engagements" value="1,204" trend={<TrendBadge delta="3.2%" down />} />
-          <MetricCard label="Net Reach" value="50.1K" trend={<TrendBadge delta="5%" />} />
-        </div>
-      </Section>
+    <div className="flex min-w-0 flex-col gap-[20px]">
+      {/* 1 · YOUR PATTERNS. Declared against behavioural: the two signal
+          layers the engine reads, side by side. The gap is the insight. */}
+      <InsightCard>
+        <Section heading="h1" lead title="What your patterns and preferences say about you" meta="38 meetings since you joined">
+          <ChartKey items={PATTERNS_KEY} className="mt-[20px] gap-x-[20px]!" />
+          <RangeRows rows={GROUPS} max={60} ticks={[0, 20, 40, 60]} />
 
-      <Section title="Network Velocity" meta="Past 8 weeks">
-        <div className="flex w-full items-start gap-[12px]">
-          <StatTile value="5" label="Weekly Meetings" />
-          <StatTile value="73%" label="Invite Acceptance" />
-          <StatTile value="42" label="Active Mutuals" />
-        </div>
-        <ColumnChart title="Meeting activity - past 8 weeks" bars={WEEKS} />
-      </Section>
+          <TraitGrid>
+            <TraitTile
+              label="When you connect best"
+              period="Past 12 weeks"
+              value="Tuesday"
+              unit="afternoons"
+              sub={{ lead: '6', tone: 'primary', rest: 'of your 38 meetings, more than any other slot' }}
+            >
+              <DayGrid cells={WHEN_GRID} label="Twelve weeks, Monday to Saturday, coloured by time of day" />
+              <div className="mt-[16px] flex h-[40px] flex-col justify-between">
+                <ChartKey items={PARTS} className="gap-x-[20px]!" />
+                <p className={'flex items-center justify-between gap-[12px] text-[var(--text-default-subtle)] ' + BODY_6B}>
+                  <span>You can adjust your meeting times</span>
+                  <Link onClick={go(onGo, 'availability')}>Calendar</Link>
+                </p>
+              </div>
+            </TraitTile>
+            <TraitTile
+              label="Who took initiative"
+              period="Past 12 weeks"
+              value="24"
+              unit="meetings you set in motion"
+              sub={{ lead: '64%', tone: 'positive', rest: 'started with a move of yours' }}
+            >
+              <DayGrid cells={MOVE_GRID} label="Twelve weeks, Monday to Saturday, one square per day" />
+              <ChartKey items={INITIATIVE} columns className="mt-[16px]" />
+            </TraitTile>
+            <TraitTile
+              label="Second conversations"
+              period="Past 12 weeks"
+              value="42%"
+              unit="kept talking after"
+              sub={{ lead: '+9 pts', tone: 'positive', rest: 'on the 12 weeks before' }}
+            >
+              <Gauge runs={CONVERSATIONS} value="16" caption="of 38 meetings" />
+              <ChartKey items={CONVERSATIONS_KEY} ruled className="mt-[16px]" />
+            </TraitTile>
+            <TraitTile
+              label="Top signals"
+              period="Past 12 weeks"
+              value="47%"
+              unit="of meetings ran on Systems"
+              sub={{ lead: '+7', tone: 'positive', rest: 'for Strategy since October' }}
+            >
+              <Stream series={SIGNAL_STREAM} weeks={WK12} />
+              <ChartKey items={SIGNAL_STREAM.map((s) => ({ label: s.label, color: s.color }))} ruled className="mt-[16px]" />
+            </TraitTile>
+          </TraitGrid>
+          <ReadBack flush action={<Link onClick={go(onGo, 'goals')}>Goals</Link>}>
+            Investors are <b>30%</b> of what you asked for and <b>8%</b> of who you met. Either the ask is out of date
+            or your standards rule them out.
+          </ReadBack>
+        </Section>
+      </InsightCard>
 
-      <Section title="Signal Strength" note="Which shared tags have contributed to meetings.">
-        <div className="flex w-full flex-col gap-[12px]">
-          {SIGNALS.map((s) => (
-            <MeterRow key={s.label} label={s.label} pct={s.pct} />
-          ))}
-        </div>
-      </Section>
-
-      <Section title="Endorsement Impact" action={<ButtonText>See all</ButtonText>} last>
-        <div className="flex w-full items-start gap-[12px]">
-          <StatTile value="12" label="Given" />
-          <StatTile value="8" label="Received" />
-          <StatTile value="34" label="Led to meetings" />
-        </div>
-        {/* `recent-endorsements` 1004:4160 — 64-tall rows, avatar 40 at x=14,
-            the name column at x=62, and a `Badge Text` pinned right. Close to
-            `FollowRow` and not the same: the badge is a SIBLING of the name
-            column here, where `FollowRow` stacks it underneath and grows to 84. */}
-        <div className="flex w-full flex-col">
-          {ENDORSEMENTS.map((p) => (
-            <div key={p.handle} className="flex w-full items-center gap-[8px] px-[14px] py-[12px]">
-              <Avatar name={p.avatar} person={p.name} size="lg" />
-              <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
-                <span className={'truncate text-[var(--text-default-heading)] ' + TITLE_5}>{p.name}</span>
-                <span className={'truncate text-[var(--text-default-subtle)] ' + BODY_6}>{p.handle}</span>
-              </span>
-              <BadgeText>{p.note}</BadgeText>
+      {/* 2 · AT A GLANCE */}
+      <InsightCard>
+        <Section
+          title="At a glance"
+          action={<Segmented label="Period" items={PERIODS} value={period} onPick={setPeriod} />}
+        >
+          <KpiRow items={KPI[period]} />
+          <DisclosureRow
+            label="All numbers"
+            count={`${MORE[period].length} more`}
+            open={allNumbers}
+            onToggle={() => setAllNumbers((o) => !o)}
+          />
+          <Collapse open={allNumbers}>
+            <div className="pt-[8px]">
+              {MORE[period].map((m) => (
+                <MetricRow key={m.label} m={m} />
+              ))}
             </div>
-          ))}
-        </div>
-      </Section>
+          </Collapse>
+        </Section>
+      </InsightCard>
+
+      {/* 3 · MEETING RHYTHM. Each week is your days; what fills them is the
+          engine's work, whether they were open at all is yours. */}
+      <InsightCard>
+        <Section title="Meeting rhythm" meta="Past 12 weeks">
+          <StatTiles>
+            <StatTile value="38" label="Meetings" />
+            <StatTile value="2" label="Full weeks" />
+            <StatTile value={DAYS_CLOSED} label="Days left closed" />
+          </StatTiles>
+          <Rhythm
+            flags={SESSIONS}
+            flagLabel="Deep session"
+            weeks={RHYTHM.map((w) => ({
+              label: w.label,
+              days: w.days,
+              tip: <TipLines title={`Week of ${w.label}`} lines={[w.summary]} />,
+            }))}
+          />
+          <ChartKey items={RHYTHM_KEY} className="mt-[16px] gap-x-[20px]!" />
+          <ReadBack action={<Link onClick={go(onGo, 'availability')}>Availability</Link>}>
+            Both full weeks came the week after a <b>deep session</b>. Days you leave closed are taken out before
+            matching starts.
+          </ReadBack>
+        </Section>
+      </InsightCard>
+
+      {/* 4 · SIGNALS THAT LAND */}
+      <InsightCard>
+        <Section
+          title="Signals that land"
+          meta="Pull on your meetings"
+          note="How much each tag you share with someone moved them into a meeting."
+        >
+          <div className="mt-[20px]">
+            {SIGNALS.slice(0, 4).map((s) => (
+              <MeterRow key={s.label} label={s.label} pct={s.pct} meetings={s.meetings} broad={s.broad} />
+            ))}
+            <Collapse open={allSignals}>
+              {SIGNALS.slice(4).map((s) => (
+                <MeterRow key={s.label} label={s.label} pct={s.pct} meetings={s.meetings} broad={s.broad} />
+              ))}
+            </Collapse>
+            <span className="mt-[8px] flex">
+              <ButtonText
+                trail={ArrowDown01SharpIcon}
+                turned={allSignals}
+                expanded={allSignals}
+                onClick={() => setAllSignals((o) => !o)}
+              >
+                {allSignals ? 'Show fewer' : `Show ${SIGNALS.length - 4} more`}
+              </ButtonText>
+            </span>
+          </div>
+          <ReadBack action={<Link onClick={go(onGo, 'interests')}>Interests</Link>}>
+            Your broadest tags, <b>Cities</b> and <b>Coffee</b>, sit on most profiles in your cohort and almost never
+            decide a meeting.
+          </ReadBack>
+        </Section>
+      </InsightCard>
+
+      {/* 5 · ENDORSEMENTS */}
+      <InsightCard>
+        <Section title="Endorsements" action={<Link onClick={go(onGo, 'endorsed')}>See all</Link>}>
+          <p className={'mt-[8px] text-[var(--text-default-subtle)] ' + BODY_6B}>
+            {e.lead && (
+              <b
+                className={
+                  'font-medium ' + (e.nudge ? 'text-[var(--text-default-heading)]' : 'text-[var(--data-positive)]')
+                }
+              >
+                {e.lead}
+              </b>
+            )}{' '}
+            {e.rest}
+          </p>
+          <StatTiles>
+            <StatTile value={ENDORSE.given} label="Given" />
+            <StatTile value={ENDORSE.received} label="Received" />
+            <StatTile value={ENDORSE.led} label="Led to meetings" />
+          </StatTiles>
+          {eTotal ? (
+            <>
+              <PillBar
+                className="mt-[20px]"
+                parts={[
+                  { value: ENDORSE.given, color: 'var(--data-primary)', tip: <TipLines title="Given" lines={[share(ENDORSE.given)]} /> },
+                  { value: ENDORSE.received, color: 'var(--data-soft)', tip: <TipLines title="Received" lines={[share(ENDORSE.received)]} /> },
+                ]}
+              />
+              <ChartKey
+                className="mt-[12px]"
+                items={[
+                  { label: 'Given', color: 'var(--data-primary)' },
+                  { label: 'Received', color: 'var(--data-soft)' },
+                ]}
+              />
+            </>
+          ) : (
+            <>
+              <PillBar className="mt-[20px]" parts={[{ value: 1, color: 'var(--surface-primary-subtle)' }]} />
+              <p className={'mt-[12px] text-[var(--text-default-body)] ' + BODY_6B}>Nothing either way yet</p>
+            </>
+          )}
+        </Section>
+      </InsightCard>
     </div>
   );
 }
 
 /**
- * `right-sidebar` 1001:4865 — karma ledger, community footprint, synthesizer.
- *
- * NO SEARCH BAR. Every other page in the app opens its right column with one;
- * this frame starts at y=0 with the karma card. Insights is the exception and
- * the `Aside` helper is not used here for exactly that reason.
+ * The right column: Primary orbit, Synthesizer, Karma. NO SEARCH BAR, as
+ * before: Insights is the page whose column opens straight on its panels.
  */
-export function InsightsAside() {
+export function InsightsAside({ onGo }: { onGo?: (to: InsightsLink) => void }) {
+  const [scope, setScope] = useState<OrbitScope>('month');
+  const people = ORBIT[scope];
+  const outTotal = OUTCOMES.reduce((t, o) => t + o.value, 0);
+  const net = KARMA_SOURCES.reduce((t, k) => t + k.points, 0);
+
   return (
-    <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none" data-node="1001:4865">
-      {/* `karma-ledger-card` 1004:4322. The header is `pt-20 pb-16 px-16`, not
-          the `p-16` every other panel header uses, so `Panel` does not fit. */}
-      <div className={'flex w-full flex-col overflow-hidden ' + CARD}>
-        <div className="flex w-full items-center justify-between px-[16px] pb-[16px] pt-[20px] shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]">
-          <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>Karma Ledger</span>
-          <span
-            className={
-              'flex shrink-0 items-start rounded-[240px] bg-[var(--surface-primary-subtle)] px-[12px] py-[4px] ' +
-              'text-[var(--text-default-highlight-blue)] ' + TITLE_5
-            }
-          >
+    <aside className="flex w-full min-w-0 flex-col gap-[20px]">
+      {/* PRIMARY ORBIT. A ranking, so a podium: the top three stand, the rest
+          line up beneath them. */}
+      <InsightPanel
+        title="Primary orbit"
+        flush
+        trailing={<Segmented label="Window" items={ORBIT_SCOPES} value={scope} onPick={setScope} />}
+      >
+        <p className={'mt-[4px] text-[var(--text-default-subtle)] ' + BODY_6B}>Who you meet, reply to and endorse most.</p>
+        <Podium people={people} unit="touchpoints" />
+        <RankRows people={people.slice(3)} />
+      </InsightPanel>
+
+      {/* SYNTHESIZER. What the engine did with your cohort: this week as one
+          bar, then four weeks as a sieve. */}
+      <InsightPanel
+        title="Synthesizer"
+        trailing={<Tag tone="success" size="sm" live>Active</Tag>}
+        foot={{
+          text: '2 deep sessions, 8 preferences logged',
+          action: <Link onClick={go(onGo, 'synthesizer')}>Open</Link>,
+        }}
+      >
+        <div className="flex items-baseline gap-[8px]">
+          <span className={'text-[var(--text-default-heading)] ' + DATA_1}>14</span>
+          <span className={'text-[var(--text-default-subtle)] ' + BODY_5L}>profiles read this week</span>
+        </div>
+        <p className={'mt-[8px] text-[var(--text-default-subtle)] ' + BODY_6B}>
+          <b className="font-medium text-[var(--data-positive)]">8 met your standards.</b> 2 are booked.
+        </p>
+        <PillBar
+          className="mt-[16px]"
+          parts={OUTCOMES.map((o) => ({
+            value: o.value,
+            color: o.color,
+            tip: <TipLines title={o.label} lines={[`${o.value} of ${outTotal} this week`]} />,
+          }))}
+        />
+        <ChartKey items={OUTCOMES} columns className="mt-[16px] gap-y-[12px]!" />
+        <ChartHead left="Last 4 weeks" right="53 profiles read" />
+        <div className="mt-[16px] flex items-center gap-[24px]">
+          <Sieve stages={STAGES} core={BOOKED} of={53} />
+          <ChartKey items={SIEVE_KEY} stack />
+        </div>
+      </InsightPanel>
+
+      {/* KARMA. Where it came from: each source as a bar against the largest,
+          lost points in warning orange, and the net at the foot. */}
+      <InsightPanel
+        title="Karma"
+        trailing={<span className={'whitespace-nowrap text-[var(--text-default-subtle)] ' + BODY_6B}>Last 30 days</span>}
+      >
+        <div className="flex items-baseline gap-[8px]">
+          <span className={'inline-flex items-center gap-[8px] text-[var(--text-default-heading)] ' + DATA_1}>
             156
-            <KarmaGlyph />
+            <span className="flex text-[var(--icons-primary-default)]">
+              <KarmaGlyph />
+            </span>
           </span>
+          <span className="ml-auto flex">
+            <TrendBadge delta={String(net)} />
+          </span>
+          <span className={'whitespace-nowrap text-[var(--text-default-subtle)] ' + BODY_6B}>in 30 days</span>
         </div>
-        <div className="flex w-full flex-col pb-[8px]">
-          {KARMA_EVENTS.map((e, i) => (
-            <div
-              key={e.what}
-              className={
-                'flex w-full items-center gap-[10px] px-[16px] py-[12px] ' +
-                (i < KARMA_EVENTS.length - 1 ? 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]' : '')
-              }
-            >
-              <span className="flex min-w-0 flex-1 flex-col gap-[4px]">
-                <span className="flex items-center gap-[6px]">
-                  <span className={'text-[var(--text-success-deep)] ' + BODY_6.replace('font-light', 'font-normal')}>
-                    +{e.karma} Karma
-                  </span>
-                  <span className={'text-[var(--text-default-subtle)] ' + BODY_6}>· {e.when}</span>
-                </span>
-                <span className={'text-[var(--text-default-body)] ' + BODY_5A}>{e.what}</span>
-              </span>
-            </div>
+        <div className="mt-[20px] flex flex-col gap-[16px]">
+          {KARMA_SOURCES.map((k) => (
+            <KarmaRow key={k.label} label={k.label} points={k.points} of={KARMA_OF} />
           ))}
         </div>
-      </div>
-
-      {/* `community-footprint-card` 1004:4393 — a standard panel header over
-          48-tall rows: a 20x28 rank box, a name over a 4px activity bar, and a
-          right-aligned count. */}
-      <Panel title="Community Footprint" pad={4}>
-        {COMMUNITY_RANK.map((c, i) => (
-          <div key={c.name} className="flex w-full items-center px-[16px] py-[10px]">
-            <span className={'w-[20px] shrink-0 text-center text-[var(--text-default-subtle)] ' + BODY_6}>{i + 1}</span>
-            <span className="ml-[10px] flex min-w-0 flex-1 flex-col gap-[8px]">
-              <span className={'truncate text-[var(--text-default-heading)] ' + TITLE_5}>{c.name}</span>
-              <span className="h-[4px] w-full overflow-hidden rounded-[100px] bg-[var(--surface-primary-subtle)]">
-                <span
-                  className="block h-full rounded-[100px] bg-[var(--surface-primary-default-focus)]"
-                  style={{ width: `${c.share}%` }}
-                />
-              </span>
-            </span>
-            <span className={'ml-[10px] w-[56px] shrink-0 text-right text-[var(--text-default-subtle)] ' + BODY_5A}>
-              {c.count}
-            </span>
-          </div>
-        ))}
-      </Panel>
-
-      {/* `superconnector-card` 1004:4350. Figma names the four tile captions
-          `stat-label-1`..`stat-label-4` and never fills them, so the labels
-          below are written to match the numbers the frame does carry and the
-          body copy above them. Flagged, not silently passed off as the file's. */}
-      <div className={'flex w-full flex-col overflow-hidden ' + CARD}>
-        <div className="flex flex-col gap-[12px] p-[16px]">
-          <span className="flex items-center gap-[8px]">
-            <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>Synthesizer</span>
-            <Tag>Active</Tag>
-          </span>
-          <p className={'text-[var(--text-default-subtle)] ' + BODY_5A}>
-            Engine filtered 14 profiles this week based on your standards. 3 high-signal matches pending review.
-          </p>
+        <div
+          className={
+            'mt-[20px] flex items-baseline border-t border-[var(--border-neutral-subtle)] pt-[16px] ' +
+            'text-[var(--text-default-heading)] ' + TITLE_4B
+          }
+        >
+          <span>Net, last 30 days</span>
+          <b className="ml-auto tabular-nums text-[var(--data-positive)]">+{net}</b>
         </div>
-        <div className="grid grid-cols-2 gap-[12px] p-[16px] pt-0">
-          {SYNTH_TILES.map((t) => (
-            <StatTile key={t.label} value={t.value} label={t.label} />
-          ))}
-        </div>
-      </div>
+      </InsightPanel>
     </aside>
   );
 }

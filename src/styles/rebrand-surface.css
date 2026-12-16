@@ -84,6 +84,18 @@
     min-height: 44px;
     min-width: 44px;
   }
+  /* PAD THE HIT, KEEP THE MARK (redesign.md 3a). Where a control's drawn
+     size is the design (the phone top bar's 32 INVITE), `.rb-hit-pad` on its
+     wrapper keeps the drawing and reaches 44 with an invisible margin. */
+  .rebrand-root .rb-hit-pad > :is(button, [role="button"]):not(.rb-hit-exempt) {
+    position: relative;
+    min-height: 0;
+  }
+  .rebrand-root .rb-hit-pad > :is(button, [role="button"])::after {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
 }
 
 /* No platform scrollbar anywhere on a rebrand surface.
@@ -213,4 +225,13 @@
 @keyframes rb-fade-in {
   from { opacity: 0; }
   to   { opacity: 1; }
+}
+
+/* INSIGHTS — the Synthesizer's live dot, and the sieve's rings turning. */
+@keyframes rb-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+@keyframes rb-turn {
+  to { rotate: 360deg; }
 }

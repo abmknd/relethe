@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react';
 import { Brandmark } from '../brand';
 import {
   Avatar, AvatarStack, BadgeButton, BODY_3A, BODY_4A, BODY_5A,
-  Button, ComposePost, Divider, EmptyState, Icon, IllustratedCard, InviteCard,
+  Button, ComposePost, Divider, EmptyState, FloatingTabBar, Icon, IllustratedCard, InviteCard,
+  MOBILE_TABBAR_CLEARANCE, MobileTopBar, RailStrip,
   NavItem, PageBar, PeopleCard, PersonCard, Post, ProfileMenu, SearchBar,
   SectionLabel, SignalBanner, Sidebar, SuggestedProfile, TabBar as TabBarRow,
   Tag, TITLE_4B, TITLE_6,
@@ -112,7 +113,7 @@ function Header({
   // `inviteModal` for why the opener is a context at all.
   const invite = useInvite();
   return (
-    <header className="sticky top-0 z-40 flex h-[64px] items-center justify-between border-b border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] px-[32px]">
+    <header className="sticky top-0 z-40 flex h-[64px] items-center justify-between border-b border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] px-[32px] max-[640px]:hidden">
       <div className="flex min-w-0 flex-1 items-center">
         {/* No gap: the frame butts the tab bar straight onto the 32 logo and
             lets the first toggle's own px-12 do the separating. */}
@@ -751,8 +752,19 @@ export function AppShell({
   wide,
   railSlot,
   assistant,
+  dashboard = false,
   children,
 }: {
+  /**
+   * THE DASHBOARD GRID — Insights, from the owner's 2026-12-16 redesign. The
+   * page is 1340 wide on 28 of padding with a 24 gap, so the middle column
+   * is fluid (about 700 at 1440) where the feed's is 424: charts need the
+   * width. And the right column STACKS rather than goes: under the middle
+   * column below 1180, under everything on a phone, because its panels are
+   * part of the page's reading (redesign.md 3a: a side-by-side layout
+   * stacks, it does not drop its other half).
+   */
+  dashboard?: boolean;
   /** Index into NAV: 0 FEED · 1 MATCHES · 2 COMMUNITIES. */
   nav: number;
   /** Index into this tab's rail. */
@@ -796,10 +808,18 @@ export function AppShell({
   children: ReactNode;
 }) {
   const railItems = RAILS[nav] ?? FEED_RAIL;
+  const invite = useInvite();
 
   return (
     <div className="rebrand-root min-h-screen bg-[var(--surface-page-beta)] text-[var(--text-default-body)]">
       <Header nav={nav} onNav={onNav} onMenu={onMenu} onBell={onBell} onChat={onChat} />
+      {/* THE PHONE'S SHELL (mobile-design, from the owner's Insights redesign,
+          2026-12-16): a 56 bar with the brand, INVITE and the avatar, and the
+          sections, messages and bell in the floating tab bar at the foot. */}
+      <MobileTopBar
+        onInvite={invite}
+        menu={<ProfileMenu name={ME.name} avatar={ME.avatar} onSelect={onMenu} dot />}
+      />
 
       {/* app-grid 750:201: 1080 wide, 24 padding, and a 20 GAP — not 24.
           Read off the frame's own x-positions rather than assumed: the Sidebar
@@ -814,11 +834,15 @@ export function AppShell({
           short. Columns are not independent of their gaps. */}
       <div
         className={
-          'mx-auto grid items-start gap-[20px] p-[24px] pb-[80px] ' +
-          (wide
+          'mx-auto grid items-start max-[640px]:p-[12px] ' + MOBILE_TABBAR_CLEARANCE + ' ' +
+          (dashboard
+            ? 'max-w-[1340px] gap-[24px] p-[28px] pb-[80px] grid-cols-[248px_minmax(0,1fr)_320px] ' +
+              'max-[1180px]:grid-cols-[248px_minmax(0,1fr)] max-[740px]:grid-cols-[minmax(0,1fr)] max-[840px]:min-[641px]:p-[16px] '
+            : 'gap-[20px] p-[24px] pb-[80px] ') +
+          (dashboard ? '' : wide
             ? 'max-w-[1200px] grid-cols-[minmax(0,1fr)] '
             : 'max-w-[1080px] ') +
-          (wide
+          (wide || dashboard
             ? ''
             : aside
               /* THE TWO FLEXIBLE COLUMNS SHARE A SQUEEZE, in the frame's own
@@ -852,6 +876,23 @@ export function AppShell({
             {railSlot ?? <Rail items={railItems} active={rail} onPick={onRail} />}
           </div>
         )}
+        {/* Without a left column the rail becomes a strip that scrolls
+            sideways above the page, so a phone can still reach Insights. */}
+        {!wide && !railSlot && (
+          <div className="min-w-0 min-[741px]:hidden">
+            <RailStrip label={`${NAV[nav] ?? NAV[0]} sections`}>
+              {railItems.map((label, i) => (
+                <NavItem
+                  key={label}
+                  label={label}
+                  glyph={RAIL_ICON[label]}
+                  selected={i === rail}
+                  onClick={() => onRail(i)}
+                />
+              ))}
+            </RailStrip>
+          </div>
+        )}
 
         {children}
 
@@ -877,10 +918,22 @@ export function AppShell({
            * is the thing that should stay put — it is navigation, and it is
            * short enough to pin without any of this.
            */
-          <div className="max-[1000px]:hidden">{aside}</div>
+          <div className={dashboard ? 'min-w-0 max-[1180px]:col-start-2 max-[740px]:col-start-1' : 'max-[1000px]:hidden'}>
+            {aside}
+          </div>
         )}
       </div>
       {assistant}
+      <FloatingTabBar
+        tabs={[
+          { label: 'Home', glyph: Home01Icon, active: nav === 0, onClick: () => onNav(0) },
+          { label: 'Matches', glyph: PuzzleIcon, active: nav === 1, onClick: () => onNav(1) },
+          /* "Rooms" is the redesign's word for COMMUNITIES on the phone. */
+          { label: 'Rooms', glyph: UserGroupIcon, active: nav === 2, onClick: () => onNav(2) },
+          { label: 'Messages', glyph: Message01Icon, dot: true, onClick: onChat },
+          { label: 'Notifs', glyph: Notification01Icon, onClick: onBell },
+        ]}
+      />
     </div>
   );
 }

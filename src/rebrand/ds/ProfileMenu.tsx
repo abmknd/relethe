@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
+import { BadgeIcon } from './BadgeIcon';
 import { Avatar } from './Avatar';
 import { Icon, type Glyph } from './Icon';
 import { SwitchButton } from './Switch';
@@ -95,7 +96,14 @@ export function ProfileMenu({
   onSelect,
   onTheme,
   footer,
+  dot = false,
 }: {
+  /**
+   * An unread mark on the avatar: our 8 `Badge Icon`, ringed, on its top
+   * right. The phone's top bar sets it, since the messages mark that carries
+   * the unread on desktop is not in that bar (mobile-design, 2026-12-16).
+   */
+  dot?: boolean;
   name: string;
   avatar?: AvatarName;
   avatarSrc?: string;
@@ -137,9 +145,14 @@ export function ProfileMenu({
         aria-controls={id}
         aria-label={open ? 'Close profile menu' : 'Open profile menu'}
         onClick={() => setOpen((o) => !o)}
-        className="flex size-[32px] items-center justify-center rounded-[var(--border-radius-round)]"
+        className="relative flex size-[32px] items-center justify-center rounded-[var(--border-radius-round)]"
       >
         <Avatar name={avatar} src={avatarSrc} person={name} size="sm" />
+        {dot && (
+          <span className="absolute -right-px -top-px flex">
+            <BadgeIcon size="md" ring />
+          </span>
+        )}
       </button>
 
       {open && (

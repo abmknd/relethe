@@ -124,10 +124,17 @@ export function Avatar({
 export function AvatarStack({
   people,
   size = 'md',
+  more = 0,
 }: {
   /** A demo `name`, a live `src`, or neither — the initials carry it then. */
   people: { name?: AvatarName; src?: string; person: string }[];
   size?: 'sm' | 'md';
+  /**
+   * How many more people the stack stands for. Draws a last disc in the
+   * avatar's own size and ring, `surface/neutral/subtle-hover` behind a
+   * medium "+N" (Insights redesign, 2026-12-16: the Patterns rows).
+   */
+  more?: number;
 }) {
   const overlap = size === 'md' ? 16 : 10;
   const shown = people.slice(0, 3);
@@ -162,6 +169,23 @@ export function AvatarStack({
           </Tooltip>
         </span>
       ))}
+      {more > 0 && (
+        <span
+          className={
+            'relative grid shrink-0 place-items-center rounded-[var(--border-radius-round)] ' +
+            'border-[length:var(--border-width-sm)] border-[var(--border-primary-highlight)] ' +
+            'bg-[var(--surface-neutral-subtle-hover)] text-[12px] font-medium leading-[16px] text-[var(--text-default-body)]'
+          }
+          style={{
+            width: AVATAR_SIZE[size === 'md' ? 'sm' : 'xs'],
+            height: AVATAR_SIZE[size === 'md' ? 'sm' : 'xs'],
+            marginLeft: -overlap,
+          }}
+          aria-label={`and ${more} more`}
+        >
+          +{more}
+        </span>
+      )}
     </span>
   );
 }

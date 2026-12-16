@@ -18,7 +18,7 @@ import { NOTIFICATION_GROUPS } from './settingsNotificationsData';
  *     Engagements    (4 rows)       424x379
  *     Messaging      (2 rows)       424x251
  *     match updates  (3 rows)       424x315
- *     Community      (3 rows)       424x315
+ *     Rooms          (3 rows)       424x315
  *     main-content                  424x1324
  *
  * Each block is 16 + 16 + 12 + (64n + 2) + 12 + 48 + 16 + 1, where the +2 is

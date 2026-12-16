@@ -9,7 +9,7 @@ import { Message01Icon, Notification01Icon } from '../../assets/system_icons';
  * rail, a 600-wide profile card. It is being sunset.
  *
  * The surface we are building on is `src/rebrand/app/AppShell.tsx` — FEED /
- * MATCHES / COMMUNITIES, built from `relethe-feed` 750:184 (feed), 907:22311
+ * MATCHES / ROOMS, built from `relethe-feed` 750:184 (feed), 907:22311
  * (matches) and 911:4246 (suggested).
  *
  * It still exists because `/connect` in the LIVE app mounts it (see

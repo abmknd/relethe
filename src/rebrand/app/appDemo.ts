@@ -37,18 +37,18 @@ export const ME = {
  *  them — the component itself carries FIRST/SECOND/THIRD placeholders.
  *  The first tab was FEED and is now FOR YOU. Nothing keys on these
  *  strings; the rails are indexed by position. */
-export const NAV = ['FOR YOU', 'MATCHES', 'COMMUNITIES'] as const;
+export const NAV = ['FOR YOU', 'MATCHES', 'ROOMS'] as const;
 export type NavTab = (typeof NAV)[number];
 
 /** The three `Sidebar` types, 907:22811. Labels are the file's, in its order. */
 export const FEED_RAIL = ['For you', 'Following', 'Insights', 'Explore', 'Bookmarks', 'Activity'] as const;
 export const MATCH_RAIL = ['Matches', 'Suggested', 'Upcoming', 'Endorsed', 'Invited', 'Disavowed'] as const;
-export const COMMUNITY_RAIL = [
-  'Communities', 'Invites', 'Open Spaces', 'Events', 'Manage', 'Start a community',
+export const ROOM_RAIL = [
+  'Rooms', 'Invites', 'Open-house', 'Events', 'Manage', 'Start a room',
 ] as const;
 
 /** The three rails, indexed by NAV. `RAILS[nav]` is this tab's sidebar. */
-export const RAILS = [FEED_RAIL, MATCH_RAIL, COMMUNITY_RAIL] as const;
+export const RAILS = [FEED_RAIL, MATCH_RAIL, ROOM_RAIL] as const;
 
 /**
  * POST MEDIA, FROM THE REPO. `src/assets/post_images` and
@@ -326,7 +326,7 @@ export const FAVES: PersonRow[] = [
 export const FOLLOW: PersonRow[] = [
   { name: 'Anika Sharma', handle: '@anikasharma', avatar: 'anika-sharma', note: 'Endorsed by George Tracy' },
   { name: 'Ana Duarte', handle: '@anaduarte', avatar: 'ana-duarte', note: '6 shared interests' },
-  { name: 'River Castellano', handle: '@rivercastellano', avatar: 'river-castellano', note: '10 mutuals and 1 shared community' },
+  { name: 'River Castellano', handle: '@rivercastellano', avatar: 'river-castellano', note: '10 mutuals and 1 shared room' },
 ];
 
 /**
@@ -419,7 +419,7 @@ export const PROFILES: Profile[] = [
 // ------------------------------------------------------------------ insights
 //
 // Insights keeps its own data in `insightsData.ts` since the 2026-12-16
-// redesign; the old ledger, community and synthesizer-tile lists went with the
+// redesign; the old ledger, room and synthesizer-tile lists went with the
 // panels that drew them.
 
 // ------------------------------------------------------------------- explore

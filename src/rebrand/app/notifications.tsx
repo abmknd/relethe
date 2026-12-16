@@ -368,11 +368,11 @@ export function NotificationsAside({
 
 /** Every glyph is the library's, and each is the one the rest of the app
  *  already uses for that idea: `puzzle` is the matches rail's, `user-group`
- *  the communities rail's, `message-02` the header's chat mark. */
+ *  the rooms rail's, `message-02` the header's chat mark. */
 const FILTER_ICON: Record<NotificationFilter, typeof Notification01Icon> = {
   All: Notification01Icon,
   Matching: PuzzleIcon,
-  Communities: UserGroupIcon,
+  Rooms: UserGroupIcon,
   Reactions: FavouriteIcon,
   Messages: Message02Icon,
   Releases: ZapIcon,

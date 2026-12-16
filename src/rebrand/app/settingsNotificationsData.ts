@@ -98,7 +98,7 @@ export const NOTIFICATION_GROUPS: NotificationGroup[] = [
     ],
   },
   {
-    label: 'Community',
+    label: 'Rooms',
     rows: [
       {
         glyph: MessageNotification01Icon as Glyph, title: 'New invites', on: true,

@@ -411,7 +411,7 @@ export default function AppPreviewPage() {
     <AppShell
       /* NO SECTION IS LIT OFF THE THREE SECTIONS. Profiles, messages and the
          Profile Menu's pages (settings, synthesizer, notifications, support)
-         belong to none of FOR YOU, MATCHES or COMMUNITIES, so the header shows
+         belong to none of FOR YOU, MATCHES or ROOMS, so the header shows
          none selected there. `nav` itself is kept, so the rail underneath
          still comes back where it was. A post stays lit: it opens from a
          section's feed and Back returns to it. */

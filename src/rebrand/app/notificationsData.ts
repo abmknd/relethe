@@ -47,7 +47,7 @@ import {
  * them filed `Release` or `Fix`. `Releases` says what is in it.
  */
 export const NOTIFICATION_FILTERS = [
-  'All', 'Matching', 'Communities', 'Reactions', 'Messages', 'Releases',
+  'All', 'Matching', 'Rooms', 'Reactions', 'Messages', 'Releases',
 ] as const;
 
 export type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number];
@@ -113,17 +113,17 @@ export const NOTIFICATIONS: NotificationRecord[] = [
   {
     id: 'n4', kind: 'Reactions', day: 'Today', when: '11:05 am', unread: true,
     lead: { person: 'Theo Lark', avatar: 'theo-lark' },
-    text: [{ strong: 'Theo Lark' }, ' echoed your post in ', { link: 'c/updating-priors' }, '.'],
-    from: 'Communities',
+    text: [{ strong: 'Theo Lark' }, ' echoed your post in ', { link: 'r/updating-priors' }, '.'],
+    from: 'Rooms',
   },
   {
-    id: 'n3', kind: 'Communities', day: 'Today', when: '10:40 am', unread: true,
+    id: 'n3', kind: 'Rooms', day: 'Today', when: '10:40 am', unread: true,
     lead: { person: 'Priya Nair', avatar: 'priya-nair' },
     text: [
       { strong: 'Priya Nair' }, ' put your name forward for ', { link: 'Capital Stack' },
       ', eighteen founders comparing term sheets in the open.',
     ],
-    from: 'Communities',
+    from: 'Rooms',
   },
   {
     id: 'n2', kind: 'Matching', day: 'Today', when: '9:12 am', unread: true,
@@ -167,12 +167,12 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     lead: { person: 'Sofia Mendes', avatar: 'sofia-mendes' },
     text: [
       { strong: 'Sofia Mendes' }, ' and four others replied to your post in ',
-      { link: 'c/climate-capital' }, '.',
+      { link: 'r/climate-capital' }, '.',
     ],
-    from: 'Communities',
+    from: 'Rooms',
   },
   {
-    id: 'n9', kind: 'Communities', day: 'Yesterday', when: '7:00 am', unread: false,
+    id: 'n9', kind: 'Rooms', day: 'Yesterday', when: '7:00 am', unread: false,
     lead: { glyph: Calendar02Icon },
     text: [
       { strong: 'Teardown night, pricing pages' }, ' starts in an hour. Nineteen people said they are in.',
@@ -202,12 +202,12 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     id: 'n12', kind: 'Messages', day: 'Nov 30', when: '6:05 pm', unread: false,
     lead: { person: 'Eleanor Hughes', avatar: 'eleanor-hughes' },
     text: [
-      { strong: 'Eleanor Hughes' }, ' sent you a message. You share ', { link: 'c/design-leads' }, '.',
+      { strong: 'Eleanor Hughes' }, ' sent you a message. You share ', { link: 'r/design-leads' }, '.',
     ],
     from: 'Messages',
   },
   {
-    id: 'n13', kind: 'Communities', day: 'Nov 30', when: '9:15 am', unread: false,
+    id: 'n13', kind: 'Rooms', day: 'Nov 30', when: '9:15 am', unread: false,
     lead: { glyph: UserAdd02Icon },
     /* THE NUMBERS AND THE NOUN ARE THE INVITE CARD'S. 877:18753 writes
        "Earn 3 karma when they sign up, and earn 6 more when they take their

@@ -28,7 +28,7 @@ export type Part = string | { link: string };
 export type Answer = {
   id: string;
   /** The group the assistant uses to offer a related question. */
-  k: 'match' | 'signal' | 'comm' | 'plan' | 'safe';
+  k: 'match' | 'signal' | 'room' | 'plan' | 'safe';
   /** The short label the row shows when collapsed. */
   p: string;
   t: string;
@@ -86,17 +86,17 @@ export const ANSWERS: Answer[] = [
     ],
   },
   {
-    id: 'q8', k: 'comm', p: 'How my feed is picked', t: 'How does my feed get picked?',
+    id: 'q8', k: 'room', p: 'How my feed is picked', t: 'How does my feed get picked?',
     body: [
-      ['It is a finite set each day, weighted by how far your interests overlap with a post and by which communities you sit in.'],
+      ['It is a finite set each day, weighted by how far your interests overlap with a post and by which rooms you sit in.'],
       ['It does not grow when you scroll. When the day is done, it is done. ', { link: 'Interests' }, '.'],
     ],
   },
   {
-    id: 'q9', k: 'comm', p: 'Communities and open spaces', t: 'What is the difference between a community and an open space?',
+    id: 'q9', k: 'room', p: 'Rooms and Open-house', t: 'What is the difference between a room and an Open-house?',
     body: [
-      ['A community has a door. You are invited or you ask, and the handle reads c/.'],
-      ['An open space has none. Anyone can read and post, and the handle reads s/. The prefix is the whole difference.'],
+      ['A room has a door. You are invited or you ask, it holds up to 111 people, and the handle reads r/.'],
+      ['An Open-house is live. Someone starts it, the door is open, and anyone who wants to can join the call while it runs.'],
     ],
   },
   {
@@ -173,13 +173,13 @@ export const CATEGORIES: Category[] = [
     receipt: "Sent. This is read against your signals before next week's draw.",
   },
   {
-    id: 'c2', glyph: Layers01Icon, t: 'Your feed or a community',
+    id: 'c2', glyph: Layers01Icon, t: 'Your feed or a room',
     s: 'What you are being shown is not what you came for.',
     route: {
       lede: 'What reaches your feed is weighted by your interests and the rooms you sit in.',
       links: [
         { t: 'Interests', d: 'what you want more of' },
-        { t: 'Communities', d: 'leave or mute a room' },
+        { t: 'Rooms', d: 'leave or mute a room' },
       ],
     },
     pick: { label: 'What felt off', opts: ['Not my field', 'Not my level', 'Too promotional', 'Repetitive', 'Wrong room'] },
@@ -191,7 +191,7 @@ export const CATEGORIES: Category[] = [
     s: 'A page, a button or a flow that does not work.',
     sel: {
       label: 'Where it happened',
-      opts: ['For you', 'Matches', 'Messages', 'Communities', 'Profile', 'Synthesizer', 'Settings', 'Signing in', 'Somewhere else'],
+      opts: ['For you', 'Matches', 'Messages', 'Rooms', 'Profile', 'Synthesizer', 'Settings', 'Signing in', 'Somewhere else'],
     },
     pick: { label: 'How bad', opts: ['Blocking me', 'Annoying', 'Minor'], one: true },
     ph: 'What you did, and what happened instead of what you expected.',
@@ -271,7 +271,7 @@ export const COMPLAINTS: Complaint[] = [
     id: 'k3', glyph: SecurityIcon, t: 'Impersonation', full: 'Someone is impersonating me',
     lede: 'Identity here is hidden until both sides accept, so an account wearing yours undermines the one thing the product promises. These are treated as urgent.',
     txt: { label: 'The account', ph: 'Their handle, or a link to it' },
-    pick: { label: 'Where', opts: ['A profile', 'A community post', 'Messages', 'Somewhere off Relethe'] },
+    pick: { label: 'Where', opts: ['A profile', 'A room post', 'Messages', 'Somewhere off Relethe'] },
     ph: 'What of yours they are using.',
     note: 'Answered the same day.',
     receipt: 'Sent. Impersonation is reviewed today, and the account can be held while it is.',
@@ -279,7 +279,7 @@ export const COMPLAINTS: Complaint[] = [
   {
     id: 'k4', glyph: UserRemove02Icon, t: 'Appeal a ban',
     lede: 'A person reviews the original decision and what led to it, not only what you write here.',
-    sel: { label: 'What was restricted', opts: ['My whole account', 'Messages', 'Communities', 'Matching', 'I am not sure'] },
+    sel: { label: 'What was restricted', opts: ['My whole account', 'Messages', 'Rooms', 'Matching', 'I am not sure'] },
     ph: 'What you think happened, and anything that would change the picture.',
     note: 'Reviewed within two days.',
     receipt: 'Sent. A person reopens the original decision, not just this appeal.',

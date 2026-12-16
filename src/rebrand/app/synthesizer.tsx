@@ -684,7 +684,7 @@ export function SynthesizerAside({ tab }: { tab: SynthesizerTab }) {
  * `Sidebar` 1334:39859 at `Type=synthesizer` — the same component the settings
  * group places, with a seventh type.
  *
- * ALL SIX GLYPHS WERE THE COMMUNITIES SET and all six have since been
+ * ALL SIX GLYPHS WERE THE ROOMS SET and all six have since been
  * finished in the file. Read live:
  *
  *     Synthesizer   user-group           ->  molecules

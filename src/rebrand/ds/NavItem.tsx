@@ -125,7 +125,7 @@ export function NavItem({
  * SIDEBAR — Figma `Sidebar` 907:22811.
  *
  * `bg-white p-8 rounded-16 gap-4`, 248 wide. THREE types — feed, matches,
- * communities — six items each, and every glyph is fixed by the file. The
+ * rooms (Figma's `communities`) — six items each, and every glyph is fixed by the file. The
  * `Status` axis (item-01..06) is which one is selected, which is state rather
  * than a variant here.
  *

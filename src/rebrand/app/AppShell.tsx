@@ -162,12 +162,12 @@ const RAIL_ICON: Record<string, typeof Home01Icon> = {
   Invited: UserAdd02Icon,
   Disavowed: UserRemove02Icon,
   // Type=communities, 908:22878
-  Communities: UserGroupIcon,
+  Rooms: UserGroupIcon,
   Invites: MailOpenIcon,
-  'Open Spaces': VolleyballIcon,
+  'Open-house': VolleyballIcon,
   Events: CalendarFavorite02Icon,
   Manage: Setting03Icon,
-  'Start a community': PlusSignCircleIcon,
+  'Start a room': PlusSignCircleIcon,
 };
 
 function Rail({ items, active, onPick }: { items: readonly string[]; active: number; onPick: (i: number) => void }) {
@@ -765,7 +765,7 @@ export function AppShell({
    * stacks, it does not drop its other half).
    */
   dashboard?: boolean;
-  /** Index into NAV: 0 FEED · 1 MATCHES · 2 COMMUNITIES. */
+  /** Index into NAV: 0 FEED · 1 MATCHES · 2 ROOMS. */
   nav: number;
   /** Index into this tab's rail. */
   rail: number;
@@ -928,7 +928,6 @@ export function AppShell({
         tabs={[
           { label: 'Home', glyph: Home01Icon, active: nav === 0, onClick: () => onNav(0) },
           { label: 'Matches', glyph: PuzzleIcon, active: nav === 1, onClick: () => onNav(1) },
-          /* "Rooms" is the redesign's word for COMMUNITIES on the phone. */
           { label: 'Rooms', glyph: UserGroupIcon, active: nav === 2, onClick: () => onNav(2) },
           { label: 'Messages', glyph: Message01Icon, dot: true, onClick: onChat },
           { label: 'Notifs', glyph: Notification01Icon, onClick: onBell },

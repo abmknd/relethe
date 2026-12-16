@@ -97,7 +97,7 @@ export function ToggleButton({
   /**
    * `Scale/400` (12) or `Scale/200` (6) on `btn-content`. The profile-nav
    * 1241:56497 sets 6 on its first three tabs, which is what fits FOR YOU /
-   * MATCHES / COMMUNITIES / ECHOES into 358.
+   * MATCHES / ROOMS / ECHOES into 358.
    */
   pad?: 6 | 12;
   /**

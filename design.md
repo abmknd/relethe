@@ -1240,9 +1240,9 @@ visible in the Figma frames.
 | State | Rule |
 |---|---|
 | default | as specified above |
-| hover (website) | **TEXT ONLY.** The label steps along its ramp; fill and border hold. A button must not restate itself as a different object on hover. Never opacity. |
-| pressed | two ramp steps, no transform |
-| focus-visible | 2px Blue 600 outline, 2px offset. On blue surfaces, White. Never removed. |
+| hover | **THE LABEL RIPPLES.** Each letter rises 2px and settles, one after the next (`RippleLabel`, `ds/Hover.tsx`); fill, border and ink hold. A button must not restate itself as a different object on hover. Never opacity. Website and app alike since 2026-12-16; the website's old colour step along the ramp is retired. |
+| pressed | the control eases to **0.98** while held, on the sine in-out (`HOVER_PRESS`); no fill change. App-wide by one rule in `surface.css` (2026-12-16), which a control's own `HOVER_PRESS` overrides. |
+| focus-visible | 2px Blue 600 outline, 2px offset. On blue surfaces, White. Never removed. App-wide by one rule in `surface.css` (2026-12-16). A text field shows focus as its own border stepping to `border/primary/default` while typed in (`Field` 771:5115 Status=focus). |
 | disabled | its own fill, chosen by surface — **Black 100** on light, **White** on blue — text Black 400, no border, `cursor: not-allowed`. The fill must differ from the surface: a white disabled button on a white card does not read as inert, it reads as absent. |
 | loading | label swaps to progressive text, control stays sized, pointer events off |
 | error | 1px Error 600 border, message below in Body 5A / Error 600 |

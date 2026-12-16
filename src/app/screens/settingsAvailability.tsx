@@ -54,7 +54,8 @@ import {
 /** `Day Selection` 1317:46147 and its five siblings, in file order. The frame
  *  draws Tuesday through Sunday — MONDAY IS NOT THERE, which is the file's
  *  choice and not a truncation: six boxes, six days, and the count beside the
- *  Label reads 0/5 because nothing is picked yet. */
+ *  Label reads 0/5 in the frame because nothing is picked; the
+ *  prototype opens on Elena's week (ELENA_TIMES below) and reads 5/5. */
 const DAYS = ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 
 /** The times a Day Selection offers. NOT IN THE FILE — the frame draws every
@@ -64,7 +65,24 @@ const SLOTS = [
   '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
   '13:00', '13:30', '14:00', '14:30', '15:00', '15:30',
   '16:00', '16:30', '17:00', '17:30',
+  /* Evenings, added 2026-12-16 so the times Elena keeps on Upcoming
+     (`upcomingData.ts` WEEK) can be picked here too. */
+  '18:00', '18:30', '19:00', '19:30', '20:00',
 ] as const;
+
+/**
+ * ELENA'S WEEK, the same one `upcoming / your availability` shows (WEEK in
+ * `upcomingData.ts`), so the two pages agree in a pitch (owner's direction,
+ * 2026-12-16). One time per day, the first she keeps: five days, which is the
+ * 5/5 cap exactly. Upcoming also lists Monday 5 PM; this frame has no Monday.
+ */
+const ELENA_TIMES: Record<string, string> = {
+  Wednesday: '19:00',
+  Thursday: '17:00',
+  Friday: '18:00',
+  Saturday: '11:00',
+  Sunday: '11:00',
+};
 
 /** The two `Tag Selection`s, each drawn with its value already chosen as a
  *  chip. Only the chosen one is in the file; the rest are the obvious
@@ -152,7 +170,7 @@ function DetailCard({
 }
 
 export function AvailabilitySettingsView() {
-  const [times, setTimes] = useState<Record<string, string>>({});
+  const [times, setTimes] = useState<Record<string, string>>(ELENA_TIMES);
   const [openDay, setOpenDay] = useState<string | null>(null);
   const [frequency, setFrequency] = useState('Every week');
   const [length, setLength] = useState('30 mins');

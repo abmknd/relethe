@@ -39,6 +39,7 @@ function JoinForm() {
         <form onSubmit={onSubmit} noValidate>
           <div className="flex items-center justify-between rounded-[48px] border border-[var(--color-white)] bg-[var(--color-surface-base)] p-[4px] pl-[24px] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--color-white)]">
             <input
+              id="hero-email"
               type="email"
               required
               value={email}
@@ -91,7 +92,7 @@ export default function Hero() {
       <nav className="relative z-10 flex h-[72px] w-full items-center px-[clamp(16px,4vw,40px)] py-[12px]">
         <div className="flex flex-1 justify-center">
           <div className="flex w-full max-w-[640px] items-center justify-between gap-[8px] rounded-[40px] p-[8px]">
-            <a href="#" className="flex shrink-0 items-center gap-[6px] px-[8px] py-[6px]">
+            <a href="#" className="flex shrink-0 items-center gap-[6px] px-[8px] py-[6px] focus-visible:outline-[var(--color-white)]">
               <Logomark size={20} />
               <span className="type-display text-[13px] font-semibold uppercase leading-[16px] tracking-[4px] text-white">
                 RELETHE
@@ -99,10 +100,10 @@ export default function Hero() {
             </a>
 
             <div className="hidden flex-1 items-center justify-center gap-[12px] sm:flex">
-              <a href="#story" className="p-[8px] text-[13px] font-medium leading-[1.2] tracking-[1px] text-[var(--color-white)] transition-colors hover:text-[var(--color-blue-200)]">
+              <a href="#story" className="p-[8px] text-[13px] font-medium leading-[1.2] tracking-[1px] text-[var(--color-white)] transition-colors hover:text-[var(--color-blue-200)] focus-visible:outline-[var(--color-white)]">
                 COHORT
               </a>
-              <a href="#manifesto" className="p-[8px] text-[13px] font-medium leading-[1.2] tracking-[1px] text-[var(--color-white)] transition-colors hover:text-[var(--color-blue-200)]">
+              <a href="#manifesto" className="p-[8px] text-[13px] font-medium leading-[1.2] tracking-[1px] text-[var(--color-white)] transition-colors hover:text-[var(--color-blue-200)] focus-visible:outline-[var(--color-white)]">
                 MANIFESTO
               </a>
             </div>
@@ -114,7 +115,11 @@ export default function Hero() {
               <Button variant="secondary" surface="blue" onClick={() => navigate('/prototype')}>
                 EXPLORE DEMO
               </Button>
-              <Button surface="blue">JOIN NOW</Button>
+              {/* Sends the visitor to the email box at the foot of the hero, which
+                  is where joining happens. It had no action. */}
+              <Button surface="blue" onClick={() => document.getElementById('hero-email')?.focus()}>
+                JOIN NOW
+              </Button>
             </div>
           </div>
         </div>

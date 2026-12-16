@@ -1,4 +1,5 @@
 import type { ReactNode, ButtonHTMLAttributes, InputHTMLAttributes, TextareaHTMLAttributes } from 'react';
+import { HOVER_PRESS, RippleLabel } from '../../ds/Hover';
 
 /**
  * The primitive layer. See design.md sections 5 and 6.
@@ -124,6 +125,7 @@ export function Button({
   size = 'sm',
   fullWidth,
   className = '',
+  children,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: 'primary' | 'secondary' | 'tertiary';
@@ -131,9 +133,11 @@ export function Button({
   size?: keyof typeof BTN_SIZE;
   fullWidth?: boolean;
 }) {
-  // Website rule: hover is a TEXT change only. Fills and borders hold, so a
-  // button never restates itself as a different object on hover; the label
-  // just steps along its ramp. (design.md 6)
+  // Website rule: hover moves the TEXT only. Fills, borders and ink hold, so
+  // a button never restates itself as a different object on hover. The label
+  // ripples, the same `RippleLabel` the app's buttons use (ds/Hover.tsx), and
+  // the button eases to 0.98 while pressed (owner, 2026-12-16; it was a
+  // colour step along the ramp). (design.md 6)
   //
   // tertiary is the deferral slot: no fill, no border, muted label. It exists
   // so SKIP / LATER can sit under a primary without competing with it, and it
@@ -141,20 +145,21 @@ export function Button({
   const skin =
     variant === 'primary'
       ? surface === 'blue'
-        ? 'bg-[var(--color-white)] text-[var(--color-blue-600)] hover:text-[var(--color-blue-700)]'
-        : 'bg-[var(--color-blue-600)] text-[var(--color-white)] hover:text-[var(--color-blue-100)]'
+        ? 'bg-[var(--color-white)] text-[var(--color-blue-600)]'
+        : 'bg-[var(--color-blue-600)] text-[var(--color-white)]'
       : variant === 'tertiary'
         ? surface === 'blue'
-          ? 'text-[var(--color-blue-200)] hover:text-[var(--color-white)]'
-          : 'text-[var(--color-black-500)] hover:text-[var(--color-black-700)]'
+          ? 'text-[var(--color-blue-200)]'
+          : 'text-[var(--color-black-500)]'
         : surface === 'blue'
-          ? 'border border-[var(--color-white)] text-[var(--color-white)] hover:text-[var(--color-blue-200)]'
-          : 'border border-[var(--color-blue-600)] text-[var(--color-blue-600)] hover:text-[var(--color-blue-700)]';
+          ? 'border border-[var(--color-white)] text-[var(--color-white)]'
+          : 'border border-[var(--color-blue-600)] text-[var(--color-blue-600)]';
 
   return (
     <button
       className={cx(
-        'inline-flex shrink-0 items-center justify-center gap-[2px] rounded-[40px] font-medium transition-colors',
+        'inline-flex shrink-0 items-center justify-center gap-[2px] rounded-[40px] font-medium',
+        HOVER_PRESS,
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2',
         surface === 'blue' ? 'focus-visible:outline-[var(--color-white)]' : 'focus-visible:outline-[var(--color-blue-600)]',
         // Disabled has its own FILL, and the fill has to differ from the
@@ -170,7 +175,9 @@ export function Button({
         className,
       )}
       {...rest}
-    />
+    >
+      <RippleLabel>{children}</RippleLabel>
+    </button>
   );
 }
 

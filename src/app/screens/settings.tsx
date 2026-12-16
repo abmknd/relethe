@@ -6,8 +6,7 @@ import {
 } from '../ds';
 import {
   SETTINGS_CARDS, SETTINGS_TABS, SETTINGS_TIPS,
-  type SettingsTab, type TipPart,
-} from './settingsData';
+  type SettingsTab, type TipPart, ACCOUNT } from './settingsData';
 import cityLights from '../../assets/app/networked-city-lights.webp';
 import { AvailabilitySettingsView } from './settingsAvailability';
 import { NotificationsSettingsView } from './settingsNotifications';
@@ -133,6 +132,9 @@ export function SettingsAside({ tab }: { tab: SettingsTab }) {
  *     delete account      170
  */
 export function AccountSettingsView() {
+  const [email, setEmail] = useState<string>(ACCOUNT.email);
+  const [birthday, setBirthday] = useState<string>(ACCOUNT.birthday);
+  const [location, setLocation] = useState<string>(ACCOUNT.location);
   return (
     <SettingsShell title="Account Settings">
       {/* `input` 1291:28364 — 457: five 72 fields on a 16 gap, `p-16`, and the
@@ -141,7 +143,7 @@ export function AccountSettingsView() {
           is a border for the reason given there: 16 + 424 + 16 + 1 = 457. */}
       <div className="flex w-full flex-col items-start gap-[16px] border-b border-[var(--border-neutral-default)] p-[16px]">
         <Field label="Email address">
-          <SettingsField type="email" placeholder="name@address.com" />
+          <SettingsField type="email" value={email} onChange={setEmail} placeholder="name@address.com" />
         </Field>
         <Field label="Password">
           <SettingsField
@@ -151,14 +153,14 @@ export function AccountSettingsView() {
           />
         </Field>
         <Field label="Birthday">
-          <SettingsField placeholder="01/01/1900" iconRight={ArrowDown01SharpIcon} />
+          <SettingsField value={birthday} onChange={setBirthday} placeholder="01/01/1900" iconRight={ArrowDown01SharpIcon} />
         </Field>
         <Field label="Location">
           {/* `Flags` 1296:30315 at `Property 1=GB` puts a 24x16 flag in the
               `lead` slot. It is an exported image, not a library icon, and the
               flag set is not in the repo — so the slot is left empty rather
               than filled with a glyph drawn to stand in for it. */}
-          <SettingsField placeholder="London" iconRight={ArrowDown01SharpIcon} />
+          <SettingsField value={location} onChange={setLocation} placeholder="London" iconRight={ArrowDown01SharpIcon} />
         </Field>
         <Field label="Languages">
           {/* `Chips` 1297:35909 — a wrapping 10-gap row in a `tight` field.

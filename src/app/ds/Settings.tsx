@@ -574,7 +574,7 @@ export function SettingsField({
     return (
       <div className="flex w-full items-start" data-node="1280:24544">
         <div
-          className="flex min-w-0 flex-1 rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] px-[16px] py-[8px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)]"
+          className="flex min-w-0 flex-1 rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] px-[16px] py-[8px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]"
           data-node="1278:26470"
         >
           <textarea
@@ -598,7 +598,10 @@ export function SettingsField({
         className={
           'flex min-w-0 flex-1 items-center gap-[8px] rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] py-[8px] ' +
           (tight ? 'px-[12px] ' : 'px-[16px] ') +
-          'shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
+          'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
+          /* FOCUS: the ring takes `border/primary/default` while the field is
+             typed in, the same step `Field` 771:5115 takes (2026-12-16). */
+          'focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]'
         }
         data-node="1278:26470"
       >

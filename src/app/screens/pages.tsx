@@ -358,7 +358,7 @@ export function MatchesAside() {
       <PeopleCard title="Your faves" people={FAVES} action={MessageAdd01Icon} actionLabel={(n) => `Message ${n}`} />
       <IllustratedCard
         variant="blue"
-        title="Activate Superconnector"
+        title="Activate Synthesizer"
         action="ACTIVATE"
         body="Set your own standards for who reaches you, meet beyond your weekly five, and let the engine work a wider circle on your behalf."
       />

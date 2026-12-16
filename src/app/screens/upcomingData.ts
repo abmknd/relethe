@@ -44,7 +44,7 @@ export const MEETINGS: Meeting[] = [
     tag: { label: 'next up', tone: 'success' },
     day: 'oct 16, wed', time: '7:00 PM (est)', badge: 'Upcoming',
     signal: [
-      'Meet ', { link: 'Iris' }, ', your next Relethe meetup; based in ', { link: 'London' },
+      'Meet ', { link: 'Iris' }, ', your next Relethe meeting; based in ', { link: 'London' },
       '. You are both interested in Simulation Theory, AGI and Alignment Policies.',
     ],
     actions: true,
@@ -54,7 +54,7 @@ export const MEETINGS: Meeting[] = [
     tag: { label: 'upcoming', tone: 'warning' },
     day: 'oct 17, THU', time: '5:00 PM (est)', badge: 'Upcoming',
     signal: [
-      'Meet ', { link: 'Theo' }, ', your upcoming Relethe meetup; based in ', { link: 'New York' },
+      'Meet ', { link: 'Theo' }, ', your upcoming Relethe meeting; based in ', { link: 'New York' },
       '. You are both interested in RPG, Running and Animal Rights.',
     ],
   },
@@ -63,7 +63,7 @@ export const MEETINGS: Meeting[] = [
     tag: { label: 'upcoming', tone: 'warning' },
     day: 'oct 18, THU', time: '6:00 PM (est)', badge: 'Upcoming',
     signal: [
-      'Meet ', { link: 'Marcus' }, ', your upcoming Relethe meetup; based in ', { link: 'Tokyo' },
+      'Meet ', { link: 'Marcus' }, ', your upcoming Relethe meeting; based in ', { link: 'Tokyo' },
       '. You are both interested in Tennis, Turkish Coffee and Rembrandt.',
     ],
   },

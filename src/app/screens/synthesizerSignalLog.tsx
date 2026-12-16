@@ -251,7 +251,7 @@ export function SignalLogAside() {
         className={
           'flex h-[40px] w-full items-center gap-[8px] rounded-[var(--border-radius-round)] ' +
           'bg-[var(--surface-neutral-default)] px-[16px] ' +
-          'shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
+          'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]'
         }
       >
         <span className="flex shrink-0 text-[var(--icons-neutral-default)]">

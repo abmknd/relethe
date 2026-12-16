@@ -40,7 +40,7 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `broken-ball.tsx` | a ball of bricks that spins up and comes apart. Their end |
 | `broken-gear.tsx` | a gear that drops, cracks and splits. Our end |
 | `success-monument.tsx` | three solids stack themselves, then take a bow |
-| `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A request accepted |
+| `gavel.tsx` | a gavel is swung onto a sounding block, then set down beside it. A decision landing |
 | `index.ts` | the barrel |
 
 Every asset is `PRELUDE + its own map() + its own main()`. An asset file should

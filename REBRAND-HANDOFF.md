@@ -33,6 +33,17 @@ system is `src/rebrand/ds/` — one file per Figma component, node id on each.
 Icons are generated: `scripts/icons.manifest.json` plus
 `node scripts/import-figma-icons.mjs`. Never hand-write a glyph.
 
+FIGMA IS THE SINGLE SOURCE OF TRUTH for the design system and for every page.
+All 46 in-app frames are drawn; section 1a lists them with node ids. Build to
+the letter and raise feature-architecture concerns rather than improvising.
+
+There are TWO environments and they are not the same build. The PROTOTYPE
+(every page fully populated, for pitches) is built FIRST. PRODUCTION shows
+EMPTY STATES where a new user has no content, and Figma draws those cases
+explicitly. Phase 5 is where the rebrand integrates into prod.
+
+The first page is `home / feed` 750:184.
+
 The CONNECT design is RETIRED. `ConnectSurface`, `SuggestionCard`, `MatchCard`
 and the old `AppHeader` carry a FROZEN header — do not extend them. `/connect`
 is already migrated onto AppShell as MATCHES/Suggested and is the template for
@@ -122,15 +133,242 @@ offscreen canvas and count: ink bounds, frames touching a border, connected
 components on a 3x downsampled mask, reversal exactness by XOR. Every real
 defect here was found that way; several were invisible in a screenshot.
 
+---
+
+## 1a. The Figma file is the source of truth, and it is bigger than this doc was
+
+Reviewed in full 2026-12-01. **Figma file `d4i3aGDu0mH8BRe5zxmMmA`, page `Pages`
+(`0:1`) carries 46 frames.** Every in-app surface is drawn. Build to the letter.
+
+| Section | Frames (node id) |
+|---|---|
+| **home** | feed `750:184` · following `1001:3001` · insights `1001:4623` · explore `1019:3421` · bookmarks `1031:3488` (+ empty `996:14339`) · activity-likes `1034:4714` · activity-replies `1043:8535` · activity-echoes `1043:8825` · post `1045:15072` · compose-post `1071:17294` · compose-reply `1071:16541` |
+| **matches** | matches `907:22311` (+ empty `1071:18722`) · suggested `972:13311` · upcoming `1085:19187` · endorsed `1101:16263` · invited `1107:17702` · disavowed `1116:19110` |
+| **messages** | messages `1128:13796` · default `1163:17419` · empty `1163:18084` |
+| **profile** | yours `1163:18807` · others `1241:55454` · setting `1258:23425` |
+| **settings** | account `1256:21675` · availability `1313:44097` · preferences `1323:49611` · privacy `1323:50302` · security `1323:50912` · notifications `1323:51522` |
+| **synthesizer** | synthesizer `1361:28066` · goals `1449:32091` (+ edit `1475:77739`) · interests/opened `1477:79990`, `1499:92477` · ice breakers `1510:35903` (+ edit `1526:45868`) · signal log `1533:28710` · subscription `1545:51381`, `1570:29603` · communities `1576:29666` |
+
+**Not drawn yet**, per the designer's own `What's left` note (`1576:29436`):
+Subscription page, Support page, and all six Community pages (All, Invites,
+Open spaces, Events, Manage, start-a-community pop-up). Do not invent them.
+
+### TWO ENVIRONMENTS. SEPARATE PRODUCTS, ONE SHARED COMPONENT LAYER.
+
+This is the decision that governs everything below. Established 2026-12-01.
+
+They are **not** one build with two states. They are two destinations that
+happen to share a component library. **The only thing connecting them is the
+marketing website, which has a door to each.**
+
+| | PROD | PROTOTYPE |
+|---|---|---|
+| What it is | the app that launches, that users sign in to | a pitch and showcase build for stakeholders |
+| Reached by | the website's forms | the website's **"Explore demo"** trigger, password-gated, footer later |
+| Auth | real sign-in | a password at the door, no accounts |
+| Data | the real API | crafted personas |
+| New-user view | **EMPTY STATES** wherever there is no content | always fully populated |
+| Billing | real, but gated (see below) | none at all |
+
+**Build the PROTOTYPE first.** It needs no backend, so nothing blocks it.
+
+Personas come from the Figma frames; where a Figma persona is thin, fill the
+demographics and personal details from the hardcoded personas in
+`src/app/Feed.tsx`. The crafted set in Figma is expected to be sufficient.
+
+**What they share is `src/rebrand/ds/` and `AppShell`, and nothing else.** Both
+render the same components; only the data source and the door differ. This is
+already the shape of the code: `AppPreviewPage` drives `AppShell` from
+`appDemo.ts`, the live `ConnectPage` drives the same shell from the API. Keeping
+one component layer is what stops the pitch build and the real app drifting, and
+a pitch that no longer looks like the product is worse than no pitch.
+
+**Consequence: the sunset plan in section 5 is now wrong.** Step C-4 says
+"delete the demo data that only fed the preview". `appDemo.ts` is a maintained
+fixture of a shipping product now, not scaffolding. Do not delete it. The same
+goes for the prototype's route tree.
+
+**Honest limit on the password.** A password checked in the browser is not
+security: the bundle ships every page to anyone who opens it, and the check can
+be stepped over in a devtools console. For a demo carrying invented personas and
+no real user data that is an acceptable trade, and it is the cheapest thing that
+puts a door on it. If the prototype must be genuinely private, the gate has to
+move to the server (a protected route, or basic auth at the host) and that is a
+deploy-level decision, not a code one. Flagged rather than assumed.
+
+### Empty states: the copy is specified, do not write new copy
+
+`Empty States: Copy Spec` in Notion is normative for **every** empty state.
+Headline, line and action are given per page. Two standing rules from it:
+
+- The phrase is **"Turn on matching"**, never "turn on matches".
+- **The weekly cap is five introductions.** Any copy implying more is wrong.
+
+If a page needs an empty state the spec does not list, **flag it rather than
+writing copy**.
+
+**"Coming soon" is its own empty state**, used in PROD for the Subscription
+page, the paid half of the Synthesizer, and the Communities pages. The spec
+gives the copy ("Paid plans aren't open yet" / "Everything is free while we
+build. We'll tell you before anything changes.") and assigns it a new mark,
+`scaffold.tsx`, which must not resemble `SuccessMonument`: no landing, no
+bounce, the frame always visible.
+
+The spec also lists **eight new spot illustrations** to build (`orbit`,
+`calendar`, `door`, `envelope`, `magnifier`, `pen`, `bin`, `scaffold`), each
+with its motion and its loop pattern already chosen. `illustration.md` stays
+normative for how they are made.
+
 ### Next up — in this order
 
-1. **`/matches`** — the Matches row of the same rail (907:22311). It still
-   renders its own old page. Same migration shape as `/connect`.
-2. **Feed, Profile, Messages, Settings, Communities** — each a page migration
-   onto `AppShell`, one small revertible PR at a time.
-3. **Burn down the 32 legacy type errors** so `tsconfig.check.json` can collapse
-   into `tsconfig.json` and the gate covers all of `src`.
-4. **Phase 6 sunset** once the pages are migrated (see section 6).
+1. **`home / feed` `750:184`** — the FOR YOU tab and the first page. `AppShell`
+   was already built from this frame, so this is completion and wiring, not a
+   cold start.
+2. **The rest of `home`** — following, insights, explore, bookmarks, the three
+   activity streams, post, compose-post, compose-reply. They share the shell.
+3. **`matches`** — `/matches` still renders its own old page while the shell's
+   own rail has a MATCHES tab. Same migration shape as `/connect`.
+4. **messages, profile, settings**, then **synthesizer**.
+5. **Burn down the legacy type errors** (29 as of 2026-11-11, not the 32 long
+   quoted here) so `tsconfig.check.json` can collapse into `tsconfig.json`.
+6. **Phase 6 sunset** once the pages are migrated (see section 6).
+
+---
+
+## 1b. Feature architecture the design assumes
+
+Three things in the Figma file have no counterpart in this repo's docs. All
+three are long-standing product architecture, not new scope. Confirmed with the
+product owner 2026-12-01.
+
+### Synthesizer IS Superconnector, properly fleshed out
+
+The eleven `synthesizer/*` frames are the user-facing surface of **CEP**, the
+Chat Extraction Point, which the canonical roadmap defines as the Beta signal
+layer. `superconnector` already exists as a sidebar item in `AppShell.tsx`.
+
+| Frame | What it is |
+|---|---|
+| synthesizer | the CEP chat interface itself |
+| goals (+ edit) | "Goals settings", where CEP lives. The weekly nudge sits at the top |
+| interests / opened | preference pills by category, the All-time tab |
+| signal log | pills by day, the Log tab, showing how preferences evolved |
+| ice breakers (+ edit) | "what a good meeting looks like" |
+| subscription | the paid tier |
+| communities | community routing (within-group matching) |
+
+**CEP has two modes and they must not be conflated in code, copy or docs:**
+- **CEP Lite** — free, from Stage 2. Weekly current-focus prompt, 7-day expiry,
+  decay semantics. Already built (Phase 7A).
+- **CEP Full** — PAID. One-time deep guided session at paid-tier activation,
+  optional restart from Settings, daily nudge between restarts. Stage 3.
+
+### Billing and subscription were always in the architecture
+
+Sources: *Relethe — Product & Intelligence Roadmap (v5, Canonical)* and
+*Relethe Matching Architecture — Signal Map & Data Strategy*, both in Notion.
+They were simply never carried into the repo. Price is **$10/mo**.
+
+**Locked decision: CEP is paywalled.** Free users see an upgrade modal where CEP
+would live, listing three short benefits including "chat with Relethe AI to
+fine-tune your matches."
+
+**Locked decision: paid users get a Matching Preferences page** (the pill
+log/categories view), marketed as "access to all signals driving your match
+decisions". Two tabs: Log and All-time. This is `synthesizer / signal log` plus
+`synthesizer / interests / opened`.
+
+Tier split, abridged to what the UI must gate:
+
+| | Basic | Paid |
+|---|---|---|
+| All KYC fields, post-topic NLP (21-day), communities joined, location/timezone, **saves and echoes**, suggestion feedback, activity time patterns | yes | yes |
+| CEP preference pills, character-trait preferences, network-gap declaration, weekly current-focus refresh | no | yes |
+| Delta enrichment (LinkedIn, Twitter, GitHub, reading list) | no | yes |
+| Deep behavioural (dwell time, profile visits), complementary-needs detection, contextual proximity, named-entity extraction | no | yes |
+
+Two caveats carried over from the source docs, neither resolved:
+- **No paid tier until 5,000 MAU**, which conflicts with the deck's Year 1 $2k
+  MRR projection. The roadmap flags this as needing resolution before Deck v6.
+- There is **no payment infrastructure of any kind** in the repo: no provider,
+  no plan tables, no migrations. The subscription frames are UI only until that
+  lands.
+
+### Echoes are not new
+
+`activity-echoes` is an existing primitive. `PostCard.tsx` already ships
+`"echo this post"` with the `approximately-equal-circle` glyph, and the
+canonical roadmap lists "Interaction primitives (echoes, saves)" under Phase 10.
+Echoes and saves are **free-tier matching signals**, per the tier split above.
+
+## 1c. Design system: Figma against prod, audited 2026-12-01
+
+Audited by reading Figma's own variable definitions (`get_variable_defs` on
+`750:184`) and the Brand page component inventory (`430:102`), then comparing
+against `src/styles/tokens.css`, `src/rebrand/ds/type.ts` and `ds/index.ts`.
+
+### Colour: clean. No drift anywhere.
+
+Every colour variable Figma reports resolves to the correct step of the local
+ramp. Checked one by one: the five surfaces, six text roles, three borders, six
+icon roles, and the error surface. `Blue 600` is `#0000F2` on both sides, and
+the awkward ones match too (`text/default/subtle` `#706c6c` = Neutral 500,
+`icons/neutral/subtle` `#c3c1c1` = Neutral 250). The ramps are right. Do not
+re-derive them.
+
+### Type: one real gap
+
+**`Title 2` (18/20 Medium, P2) has no entry in `ds/type.ts`.** The feed frame
+uses it. Everything else lines up: Button 2A, Body 3A/4A/4B/4C, Body 5B, Body 6,
+Title 4B, Title 4C all match on size, weight and line-height.
+
+Two notes rather than faults. Figma names the 12/16 Regular style `Title 6A`
+while the local constant is `TITLE_6`. And Figma genuinely reports `Body 4B` and
+`Body 4C` as identical (14/16 Regular); `type.ts` already aliases `BODY_4C` to
+`BODY_4B`, which was the right call.
+
+### Semantic aliases that exist in Figma and not in `tokens.css`
+
+Each value is already in a ramp, so these are alias lines, not new colours.
+Adding them is what stops the next person hard-coding a hex.
+
+| Figma variable | value | ramp step |
+|---|---|---|
+| `surface/neutral/deep` | `#000000` | Black 700 |
+| `icons/neutral/on-color` | `#ffffff` | White |
+| `icons/primary/default-hover` | `#0000b8` | Blue 700 |
+| `icons/secondary/default` | `#ffdd00` | Yellow 600 |
+| `icons/error/default-hover` | `#cc0003` | Error 700 |
+| `icons/success/default-hover` | `#00c310` | Success 700 |
+| `Border/Radius/no` | `0` | n/a |
+
+### One new primitive with no CSS counterpart
+
+Figma defines **`action-glass`: `Effect(type: GLASS, radius: 4)`**. Nothing in
+the codebase implements it. It needs a decision before any frame that uses it is
+built, because a glass effect is a material, and rule 2 says alpha survives only
+as a material effect. This one qualifies, but it must be registered in
+`redesign.md` as a convention rather than improvised per surface.
+
+### Roughly 30 Figma components are not built, and nearly all are the feed's
+
+The `ds/` folder covers the onboarding and shell components well. What is
+missing is almost exactly the home surface, which is why it reads as a gap only
+now:
+
+- **Post family (14):** `Post`, `User Header`, `Post Media`, `Media Buttons`,
+  `Playback Counter`, `Video Media`, `Photo Media`, `Gif Media`, `Link Media`,
+  `Video Container`, `Gif Container`, `Photo Container`, `Thumbnail Container`,
+  `profile-banner`
+- **Menus and selections (9):** `Profile Menu` (+ Item), `Time Menu` (+ Item),
+  `Tag Menu` (+ Item), `Day Selection`, `Tag Selection`, `Radio Selection`
+- **Others (6):** `Radio`, `Verified Badge`, `Search bar`, `Fields`, `Flags`,
+  `action-icon`
+
+Build these as `ds/` components with their node ids, the same as the rest. Do
+not inline them into a page.
+
+---
 
 ## 2. Rules that must not be broken
 
@@ -269,7 +507,7 @@ npm run dev                  # app + previews on :5173
 ```bash
 npm run check:frontend       # typecheck -> lint -> build. MUST pass before any commit
 npm run typecheck            # scoped gate: src/rebrand + src/assets. Green.
-npm run typecheck:all        # whole of src. 32 pre-existing errors, being burned down
+npm run typecheck:all        # whole of src. 29 pre-existing errors, being burned down
 node scripts/import-figma-icons.mjs      # regenerate icons from the manifest
 npx tsx scripts/verify-diagnostic.mjs    # survey scoring intact
 node scripts/optimize-illustrations.mjs  # masters -> WebP q94 @1280
@@ -300,7 +538,7 @@ page so any of them can be reverted alone.
 
 **D · Cleanup you can trust.** With `noUnusedLocals` on, an unreferenced export
 is a BUILD ERROR, not something to hunt for — dead code announces itself. Burn
-down the 32 legacy errors here, then `tsconfig.check.json` collapses into
+down the 29 legacy errors here, then `tsconfig.check.json` collapses into
 `tsconfig.json` and the gate covers all of `src`.
 
 ---
@@ -388,7 +626,18 @@ rebuild is `f780263`; the blue version is in the history before it.
   and reviewable on `/rebrand/states`, but no screen has asked for one yet, so
   the surface was not invented for them. Wiring either in is a few lines once
   the destination is known — the gavel is for a match request being accepted.
-- 32 legacy type errors under `typecheck:all` — mostly unused shadcn leftovers
+- **Eight spot illustrations to build**, specified in `Empty States: Copy Spec`:
+  `orbit`, `calendar`, `door`, `envelope`, `magnifier`, `pen`, `bin`,
+  `scaffold`. Motion and loop pattern are already chosen for each. Follow
+  `illustration.md`; verify by pixel count, not by eye.
+- ~~The Synthesizer card on the Matches screen is wrong.~~ CLOSED 2026-12-01:
+  the body now reads "weekly five". The label was already `ACTIVATE`, resolved
+  earlier when Figma's `INVITE` was confirmed as stale copy. Grepped the rest of
+  `src/` for any other copy implying a different cap: clean.
+- **`illustration.md` has no dark-surface rule.** Blue 600 stipple on black
+  nearly vanishes; the ink needs to step up the ramp on dark surfaces, the same
+  fix as dark-mode text. Add it before any mark is placed on blue.
+- 29 legacy type errors under `typecheck:all` — mostly unused shadcn leftovers
   in `src/app/components/ui/` importing a `buttonVariants` that was never
   exported, plus a `button.tsx`/`Button.tsx` casing collision.
 - `bulb` in the icon manifest has a stale provenance URL. The committed
@@ -404,6 +653,19 @@ rebuild is `f780263`; the blue version is in the history before it.
   is correct but ugly.
 
 **In your court**
+- ~~The Gavel mark is under review and may be dead.~~ CLOSED 2026-12-01:
+  **the gavel stays.** `Empty States: Copy Spec` had it as repurpose-or-retire
+  because the new flow has no accept step; the decision is to keep the asset.
+  Its `illustration.md` row now reads "a decision landing" rather than naming
+  the accept step. Its destination surface is still unassigned, which is the
+  standing flag below, not a new one.
+- **Two empty-state arts disagree.** Figma's empty states draw the spirograph
+  flower (`SpirographFlower` in `brand.tsx`); the coded `EmptyState` uses
+  `EmptyBox`. Pick one before the empty states are implemented, because every
+  page in the spec inherits the choice.
+- **Confirm the direct-message rule before launch.** Messages are limited to
+  people who share a community or a match, which makes a brand-new user's "New
+  chat" picker empty. The spec covers the copy; the rule itself is unconfirmed.
 - ~~Notion changelog entries cite the wrong PR.~~ CLOSED, and the claim was
   wrong: no entry ever mis-cited #119. What was actually stale was nine #119
   entries still marked "pushed, NOT merged" after it merged on 2026-09-03, and

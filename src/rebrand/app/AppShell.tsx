@@ -736,7 +736,10 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
             /* The frame reads INVITE here; that is stale copy in Figma, and
                the label is ACTIVATE. Confirmed rather than assumed. */
             action="ACTIVATE"
-            body="Set your own standards for who reaches you, meet beyond your weekly ten, and let the engine work a wider circle on your behalf."
+            /* FIVE, not ten. The weekly cap is five introductions and the
+               Empty States copy spec makes any copy implying more a defect,
+               not a preference. */
+            body="Set your own standards for who reaches you, meet beyond your weekly five, and let the engine work a wider circle on your behalf."
           />
           <PeopleCard
             title="Your faves"

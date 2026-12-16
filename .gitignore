@@ -7,7 +7,7 @@ node_modules
 # project and skipping what git ignores, and it registers every file it walks as
 # a dependency of the stylesheet. An unignored build directory therefore puts
 # hashed asset copies into that dependency set, and deleting the directory
-# afterwards leaves `rebrand.css` permanently unresolvable: the dev server
+# afterwards leaves `app.css` permanently unresolvable: the dev server
 # answers 500, the app renders in Times New Roman, and nothing in the page
 # points at the build that caused it. Ignoring the directory keeps it out of the
 # walk, so a build that comes and goes cannot take the stylesheet with it.
@@ -38,7 +38,7 @@ src/assets/artworks/
 # Figma reference exports — 100MB of PNGs of the frames being built, useful to
 # look at and useless to diff. The frames themselves are the source of truth and
 # every component carries its node id, so these are a local convenience.
-rebrand-screens/
+figma-screens/
 
 # Scratch
 *.bak

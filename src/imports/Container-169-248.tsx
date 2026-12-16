@@ -1,5 +1,5 @@
 import svgPaths from "./svg-sqmr4njy9y";
-import imgImg from "figma:asset/8c692006a4e235a1e390f04abab516d1cc8c4603.png";
+import imgImg from "../assets/old-app/avatar-placeholder.webp";
 
 function Img() {
   return (

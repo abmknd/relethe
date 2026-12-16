@@ -1,5 +1,5 @@
 /**
- * The system_icons usage map.
+ * The system-icons usage map.
  *
  * THE LIBRARY IS HUGEICONS, adopted whole as the Relethe icon library and
  * shipped from `@hugeicons/react` + `@hugeicons/core-free-icons` (MIT). Nothing
@@ -259,7 +259,7 @@ if (process.argv[1]?.endsWith('icon-inventory.mjs')) {
   const lines = [];
   const w = (s = '') => lines.push(s);
 
-  w('# system_icons — the usage map');
+  w('# system-icons — the usage map');
   w();
   w('**Generated** by `scripts/icon-inventory.mjs`. Edit the script, not this file.');
   w();

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { StepProps } from './kycData';
 import { HOBBIES } from '../../constants/kyc';
-import { Chip, FieldInput, FieldShell, StepHeader } from '../../../rebrand/primitives';
+import { Chip, FieldInput, FieldShell, StepHeader } from '../landing/primitives';
 
 export function Step5Hobbies({ data, updateData }: StepProps) {
   const [custom, setCustom] = useState('');

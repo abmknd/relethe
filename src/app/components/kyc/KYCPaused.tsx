@@ -1,9 +1,9 @@
-import { Button } from '../../../rebrand/primitives';
+import { Button } from '../landing/primitives';
 
 /**
  * The one blue screen in onboarding.
  *
- * SURFACE ENCODES WHAT IS KNOWN (redesign.md 5.11). Everywhere else in the flow
+ * SURFACE ENCODES WHAT IS KNOWN (design.md 5.11). Everywhere else in the flow
  * something is being established, so the surface is light. Here matching is
  * suspended and nothing is known yet — the same held breath as the blind match
  * card, and the only place in the flow that earns Blue 600. Emphasis is
@@ -17,7 +17,7 @@ export function KYCPaused({ onCompleteNow, onMaybeLater }: { onCompleteNow: () =
         <span className="h-[18px] w-[5px] bg-[var(--color-blue-200)]" />
       </div>
 
-      <h2 className="rebrand-display mt-[6px] text-[32px] font-normal leading-[100%] text-[var(--color-white)]">
+      <h2 className="type-display mt-[6px] text-[32px] font-normal leading-[100%] text-[var(--color-white)]">
         Matching is on
         <br />
         <span className="text-[var(--color-yellow-600)]">pause for you.</span>

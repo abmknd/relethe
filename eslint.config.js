@@ -7,8 +7,8 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 /**
  * THE LINT GATE.
  *
- * Scoped to the same place as `tsconfig.check.json`: the rebrand surface, the
- * design system and the generated icon set. `src/app` is legacy and is not
+ * Scoped to the same place as `tsconfig.check.json`: the design system, the
+ * screens, the landing page and the generated icon set. The rest of `src/app` is the live app's older code and is not
  * linted yet — a gate that is red on the day it lands is a gate everyone learns
  * to ignore.
  *
@@ -21,13 +21,17 @@ import reactRefresh from 'eslint-plugin-react-refresh';
  *     that a typecheck cannot see
  *   - react-refresh, so a module cannot quietly break fast refresh
  *
- * `src/assets/system_icons` is GENERATED. It is linted for correctness but
+ * `src/assets/system-icons` is GENERATED. It is linted for correctness but
  * exempted from the naming rule, because its component names come from Figma.
  */
 export default tseslint.config(
   { ignores: ['dist', 'node_modules', 'coverage', 'supabase/functions'] },
   {
-    files: ['src/rebrand/**/*.{ts,tsx}', 'src/assets/**/*.{ts,tsx}'],
+    files: [
+      'src/app/ds/**/*.{ts,tsx}', 'src/app/screens/**/*.{ts,tsx}', 'src/app/components/landing/**/*.{ts,tsx}',
+      'src/app/{LandingPage,PrototypePage,OnboardingPrototypePage,FeedbackStatesPage,GalleryPage}.tsx',
+      'src/assets/**/*.{ts,tsx}',
+    ],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: {
       ecmaVersion: 2022,

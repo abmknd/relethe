@@ -150,7 +150,7 @@ export function SpotIllustration({
     let raf = 0;
     let visible = false;
     /* PARKED: off screen, its context given back. A page can hold only about
-       sixteen live WebGL contexts, and /rebrand/states shows more marks than
+       sixteen live WebGL contexts, and /prototype/states shows more marks than
        that, so a canvas builds only once it is near the viewport, loses its
        context when it leaves, and restores it on the way back. */
     let parked = false;

@@ -1,4 +1,4 @@
-import { Button } from '../../../rebrand/primitives';
+import { Button } from '../landing/primitives';
 
 /** Terminal screen, light: everything about you is now known. */
 export function KYCDone({ onFinish }: { onFinish: () => void }) {
@@ -10,7 +10,7 @@ export function KYCDone({ onFinish }: { onFinish: () => void }) {
         </span>
       </div>
 
-      <h2 className="rebrand-display mt-[6px] text-[40px] font-normal leading-[100%] text-[var(--color-black-700)]">
+      <h2 className="type-display mt-[6px] text-[40px] font-normal leading-[100%] text-[var(--color-black-700)]">
         You're <span className="text-[var(--color-blue-600)]">live.</span>
       </h2>
 

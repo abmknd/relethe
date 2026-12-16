@@ -7,7 +7,7 @@
 // drone pilot, the midwife, the machinist — and an incomplete list does not read
 // as "we missed one", it reads as "people like you are not who this is for".
 // Families cover the space, and "Something else" is a real answer with a real
-// text field behind it, not a dustbin. (redesign.md, Data: role families.)
+// text field behind it, not a dustbin. (design.md, Data: role families.)
 export const ROLE_OPTIONS = [
   'Founder',
   'Operator',
@@ -39,7 +39,7 @@ export const MEETABLE_ROLE_OPTIONS = ROLE_OPTIONS.slice(0, ROLE_OTHER_INDEX);
 // ---------------------------------------------------------------------------
 // Bridging the old taxonomy
 //
-// Before the rebrand this list was six entries: Founder, Operator, Investor,
+// Before December 2026 this list was six entries: Founder, Operator, Investor,
 // Researcher, Creative, Other. Four of them survive under the same name. The
 // other two do not, and profiles written before the change still carry them.
 //

@@ -1,0 +1,152 @@
+import { useState } from 'react';
+import {
+  BadgeText, Button, EmailFields, EmptyState, FieldGroup, Icon, isEmail, Modal, ModalForm,
+  SettingsBanner, SettingsBar, SettingsField, BODY_4A,
+} from '../ds';
+import { PlusSignIcon, PyramidIcon } from '../../assets/system-icons';
+import { ComingSoon, ReadingNook } from '../../assets/spot-illustrations';
+import { ROOM_LAUNCH, ROOM_NAME_MAX, ROOM_PAGES, roomHandle, type RoomRow } from './roomsData';
+
+/**
+ * ROOMS — the six rail rows under ROOMS, before Rooms open.
+ *
+ * Every row is the same card: the coming-soon rocket over a line addressed to
+ * the member and a CREATE A ROOM button, which is the one thing a member can
+ * do with Rooms today. `EmptyState` at `kind="empty"` with the rocket as its
+ * art, so the card is the kit's empty state and not a new drawing.
+ *
+ * The Communities draft (2026-12-16) supplied the start modal's information:
+ * a name and who gets in. Its own chrome (an X, a CREATE text link, a two-way
+ * open/closed picker) is not ours. A Room always has a door, so the picker
+ * went; an open, live space is an Open-house, which is a call and not a room.
+ */
+const CARD = 'overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]';
+
+export function RoomsComingSoon({ row, onStart }: { row: RoomRow; onStart: () => void }) {
+  const page = ROOM_PAGES[row];
+  return (
+    <div className={CARD}>
+      <EmptyState
+        kind="empty"
+        art={ComingSoon}
+        title={page.title}
+        body={page.body}
+        action="CREATE A ROOM"
+        glyph={PlusSignIcon}
+        onAction={onStart}
+      />
+    </div>
+  );
+}
+
+const MAX_EMAILS = 3;
+
+/**
+ * CREATE A ROOM — the invite modal's grammar, for a room: `SettingsBar` with
+ * the verb on the right, the reading nook (a book landing on a stool by an
+ * armchair, drawn for this modal) over the form, a blue
+ * `SettingsBanner` with the pyramid saying what a room is, then `FieldGroup`s.
+ * The handle is derived from the name and shown read-only, the way the
+ * invite link is: the server owns it.
+ */
+export function CreateRoomModal({ onClose }: { onClose: () => void }) {
+  const [name, setName] = useState('');
+  const [emails, setEmails] = useState<string[]>(['']);
+  const [done, setDone] = useState<{ handle: string; invited: string[] } | null>(null);
+
+  const handle = roomHandle(name);
+  const ready = name.trim().length >= 2;
+  const invited = emails.map((e) => e.trim()).filter(isEmail);
+
+  if (done) {
+    return (
+      <Modal open onClose={onClose} label="Room set up" top="tall">
+        <SettingsBar title="Create a room" onBack={onClose} />
+        <div className="flex w-full justify-center">
+          <EmptyState
+            kind="success"
+            bleed
+            title="Your room is set up"
+            body={
+              <>
+                {done.handle} launches on {ROOM_LAUNCH} and will be ready for you then.
+                {done.invited.length > 0 && (
+                  <>
+                    {' '}Your invites are out, and the door opens for them the same day.
+                    <span className="mt-[16px] flex flex-wrap justify-center gap-[8px]">
+                      {done.invited.map((e) => (
+                        <BadgeText key={e} size="sm">{e}</BadgeText>
+                      ))}
+                    </span>
+                  </>
+                )}
+              </>
+            }
+            action="DONE"
+            onAction={onClose}
+          />
+        </div>
+      </Modal>
+    );
+  }
+
+  return (
+    <Modal open onClose={onClose} label="Create a room" top="tall">
+      <SettingsBar
+        title="Create a room"
+        onBack={onClose}
+        action={
+          <Button tone="fill" disabled={!ready} onClick={() => setDone({ handle, invited })}>
+            CREATE
+          </Button>
+        }
+      />
+      <ModalForm>
+        <div className="flex justify-center">
+          <ReadingNook size={190} />
+        </div>
+        <SettingsBanner
+          glyph={PyramidIcon}
+          parts={[
+            'A room holds up to ', { link: '111 people' },
+            ', and nobody gets in without an invite. Rooms open on ', { link: ROOM_LAUNCH }, '.',
+          ]}
+        />
+
+        <FieldGroup label="Room name" htmlFor="room-name" note={`${name.length}/${ROOM_NAME_MAX}`}>
+          <SettingsField
+            id="room-name"
+            value={name}
+            onChange={(v) => setName(v.slice(0, ROOM_NAME_MAX))}
+            placeholder="The Tuesday Room"
+          />
+        </FieldGroup>
+
+        <FieldGroup label="Room handle" note="Made from the name">
+          <SettingsField
+            lead={
+              <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
+                <Icon as={PyramidIcon} size={16} />
+              </span>
+            }
+          >
+            <div className="flex min-w-0 flex-1 items-center py-[2px]">
+              <span
+                className={
+                  'min-w-0 flex-1 truncate ' + BODY_4A + ' ' +
+                  (ready ? 'text-[var(--text-default-body)]' : 'text-[var(--text-default-placeholder)]')
+                }
+              >
+                {ready ? handle : 'r/the-tuesday-room'}
+              </span>
+            </div>
+          </SettingsField>
+        </FieldGroup>
+
+        <FieldGroup label="First members" htmlFor="room-email" note={`Up to ${MAX_EMAILS} at a time`}>
+          <EmailFields emails={emails} onChange={setEmails} max={MAX_EMAILS} idPrefix="room" />
+        </FieldGroup>
+      </ModalForm>
+    </Modal>
+  );
+}

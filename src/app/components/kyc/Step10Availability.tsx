@@ -8,7 +8,7 @@ import {
   StepHeader,
   StepSection,
   Well,
-} from '../../../rebrand/primitives';
+} from '../landing/primitives';
 
 /**
  * Step 10.
@@ -18,7 +18,7 @@ import {
  * window default"). What DaylightBand adds is the read-out — the same 24-hour
  * language Step 2 taught the user two screens earlier, now showing their own
  * week. Replacing the rows outright with a draggable track is a different
- * interaction, unspecified anywhere, and is logged as open in redesign.md.
+ * interaction, unspecified anywhere, and is logged as open in design.md.
  */
 export function Step10Availability({ data, updateData }: StepProps) {
   const toggleDay = (value: number) => {

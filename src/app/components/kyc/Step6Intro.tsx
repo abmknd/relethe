@@ -1,6 +1,6 @@
 import type { StepProps } from './kycData';
 import { INTRO_EXAMPLES, INTRO_MAX } from '../../constants/kyc';
-import { SegmentedToggle, StepHeader, StepSection, Textarea } from '../../../rebrand/primitives';
+import { SegmentedToggle, StepHeader, StepSection, Textarea } from '../landing/primitives';
 
 export function Step6Intro({ data, updateData }: StepProps) {
   const remaining = INTRO_MAX - data.intro.length;

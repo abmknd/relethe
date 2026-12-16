@@ -10,8 +10,8 @@ meeting coming, coming soon, a delete about to happen), not only empty
 states. Which mark goes on which state, and its copy, lives in Notion's
 `Feedback States: Copy & Illustration Spec` (was `Empty States: Copy Spec`).
 
-Companion docs: `redesign.md` (the design system) · `REBRAND-HANDOFF.md` (state
-and rules) · `REBRAND-PLAN.md` (the phases).
+Companion docs: `design.md` (the design system) · `HANDOFF.md` (state
+and rules) · `docs/archive/brand-migration-plan.md` (the phases).
 
 ---
 
@@ -837,4 +837,4 @@ counting the travel; do not inherit it.
   Untested on integrated graphics; if it bites, cut march steps before DPR.
 - No standalone `.html` per asset. It was considered and rejected: a static page
   cannot import the `.ts` source without a build, so it would mean a second copy
-  of every shader, and two copies drift. `/rebrand/states` is the preview.
+  of every shader, and two copies drift. `/prototype/states` is the preview.

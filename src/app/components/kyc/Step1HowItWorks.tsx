@@ -1,5 +1,5 @@
 import { HOW_IT_WORKS } from '../../constants/kyc';
-import { IconTile, ListContainer, StepHeader } from '../../../rebrand/primitives';
+import { IconTile, ListContainer, StepHeader } from '../landing/primitives';
 
 /**
  * Step 1. Three rows in one bordered list, and nothing else.
@@ -9,7 +9,7 @@ import { IconTile, ListContainer, StepHeader } from '../../../rebrand/primitives
  * what happens next and then to get on with it. Removed rather than restyled.
  */
 
-/** Abstract marks, not iconography. The rebrand has no icon set yet, and three
+/** Abstract marks, not iconography. The brand had no icon set when this was drawn, and three
  *  lucide glyphs would be a fourth visual language inside a card. */
 const GLYPHS = [
   <span key="a" className="size-[14px] bg-[var(--color-blue-600)]" />,

@@ -29,7 +29,7 @@
  *
  * Then the hardcoded colour becomes `currentColor` — on BOTH paints, since
  * either may be carrying the glyph — and the stroke width is dropped so `Icon`
- * can set it per redesign.md 5.5.1. A filled path ignores stroke-width, so
+ * can set it per design.md 5.5.1. A filled path ignores stroke-width, so
  * mixed icons come out right without special-casing.
  *
  * USAGE
@@ -43,7 +43,7 @@
  *               `url`, and is the route that works on a capped plan.
  *   3. node scripts/import-figma-icons.mjs
  *
- * Everything under src/assets/system_icons is GENERATED. Never hand-edit it;
+ * Everything under src/assets/system-icons is GENERATED. Never hand-edit it;
  * if an icon is wrong, it is wrong in Figma.
  */
 
@@ -51,7 +51,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const OUT = path.join(ROOT, 'src/assets/system_icons');
+const OUT = path.join(ROOT, 'src/assets/system-icons');
 const MANIFEST = path.join(ROOT, 'scripts/icons.manifest.json');
 
 const SHAPES = 'path|circle|line|rect|ellipse|polyline|polygon';

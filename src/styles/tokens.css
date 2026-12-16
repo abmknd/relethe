@@ -19,7 +19,7 @@
  *   - No opacity produces a colour. Hover moves a ramp step; disabled has its
  *     own fill. Alpha is only ever a material effect.
  *
- * Full specification: redesign.md
+ * Full specification: design.md
  */
 
 :root {
@@ -301,7 +301,7 @@
   /* MOBILE GLASS. The floating tab bar's material: white at 76% over a 24px
      blur, a hairline from two 5% inset shadows, and 5% black behind the
      current tab. Raised UI over moving content is the one place a fill takes
-     alpha, the same exception `action-glass` is (redesign.md 5.17.1). */
+     alpha, the same exception `action-glass` is (design.md 5.17.1). */
   --glass-mobile-fill:   rgb(255 255 255 / 0.76);
   --glass-mobile-active: rgb(0 0 0 / 0.05);
   --glass-mobile-edge:   rgb(0 0 0 / 0.05);

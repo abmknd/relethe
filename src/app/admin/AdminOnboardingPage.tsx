@@ -201,7 +201,7 @@ export default function AdminOnboardingPage() {
 
     try {
       // Same bridge KYC applies: a preferred-roles list written here has to
-      // intersect with profiles stored under the pre-rebrand taxonomy, and
+      // intersect with profiles stored under the old six-entry taxonomy, and
       // every write point has to do it or the two disagree.
       const saved = await saveUserProfile(profile.user.id, {
         ...profile,

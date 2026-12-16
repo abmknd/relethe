@@ -1,7 +1,7 @@
 // Diagnostic domain logic: the questions, the scoring, and the result matrix.
 //
 // Extracted VERBATIM from src/app/components/DiagnosticModal.tsx so the survey
-// has exactly one home. The rebrand shell and the current modal both read from
+// has exactly one home. The landing page and the old modal both read from
 // here, which means a reskin cannot silently change what the survey measures.
 //
 // Why this matters: computeArchetype maps by OPTION LETTER, so the ORDER of

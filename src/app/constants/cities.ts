@@ -51,7 +51,7 @@ function utcOffset(hours: number, minus: string): string {
 export const cityTimezoneLabel = (c: City) => `${c.abbr} · ${utcOffset(c.offsetHours, '−')}`;
 
 /** What we persist on `users.timezone`: `WAT (UTC+1)`. Unchanged in shape from
- *  before the rebrand, so existing rows and new ones read the same. */
+ *  before the current brand, so existing rows and new ones read the same. */
 export const cityTimezoneValue = (c: City) => `${c.abbr} (${utcOffset(c.offsetHours, '-')})`;
 
 /** Wrap an hour into 0–24. */

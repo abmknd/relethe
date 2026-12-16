@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button, ICON_SIZE, iconStroke, SegmentedBar } from '../../../rebrand/primitives';
+import { Button, ICON_SIZE, iconStroke, SegmentedBar } from '../landing/primitives';
 import { emptyKYCData, type KYCData } from './kycData';
 import { KYC_ART } from './kycArt';
 import { Step1HowItWorks } from './Step1HowItWorks';
@@ -44,7 +44,7 @@ interface KYCFlowProps {
  * The card is a FIXED box with a scrolling body. Header and footer never move
  * between steps, so progress and CONTINUE stay exactly where the user last put
  * their cursor. One scroll region per card: no list inside it scrolls on its
- * own. (redesign.md, Chrome: scroll and type.)
+ * own. (design.md, Chrome: scroll and type.)
  */
 export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep }: KYCFlowProps) {
   const [internalStep, setInternalStep] = useState(1);
@@ -127,7 +127,7 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
       // also keeps the admin "at least one preferred role" check satisfied.
       //
       // Bridged either way, so role fit still fires against profiles saved
-      // under the pre-rebrand taxonomy. See constants/roles.ts.
+      // under the old six-entry taxonomy. See constants/roles.ts.
       const preferredUserTypes = bridgeRoleTaxonomy(
         data.openToAnyone
           ? [...MEETABLE_ROLE_OPTIONS]
@@ -254,15 +254,15 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
 
       <div
         className={
-          'rebrand-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pr-[10px] ' +
-          (paused ? 'rebrand-scroll-blue' : '')
+          'app-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pr-[10px] ' +
+          (paused ? 'app-scroll-blue' : '')
         }
       >
         {/* Keyed on the step so each screen animates in; the card around it
             does not move. The bottom breathing room is the WRAPPER's padding,
             not the scroller's: on the scroller it adds to scrollHeight and
             every step that fits still shows a thumb. */}
-        <div key={current} className="rebrand-step-in flex flex-1 flex-col pb-[4px]">
+        <div key={current} className="step-in flex flex-1 flex-col pb-[4px]">
           {current === 1 && <Step1HowItWorks />}
           {current === 2 && <Step2Location data={data} updateData={updateData} />}
           {current === 3 && <Step3Objectives data={data} updateData={updateData} />}

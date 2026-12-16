@@ -1,4 +1,4 @@
-// Optimize selected illustration PNGs into web-ready WebP for the rebrand.
+// Optimize selected illustration PNGs into web-ready WebP.
 //
 // Usage:
 //   node scripts/optimize-illustrations.mjs           # encode the mapped selection
@@ -8,7 +8,7 @@
 // engravings, pure high-frequency noise, so lossless only takes ~12% off the
 // PNG (219MB across the set) while q94 holds the dot structure at render size
 // for a fraction of that. Below roughly q90 the dither visibly bleeds, so 94
-// is the floor, not a default. Output lands in src/rebrand/assets/.
+// is the floor, not a default. Output lands in src/assets/.
 import { readdir, mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,15 +17,15 @@ import sharp from 'sharp';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src/assets/artworks');
-const OUT = path.join(ROOT, 'src/rebrand/assets');
+const OUT = path.join(ROOT, 'src/assets');
 
 // slot key -> source path (relative to SRC). Swap a value here to re-map a slot.
 const SELECTION = {
-  'who-creators': 'books_theme/canyons_of_trantor.png',
-  'step-1-tell-us': 'hellenistic_theme/moirai_three_fates.png',
-  'step-2-introduced': 'hellenistic_theme/persephone_underworld_throne.png',
-  'step-3-matches': 'hellenistic_theme/odysseus_siren_frequency.png',
-  'step-4-priors': 'hellenistic_theme/creation_of_adam.png',
+  'who-creators': 'books-theme/canyons_of_trantor.png',
+  'step-1-tell-us': 'hellenistic-theme/moirai_three_fates.png',
+  'step-2-introduced': 'hellenistic-theme/persephone_underworld_throne.png',
+  'step-3-matches': 'hellenistic-theme/odysseus_siren_frequency.png',
+  'step-4-priors': 'hellenistic-theme/creation_of_adam.png',
 };
 
 // Onboarding, one plate per step. These are the white-ground portraits: blue
@@ -37,27 +37,27 @@ const SELECTION = {
 // reads slots by name, so nothing in the app changes.
 const KYC_SELECTION = {
   // "Meet people worth meeting" — two people, a drink, golden hour.
-  'kyc-1-getting-started': 'white_themes/portrait_art/sunset_on_fire_escape.png',
+  'kyc-1-getting-started': 'white-themes/portrait-art/sunset_on_fire_escape.png',
   // "Who could you meet tonight?" — looking out across distance.
-  'kyc-2-location': 'white_themes/portrait_art/hilltop_observatory.png',
+  'kyc-2-location': 'white-themes/portrait-art/hilltop_observatory.png',
   // "What brings you here?" — a deliberate move, considered.
-  'kyc-3-intent': 'white_themes/portrait_art/men_at_chess_square.png',
+  'kyc-3-intent': 'white-themes/portrait-art/men_at_chess_square.png',
   // "I want to meet people who…" — a cohort of peers.
-  'kyc-4-match': 'white_themes/portrait_art/graduation_reunion.png',
+  'kyc-4-match': 'white-themes/portrait-art/graduation_reunion.png',
   // "What are you into?" — the eclectic pile of things a person likes.
-  'kyc-5-texture': 'white_themes/portrait_art/books_blooms_zooms.png',
+  'kyc-5-texture': 'white-themes/portrait-art/books_blooms_zooms.png',
   // "How would you introduce yourself?" — shaping something by hand.
-  'kyc-6-voice': 'white_themes/portrait_art/pottery_studio_workshop.png',
+  'kyc-6-voice': 'white-themes/portrait-art/pottery_studio_workshop.png',
   // "Add a profile image" — being seen.
-  'kyc-7-profile': 'white_themes/portrait_art/ballet_dancers_leap.png',
+  'kyc-7-profile': 'white-themes/portrait-art/ballet_dancers_leap.png',
   // "Let others find you" — presence, out in the world, findable.
-  'kyc-8-presence': 'white_themes/portrait_art/street_food_vendors.png',
+  'kyc-8-presence': 'white-themes/portrait-art/street_food_vendors.png',
   // "What best describes you?" — work and craft.
-  'kyc-9-role': 'white_themes/portrait_art/harvesting_grape_clusters.png',
+  'kyc-9-role': 'white-themes/portrait-art/harvesting_grape_clusters.png',
   // "When are you free?" — a standing evening plan.
-  'kyc-10-calendar': 'white_themes/portrait_art/movie_night_under_stars.png',
+  'kyc-10-calendar': 'white-themes/portrait-art/movie_night_under_stars.png',
   // "You're live." — arrival.
-  'kyc-done': 'white_themes/portrait_art/marathon_high_five.png',
+  'kyc-done': 'white-themes/portrait-art/marathon_high_five.png',
   // Paused gets NO plate. It is the one blue screen in the flow, a white-ground
   // engraving would fight it, and the bareness is the point.
 };
@@ -97,7 +97,7 @@ async function collectAll() {
     for (const file of await readdir(dir)) {
       if (!file.toLowerCase().endsWith('.png')) continue;
       const base = file.replace(/\.png$/i, '').replace(/\s+/g, '_');
-      pairs.push([path.join(dir, file), path.join(OUT, theme, `${base}.webp`)]);
+      pairs.push([path.join(dir, file), path.join(OUT, 'artworks-web', theme, `${base}.webp`)]);
     }
   }
   return pairs;
@@ -110,7 +110,7 @@ async function main() {
 
   const marketing = Object.entries(SELECTION).map(([slot, rel]) => [
     path.join(SRC, rel),
-    path.join(OUT, `${slot}.webp`),
+    path.join(OUT, 'landing', `${slot}.webp`),
     {},
   ]);
   const kyc = Object.entries(KYC_SELECTION).flatMap(([slot, rel]) => [

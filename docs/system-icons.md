@@ -1,4 +1,4 @@
-# system_icons — the usage map
+# system-icons — the usage map
 
 **Generated** by `scripts/icon-inventory.mjs`. Edit the script, not this file.
 

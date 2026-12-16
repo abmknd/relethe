@@ -39,6 +39,7 @@ function JoinForm() {
         <form onSubmit={onSubmit} noValidate>
           <div className="flex items-center justify-between rounded-[48px] border border-[var(--color-white)] bg-[var(--color-surface-base)] p-[4px] pl-[24px] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--color-white)]">
             <input
+              id="hero-email"
               type="email"
               required
               value={email}
@@ -114,7 +115,11 @@ export default function Hero() {
               <Button variant="secondary" surface="blue" onClick={() => navigate('/prototype')}>
                 EXPLORE DEMO
               </Button>
-              <Button surface="blue">JOIN NOW</Button>
+              {/* Sends the visitor to the email box at the foot of the hero, which
+                  is where joining happens. It had no action. */}
+              <Button surface="blue" onClick={() => document.getElementById('hero-email')?.focus()}>
+                JOIN NOW
+              </Button>
             </div>
           </div>
         </div>

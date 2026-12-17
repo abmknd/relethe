@@ -5,7 +5,7 @@ import { BadgeText } from './Tag';
 import { Button, ButtonText } from './Button';
 import { Icon, type Glyph } from './Icon';
 import { UserHeader } from './Post';
-import { MoreHorizontalCircle01Icon, SearchIcon } from '../../assets/system-icons';
+import { MoreHorizontalCircle01Icon, PlusSignIcon, SearchIcon, Tick02Icon } from '../../assets/system-icons';
 import adamArt from '../../assets/app/creation-of-adam.webp';
 import cafeArt from '../../assets/app/cafe-illustration.webp';
 import { BODY_3A, TITLE_2 } from './type';
@@ -230,6 +230,10 @@ export function FollowRow({
               label={actionLabel ? actionLabel(person.name) : person.name}
               glyph={action}
               tone="subtle"
+              /* FOLLOW's plus turns into a check, with the success pop
+                 (owner, 2026-12-17). */
+              doneGlyph={action === PlusSignIcon ? Tick02Icon : undefined}
+              doneLabel={action === PlusSignIcon ? `Following ${person.name}` : undefined}
             />
           ) : null)
         }

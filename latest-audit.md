@@ -81,7 +81,7 @@ I'll walk you through the full check:
 - [ ] 12 See all opens a modal
 - [ ] 13 Activity > Replies to the frame
 - [ ] 14 reply modal
-- [ ] 15 action badge success animation
+- [x] 15 action badge success animation
 - [ ] 16 share menu
 - [x] 17 banner-badge
 - [x] 18 create-a-room fields, form spacing, success pages

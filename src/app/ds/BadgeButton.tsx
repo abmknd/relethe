@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Burst, POP_OFF, POP_ON } from './Burst';
 import { BREATHE_BUTTON, BREATHE_GLYPH, BREATHE_SURFACE } from './breathe';
 import { Icon, type Glyph } from './Icon';
 import { BadgeIcon } from './BadgeIcon';
@@ -48,6 +50,8 @@ export function BadgeButton({
   mirrored = false,
   glyphSize,
   onClick,
+  doneGlyph,
+  doneLabel,
 }: {
   label: string;
   glyph: Glyph;
@@ -68,21 +72,38 @@ export function BadgeButton({
    *  not to the exported file, so it is applied here. */
   mirrored?: boolean;
   onClick?: () => void;
+  /**
+   * A TOGGLE WITH A SUCCESS STATE (owner, 2026-12-17). With a `doneGlyph`
+   * the button flips between its glyph and this one: FOLLOW's plus turns
+   * into a check. Turning on, the new glyph squashes in and the burst sprays
+   * in the button's ink, and the ink goes blue; turning off, a small dip.
+   */
+  doneGlyph?: Glyph;
+  /** What the button says once done: "Following Ana Duarte". */
+  doneLabel?: string;
 }) {
   const sm = size === 'sm';
+  const [press, setPress] = useState({ n: 0, on: false });
+  const done = Boolean(doneGlyph) && press.on;
+  const shown = done && doneGlyph ? doneGlyph : glyph;
+  const name = done && doneLabel ? doneLabel : label;
   return (
-    <Tooltip label={label}>
+    <Tooltip label={name}>
       <button
         type="button"
-        aria-label={label}
-        onClick={onClick}
+        aria-label={name}
+        aria-pressed={doneGlyph ? done : undefined}
+        onClick={() => {
+          if (doneGlyph) setPress((p) => ({ n: p.n + 1, on: !p.on }));
+          onClick?.();
+        }}
         /* THE BREATHE, not the text buttons' ripple: the fill and ring are
            their own layer and grow 2px on every side on hover while the
            glyph holds its size and centre. See `breathe.ts`. */
         className={
           BREATHE_BUTTON + ' relative ' +
           (sm ? 'size-[20px] ' : 'size-[32px] ') +
-          (ink === 'primary' ? 'text-[var(--icons-primary-default)]' : 'text-[var(--icons-neutral-default)]')
+          (ink === 'primary' || done ? 'text-[var(--icons-primary-default)]' : 'text-[var(--icons-neutral-default)]')
         }
         data-node={sm ? '1278:26474' : '865:5792'}
       >
@@ -95,7 +116,13 @@ export function BadgeButton({
               : 'shadow-[inset_0_0_0_1px_var(--text-neutral-deep)] bg-[var(--surface-neutral-default)]')
           }
         />
-        <Icon as={glyph} size={sm ? 12 : (glyphSize ?? 16)} className={BREATHE_GLYPH + (mirrored ? ' -scale-x-100' : '')} />
+        <span
+          key={press.n}
+          className={'relative flex ' + (press.n === 0 ? '' : press.on ? POP_ON : POP_OFF)}
+        >
+          <Icon as={shown} size={sm ? 12 : (glyphSize ?? 16)} className={BREATHE_GLYPH + (mirrored ? ' -scale-x-100' : '')} />
+        </span>
+        {doneGlyph && press.n > 0 && press.on && <Burst key={'burst' + press.n} />}
         {dot && (
           <span className="absolute right-[1.5px] top-[1.5px] flex">
             <BadgeIcon size="sm" ring />

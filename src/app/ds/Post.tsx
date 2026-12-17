@@ -1,6 +1,7 @@
 import { useContext, useState, type ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
+import { Burst, POP_OFF, POP_ON } from './Burst';
 import { Icon } from './Icon';
 import { MediaViewer, VideoPlayer } from './Media';
 import { usePersonLink, ViewerHandleContext } from './personLink';
@@ -496,11 +497,6 @@ export type ActionType = keyof typeof ACTION_TONE;
  * post that loads already liked just shows a red heart. All of it sits behind
  * `motion-safe:`.
  */
-const BURST = Array.from({ length: 8 }, (_, i) => {
-  const a = (i / 8) * Math.PI * 2 + 0.2;
-  const r = i % 2 ? 18 : 14;
-  return { dx: `${(Math.cos(a) * r).toFixed(2)}px`, dy: `${(Math.sin(a) * r).toFixed(2)}px`, big: i % 2 === 0 };
-});
 
 /** A number that rolls a line when it changes. The previous value leaves as
  *  the new one arrives, both inside one clipped line, so the row never
@@ -595,27 +591,15 @@ function Action({
               (press.n === 0
                 ? ''
                 : press.on
-                  ? 'motion-safe:animate-[rb-squash_520ms_cubic-bezier(.37,0,.63,1)_both]'
-                  : 'motion-safe:animate-[rb-dip_300ms_cubic-bezier(.37,0,.63,1)_both]')
+                  ? POP_ON
+                  : POP_OFF)
             }
           >
             <Icon as={glyph} size={16} />
           </span>
-          {type === 'like' && press.n > 0 && press.on && (
-            <span key={'burst' + press.n} aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-0">
-              {BURST.map((d, i) => (
-                <span
-                  key={i}
-                  className={
-                    'absolute rounded-full bg-current opacity-0 ' +
-                    (d.big ? '-left-[2.5px] -top-[2.5px] size-[5px] ' : '-left-[2px] -top-[2px] size-[4px] ') +
-                    'motion-safe:animate-[rb-burst_550ms_cubic-bezier(.22,1,.36,1)_both]'
-                  }
-                  style={{ ['--dx' as string]: d.dx, ['--dy' as string]: d.dy }}
-                />
-              ))}
-            </span>
-          )}
+          {/* Every toggle that turns ON throws the burst: like, repost and
+              bookmark (owner, 2026-12-17; it was the like's alone). */}
+          {press.n > 0 && press.on && <Burst key={'burst' + press.n} />}
         </span>
         {/* THE COUNT TAKES THE BUTTON'S INK, so on hover it turns with the glyph
             (owner's direction, 2026-12-14). At rest that ink is the disabled

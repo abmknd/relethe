@@ -73,9 +73,11 @@ export function DemoGate({ children }: { children: ReactNode }) {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!password || status === 'checking') return;
+    if (!password.trim() || status === 'checking') return;
     setStatus('checking');
-    const hash = await sha256(password);
+    /* Spaces at either end are dropped: a password pasted from a note often
+       carries one, and it changes the hash. (Owner hit this, 2026-12-17.) */
+    const hash = await sha256(password.trim());
     if (EXPECTED && hash === EXPECTED) {
       try {
         localStorage.setItem(REMEMBER, hash);

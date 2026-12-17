@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
-  BadgeText, Button, EmailFields, EmptyState, FieldBadgeButton, FieldGroup, Icon, isEmail,
-  Modal, ModalForm, SettingsBanner, SettingsBar, SettingsField, BODY_4A,
+  Button, EmailFields, EmptyState, FieldBadgeButton, FieldGroup, FieldLead, isEmail,
+  Modal, ModalForm, RecipientsDropdown, SettingsBanner, SettingsBar, SettingsField, BODY_4A,
 } from '../ds';
 import { GlobalIcon, KarmaOutlinedIcon, Share05Icon, Tick02Icon } from '../../assets/system-icons';
 import { InviteSent, InviteSomeone } from '../../assets/spot-illustrations';
@@ -101,7 +101,7 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
     const many = sent.length > 1;
     return (
       <Modal open onClose={onClose} label="Invite sent" top="tall">
-        <SettingsBar title="Invite someone" onBack={onClose} />
+        <SettingsBar title="Invite someone" onBack={onClose} backLabel="Back" />
         {/* `EmptyState` at `kind="success"` — the monument, the display
             heading at 30/110%, Body 3A under it and a fill Button. The same
             screen the Suggested deck ends on, which is the point: "you
@@ -120,16 +120,11 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
             <>
               The karma lands when they sign up, and you can watch for it under
               Invited.
-              {/* A `span` set to `flex`, so it is still legal inside the
-                  paragraph `EmptyState` renders and still centres with it.
-                  `BadgeText` at `sm`, the same chip the right columns use. */}
-              <span className="mt-[16px] flex flex-wrap justify-center gap-[8px]">
-                {sent.map((e) => (
-                  <BadgeText key={e} size="sm">{e}</BadgeText>
-                ))}
-              </span>
             </>
           }
+          /* Who it went to, behind one Blue 50 dropdown (owner, 2026-12-17):
+             it was a heap of chips inside the paragraph. */
+          extra={<RecipientsDropdown emails={sent} />}
           action="DONE"
           onAction={onClose}
         />
@@ -191,11 +186,7 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
           {/* The link is not editable, so it is text in a field rather than a
               field you can ruin; `children` replaces the input. */}
           <SettingsField
-            lead={
-              <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
-                <Icon as={GlobalIcon} size={16} />
-              </span>
-            }
+            lead={<FieldLead glyph={GlobalIcon} />}
             action={
               <FieldBadgeButton
                 tone="subtle"

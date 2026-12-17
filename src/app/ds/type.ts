@@ -74,15 +74,16 @@ export const LABEL_6 = 'text-[12px] font-medium leading-[16px]';
  *  too tight: the Insights read-back, a panel footer, a section note. */
 export const BODY_5L = 'text-[13px] font-normal leading-[20px]';
 
-/** Data 1 — 24/24 Regular, tracked in, tabular. The Insights redesign's
- *  number: a stat tile, a KPI, a panel's headline count. Tabular so a column
- *  of them lines up and a changing period does not make the row jump. */
-export const DATA_1 = 'text-[24px] font-normal leading-[24px] tracking-[-0.03em] tabular-nums';
+/** STAT VALUE — Title 1, 20/24 Medium (owner, 2026-12-17; it was a 24
+ *  Regular "Data 1" of its own). The Insights number: a stat tile, a KPI, a
+ *  panel's headline count. Tabular so a column of them lines up and a
+ *  changing period does not make the row jump. */
+export const DATA_1 = TITLE_1 + ' tabular-nums';
 
-/** Data 1R — 24/28 Regular. The same size set as a RESULT, a word or a
- *  figure that answers a question ("Tuesday", "42%"), and the Patterns title
- *  above them. The extra 4 of leading is for the word, not the digits. */
-export const DATA_1R = 'text-[24px] font-normal leading-[28px] tracking-[-0.03em]';
+/** STAT VALUE as a RESULT — a word or a figure that answers a question
+ *  ("Tuesday", "42%"), and the page's lead title ("What your patterns and
+ *  preferences say about you"). Title 1 too, without the tabular figures. */
+export const DATA_1R = TITLE_1;
 
 /** Button 2A — 14/16 Medium, tracking 0, uppercase. Every 32-tall Button. */
 export const BUTTON_2A = 'text-[14px] font-medium uppercase leading-[16px] tracking-[0px]';

@@ -70,9 +70,9 @@ I'll walk you through the full check:
 - [x] 1 favicon, metadata, brand assets (share image, icons, email logo and buttons; edge function needs a deploy)
 - [ ] 2 profile hover card
 - [ ] 3 confirmation pop-ups mapped in Notion (map only)
-- [ ] 4 Insights number strips as one container
-- [ ] 5 panel-dropdown / nav-dropdown
-- [ ] 6 stat values at Title 1
+- [x] 4 Insights number strips as one container
+- [x] 5 panel-dropdown / nav-dropdown
+- [x] 6 stat values at Title 1
 - [x] 7 KYC reachable behind the demo password
 - [x] 8 Explore demo moves to the footer logo
 - [ ] 9 Explore page review
@@ -83,8 +83,8 @@ I'll walk you through the full check:
 - [ ] 14 reply modal
 - [ ] 15 action badge success animation
 - [ ] 16 share menu
-- [ ] 17 banner-badge
-- [ ] 18 create-a-room fields, form spacing, success pages
+- [x] 17 banner-badge
+- [x] 18 create-a-room fields, form spacing, success pages
 - [ ] 19 3-dots menus everywhere + icon gaps in Notion (4e)
 - [ ] 20 retract confirmation
 - [ ] 21 disavow in post menu and profile

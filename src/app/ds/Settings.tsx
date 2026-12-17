@@ -1,14 +1,16 @@
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { BadgeButton } from './BadgeButton';
 import { Button } from './Button';
 import { Check } from './Check';
 import { Chip } from './Chip';
-import { CompactIcon } from './Compact';
+import { BannerBadge, CompactIcon } from './Compact';
 import { Icon, type Glyph } from './Icon';
 import { Label, LabelNote } from './Label';
 import {
   ArrowDown01SharpIcon, ArrowLeft02RoundIcon, Cancel01Icon, HelpCircleIcon, MailAtSign01Icon, PlusSignIcon,
 } from '../../assets/system-icons';
+import { useDismiss } from './useDismiss';
+import { isEmail } from './email';
 import { BODY_4A, BODY_5A, BODY_6, BUTTON_2A, TITLE_2, TITLE_5 } from './type';
 
 /**
@@ -38,12 +40,20 @@ import { BODY_4A, BODY_5A, BODY_6, BUTTON_2A, TITLE_2, TITLE_5 } from './type';
 export function SettingsBar({
   title,
   onBack,
+  backLabel,
   action,
 }: {
   title: string;
   /** Shows `arrow-left-02-round`. Figma hides it everywhere; passing a handler
    *  is what turns it on, so the hidden state stays the default. */
   onBack?: () => void;
+  /**
+   * The word beside the arrow: "Back". A form modal's SUCCESS state carries
+   * it (owner, 2026-12-17): the form is done, so the bar is only a way out,
+   * and it says so in words. With a label the bar has no title; the success
+   * state below carries its own heading.
+   */
+  backLabel?: string;
   action?: ReactNode;
 }) {
   return (
@@ -56,7 +66,18 @@ export function SettingsBar({
             button it inherited the surface's 24px line, came out 27 tall and
             sat 3.5px above the title. `flex size-20` makes the box the glyph,
             so `items-center` lines the arrow up with Title 2's 20 line. */}
-        {onBack && (
+        {onBack && backLabel ? (
+          <button
+            type="button"
+            onClick={onBack}
+            className={'flex shrink-0 items-center gap-[8px] text-[var(--text-default-heading)] ' + TITLE_2}
+          >
+            <span className="flex size-[20px] items-center justify-center text-[var(--icons-neutral-default)]">
+              <Icon as={ArrowLeft02RoundIcon} size={20} />
+            </span>
+            {backLabel}
+          </button>
+        ) : onBack ? (
           <button
             type="button"
             onClick={onBack}
@@ -65,8 +86,8 @@ export function SettingsBar({
           >
             <Icon as={ArrowLeft02RoundIcon} size={20} />
           </button>
-        )}
-        <h1 className={'min-w-0 flex-1 truncate text-[var(--text-default-heading)] ' + TITLE_2}>{title}</h1>
+        ) : null}
+        {!backLabel && <h1 className={'min-w-0 flex-1 truncate text-[var(--text-default-heading)] ' + TITLE_2}>{title}</h1>}
       </div>
       {action}
     </div>
@@ -435,8 +456,8 @@ export function TagSelection({
 export type BannerPart = string | { link: string };
 
 /**
- * `glyph` IS THE ONE VARIANT: the icon goes in a `CompactIcon` tile in front
- * of the sentence (32, white, so it holds on the Blue 50), centred against
+ * `glyph` IS THE ONE VARIANT: the icon goes in a `BannerBadge` in front of
+ * the sentence (32, Blue 200), centred against
  * it at a 12 gap. The invite modal's karma note is this banner with the
  * outlined karma mark, the create-a-room note with the pyramid: one text
  * style, the values picked out in blue, the tile saying what they are of.
@@ -457,7 +478,7 @@ export function SettingsBanner({ parts, glyph }: { parts: readonly BannerPart[];
       }
       data-node="1317:46939"
     >
-      {glyph && <CompactIcon glyph={glyph} tile={32} tone="surface" />}
+      {glyph && <BannerBadge glyph={glyph} />}
       <p className="min-w-0 flex-1">{text}</p>
     </div>
   );
@@ -465,11 +486,20 @@ export function SettingsBanner({ parts, glyph }: { parts: readonly BannerPart[];
 
 /**
  * MODAL FORM — the body every form modal opens under its `SettingsBar`:
- * `p-20` around a column, 16 between groups. `profile / setting`'s `fields`
- * frame, which the invite and start-a-room modals share rather than restate.
+ * `p-20` around a column of field groups.
+ *
+ * THE SPACING SAYS WHAT BELONGS TOGETHER (owner, 2026-12-17; groups sat 16
+ * apart, the same as a field and its own ADD ANOTHER, so nothing grouped):
+ *
+ *     between groups (and the art, the banner)   24
+ *     inside a group: label to field, row to row  8
+ *     a field to its hint or its error            8
+ *     the last row to the group's own action     16
+ *
+ * Every step up the hierarchy is a step up in space.
  */
 export function ModalForm({ children }: { children: ReactNode }) {
-  return <div className="flex w-full flex-col gap-[16px] p-[20px]">{children}</div>;
+  return <div className="flex w-full flex-col gap-[24px] p-[20px]">{children}</div>;
 }
 
 /**
@@ -482,12 +512,23 @@ export function FieldGroup({
   label,
   note,
   htmlFor,
+  hint,
+  error,
+  errorId,
   children,
 }: {
   label: string;
   /** Right of the label, in `LabelNote` ink: "0/140", "Up to 3 at a time". */
   note?: ReactNode;
   htmlFor?: string;
+  /** Under the field: what to put in it. Body 5A caption. Hidden while an
+   *  error stands in its place. */
+  hint?: ReactNode;
+  /** Under the field: what is wrong. Body 5A in `text/error/default`, the
+   *  field's own ring red (design.md 6, error). */
+  error?: string;
+  /** For the field's `aria-describedby`. */
+  errorId?: string;
   children: ReactNode;
 }) {
   return (
@@ -496,7 +537,23 @@ export function FieldGroup({
         {label}
       </Label>
       {children}
+      {error ? (
+        <p id={errorId} role="alert" className={'text-[var(--text-error-default)] ' + BODY_5A}>{error}</p>
+      ) : (
+        hint && <p className={'text-[var(--text-default-caption)] ' + BODY_5A}>{hint}</p>
+      )}
     </div>
+  );
+}
+
+/** A field's lead glyph, in the placeholder's grey whether or not the field
+ *  is filled: it says what goes in, like the placeholder did (owner,
+ *  2026-12-17; it was black, which made it read as content). */
+export function FieldLead({ glyph }: { glyph: Glyph }) {
+  return (
+    <span className="flex shrink-0 text-[var(--icons-neutral-placeholder)]">
+      <Icon as={glyph} size={16} />
+    </span>
   );
 }
 
@@ -536,10 +593,19 @@ export function SettingsField({
    *  so a chip's own 12 does not read as 28 from the edge. */
   tight = false,
   rows,
+  invalid = false,
+  onBlur,
+  describedBy,
   children,
 }: {
   value?: string;
   onChange?: (v: string) => void;
+  /** ERROR: the ring goes `border/error/default` (Error 600), and Error 500
+   *  while typed in; the message is `FieldGroup`'s `error`. */
+  invalid?: boolean;
+  onBlur?: () => void;
+  /** The error's id, so a reader hears it with the field. */
+  describedBy?: string;
   placeholder?: string;
   type?: 'text' | 'email' | 'password';
   /** Ahead of the value, inside `placeholder-content` 872:14800. */
@@ -598,10 +664,12 @@ export function SettingsField({
         className={
           'flex min-w-0 flex-1 items-center gap-[8px] rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] py-[8px] ' +
           (tight ? 'px-[12px] ' : 'px-[16px] ') +
-          'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
-          /* FOCUS: the ring takes `border/primary/default` while the field is
-             typed in, the same step `Field` 771:5115 takes (2026-12-16). */
-          'focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]'
+          (invalid
+            ? 'shadow-[inset_0_0_0_1px_var(--border-error-default)] focus-within:shadow-[inset_0_0_0_1px_var(--border-error-default-focus)]'
+            : 'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
+              /* FOCUS: the ring takes `border/primary/default` while the field
+                 is typed in, the same step `Field` 771:5115 takes (2026-12-16). */
+              'focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]')
         }
         data-node="1278:26470"
       >
@@ -615,6 +683,9 @@ export function SettingsField({
                   type={type}
                   value={value}
                   placeholder={placeholder}
+                  aria-invalid={invalid || undefined}
+                  aria-describedby={describedBy}
+                  onBlur={onBlur}
                   onChange={(e) => onChange?.(e.currentTarget.value)}
                   className={
                     'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
@@ -841,40 +912,124 @@ export function EmailFields({
   idPrefix?: string;
 }) {
   const list = emails.length ? [...emails] : [''];
+  /* A row is checked once it has been LEFT, never while it is being typed:
+     an address is wrong until its last letter, and a form that says so at
+     every keystroke is shouting at someone halfway through a word. */
+  const [left, setLeft] = useState<boolean[]>([]);
+  const wrong = (i: number) => Boolean(left[i]) && list[i].trim() !== '' && !isEmail(list[i]);
   return (
     <>
-      {list.map((v, i) => (
-        <SettingsField
-          // Index as the key: the rows ARE positions, with no id of their own.
-          key={i}
-          id={i === 0 && idPrefix ? `${idPrefix}-email` : undefined}
-          type="email"
-          value={v}
-          onChange={(next) => onChange(list.map((x, j) => (j === i ? next : x)))}
-          placeholder="name@company.com"
-          lead={
-            <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
-              <Icon as={MailAtSign01Icon} size={16} />
-            </span>
-          }
-          action={
-            list.length > 1 ? (
-              <FieldBadgeButton
-                glyph={Cancel01Icon}
-                label={`Remove address ${i + 1}`}
-                onClick={() => onChange(list.filter((_, j) => j !== i))}
+      <div className="flex w-full flex-col gap-[8px]">
+        {list.map((v, i) => {
+          const errId = idPrefix ? `${idPrefix}-email-${i}-error` : undefined;
+          return (
+            <div key={i} className="flex w-full flex-col gap-[8px]">
+              <SettingsField
+                // Index as the key: the rows ARE positions, with no id of their own.
+                id={i === 0 && idPrefix ? `${idPrefix}-email` : undefined}
+                type="email"
+                value={v}
+                invalid={wrong(i)}
+                describedBy={wrong(i) ? errId : undefined}
+                onBlur={() => setLeft((l) => Object.assign([...l], { [i]: true }))}
+                onChange={(next) => onChange(list.map((x, j) => (j === i ? next : x)))}
+                placeholder="name@company.com"
+                lead={<FieldLead glyph={MailAtSign01Icon} />}
+                action={
+                  list.length > 1 ? (
+                    <FieldBadgeButton
+                      glyph={Cancel01Icon}
+                      label={`Remove address ${i + 1}`}
+                      onClick={() => {
+                        onChange(list.filter((_, j) => j !== i));
+                        setLeft((l) => l.filter((_, j) => j !== i));
+                      }}
+                    />
+                  ) : undefined
+                }
               />
-            ) : undefined
-          }
-        />
-      ))}
+              {wrong(i) && (
+                <p id={errId} role="alert" className={'text-[var(--text-error-default)] ' + BODY_5A}>
+                  That isn’t a full email address. It needs an @ and a domain, like name@company.com.
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
       {list.length < max && (
-        <span className="flex">
+        /* 16 below the last row (the group's gap of 8, plus 8): the action
+           belongs to the list, a step further off than one row from the
+           next (ModalForm's spacing rule). */
+        <span className="mt-[8px] flex">
           <Button tone="subtle" glyph={PlusSignIcon} onClick={() => onChange([...list, ''])}>
             ADD ANOTHER
           </Button>
         </span>
       )}
     </>
+  );
+}
+
+/**
+ * WHO IT WENT TO — a form modal's success state lists the addresses it sent
+ * to behind one Blue 50, 32-tall dropdown button: "3 people" or the one
+ * address, a chevron that turns as it opens, and under it a white card of
+ * the addresses, each led by the mail glyph (owner, 2026-12-17; they were a
+ * wrapping heap of chips under the copy). The list is the panel-dropdown's
+ * surface and rows, not a menu: nothing in it is chosen, so it is a list.
+ */
+export function RecipientsDropdown({ emails }: { emails: readonly string[] }) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLSpanElement>(null);
+  useDismiss(open, () => setOpen(false), wrap);
+  const many = emails.length > 1;
+  return (
+    <span ref={wrap} className="relative inline-flex flex-col items-center">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className={
+          'inline-flex h-[32px] items-center gap-[6px] rounded-[var(--border-radius-round)] ' +
+          'bg-[var(--surface-primary-subtle)] px-[12px] text-[var(--text-primary-default)] ' +
+          'transition-colors hover:bg-[var(--surface-primary-subtle-hover)] ' + BODY_5A
+        }
+      >
+        <Icon as={MailAtSign01Icon} size={16} />
+        {many ? `${emails.length} people` : emails[0]}
+        <span className={'flex transition-transform duration-200 ' + (open ? 'rotate-180' : '')}>
+          <Icon as={ArrowDown01SharpIcon} size={16} />
+        </span>
+      </button>
+      {open && (
+        <span
+          role="list"
+          aria-label="Sent to"
+          className={
+            'absolute top-[calc(100%+8px)] z-50 flex w-[280px] flex-col overflow-hidden text-left ' +
+            'rounded-[16px] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] ' +
+            'shadow-[0_1px_10px_0_rgba(0,0,0,0.02),1px_0_10px_0_rgba(0,0,0,0.02)] ' +
+            'origin-top motion-safe:animate-[rb-tip-in_200ms_cubic-bezier(.34,1.4,.64,1)_both]'
+          }
+        >
+          {emails.map((e, i) => (
+            <span
+              key={e}
+              role="listitem"
+              className={
+                'flex items-center gap-[10px] px-[16px] py-[10px] text-[var(--text-default-heading)] ' +
+                (i > 0 ? 'border-t border-[var(--border-neutral-default)] ' : '') + BODY_4A
+              }
+            >
+              <span className="flex shrink-0 text-[var(--icons-neutral-placeholder)]">
+                <Icon as={MailAtSign01Icon} size={16} />
+              </span>
+              <span className="min-w-0 flex-1 truncate">{e}</span>
+            </span>
+          ))}
+        </span>
+      )}
+    </span>
   );
 }

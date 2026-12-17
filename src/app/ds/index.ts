@@ -39,6 +39,8 @@ export { TipAt, TipLines, Tooltip } from './Tooltip';
 export { PersonLinkContext, usePersonLink, ViewerHandleContext, type PersonRef } from './personLink';
 export { PostMenu, type PostOutcome } from './PostMenu';
 export { DropdownButton } from './Dropdown';
+export { PanelDropdown, type PanelRow } from './PanelDropdown';
+export { useDismiss } from './useDismiss';
 export { KarmaMark, type KarmaShape, type KarmaTone } from './KarmaMark';
 export { Tilt } from './Tilt';
 export { BREATHE_BUTTON, BREATHE_GLYPH, BREATHE_SURFACE } from './breathe';
@@ -57,7 +59,7 @@ export { Bubble, MessageField, MessageMeta } from './Chat';
 export { Check } from './Check';
 export { CountNob } from './CountNob';
 export { Chip } from './Chip';
-export { CompactIcon, CompactItem } from './Compact';
+export { BannerBadge, CompactIcon, CompactItem } from './Compact';
 export { EnterButton } from './EnterButton';
 export { FieldNormal, FieldButtoned, type FieldStatus } from './Field';
 export { Hint, InfoText } from './Hint';
@@ -76,7 +78,9 @@ export {
   InterestTags, PageBar, PersonCard, SignalBanner, type PersonRecord,
 } from './PersonCard';
 export { Placeholder, type PlaceholderSize } from './Placeholder';
-export { ProfileMenu, type ProfileMenuItem } from './ProfileMenu';
+/** NAV DROPDOWN is the Profile Menu: the top bar's (and the phone tab
+ *  bar's) dropdown. Every other menu is a `PanelDropdown`. */
+export { ProfileMenu, ProfileMenu as NavDropdown, type ProfileMenuItem } from './ProfileMenu';
 export {
   Post, PostMedia, Reply, UserHeader,
   type ActionType, type PostMediaSpec, type PostRecord,
@@ -84,7 +88,7 @@ export {
 export { VerifiedBadge } from './VerifiedBadge';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';
 export {
-  EmailFields, FieldBadgeButton, FieldChip, FieldGroup, ModalForm, PillButton, RadioSelection, SaveButton, SettingRow,
+  EmailFields, FieldBadgeButton, FieldChip, FieldGroup, FieldLead, ModalForm, RecipientsDropdown, PillButton, RadioSelection, SaveButton, SettingRow,
   SettingsBanner, SettingsBar, SettingsBlock, SettingsField, SettingsList,
   TagSelection, type BannerPart,
 } from './Settings';

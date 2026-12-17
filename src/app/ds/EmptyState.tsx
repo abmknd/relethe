@@ -75,6 +75,7 @@ export function EmptyState({
   glyph,
   art,
   bleed = false,
+  extra,
 }: {
   kind: EmptyStateKind;
   /** `empty` and `success` are per-page and expected to override. The error
@@ -101,6 +102,9 @@ export function EmptyState({
   /** On a modal: let the dialog clip the art, not its canvas, so a bird or
    *  train leaving and confetti across the width run to the dialog's edge. */
   bleed?: boolean;
+  /** Between the copy and the action: a control the state carries, such as
+   *  a success state's `RecipientsDropdown`. Not inside the paragraph. */
+  extra?: ReactNode;
 }) {
   const preset = PRESET[kind];
   const isError = kind === 'client' || kind === 'server';
@@ -121,6 +125,7 @@ export function EmptyState({
       <p className={'mt-[12px] max-w-[42ch] text-[var(--text-default-caption)] ' + BODY_3A}>
         {body ?? preset.body}
       </p>
+      {extra && <div className="mt-[16px] flex justify-center">{extra}</div>}
       {action && (
         <span className="mt-[24px]">
           <Button tone="fill" glyph={glyph} onClick={onAction}>

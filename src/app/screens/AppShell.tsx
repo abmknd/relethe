@@ -261,7 +261,6 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
           key={post.handle + post.time}
           post={post}
           onOpen={onOpenPost && (() => onOpenPost(post))}
-          onReply={onOpenPost && (() => onOpenPost(post))}
           onProfile={onOpenProfile && (() => onOpenProfile(post))}
         />
       ))}

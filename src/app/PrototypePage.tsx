@@ -40,9 +40,9 @@ import { EditProfileModal } from './screens/editProfile';
 import { InviteProvider } from './screens/inviteModal';
 import { type SynthesizerTab } from './screens/synthesizerData';
 import { type SettingsTab } from './screens/settingsData';
-import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS, type DisavowedRow } from './screens/appDemo';
+import { FEED_RAIL, MATCH_PAGES, ME, PROFILES, RAILS, type DisavowedRow } from './screens/appDemo';
 import {
-  AppGoContext, DisavowContext, PersonLinkContext, PersonPeekContext, ViewerHandleContext,
+  AppGoContext, DisavowContext, PersonLinkContext, PersonPeekContext, ReplyContext, ViewerHandleContext,
   type AppPlace, type PersonRef, type PostRecord,
 } from './ds';
 
@@ -133,6 +133,25 @@ export default function PrototypePage() {
     setMessages(false);
     setOpenProfile(person);
   };
+  /* A REPLY SENT FROM A POST'S MODAL (audit item 14) opens that post's page
+     with the reply on top. Cleared whenever another post is opened. */
+  const [sentReplies, setSentReplies] = useState<PostRecord[]>([]);
+  const replyCtx = useMemo(
+    () => ({
+      me: { ...ME, verified: true },
+      onReplied: (post: PostRecord, body: string) => {
+        setSentReplies([{ ...ME, verified: true, time: 'now', body, likes: 0, replies: 0, echoes: 0 }]);
+        setMenu(null);
+        setMessages(false);
+        setOpenProfile(null);
+        setOpenPost(post);
+      },
+    }),
+    [],
+  );
+  useEffect(() => {
+    if (!openPost) setSentReplies([]);
+  }, [openPost]);
   /* A page's menu row or link, to the page that owns it (audit item 19). */
   const appGo = useMemo(
     () => (to: AppPlace) => {
@@ -350,7 +369,9 @@ export default function PrototypePage() {
     ? {
         view: (
           <PostPageView
+            key={openPost.handle + openPost.time + sentReplies.length}
             post={openPost}
+            sent={sentReplies}
             onBack={() => setOpenPost(null)}
             onOpenProfile={showProfile}
           />
@@ -472,6 +493,7 @@ export default function PrototypePage() {
     <PersonPeekContext.Provider value={peek}>
     <DisavowContext.Provider value={onDisavow}>
     <AppGoContext.Provider value={appGo}>
+    <ReplyContext.Provider value={replyCtx}>
     <ViewerHandleContext.Provider value={PROFILE_MINE.handle}>
     <AppShell
       /* NO SECTION IS LIT OFF THE THREE SECTIONS. Profiles, messages and the
@@ -611,6 +633,7 @@ export default function PrototypePage() {
     {editing && <EditProfileModal onClose={() => setEditing(false)} />}
     {creatingRoom && <CreateRoomModal onClose={() => setCreatingRoom(false)} />}
     </ViewerHandleContext.Provider>
+    </ReplyContext.Provider>
     </AppGoContext.Provider>
     </DisavowContext.Provider>
     </PersonPeekContext.Provider>

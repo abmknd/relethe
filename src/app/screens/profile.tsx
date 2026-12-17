@@ -428,7 +428,6 @@ export function ProfileOthersView({
                 post={p}
                 divided={i < posts.length - 1}
                 onOpen={onOpenPost && (() => onOpenPost(p))}
-                onReply={onOpenPost && (() => onOpenPost(p))}
               />
             ))}
           </PersonLinkContext.Provider>
@@ -535,7 +534,6 @@ export function ProfileYoursView({
               post={p}
               divided={i < shown.length - 1}
               onOpen={onOpenPost && (() => onOpenPost(p))}
-              onReply={onOpenPost && (() => onOpenPost(p))}
             />
           ))
         )}

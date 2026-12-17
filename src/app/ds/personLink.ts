@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { AvatarName } from '../../assets/avatars';
+import type { PostRecord } from './Post';
 
 /**
  * WHO A NAME OR A FACE OPENS. The app provides one opener at the top, and
@@ -60,3 +61,14 @@ export const DisavowContext = createContext<((who: PersonRef, reasons: string[])
  */
 export type AppPlace = 'availability' | 'notifications' | 'messages';
 export const AppGoContext = createContext<((to: AppPlace) => void) | null>(null);
+
+/**
+ * WHO IS REPLYING, AND WHERE A SENT REPLY GOES (audit item 14). A post's
+ * Reply opens the reply modal over wherever the post is; once sent, the app
+ * opens that post's page with the reply under it.
+ */
+export type ReplyAuthor = { name: string; handle: string; avatar?: AvatarName; verified?: boolean };
+export const ReplyContext = createContext<{
+  me: ReplyAuthor;
+  onReplied: (post: PostRecord, body: string, nsfw: boolean) => void;
+} | null>(null);

@@ -80,9 +80,9 @@ I'll walk you through the full check:
 - [ ] 11 message buttons open a prefilled chat
 - [ ] 12 See all opens a modal
 - [ ] 13 Activity > Replies to the frame
-- [ ] 14 reply modal
+- [x] 14 reply modal
 - [x] 15 action badge success animation
-- [ ] 16 share menu
+- [x] 16 share menu
 - [x] 17 banner-badge
 - [x] 18 create-a-room fields, form spacing, success pages
 - [x] 19 3-dots menus everywhere + icon gaps in Notion (4e)

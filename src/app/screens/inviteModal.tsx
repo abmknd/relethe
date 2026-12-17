@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
-  Button, EmailFields, EmptyState, FieldBadgeButton, FieldGroup, FieldLead, isEmail,
+  Button, copyText, EmailFields, EmptyState, FieldBadgeButton, FieldGroup, FieldLead, isEmail,
   Modal, ModalForm, RecipientsDropdown, SettingsBanner, SettingsBar, SettingsField, BODY_4A,
 } from '../ds';
 import { GlobalIcon, KarmaOutlinedIcon, Share05Icon, Tick02Icon } from '../../assets/system-icons';
@@ -92,15 +92,7 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
      never changed. Now it falls back to the selection copy, and the badge's
      check pops in once either lands. */
   async function copy() {
-    const url = `https://${LINK}`;
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(url);
-      ok = true;
-    } catch {
-      ok = copyBySelection(url);
-    }
-    if (!ok) return;
+    if (!(await copyText(`https://${LINK}`))) return;
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
   }
@@ -234,24 +226,4 @@ export function InviteProvider({ children }: { children: ReactNode }) {
       {open && <InviteModal onClose={() => setOpen(false)} />}
     </InviteContext.Provider>
   );
-}
-
-/** The old way to copy: put the text in an off-screen field, select it and
- *  ask the document to copy. Works where the async clipboard is refused. */
-function copyBySelection(text: string) {
-  const field = document.createElement('textarea');
-  field.value = text;
-  field.setAttribute('readonly', '');
-  field.style.position = 'fixed';
-  field.style.opacity = '0';
-  document.body.appendChild(field);
-  field.select();
-  let ok = false;
-  try {
-    ok = document.execCommand('copy');
-  } catch {
-    ok = false;
-  }
-  field.remove();
-  return ok;
 }

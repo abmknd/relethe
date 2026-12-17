@@ -37,7 +37,7 @@ export * from './SuggestedProfile';
 export * from './type';
 export { TipAt, TipLines, Tooltip } from './Tooltip';
 export {
-  AppGoContext, DisavowContext, PersonLinkContext, PersonPeekContext, usePersonLink, ViewerHandleContext, type AppPlace, type PersonPeekData, type PersonRef,
+  AppGoContext, DisavowContext, PersonLinkContext, PersonPeekContext, ReplyContext, usePersonLink, ViewerHandleContext, type AppPlace, type PersonPeekData, type PersonRef,
 } from './personLink';
 export { PersonPeek } from './PersonPeek';
 export { DisavowDialog } from './Disavow';
@@ -45,6 +45,8 @@ export { PostMenu, type PostOutcome } from './PostMenu';
 export { DropdownButton } from './Dropdown';
 export { PanelDropdown, type PanelRow } from './PanelDropdown';
 export { OptionsMenu } from './OptionsMenu';
+export { ShareMenu } from './ShareMenu';
+export { copyText } from './copyText';
 export { useDismiss } from './useDismiss';
 export { KarmaMark, type KarmaShape, type KarmaTone } from './KarmaMark';
 export { Tilt } from './Tilt';

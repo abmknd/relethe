@@ -4,8 +4,10 @@ import { Avatar } from './Avatar';
 import { Burst, POP_OFF, POP_ON } from './Burst';
 import { Icon } from './Icon';
 import { MediaViewer, VideoPlayer } from './Media';
-import { usePersonLink, ViewerHandleContext } from './personLink';
+import { ReplyContext, usePersonLink, ViewerHandleContext } from './personLink';
+import { ComposeReply } from './Modal';
 import { PersonPeek } from './PersonPeek';
+import { ShareMenu } from './ShareMenu';
 import { PostMenu, type PostOutcome } from './PostMenu';
 import { ButtonText } from './Button';
 import { Tooltip } from './Tooltip';
@@ -659,6 +661,13 @@ export function Post({
      Mute, Block and Report: the choice lands at once and can be taken back. */
   const [outcome, setOutcome] = useState<PostOutcome | null>(null);
   const viewer = useContext(ViewerHandleContext);
+  /* REPLY OPENS THE REPLY MODAL where the post is (audit item 14); it used
+     to open the post page. Once sent, the app opens the page with the
+     reply under it. A caller's own `onReply` (the post page's) wins. */
+  const replyTo = useContext(ReplyContext);
+  const [replying, setReplying] = useState(false);
+  const reply = onReply ?? (replyTo ? () => setReplying(true) : undefined);
+  const link = `${window.location.origin}/prototype#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`;
 
   /* ONE ACTION BAR, DRAWN TWICE: under the post, and under the media in the
      viewer. Same state, so a like in the viewer is the like on the post. */
@@ -679,7 +688,7 @@ export function Post({
           glyph={MessageMultiple02Icon}
           count={post.replies}
           label="Reply"
-          onClick={onReply}
+          onClick={reply}
           dark={dark}
         />
         <Action
@@ -702,7 +711,14 @@ export function Post({
           round
           dark={dark}
         />
-        <Action type="share" glyph={Share05Icon} label="Share" round dark={dark} />
+        {/* SHARE OPENS ITS MENU (audit item 16). */}
+        <ShareMenu
+          link={link}
+          title={`${post.name} on Relethe`}
+          trigger={(toggle) => (
+            <Action type="share" glyph={Share05Icon} label="Share" round dark={dark} onClick={toggle} />
+          )}
+        />
       </div>
     </div>
   );
@@ -760,7 +776,7 @@ export function Post({
                   handle={post.handle}
                   avatar={post.avatar}
                   own={viewer !== undefined && viewer === post.handle}
-                  link={`${window.location.origin}/prototype#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`}
+                  link={link}
                   onOutcome={setOutcome}
                 />
               }
@@ -789,6 +805,15 @@ export function Post({
         >
           <ExpandedMedia media={post.media} at={viewing ?? 0} onClose={() => setViewing(null)} />
         </MediaViewer>
+      )}
+      {replyTo && replying && (
+        <ComposeReply
+          open
+          onClose={() => setReplying(false)}
+          post={post}
+          me={replyTo.me}
+          onPost={(body, nsfw) => replyTo.onReplied(post, body, nsfw)}
+        />
       )}
     </article>
   );

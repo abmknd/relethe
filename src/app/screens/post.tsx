@@ -96,20 +96,24 @@ export function PostPageView({
   post,
   onBack,
   onOpenProfile,
+  sent = [],
 }: {
   post: PostRecord;
+  /** A reply just sent from the feed's reply modal: the page opens with it
+   *  on top, under the composer (audit item 14). */
+  sent?: PostRecord[];
   onBack?: () => void;
   /** Any author on the page — the post's or a reply's — opens their profile. */
   onOpenProfile?: (p: PostRecord) => void;
 }) {
   const [replying, setReplying] = useState(false);
-  const [mine, setMine] = useState<PostRecord[]>([]);
+  const [mine, setMine] = useState<PostRecord[]>(sent);
   const replies = [...mine, ...REPLIES];
   return (
     <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
       <PostTopBar views="3.2k" onBack={onBack} />
       {/* `main-post` 1208:37995 is the same Post component the feed places. */}
-      <Post post={post} onProfile={onOpenProfile && (() => onOpenProfile(post))} />
+      <Post post={post} onReply={() => setReplying(true)} onProfile={onOpenProfile && (() => onOpenProfile(post))} />
       <ReplyComposer handle={post.handle} onOpen={() => setReplying(true)} />
       <div data-node="1208:38071">
         {replies.map((r, i) => (

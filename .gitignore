@@ -42,3 +42,7 @@ figma-screens/
 
 # Scratch
 *.bak
+
+# The owner's audit references: screenshots of third-party posts and
+# messages. Local only, never pushed (the repo is public).
+docs/latest-audit-refs/

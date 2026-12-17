@@ -185,9 +185,9 @@ ${reasons.length ? `
 </ul>` : ""}
 ${slotLine ? `<p style="margin-top:16px;">Suggested time based on your overlapping availability: <strong>${escapeHtml(slotLine)}</strong>.</p>` : ""}
 <p style="margin-top:20px;">
-  <a href="${meeting.meetingUrl}" style="display:inline-block;padding:10px 18px;background:#7FFF00;color:#050705;text-decoration:none;border-radius:8px;font-weight:600;letter-spacing:0.04em;">Join call</a>
-  ${calendarUrl ? `&nbsp;<a href="${calendarUrl}" style="display:inline-block;padding:10px 18px;background:transparent;color:#7FFF00;border:1px solid #7FFF00;text-decoration:none;border-radius:8px;font-weight:600;letter-spacing:0.04em;">Add to calendar</a>` : ""}
-  &nbsp;<a href="${profileUrl}" style="color:#7FFF00;text-decoration:none;font-size:13px;">View profile →</a>
+  <a href="${meeting.meetingUrl}" style="display:inline-block;padding:10px 18px;background:#0000F2;color:#FFFFFF;text-decoration:none;border-radius:8px;font-weight:600;letter-spacing:0.04em;">Join call</a>
+  ${calendarUrl ? `&nbsp;<a href="${calendarUrl}" style="display:inline-block;padding:10px 18px;background:transparent;color:#0000F2;border:1px solid #0000F2;text-decoration:none;border-radius:8px;font-weight:600;letter-spacing:0.04em;">Add to calendar</a>` : ""}
+  &nbsp;<a href="${profileUrl}" style="color:#0000F2;text-decoration:none;font-size:13px;">View profile →</a>
 </p>
 <p style="margin-top:20px;color:#666;font-size:13px;">
   Reply to this email to reschedule or coordinate an in-person meet instead.

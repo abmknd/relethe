@@ -29,6 +29,9 @@ const SKIPPABLE = new Set([7, 8]);
 
 interface KYCFlowProps {
   onComplete?: () => void;
+  /** The prototype's walk-through: no account, so finishing saves nothing
+   *  and simply hands over to `onComplete`. */
+  preview?: boolean;
   onClose?: () => void;
   userId?: string;
   accessToken?: string;
@@ -46,7 +49,7 @@ interface KYCFlowProps {
  * their cursor. One scroll region per card: no list inside it scrolls on its
  * own. (design.md, Chrome: scroll and type.)
  */
-export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep }: KYCFlowProps) {
+export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep, preview = false }: KYCFlowProps) {
   const [internalStep, setInternalStep] = useState(1);
   const current = step ?? internalStep;
   const go = (n: number) => {
@@ -83,6 +86,10 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
   };
 
   const handleFinish = async () => {
+    if (preview) {
+      onComplete?.();
+      return;
+    }
     if (!userId) {
       toast.error('You must be signed in to complete onboarding.');
       return;

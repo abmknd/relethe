@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { RoomsComingSoon, CreateRoomModal } from './screens/rooms';
 import type { RoomRow } from './screens/roomsData';
 import { useLocation, useNavigate } from 'react-router';
+import { forgetDemo } from './screens/demoAccess';
 import '../styles/app.css';
 import {
   AppShell,
@@ -443,6 +444,9 @@ export default function PrototypePage() {
       onMenu={(label) => {
         closeOverlays();
         if (label === 'Logout') {
+          // Shuts the demo door: the next visit asks for the password and
+          // walks the KYC again (owner, 2026-12-17).
+          forgetDemo();
           navigate('/');
           return;
         }

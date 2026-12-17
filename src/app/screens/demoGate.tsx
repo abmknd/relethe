@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Outlet, useNavigate } from 'react-router';
 import '../../styles/app.css';
+import { EXPECTED, demoRemembered, rememberDemo } from './demoAccess';
 import { Button, FieldGroup, Modal, ModalForm, SettingsBar, SettingsField, BODY_6 } from '../ds';
 
 /**
@@ -29,6 +30,12 @@ import { Button, FieldGroup, Modal, ModalForm, SettingsBar, SettingsField, BODY_
  * UNSET: the door stays shut in a production build (a missing variable must
  * not open the demo to everyone) and stands open in `npm run dev`.
  *
+ * ── Where it leads ─────────────────────────────────────────────────────────
+ *
+ * The KYC (`/prototype/onboarding`), then the prototype. The prototype's
+ * Logout forgets the door (`demoAccess.ts`), so the whole entrance can be
+ * walked again.
+ *
  * ── How it looks ───────────────────────────────────────────────────────────
  *
  * The form modal kit, nothing new: `Modal` > `SettingsBar` with a fill ENTER
@@ -37,26 +44,14 @@ import { Button, FieldGroup, Modal, ModalForm, SettingsBar, SettingsField, BODY_
  * goes back to the landing page, which is where the door was.
  */
 
-const EXPECTED = (import.meta.env.VITE_DEMO_PASSWORD_SHA256 ?? '').trim().toLowerCase();
-const REMEMBER = 'relethe-demo';
-
 async function sha256(text: string) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-function remembered() {
-  if (!EXPECTED) return import.meta.env.DEV;
-  try {
-    return localStorage.getItem(REMEMBER) === EXPECTED;
-  } catch {
-    return false;
-  }
-}
-
 export function DemoGate({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
-  const [open, setOpen] = useState(remembered);
+  const [open, setOpen] = useState(demoRemembered);
   const [password, setPassword] = useState('');
   const [status, setStatus] = useState<'idle' | 'checking' | 'wrong'>('idle');
 
@@ -79,13 +74,12 @@ export function DemoGate({ children }: { children: ReactNode }) {
        carries one, and it changes the hash. (Owner hit this, 2026-12-17.) */
     const hash = await sha256(password.trim());
     if (EXPECTED && hash === EXPECTED) {
-      try {
-        localStorage.setItem(REMEMBER, hash);
-      } catch {
-        /* Private mode can refuse storage. The door still opens for this
-           visit; it just asks again next time. */
-      }
+      rememberDemo(hash);
       setOpen(true);
+      /* THROUGH THE KYC FIRST (owner, 2026-12-17): the password opens onto
+         the sign-up flow, and finishing it lands in the prototype, the way a
+         new member arrives. A browser that remembers the door skips both. */
+      navigate('/prototype/onboarding');
     } else {
       setStatus('wrong');
     }

@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router';
 import '../styles/app.css';
 import { KYCFlow } from './components/kyc/KYCFlow';
 
@@ -16,13 +17,17 @@ import { KYCFlow } from './components/kyc/KYCFlow';
  * `NumberPagination`. Here you walk the steps the way a user does.
  */
 export default function OnboardingPrototypePage() {
+  const navigate = useNavigate();
+  // The demo's entrance: the password opens here, and finishing (or
+  // MAYBE LATER) goes on into the prototype.
+  const enter = () => navigate('/prototype');
   return (
     // dvh, not vh: on mobile the browser's own chrome shrinks the visual
     // viewport, and vh keeps measuring the larger one — which is precisely how
     // a primary action ends up under the address bar.
     <div className="app-root flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-[var(--color-yellow-50)] p-[12px] sm:p-[24px]">
       <div className="h-full max-h-[760px] w-full max-w-[1120px]">
-        <KYCFlow />
+        <KYCFlow preview onComplete={enter} onClose={enter} />
       </div>
     </div>
   );

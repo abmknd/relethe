@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { NoUpcoming } from '../../assets/spot-illustrations';
 import {
   AppGoContext, AvatarStack, BadgeButton, BadgeText, Button, ButtonTextCap, EmptyState, InfoBanner,
-  PageBar, Panel, SignalBanner, Tag, UserHeader,
+  PageBar, Panel, SignalBanner, Tag, useMessage, UserHeader,
 } from '../ds';
 import {
   CalendarSetting02Icon, CalendarUpload02Icon, CopyIcon, MessageAdd01Icon, Notification01Icon, PauseIcon, PlayIcon,
@@ -70,6 +70,7 @@ function MeetInfo({ meeting }: { meeting: Meeting }) {
  * a `message-add-01` Badge Button trailing.
  */
 function MeetingMatch({ meeting }: { meeting: Meeting }) {
+  const message = useMessage({ name: meeting.name, handle: meeting.handle, avatar: meeting.avatar });
   return (
     <div
       className={
@@ -86,7 +87,7 @@ function MeetingMatch({ meeting }: { meeting: Meeting }) {
         size="lg"
         status={meeting.badge && <BadgeText tone="primary">{meeting.badge}</BadgeText>}
         trailing={
-          <BadgeButton label={`Message ${meeting.name}`} glyph={MessageAdd01Icon} tone="subtle" />
+          <BadgeButton label={`Message ${meeting.name}`} glyph={MessageAdd01Icon} tone="subtle" onClick={message} />
         }
       />
       <SignalBanner parts={meeting.signal} />

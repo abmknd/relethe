@@ -1,15 +1,16 @@
-import { useContext, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import type { Ref } from 'react';
+import type { AvatarName } from '../../assets/avatars';
 import {
-  AppGoContext, Avatar, AvatarStack, BadgeButton, BadgeIcon, Bubble, Chip, EmptyState,
-  FieldBadgeButton, MessageField, MessageMeta, SearchBar, TabBar, Tag,
-  OptionsMenu, PersonLinkContext, ToggleButton, VerifiedBadge,
+  AppGoContext, Avatar, AvatarStack, BadgeButton, BadgeIcon, Bubble, ChatComposer, Chip, EmptyState, Icon, Modal,
+  MessageMeta, SettingsBar, SearchBar, TabBar, Tag,
+  OptionsMenu, PersonLinkContext, ToggleButton, VerifiedBadge, type PersonRef,
   BODY_4A, BODY_5A, TITLE_2, TITLE_4B, TITLE_6,
 } from '../ds';
 import {
-  Calendar02Icon, Delete02Icon, Mail01Icon, MailOpenIcon, MessageAdd01Icon, MessageUser01Icon, MuteIcon,
-  PlusSignIcon, Setting01Icon, ViewIcon,
+  Cancel01Icon, Delete02Icon, Mail01Icon, MailOpenIcon, MessageAdd01Icon, MessageUser01Icon, MuteIcon,
+  PlusSignIcon, Setting01Icon, UserGroupIcon, ViewIcon,
 } from '../../assets/system-icons';
 import { Brandmark } from '../components/landing/brand';
 import { PeekingCat } from '../../assets/spot-illustrations';
@@ -17,6 +18,8 @@ import {
   CHAT_PARTNER, CONVERSATIONS, SUGGESTIONS, THREAD,
   type ChatEntry, type Conversation,
 } from './messagesData';
+import { ME } from './appDemo';
+import { PERSONAS, personaFor } from './personas';
 
 /**
  * MESSAGES — `messages / messages` 1128:13796, `messages / default` 1163:17419
@@ -121,8 +124,10 @@ function ConversationsPanel({
   /** Passed in, not read from the data module: `MessagesView`'s `empty` had
    *  never reached this column, so the empty frame drew a full inbox. */
   conversations: typeof CONVERSATIONS;
-  active: number;
-  onPick: (i: number) => void;
+  /** The open conversation's name; names, not indexes, so the UNREAD tab's
+   *  shorter list still opens the right thread. */
+  active: string | null;
+  onPick: (name: string) => void;
   tab: string;
   onTab: (t: string) => void;
   /** The panel's own search field, so NEW CHAT can put the caret in it. */
@@ -194,10 +199,11 @@ function ConversationsPanel({
                 </ToggleButton>
               ))}
             </TabBar>
+            {/* Blue 50 (owner, audit item 25): it starts something. */}
             <BadgeButton
               label="New chat"
               glyph={MessageAdd01Icon}
-              tone="outline"
+              tone="subtle"
               onClick={onNewChat}
             />
           </div>
@@ -212,12 +218,12 @@ function ConversationsPanel({
             No messages yet.
           </p>
         ) : (
-          list.map((c, i) => (
+          list.map((c) => (
             <ConversationRow
               key={c.name}
               conv={c}
-              active={i === active}
-              onPick={() => onPick(i)}
+              active={c.name === active}
+              onPick={() => onPick(c.name)}
             />
           ))
         )}
@@ -240,8 +246,7 @@ function ReletheMark() {
 
 /** `chat-header` 1163:14596 — 62 tall: a 40 avatar at y=10 beside a two-line
  *  block, and `more-options` on the right. */
-function ChatHeader({ onLeave }: { onLeave?: () => void }) {
-  const p = CHAT_PARTNER;
+function ChatHeader({ p, onLeave }: { p: Partner; onLeave?: () => void }) {
   const openProfile = useContext(PersonLinkContext);
   const [muted, setMuted] = useState(false);
   return (
@@ -303,13 +308,14 @@ function ChatHeader({ onLeave }: { onLeave?: () => void }) {
 function ChatThread({
   entries,
   onSuggest,
+  partner,
 }: {
   entries: ChatEntry[];
+  partner: { name: string; avatar?: AvatarName };
   /** A suggestion chip drops its text into the reply field rather than sending
    *  it, which is what the prototype's own flow does. */
   onSuggest?: (text: string) => void;
 }) {
-  const partner = CONVERSATIONS[0];
   return (
     <div className="flex w-full flex-col gap-[16px] px-[20px] pt-[20px]" data-node="1145:10394">
       {entries.map((e, i) => {
@@ -385,8 +391,7 @@ function ChatThread({
 
 /** `main-content` 1163:15576 — who you are talking to. Four sections split by
  *  real 1px `Divider` frames: 286 + 178 + 100 + 100 and three rules = 667. */
-function PartnerPanel() {
-  const p = CHAT_PARTNER;
+function PartnerPanel({ p }: { p: Partner }) {
   const RULE = 'border-b border-[var(--border-neutral-default)]';
   return (
     <div className={CARD + ' self-start'} data-node="1163:15576">
@@ -453,13 +458,59 @@ function PartnerPanel() {
 
 // ------------------------------------------------------------------ screen
 
-export function MessagesView({ empty = false }: { empty?: boolean }) {
+/** Who a thread is with: Marcus is the frame's own, everyone else is drawn
+ *  from their persona, so the right column is always the person you are
+ *  writing to. */
+type Partner = typeof CHAT_PARTNER;
+
+function partnerFor(c: Conversation): Partner {
+  if (c.name === CHAT_PARTNER.name) return CHAT_PARTNER;
+  const p = personaFor({ avatar: c.avatar, name: c.name });
+  if (!p) return { ...CHAT_PARTNER, name: c.name, avatar: c.avatar, matchedOn: 'On Relethe' };
+  return {
+    name: p.name,
+    avatar: p.avatar ?? c.avatar,
+    verified: p.verified ?? false,
+    vocation: p.vocation,
+    matchedOn: c.fresh ? 'New conversation' : 'Connected on Relethe',
+    bio: p.bio,
+    interests: p.interests,
+    endorsers: p.endorsers,
+    endorsementCount: p.endorsementCount,
+    socials: p.socials,
+  };
+}
+
+/** The frame draws one thread, Marcus's. Every other row opens on the
+ *  message its preview shows; a new conversation opens empty. */
+function threadFor(c: Conversation): ChatEntry[] {
+  if (c.name === CHAT_PARTNER.name) return THREAD;
+  if (c.fresh) return [];
+  return [{ kind: 'date', label: 'Earlier' }, { kind: 'in', text: c.preview.replace(/\.{3}$/, '…'), time: c.time }];
+}
+
+export function MessagesView({
+  empty = false,
+  to,
+}: {
+  empty?: boolean;
+  /**
+   * WHO TO WRITE TO (audit item 11): a MESSAGE button on a profile, a match
+   * or a post opens Messages on that person. An existing conversation opens;
+   * otherwise a new one starts at the top of the list. Either way the field
+   * holds "Hi Abel, " with the caret after it, the way apps start one.
+   */
+  to?: PersonRef | null;
+}) {
   const [tab, setTab] = useState<string>('ALL');
-  // -1 is `messages / default`: a list with nothing selected. The frame opens
-  // on it, so the prototype does too, and picking a row opens the thread.
-  const [open, setOpen] = useState(-1);
-  const [sent, setSent] = useState<ChatEntry[]>([]);
+  // `null` is `messages / default`: a list with nothing selected. The frame
+  // opens on it, so the prototype does too, and picking a row opens it.
+  const [open, setOpen] = useState<string | null>(null);
+  const [convs, setConvs] = useState<Conversation[]>(CONVERSATIONS);
+  const [sent, setSent] = useState<Record<string, ChatEntry[]>>({});
   const [draft, setDraft] = useState('');
+  const [picking, setPicking] = useState(false);
+  const field = useRef<HTMLInputElement>(null);
 
   /* MARK ALL AS READ clears the dots; MARK AS UNREAD closes the thread and
      puts its dot back (audit item 19). */
@@ -467,28 +518,61 @@ export function MessagesView({ empty = false }: { empty?: boolean }) {
   const [unread, setUnread] = useState<string[]>([]);
   const list = empty
     ? []
-    : CONVERSATIONS.map((c) => ({ ...c, unread: unread.includes(c.name) || (!readAll && c.unread) }));
-  const showThread = !empty && open >= 0;
+    : convs.map((c) => ({ ...c, unread: unread.includes(c.name) || (!readAll && c.unread) }));
+  const current = list.find((c) => c.name === open) ?? null;
+  const showThread = !empty && current !== null;
+
+  /** Open a thread with someone, starting one if there is none, and put
+   *  the greeting in the field. */
+  const startWith = (who: PersonRef) => {
+    const p = personaFor(who);
+    const name = p?.name ?? who.name;
+    if (!name) return;
+    if (!convs.some((c) => c.name === name)) {
+      const avatar = (p?.avatar ?? who.avatar) as AvatarName;
+      setConvs((cs) => [{ name, avatar, verified: p?.verified, time: 'now', preview: 'New conversation', fresh: true }, ...cs]);
+    }
+    setTab('ALL');
+    setOpen(name);
+    setDraft(`Hi ${name.split(' ')[0]}, `);
+    window.setTimeout(() => {
+      const el = field.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(el.value.length, el.value.length);
+    }, 60);
+  };
+
+  /* Opening Messages ON someone (`to`) starts or opens their thread once
+     per person asked for. */
+  const asked = useRef<string | null>(null);
+  useEffect(() => {
+    const key = to ? to.handle ?? to.name ?? to.avatar ?? null : null;
+    if (!to || !key || asked.current === key) return;
+    asked.current = key;
+    startWith(to);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [to]);
 
   /**
-   * NEW CHAT — the blue button the empty column is missing.
-   *
-   * `empty-state-content` 1163:18786 draws it and the build left it off, which
-   * made the one screen in the product whose entire job is "pick someone or
-   * start one" offer no way to start one. It is `Button` at `Style=with-icon`
-   * carrying `plus-sign`, which `EmptyState` now passes through.
-   *
-   * WHAT IT DOES, since there is no compose-a-new-thread frame to open: it
-   * puts the caret in the conversations search, because starting a chat on
-   * Relethe is finding the person. The panel's own `New chat` badge button in
-   * the header had no handler either, so both now do the same thing — one
-   * action, two places, which is what they looked like already.
+   * NEW CHAT opens the New message modal (owner's reference, audit item
+   * 25): To, Create a group, and the people you can write to.
    */
-  const searchRef = useRef<HTMLInputElement>(null);
-  const newChat = () => {
-    setOpen(-1);
-    searchRef.current?.focus();
+  const newChat = () => setPicking(true);
+
+  const send = (text: string) => {
+    if (!current) return;
+    const entry: ChatEntry = {
+      kind: 'out',
+      text,
+      time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase(),
+    };
+    setSent((m) => ({ ...m, [current.name]: [...(m[current.name] ?? []), entry] }));
+    setConvs((cs) => cs.map((c) => (c.name === current.name ? { ...c, preview: `You: ${text}`, time: 'now' } : c)));
+    setDraft('');
   };
+
+  const partner = current ? partnerFor(current) : null;
 
   return (
     <div
@@ -503,10 +587,12 @@ export function MessagesView({ empty = false }: { empty?: boolean }) {
       <ConversationsPanel
         conversations={list}
         active={open}
-        onPick={setOpen}
+        onPick={(n) => {
+          setOpen(n);
+          setDraft('');
+        }}
         tab={tab}
         onTab={setTab}
-        searchRef={searchRef}
         onNewChat={newChat}
         onReadAll={() => {
           setReadAll(true);
@@ -514,33 +600,38 @@ export function MessagesView({ empty = false }: { empty?: boolean }) {
         }}
       />
 
-      <div className={CARD} data-node="1145:10351">
-        {showThread ? (
+      {/* `overflow-clip`, not hidden: the corners still clip, and the
+          composer can stick to the bottom of the window as the thread
+          scrolls under it. */}
+      <div className={CARD.replace('overflow-hidden', 'overflow-clip')} data-node="1145:10351">
+        {showThread && current && partner ? (
           <>
             <ChatHeader
+              key={current.name}
+              p={partner}
               onLeave={() => {
-                setUnread((u) => [...u, CONVERSATIONS[open]?.name].filter(Boolean) as string[]);
-                setOpen(-1);
+                setUnread((u) => [...u, current.name]);
+                setOpen(null);
               }}
             />
-            <ChatThread entries={[...THREAD, ...sent]} onSuggest={setDraft} />
-            <MessageField
-              trailing={<FieldBadgeButton label="Schedule" glyph={Calendar02Icon} />}
+            {threadFor(current).length + (sent[current.name]?.length ?? 0) === 0 ? (
+              <p className={'px-[20px] pt-[40px] text-center text-[var(--text-default-placeholder)] ' + BODY_4A}>
+                This is the start of your conversation with {partner.name.split(' ')[0]}.
+              </p>
+            ) : (
+              <ChatThread
+                entries={[...threadFor(current), ...(sent[current.name] ?? [])]}
+                partner={partner}
+                onSuggest={current.name === CHAT_PARTNER.name ? setDraft : undefined}
+              />
+            )}
+            <ChatComposer
+              inputRef={field}
               value={draft}
               onChange={setDraft}
-              onSend={(text) => {
-                setSent((s) => [
-                  ...s,
-                  {
-                    kind: 'out',
-                    text,
-                    time: new Date().toLocaleTimeString('en-GB', {
-                      hour: '2-digit', minute: '2-digit', hour12: true,
-                    }).toUpperCase(),
-                  },
-                ]);
-                setDraft('');
-              }}
+              onSend={send}
+              onAttach={() => toast('Attachments arrive with launch.')}
+              onSchedule={() => toast(`Scheduling with ${partner.name.split(' ')[0]} opens from Upcoming.`)}
             />
           </>
         ) : (
@@ -566,7 +657,100 @@ export function MessagesView({ empty = false }: { empty?: boolean }) {
         )}
       </div>
 
-      {showThread && <PartnerPanel />}
+      {showThread && partner && <PartnerPanel p={partner} />}
+
+      {picking && (
+        <NewChatModal
+          onClose={() => setPicking(false)}
+          onPick={(who) => {
+            setPicking(false);
+            startWith(who);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+/**
+ * NEW MESSAGE — what NEW CHAT opens (owner's reference, audit item 25).
+ *
+ * The modal's own bar (Title 2, and a close badge), then the To field in
+ * `SearchBar`'s drawing, then CREATE A GROUP and the people you can write
+ * to: a 40 avatar beside name (Title 4B, verified) over handle (Body 4A
+ * placeholder), each row hovering Blue 50. Typing filters by name or
+ * handle; picking one opens their thread with the greeting in the field.
+ */
+function NewChatModal({ onClose, onPick }: { onClose: () => void; onPick: (who: PersonRef) => void }) {
+  const [q, setQ] = useState('');
+  const people = Object.values(PERSONAS)
+    .filter((p): p is NonNullable<typeof p> => Boolean(p) && p?.handle !== ME.handle)
+    .filter((p) => {
+      const n = q.trim().toLowerCase().replace(/^@/, '');
+      return !n || p.name.toLowerCase().includes(n) || p.handle.toLowerCase().includes(n);
+    });
+  return (
+    <Modal open onClose={onClose} label="New message" top="tall">
+      <SettingsBar
+        title="New message"
+        action={<BadgeButton label="Close" glyph={Cancel01Icon} onClick={onClose} />}
+      />
+      <div className="flex w-full flex-col gap-[8px] px-[20px] pt-[16px]">
+        <label
+          className={
+            'flex h-[40px] w-full items-center gap-[8px] rounded-[var(--border-radius-round)] px-[16px] ' +
+            'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
+            'focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]'
+          }
+        >
+          <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>To:</span>
+          <input
+            autoFocus
+            value={q}
+            onChange={(e) => setQ(e.currentTarget.value)}
+            placeholder="Name or handle"
+            aria-label="To"
+            className={
+              'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
+              'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
+            }
+          />
+        </label>
+      </div>
+      <div className="flex max-h-[420px] w-full flex-col overflow-y-auto py-[8px]">
+        <button
+          type="button"
+          onClick={() => toast('Group chats arrive with Rooms.')}
+          className={'flex w-full items-center gap-[12px] px-[20px] py-[10px] text-left transition-colors hover:bg-[var(--surface-primary-subtle)] text-[var(--text-default-heading)] ' + TITLE_4B}
+        >
+          <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-[var(--surface-primary-subtle)] text-[var(--icons-neutral-default)]">
+            <Icon as={UserGroupIcon} size={16} />
+          </span>
+          Create a group
+        </button>
+        {people.map((p) => (
+          <button
+            key={p.handle}
+            type="button"
+            onClick={() => onPick({ name: p.name, handle: p.handle, avatar: p.avatar })}
+            className="flex w-full items-center gap-[12px] px-[20px] py-[10px] text-left transition-colors hover:bg-[var(--surface-primary-subtle)]"
+          >
+            <Avatar name={p.avatar} person={p.name} size="lg" />
+            <span className="flex min-w-0 flex-col">
+              <span className="flex items-center gap-[6px]">
+                <span className={'truncate text-[var(--text-default-heading)] ' + TITLE_4B}>{p.name}</span>
+                {p.verified && <VerifiedBadge label={`${p.name} is verified`} />}
+              </span>
+              <span className={'truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{p.handle}</span>
+            </span>
+          </button>
+        ))}
+        {people.length === 0 && (
+          <p className={'px-[20px] py-[24px] text-center text-[var(--text-default-placeholder)] ' + BODY_4A}>
+            Nobody by that name yet.
+          </p>
+        )}
+      </div>
+    </Modal>
   );
 }

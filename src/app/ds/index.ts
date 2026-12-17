@@ -37,7 +37,7 @@ export * from './SuggestedProfile';
 export * from './type';
 export { TipAt, TipLines, Tooltip } from './Tooltip';
 export {
-  AppGoContext, DisavowContext, PersonLinkContext, PersonPeekContext, ReplyContext, usePersonLink, ViewerHandleContext, type AppPlace, type PersonPeekData, type PersonRef,
+  AppGoContext, DisavowContext, PersonLinkContext, PersonPeekContext, ReplyContext, useMessage, usePersonLink, ViewerHandleContext, type AppPlace, type PersonPeekData, type PersonRef,
 } from './personLink';
 export { PersonPeek } from './PersonPeek';
 export { DisavowDialog } from './Disavow';
@@ -62,7 +62,7 @@ export { BadgeIcon } from './BadgeIcon';
 export { Button, ButtonText, ButtonTextCap } from './Button';
 export { ConfirmDialog } from './ConfirmDialog';
 export { FollowButton } from './Follow';
-export { Bubble, MessageField, MessageMeta } from './Chat';
+export { Bubble, ChatComposer, MessageField, MessageMeta } from './Chat';
 export { Check } from './Check';
 export { CountNob } from './CountNob';
 export { Chip } from './Chip';

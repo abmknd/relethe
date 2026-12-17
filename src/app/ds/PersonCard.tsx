@@ -6,6 +6,7 @@ import { Icon } from './Icon';
 import { UserHeader } from './Post';
 import { MessageAdd01Icon, PlusSignIcon } from '../../assets/system-icons';
 import { OptionsMenu } from './OptionsMenu';
+import { useMessage } from './personLink';
 import type { PanelRow } from './PanelDropdown';
 import { BODY_3A, BODY_4A, TITLE_2 } from './type';
 
@@ -234,6 +235,7 @@ export function PersonCard({
   /** `signal-banner`, `interest-tags`, or whatever the page puts under the bio. */
   children?: ReactNode;
 }) {
+  const message = useMessage({ name: person.name, handle: person.handle, avatar: person.avatar });
   return (
     <article
       className={
@@ -258,7 +260,7 @@ export function PersonCard({
         }
         trailing={
           trailing === undefined ? (
-            <BadgeButton label={`Message ${person.name}`} glyph={MessageAdd01Icon} tone="subtle" />
+            <BadgeButton label={`Message ${person.name}`} glyph={MessageAdd01Icon} tone="subtle" onClick={message} />
           ) : (
             trailing
           )

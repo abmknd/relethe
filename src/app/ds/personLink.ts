@@ -60,7 +60,18 @@ export const DisavowContext = createContext<((who: PersonRef, reasons: string[])
  * knowing the prototype's router; the prototype answers these.
  */
 export type AppPlace = 'availability' | 'notifications' | 'messages';
-export const AppGoContext = createContext<((to: AppPlace) => void) | null>(null);
+export const AppGoContext = createContext<((to: AppPlace, who?: PersonRef) => void) | null>(null);
+
+/**
+ * A MESSAGE BUTTON (audit item 11): opens Messages on this person, their
+ * thread or a new one, with "Hi Abel, " in the field. Undefined where the
+ * app provides no router (the gallery), so the button stays inert there.
+ */
+export function useMessage(who: PersonRef): (() => void) | undefined {
+  const go = useContext(AppGoContext);
+  if (!go) return undefined;
+  return () => go('messages', who);
+}
 
 /**
  * WHO IS REPLYING, AND WHERE A SENT REPLY GOES (audit item 14). A post's

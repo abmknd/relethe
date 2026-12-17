@@ -154,9 +154,12 @@ export default function PrototypePage() {
   }, [openPost]);
   /* A page's menu row or link, to the page that owns it (audit item 19). */
   const appGo = useMemo(
-    () => (to: AppPlace) => {
+    () => (to: AppPlace, who?: PersonRef) => {
       closeOverlays();
       if (to === 'messages') {
+        // A fresh object each time, so asking for the same person twice
+        // still opens their thread.
+        setMessageTo(who ? { ...who } : null);
         setMessages(true);
         return;
       }
@@ -199,8 +202,9 @@ export default function PrototypePage() {
         if (!p || p === PROFILE_MINE) return undefined;
         return { name: p.name, handle: p.handle, avatar: p.avatar, verified: p.verified, bio: p.bio };
       },
-      message: () => {
+      message: (who: PersonRef) => {
         closeOverlays();
+        setMessageTo({ ...who });
         setMessages(true);
       },
     }),
@@ -220,6 +224,8 @@ export default function PrototypePage() {
   // The header's chat mark opens `messages / default` 1163:17419. Like a
   // profile it owns the whole 1200 grid, so it rides the same `wide` path.
   const [messages, setMessages] = useState(false);
+  /* Who Messages opens on (audit item 11): a MESSAGE button's person. */
+  const [messageTo, setMessageTo] = useState<PersonRef | null>(null);
   // `profile / setting` 1258:23425 — the Edit Profile modal, which opens OVER
   // `profile / yours` rather than replacing it. A modal, so it is a boolean
   // beside the page rather than another entry in the screen table.
@@ -346,7 +352,7 @@ export default function PrototypePage() {
   // Messages owns the whole grid too, and sits above a profile so that the
   // chat mark works from anywhere.
   const messagesScreen: Screen | undefined = messages
-    ? { view: <MessagesView empty={prodEmpty} /> }
+    ? { view: <MessagesView empty={prodEmpty} to={messageTo} /> }
     : undefined;
 
   // A profile opens over everything and owns the whole grid: see `wide`.
@@ -546,6 +552,7 @@ export default function PrototypePage() {
       }}
       onChat={() => {
         closeOverlays();
+        setMessageTo(null);
         setMessages(true);
       }}
       aside={screen?.aside}

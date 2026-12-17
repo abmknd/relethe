@@ -77,7 +77,7 @@ I'll walk you through the full check:
 - [x] 8 Explore demo moves to the footer logo
 - [ ] 9 Explore page review
 - [ ] 10 ten Suggested matches; "next batch of 10 suggestions"
-- [ ] 11 message buttons open a prefilled chat
+- [x] 11 message buttons open a prefilled chat
 - [ ] 12 See all opens a modal
 - [ ] 13 Activity > Replies to the frame
 - [x] 14 reply modal
@@ -90,6 +90,6 @@ I'll walk you through the full check:
 - [x] 21 disavow in post menu and profile
 - [x] 22 invite copy-link
 - [ ] 23 Synthesizer goals dropdown; Flash Intros cancel
-- [ ] 24 messages floating composer
-- [ ] 25 new chat modal
+- [x] 24 messages floating composer
+- [x] 25 new chat modal
 - [ ] 26 Support chat restored

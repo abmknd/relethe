@@ -5,7 +5,8 @@ import { BadgeText } from './Tag';
 import { Button, ButtonText } from './Button';
 import { Icon, type Glyph } from './Icon';
 import { UserHeader } from './Post';
-import { PlusSignIcon, SearchIcon, Tick02Icon } from '../../assets/system-icons';
+import { MessageAdd01Icon, PlusSignIcon, SearchIcon, Tick02Icon } from '../../assets/system-icons';
+import { useMessage } from './personLink';
 import { OptionsMenu } from './OptionsMenu';
 import type { PanelRow } from './PanelDropdown';
 import adamArt from '../../assets/app/creation-of-adam.webp';
@@ -204,6 +205,7 @@ export function FollowRow({
    */
   trailing?: ReactNode;
 }) {
+  const message = useMessage({ name: person.name, handle: person.handle, avatar: person.avatar });
   return (
     <div
       className={
@@ -232,6 +234,8 @@ export function FollowRow({
                  (owner, 2026-12-17). */
               doneGlyph={action === PlusSignIcon ? Tick02Icon : undefined}
               doneLabel={action === PlusSignIcon ? `Following ${person.name}` : undefined}
+              /* A message glyph opens their chat (audit item 11). */
+              onClick={action === MessageAdd01Icon ? message : undefined}
             />
           ) : null)
         }

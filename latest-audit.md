@@ -68,7 +68,7 @@ I'll walk you through the full check:
 
 - [x] 27 saved (this file)
 - [x] 1 favicon, metadata, brand assets (share image, icons, email logo and buttons; edge function needs a deploy)
-- [ ] 2 profile hover card
+- [x] 2 profile hover card
 - [ ] 3 confirmation pop-ups mapped in Notion (map only)
 - [x] 4 Insights number strips as one container
 - [x] 5 panel-dropdown / nav-dropdown
@@ -85,10 +85,10 @@ I'll walk you through the full check:
 - [ ] 16 share menu
 - [x] 17 banner-badge
 - [x] 18 create-a-room fields, form spacing, success pages
-- [ ] 19 3-dots menus everywhere + icon gaps in Notion (4e)
-- [ ] 20 retract confirmation
-- [ ] 21 disavow in post menu and profile
-- [ ] 22 invite copy-link
+- [x] 19 3-dots menus everywhere + icon gaps in Notion (4e)
+- [x] 20 retract confirmation
+- [x] 21 disavow in post menu and profile
+- [x] 22 invite copy-link
 - [ ] 23 Synthesizer goals dropdown; Flash Intros cancel
 - [ ] 24 messages floating composer
 - [ ] 25 new chat modal

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   Avatar, AvatarStack, BadgeButton, Button, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
-  PersonLinkContext, Post, Tag, TabBar, ToggleButton, VerifiedBadge,
+  PersonLinkContext, Post, PostMenu, Tag, TabBar, ToggleButton, VerifiedBadge,
   BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6,
 } from '../ds';
 import { MessageAdd01Icon } from '../../assets/system-icons';
@@ -226,6 +226,15 @@ function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
             <Button tone="subtle" wide onClick={onEdit}>EDIT PROFILE</Button>
           ) : (
             <>
+              {/* The 3-dots badge (audit item 21): the post menu's rows,
+                  about the person. */}
+              <PostMenu
+                subject="profile"
+                name={person.name}
+                handle={person.handle}
+                avatar={person.avatar}
+                link={`${window.location.origin}/prototype#${person.handle.slice(1)}`}
+              />
               {/* `message-add-01`, not `user-add-02`. */}
               <BadgeButton
                 label={`Message ${person.name}`}

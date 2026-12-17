@@ -4,7 +4,9 @@ import { BadgeButton } from './BadgeButton';
 import { BadgeText, Tag } from './Tag';
 import { Icon } from './Icon';
 import { UserHeader } from './Post';
-import { MessageAdd01Icon, MoreHorizontalCircle01Icon, PlusSignIcon } from '../../assets/system-icons';
+import { MessageAdd01Icon, PlusSignIcon } from '../../assets/system-icons';
+import { OptionsMenu } from './OptionsMenu';
+import type { PanelRow } from './PanelDropdown';
 import { BODY_3A, BODY_4A, TITLE_2 } from './type';
 
 /**
@@ -50,14 +52,18 @@ export function PageBar({
   title,
   trailing = 'more',
   onAction,
+  menu,
 }: {
   title: string;
+  /** What the 3-dots opens (audit item 19). Without it the dots are not
+   *  drawn: a control that opens nothing is not offered. */
+  menu?: PanelRow[];
   /** `plus` on `matches / matches`, `more` on every other page in the family.
    *  A node replaces the glyph; `null` leaves the row with a title only. */
   trailing?: 'more' | 'plus' | ReactNode;
   onAction?: () => void;
 }) {
-  const glyph = trailing === 'plus' ? PlusSignIcon : trailing === 'more' ? MoreHorizontalCircle01Icon : null;
+  const glyph = trailing === 'plus' ? PlusSignIcon : null;
   return (
     <div
       className={
@@ -67,7 +73,9 @@ export function PageBar({
       data-node="908:23114"
     >
       <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>{title}</span>
-      {glyph ? (
+      {trailing === 'more' ? (
+        menu ? <OptionsMenu label={`${title} options`} rows={menu} /> : null
+      ) : glyph ? (
         <button
           type="button"
           onClick={onAction}

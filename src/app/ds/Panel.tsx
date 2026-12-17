@@ -5,7 +5,9 @@ import { BadgeText } from './Tag';
 import { Button, ButtonText } from './Button';
 import { Icon, type Glyph } from './Icon';
 import { UserHeader } from './Post';
-import { MoreHorizontalCircle01Icon, PlusSignIcon, SearchIcon, Tick02Icon } from '../../assets/system-icons';
+import { PlusSignIcon, SearchIcon, Tick02Icon } from '../../assets/system-icons';
+import { OptionsMenu } from './OptionsMenu';
+import type { PanelRow } from './PanelDropdown';
 import adamArt from '../../assets/app/creation-of-adam.webp';
 import cafeArt from '../../assets/app/cafe-illustration.webp';
 import { BODY_3A, TITLE_2 } from './type';
@@ -123,6 +125,7 @@ export function Panel({
   action = 'see-all',
   pad = 6,
   onAction,
+  menu,
   children,
 }: {
   title: string;
@@ -131,6 +134,8 @@ export function Panel({
   action?: 'see-all' | 'more' | ReactNode;
   pad?: number;
   onAction?: () => void;
+  /** What `more` opens (audit item 19). */
+  menu?: PanelRow[];
   children: ReactNode;
 }) {
   return (
@@ -140,14 +145,7 @@ export function Panel({
         {action === 'see-all' ? (
           <ButtonText onClick={onAction}>See all</ButtonText>
         ) : action === 'more' ? (
-          <button
-            type="button"
-            onClick={onAction}
-            aria-label={`${title} options`}
-            className="flex shrink-0 items-center justify-center text-[var(--icons-neutral-default)]"
-          >
-            <Icon as={MoreHorizontalCircle01Icon} size={16} />
-          </button>
+          menu ? <OptionsMenu label={`${title} options`} rows={menu} /> : null
         ) : (
           (action as ReactNode)
         )}

@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import {
-  Button, EmptyState, FollowRow, IllustratedCard, InfoBanner, InterestTags,
-  InviteCard, PageBar, Panel, PeopleCard, PersonCard, Post, SearchBar,
-  SignalBanner, TabBar, ToggleButton,
+  Button, ConfirmDialog, EmptyState, FollowRow, IllustratedCard, InfoBanner, InterestTags,
+  InviteCard, PageBar, Panel, PeopleCard, PersonCard, PersonPeek, Post, SearchBar,
+  SignalBanner, TabBar, ToggleButton, type PanelRow,
 } from '../ds';
-import { MessageAdd01Icon, PlusSignIcon, SearchIcon } from '../../assets/system-icons';
+import { toast } from 'sonner';
+import { HelpCircleIcon, MessageAdd01Icon, PlusSignIcon, SearchIcon, UserAdd02Icon } from '../../assets/system-icons';
 import { useInvite } from './useInvite';
-import { NothingSent } from '../../assets/spot-illustrations';
+import { NothingSent, PeekingCat } from '../../assets/spot-illustrations';
 import {
   CONSIDER_ENDORSING, DISAVOWED, ENDORSED, ENDORSED_BY_INVITE, ENDORSED_TAGS,
-  FAVES, FOLLOW, INVITED, INVITED_TAGS, POSTS, REVIEW_MATCHES,
+  FAVES, FOLLOW, INVITED, INVITED_TAGS, POSTS, REVIEW_MATCHES, type DisavowedRow,
 } from './appDemo';
 
 /**
@@ -174,17 +175,32 @@ function TaggedList({
   title,
   people,
   tags,
+  extra = [],
 }: {
   title: string;
   people: typeof ENDORSED;
   tags: string[][];
+  /** The page's own rows, above the shared Sort (audit item 19). */
+  extra?: PanelRow[];
 }) {
+  /* NEWEST FIRST is the file's order; the menu flips it. `sort` has no glyph
+     of its own yet (Rebrand Tracker 4e), so it shows the plus. */
+  const [oldest, setOldest] = useState(false);
+  const rows = people.map((p, i) => ({ p, tags: tags[i] ?? [] }));
+  if (oldest) rows.reverse();
   return (
     <div className={'overflow-hidden ' + CARD}>
-      <PageBar title={title} />
-      {people.map((p, i) => (
-        <PersonCard key={p.handle} person={p} divided={i < people.length - 1}>
-          <InterestTags tags={tags[i] ?? []} />
+      <PageBar
+        title={title}
+        menu={[
+          ...extra,
+          { label: 'Newest first', checked: !oldest, onSelect: () => setOldest(false) },
+          { label: 'Oldest first', checked: oldest, onSelect: () => setOldest(true) },
+        ]}
+      />
+      {rows.map(({ p, tags: t }, i) => (
+        <PersonCard key={p.handle} person={p} divided={i < rows.length - 1}>
+          <InterestTags tags={t} />
         </PersonCard>
       ))}
     </div>
@@ -192,7 +208,21 @@ function TaggedList({
 }
 
 export function EndorsedView() {
-  return <TaggedList title="People you endorsed" people={ENDORSED} tags={ENDORSED_TAGS} />;
+  return (
+    <TaggedList
+      title="People you endorsed"
+      people={ENDORSED}
+      tags={ENDORSED_TAGS}
+      extra={[
+        {
+          label: 'How endorsing works',
+          glyph: HelpCircleIcon,
+          onSelect: () =>
+            toast('An endorsement vouches for someone in their matches. You can quietly un-endorse without them being notified.'),
+        },
+      ]}
+    />
+  );
 }
 
 export function InvitedView({ empty = false }: {
@@ -218,7 +248,14 @@ export function InvitedView({ empty = false }: {
       </div>
     );
   }
-  return <TaggedList title="People you invited" people={INVITED} tags={INVITED_TAGS} />;
+  return (
+    <TaggedList
+      title="People you invited"
+      people={INVITED}
+      tags={INVITED_TAGS}
+      extra={[{ label: 'Invite someone', glyph: UserAdd02Icon, onSelect: invite }]}
+    />
+  );
 }
 
 export function EndorsedAside() {
@@ -277,12 +314,30 @@ export function InvitedAside() {
  * Retracting removes the row, because the whole point of the page is that a
  * disavowal is reversible and the banner says so.
  */
-export function DisavowedView() {
+export function DisavowedView({ added = [] }: { added?: DisavowedRow[] }) {
   const [retracted, setRetracted] = useState<string[]>([]);
-  const list = DISAVOWED.filter((p) => !retracted.includes(p.handle));
+  /* RETRACT ASKS FIRST (audit item 20): the peeking cat over "Are you
+     sure?", the person's name in blue Medium with their hover card, I'M
+     SURE to retract and NEVERMIND to keep it. */
+  const [asking, setAsking] = useState<DisavowedRow | null>(null);
+  /* The people disavowed in this session (from a post's or a profile's
+     menu) come first, newest on top, then the file's three. */
+  const list = [...added, ...DISAVOWED.filter((d) => !added.some((a) => a.handle === d.handle))].filter(
+    (p) => !retracted.includes(p.handle),
+  );
   return (
     <div className={'overflow-hidden ' + CARD}>
-      <PageBar title="People you disavowed" />
+      <PageBar
+        title="People you disavowed"
+        menu={[
+          {
+            label: 'How disavowing works',
+            glyph: HelpCircleIcon,
+            onSelect: () =>
+              toast('Relethe stops suggesting someone you disavow, and learns from why. RETRACT brings them back.'),
+          },
+        ]}
+      />
       {list.map((p, i) => (
         <PersonCard
           key={p.handle}
@@ -292,7 +347,7 @@ export function DisavowedView() {
             <Button
               size="sm"
               tone="success-subtle"
-              onClick={() => setRetracted((r) => [...r, p.handle])}
+              onClick={() => setAsking(p)}
             >
               RETRACT
             </Button>
@@ -301,6 +356,29 @@ export function DisavowedView() {
           <SignalBanner parts={p.reason} />
         </PersonCard>
       ))}
+      {asking && (
+        <ConfirmDialog
+          open
+          art={<PeekingCat size={120} />}
+          title="Are you sure?"
+          body={
+            <>
+              You’re about to retract what you flagged about{' '}
+              <PersonPeek inline who={{ name: asking.name, handle: asking.handle, avatar: asking.avatar }}>
+                <span className="font-medium text-[var(--text-default-highlight-blue)]">{asking.name}</span>
+              </PersonPeek>
+              .
+            </>
+          }
+          action="I’M SURE"
+          cancel="NEVERMIND"
+          onConfirm={() => {
+            setRetracted((r) => [...r, asking.handle]);
+            setAsking(null);
+          }}
+          onCancel={() => setAsking(null)}
+        />
+      )}
       {list.length === 0 && (
         <div className="px-[20px] py-[40px]">
           <EmptyState

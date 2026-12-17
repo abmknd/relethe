@@ -728,13 +728,31 @@ export function FieldBadgeButton({
   label,
   tone = 'outline',
   onClick,
+  doneGlyph,
+  doneLabel,
+  done,
 }: {
   glyph: Glyph;
   label: string;
   tone?: 'outline' | 'subtle';
   onClick?: () => void;
+  /** The success state, as `BadgeButton` takes it. */
+  doneGlyph?: Glyph;
+  doneLabel?: string;
+  done?: boolean;
 }) {
-  return <BadgeButton size="sm" glyph={glyph} label={label} tone={tone} onClick={onClick} />;
+  return (
+    <BadgeButton
+      size="sm"
+      glyph={glyph}
+      label={label}
+      tone={tone}
+      onClick={onClick}
+      doneGlyph={doneGlyph}
+      doneLabel={doneLabel}
+      done={done}
+    />
+  );
 }
 
 /**

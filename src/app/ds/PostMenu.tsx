@@ -1,9 +1,13 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useRef, useState } from 'react';
+import type { AvatarName } from '../../assets/avatars';
 import {
-  BlockIcon, CopyIcon, Delete02Icon, Flag02Icon, HideIcon, MoreHorizontalCircle01Icon, MuteIcon, Tick02Icon,
-  UserAdd02Icon, UserRemove02Icon,
+  BlockIcon, CopyIcon, Delete02Icon, Flag02Icon, HideIcon, MoreHorizontalCircle01Icon, MoreHorizontalIcon, MuteIcon,
+  Tick02Icon, UserAdd02Icon, UserRemove02Icon,
 } from '../../assets/system-icons';
+import { BadgeButton } from './BadgeButton';
 import { ConfirmDialog } from './ConfirmDialog';
+import { DisavowDialog } from './Disavow';
+import { DisavowContext } from './personLink';
 import { Icon } from './Icon';
 import { PanelDropdown, type PanelRow } from './PanelDropdown';
 import { useDismiss } from './useDismiss';
@@ -33,20 +37,30 @@ import { Tooltip } from './Tooltip';
  * a picture, which nothing here does yet, and a row that does nothing is
  * worse than no row.
  */
-export type PostOutcome = 'hidden' | 'muted' | 'blocked' | 'reported' | 'deleted';
+export type PostOutcome = 'hidden' | 'muted' | 'blocked' | 'reported' | 'deleted' | 'disavowed';
 
 type Row = PanelRow;
 
 export function PostMenu({
   name,
   handle,
+  avatar,
   own = false,
   link,
   onOutcome,
+  subject = 'post',
 }: {
   name: string;
   handle: string;
+  avatar?: AvatarName;
   own?: boolean;
+  /**
+   * WHAT THE MENU IS ABOUT (audit item 21). `post`: the dots in a post's
+   * header. `profile`: the 3-dots badge beside MESSAGE on someone's page,
+   * the same menu without the post's own rows (Hide post becomes nothing,
+   * Report post becomes Report profile) and opening under its badge.
+   */
+  subject?: 'post' | 'profile';
   /** What Copy link copies. */
   link: string;
   onOutcome?: (o: PostOutcome) => void;
@@ -54,7 +68,9 @@ export function PostMenu({
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [following, setFollowing] = useState(false);
-  const [asking, setAsking] = useState<null | 'unfollow' | 'block' | 'delete'>(null);
+  const [asking, setAsking] = useState<null | 'unfollow' | 'block' | 'delete' | 'disavow'>(null);
+  const disavow = useContext(DisavowContext);
+  const profile = subject === 'profile';
   const wrap = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -90,10 +106,18 @@ export function PostMenu({
         following
           ? { label: `Unfollow ${handle}`, glyph: UserRemove02Icon, onSelect: () => setAsking('unfollow') }
           : { label: `Follow ${handle}`, glyph: UserAdd02Icon, onSelect: () => setFollowing(true) },
-        { label: 'Hide post', glyph: HideIcon, onSelect: () => onOutcome?.('hidden') },
+        ...(profile ? [] : [{ label: 'Hide post', glyph: HideIcon, onSelect: () => onOutcome?.('hidden') }]),
         { label: `Mute ${handle}`, glyph: MuteIcon, danger: true, onSelect: () => onOutcome?.('muted') },
+        /* DISAVOW sits with the rows that act against someone, before Block:
+           the lighter of the two (owner, 2026-12-17). */
+        { label: `Disavow ${handle}`, glyph: UserRemove02Icon, danger: true, onSelect: () => setAsking('disavow') },
         { label: `Block ${handle}`, glyph: BlockIcon, danger: true, onSelect: () => setAsking('block') },
-        { label: 'Report post', glyph: Flag02Icon, danger: true, onSelect: () => onOutcome?.('reported') },
+        {
+          label: profile ? 'Report profile' : 'Report post',
+          glyph: Flag02Icon,
+          danger: true,
+          onSelect: () => onOutcome?.('reported'),
+        },
       ];
 
   const confirm = {
@@ -119,6 +143,11 @@ export function PostMenu({
 
   return (
     <div ref={wrap} className="relative flex shrink-0">
+      {profile ? (
+        /* The profile's 3-dots BADGE: the 32 outline Badge Button beside
+           MESSAGE, opening the menu under it. */
+        <BadgeButton label="More" glyph={MoreHorizontalIcon} tone="outline" onClick={() => setOpen((o) => !o)} />
+      ) : (
       <Tooltip label="More">
         <button
           type="button"
@@ -135,6 +164,7 @@ export function PostMenu({
           <Icon as={MoreHorizontalCircle01Icon} size={16} />
         </button>
       </Tooltip>
+      )}
 
       {open && (
         /* ON THE DOTS: the menu sits on the trigger from its top-right corner
@@ -142,14 +172,26 @@ export function PostMenu({
         <PanelDropdown
           menuRef={menu}
           id={id}
-          place="over"
-          label={`Options for ${name}’s post`}
+          place={profile ? 'below' : 'over'}
+          label={profile ? `Options for ${name}` : `Options for ${name}’s post`}
           rows={rows}
           onClose={() => setOpen(false)}
         />
       )}
 
-      {asking && (
+      {asking === 'disavow' && (
+        <DisavowDialog
+          name={name}
+          handle={handle}
+          onConfirm={(reasons) => {
+            disavow?.({ name, handle, avatar }, reasons);
+            setAsking(null);
+            onOutcome?.('disavowed');
+          }}
+          onCancel={() => setAsking(null)}
+        />
+      )}
+      {asking && asking !== 'disavow' && (
         <ConfirmDialog
           open
           title={confirm[asking].title}

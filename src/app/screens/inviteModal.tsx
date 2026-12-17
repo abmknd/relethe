@@ -86,15 +86,23 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
 
   const valid = emails.map((e) => e.trim()).filter(isEmail);
 
+  /* COPY LINK (audit item 22). It did nothing whenever the browser refused
+     the async clipboard (an embedded preview, a page without focus, an
+     older Safari): the copy threw, the catch swallowed it, and the button
+     never changed. Now it falls back to the selection copy, and the badge's
+     check pops in once either lands. */
   async function copy() {
+    const url = `https://${LINK}`;
+    let ok = false;
     try {
-      await navigator.clipboard.writeText(`https://${LINK}`);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      await navigator.clipboard.writeText(url);
+      ok = true;
     } catch {
-      /* A denied clipboard is the browser's call, and there is nothing useful
-         to say about it in a demo. The link is on screen and selectable. */
+      ok = copyBySelection(url);
     }
+    if (!ok) return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
   }
 
   if (sent) {
@@ -190,8 +198,11 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
             action={
               <FieldBadgeButton
                 tone="subtle"
-                glyph={copied ? Tick02Icon : Share05Icon}
-                label={copied ? 'Link copied' : 'Copy your invite link'}
+                glyph={Share05Icon}
+                label="Copy your invite link"
+                doneGlyph={Tick02Icon}
+                doneLabel="Link copied"
+                done={copied}
                 onClick={copy}
               />
             }
@@ -223,4 +234,24 @@ export function InviteProvider({ children }: { children: ReactNode }) {
       {open && <InviteModal onClose={() => setOpen(false)} />}
     </InviteContext.Provider>
   );
+}
+
+/** The old way to copy: put the text in an off-screen field, select it and
+ *  ask the document to copy. Works where the async clipboard is refused. */
+function copyBySelection(text: string) {
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.appendChild(field);
+  field.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  field.remove();
+  return ok;
 }

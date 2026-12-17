@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { RoomsComingSoon, CreateRoomModal } from './screens/rooms';
 import type { RoomRow } from './screens/roomsData';
 import { useLocation, useNavigate } from 'react-router';
@@ -40,8 +40,11 @@ import { EditProfileModal } from './screens/editProfile';
 import { InviteProvider } from './screens/inviteModal';
 import { type SynthesizerTab } from './screens/synthesizerData';
 import { type SettingsTab } from './screens/settingsData';
-import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './screens/appDemo';
-import { PersonLinkContext, ViewerHandleContext, type PersonRef, type PostRecord } from './ds';
+import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS, type DisavowedRow } from './screens/appDemo';
+import {
+  AppGoContext, DisavowContext, PersonLinkContext, PersonPeekContext, ViewerHandleContext,
+  type AppPlace, type PersonRef, type PostRecord,
+} from './ds';
 
 /**
  * THE DEMO COMPOSITION, AND THE PROTOTYPE'S ROUTER.
@@ -130,6 +133,61 @@ export default function PrototypePage() {
     setMessages(false);
     setOpenProfile(person);
   };
+  /* A page's menu row or link, to the page that owns it (audit item 19). */
+  const appGo = useMemo(
+    () => (to: AppPlace) => {
+      closeOverlays();
+      if (to === 'messages') {
+        setMessages(true);
+        return;
+      }
+      setSettingsTab(to === 'availability' ? 'Availability' : 'Notifications');
+      setMenu('Settings');
+    },
+    [],
+  );
+  /* DISAVOWED IN THIS SESSION (audit item 21): a post's or a profile's
+     menu adds the person and the reasons, and Matches, Disavowed lists them
+     first, in the page's own sentence. */
+  const [disavowed, setDisavowed] = useState<DisavowedRow[]>([]);
+  const onDisavow = useMemo(
+    () => (who: PersonRef, reasons: string[]) => {
+      const p = personaFor(who);
+      const name = p?.name ?? who.name ?? who.handle ?? '';
+      const parts: DisavowedRow['reason'] = [`You disavowed ${name.split(' ')[0]} because of `];
+      reasons.forEach((r, i) => {
+        if (i > 0) parts.push(i === reasons.length - 1 ? ' and ' : ', ');
+        parts.push({ link: r.toLowerCase() });
+      });
+      const row: DisavowedRow = {
+        name,
+        handle: p?.handle ?? who.handle ?? '',
+        avatar: p?.avatar ?? who.avatar,
+        verified: p?.verified,
+        bio: p?.bio ?? '',
+        reason: parts,
+      };
+      setDisavowed((d) => [row, ...d.filter((x) => x.handle !== row.handle)]);
+    },
+    [],
+  );
+  /* The hover card's cast (audit item 2): anyone with a record, except you.
+     MESSAGE opens Messages. */
+  const peek = useMemo(
+    () => ({
+      lookup: (who: PersonRef) => {
+        const p = personaFor(who);
+        if (!p || p === PROFILE_MINE) return undefined;
+        return { name: p.name, handle: p.handle, avatar: p.avatar, verified: p.verified, bio: p.bio };
+      },
+      message: () => {
+        closeOverlays();
+        setMessages(true);
+      },
+    }),
+    // closeOverlays only calls state setters, which are stable.
+    [],
+  );
   // A profile opens at its top, not at the scroll the feed was left at. After
   // render, so the page being scrolled is the profile's. BOTH scrollers: the
   // legacy page styles make `<body>` the scroll container on this route, so
@@ -261,7 +319,7 @@ export default function PrototypePage() {
        progress meter beside "No meetings scheduled" contradict it. */
     Upcoming: { view: <UpcomingView empty={prodEmpty} />, aside: prodEmpty ? undefined : <UpcomingAside /> },
     Disavowed: {
-      view: <DisavowedView />,
+      view: <DisavowedView added={disavowed} />,
       aside: <DisavowedAside onReview={showProfile} />,
     },
   };
@@ -411,6 +469,9 @@ export default function PrototypePage() {
        threaded through every aside. See `app/inviteModal`. */
     <InviteProvider>
     <PersonLinkContext.Provider value={showProfile}>
+    <PersonPeekContext.Provider value={peek}>
+    <DisavowContext.Provider value={onDisavow}>
+    <AppGoContext.Provider value={appGo}>
     <ViewerHandleContext.Provider value={PROFILE_MINE.handle}>
     <AppShell
       /* NO SECTION IS LIT OFF THE THREE SECTIONS. Profiles, messages and the
@@ -550,6 +611,9 @@ export default function PrototypePage() {
     {editing && <EditProfileModal onClose={() => setEditing(false)} />}
     {creatingRoom && <CreateRoomModal onClose={() => setCreatingRoom(false)} />}
     </ViewerHandleContext.Provider>
+    </AppGoContext.Provider>
+    </DisavowContext.Provider>
+    </PersonPeekContext.Provider>
     </PersonLinkContext.Provider>
     </InviteProvider>
   );

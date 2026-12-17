@@ -28,3 +28,35 @@ export function usePersonLink(who: PersonRef, onProfile?: () => void): (() => vo
  * Mute, Block, Report).
  */
 export const ViewerHandleContext = createContext<string | undefined>(undefined);
+
+/**
+ * WHAT A HOVER CARD SHOWS (`PersonPeek`). The app fills it from its cast:
+ * `lookup` answers a name, handle or face with the person, or nothing (no
+ * card); `message` opens a chat with them.
+ */
+export type PersonPeekData = {
+  name: string;
+  handle: string;
+  avatar?: AvatarName;
+  verified?: boolean;
+  bio?: string;
+};
+export const PersonPeekContext = createContext<{
+  lookup: (who: PersonRef) => PersonPeekData | undefined;
+  message?: (who: PersonRef) => void;
+} | null>(null);
+
+/**
+ * WHERE A DISAVOWAL GOES. A post's or a profile's options menu asks why
+ * (`DisavowDialog`) and hands the person and the reasons here; the app keeps
+ * the list `matches / disavowed` shows. Without a provider the menu still
+ * asks, and the post folds away, but nothing is kept.
+ */
+export const DisavowContext = createContext<((who: PersonRef, reasons: string[]) => void) | null>(null);
+
+/**
+ * WHERE A MENU ROW OR A LINK GOES INSIDE THE APP. Pages are drawn without
+ * knowing the prototype's router; the prototype answers these.
+ */
+export type AppPlace = 'availability' | 'notifications' | 'messages';
+export const AppGoContext = createContext<((to: AppPlace) => void) | null>(null);

@@ -1,13 +1,15 @@
-import { useRef, useState } from 'react';
+import { useContext, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import type { Ref } from 'react';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeIcon, Bubble, Chip, EmptyState,
-  FieldBadgeButton, Icon, MessageField, MessageMeta, SearchBar, TabBar, Tag,
-  ToggleButton, VerifiedBadge,
+  AppGoContext, Avatar, AvatarStack, BadgeButton, BadgeIcon, Bubble, Chip, EmptyState,
+  FieldBadgeButton, MessageField, MessageMeta, SearchBar, TabBar, Tag,
+  OptionsMenu, PersonLinkContext, ToggleButton, VerifiedBadge,
   BODY_4A, BODY_5A, TITLE_2, TITLE_4B, TITLE_6,
 } from '../ds';
 import {
-  Calendar02Icon, MessageAdd01Icon, MoreHorizontalCircle01Icon, PlusSignIcon,
+  Calendar02Icon, Delete02Icon, Mail01Icon, MailOpenIcon, MessageAdd01Icon, MessageUser01Icon, MuteIcon,
+  PlusSignIcon, Setting01Icon, ViewIcon,
 } from '../../assets/system-icons';
 import { Brandmark } from '../components/landing/brand';
 import { PeekingCat } from '../../assets/spot-illustrations';
@@ -114,7 +116,7 @@ const CONV_TABS = ['ALL', 'DIRECT', 'UNREAD'] as const;
  *     messages-nav        128    16 + 40 + 16 + 40 + 16
  */
 function ConversationsPanel({
-  conversations, active, onPick, tab, onTab, searchRef, onNewChat,
+  conversations, active, onPick, tab, onTab, searchRef, onNewChat, onReadAll,
 }: {
   /** Passed in, not read from the data module: `MessagesView`'s `empty` had
    *  never reached this column, so the empty frame drew a full inbox. */
@@ -126,7 +128,9 @@ function ConversationsPanel({
   /** The panel's own search field, so NEW CHAT can put the caret in it. */
   searchRef?: Ref<HTMLInputElement>;
   onNewChat?: () => void;
+  onReadAll?: () => void;
 }) {
+  const go = useContext(AppGoContext);
   const list = tab === 'UNREAD' ? conversations.filter((c) => c.unread) : conversations;
   return (
     /**
@@ -157,13 +161,19 @@ function ConversationsPanel({
       >
         <div className="flex w-full items-center justify-between p-[16px]" data-node="1128:15115">
           <h1 className={'text-[var(--text-default-heading)] ' + TITLE_2}>Messages</h1>
-          <button
-            type="button"
-            aria-label="Message options"
-            className="flex shrink-0 text-[var(--icons-neutral-default)]"
-          >
-            <Icon as={MoreHorizontalCircle01Icon} size={16} />
-          </button>
+          {/* Audit item 19: what the dots open. */}
+          <OptionsMenu
+            label="Message options"
+            rows={[
+              { label: 'Mark all as read', glyph: MailOpenIcon, onSelect: () => onReadAll?.() },
+              {
+                label: 'Message requests',
+                glyph: MessageUser01Icon,
+                onSelect: () => toast('No message requests. People you haven’t matched with land here.'),
+              },
+              { label: 'Message settings', glyph: Setting01Icon, onSelect: () => go?.('notifications') },
+            ]}
+          />
         </div>
 
         {/* 128 = 16 + 40 + 16 + 40 + 16. */}
@@ -230,8 +240,10 @@ function ReletheMark() {
 
 /** `chat-header` 1163:14596 — 62 tall: a 40 avatar at y=10 beside a two-line
  *  block, and `more-options` on the right. */
-function ChatHeader() {
+function ChatHeader({ onLeave }: { onLeave?: () => void }) {
   const p = CHAT_PARTNER;
+  const openProfile = useContext(PersonLinkContext);
+  const [muted, setMuted] = useState(false);
   return (
     <div
       className="flex w-full items-start justify-between px-[20px] py-[10px]"
@@ -253,13 +265,35 @@ function ChatHeader() {
           </span>
         </div>
       </div>
-      <button
-        type="button"
-        aria-label="Conversation options"
-        className="mt-[13px] flex shrink-0 text-[var(--icons-neutral-default)]"
-      >
-        <Icon as={MoreHorizontalCircle01Icon} size={16} />
-      </button>
+      <span className="mt-[13px] flex">
+        <OptionsMenu
+          label="Conversation options"
+          rows={[
+            { label: 'View profile', glyph: ViewIcon, onSelect: () => openProfile?.({ avatar: p.avatar, name: p.name }) },
+            {
+              label: muted ? 'Unmute conversation' : 'Mute conversation',
+              glyph: MuteIcon,
+              onSelect: () => {
+                setMuted((m) => !m);
+                toast(muted ? `${p.name.split(' ')[0]}’s messages notify you again.` : `Muted. ${p.name.split(' ')[0]}’s messages won’t notify you.`);
+              },
+            },
+            {
+              label: 'Mark as unread',
+              glyph: Mail01Icon,
+              onSelect: () => {
+                onLeave?.();
+              },
+            },
+            {
+              label: 'Delete conversation',
+              glyph: Delete02Icon,
+              danger: true,
+              onSelect: () => toast('Conversations can’t be deleted in the demo.'),
+            },
+          ]}
+        />
+      </span>
     </div>
   );
 }
@@ -427,7 +461,13 @@ export function MessagesView({ empty = false }: { empty?: boolean }) {
   const [sent, setSent] = useState<ChatEntry[]>([]);
   const [draft, setDraft] = useState('');
 
-  const list = empty ? [] : CONVERSATIONS;
+  /* MARK ALL AS READ clears the dots; MARK AS UNREAD closes the thread and
+     puts its dot back (audit item 19). */
+  const [readAll, setReadAll] = useState(false);
+  const [unread, setUnread] = useState<string[]>([]);
+  const list = empty
+    ? []
+    : CONVERSATIONS.map((c) => ({ ...c, unread: unread.includes(c.name) || (!readAll && c.unread) }));
   const showThread = !empty && open >= 0;
 
   /**
@@ -468,12 +508,21 @@ export function MessagesView({ empty = false }: { empty?: boolean }) {
         onTab={setTab}
         searchRef={searchRef}
         onNewChat={newChat}
+        onReadAll={() => {
+          setReadAll(true);
+          setUnread([]);
+        }}
       />
 
       <div className={CARD} data-node="1145:10351">
         {showThread ? (
           <>
-            <ChatHeader />
+            <ChatHeader
+              onLeave={() => {
+                setUnread((u) => [...u, CONVERSATIONS[open]?.name].filter(Boolean) as string[]);
+                setOpen(-1);
+              }}
+            />
             <ChatThread entries={[...THREAD, ...sent]} onSuggest={setDraft} />
             <MessageField
               trailing={<FieldBadgeButton label="Schedule" glyph={Calendar02Icon} />}

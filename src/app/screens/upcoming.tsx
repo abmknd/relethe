@@ -1,9 +1,13 @@
+import { useContext, useState } from 'react';
+import { toast } from 'sonner';
 import { NoUpcoming } from '../../assets/spot-illustrations';
 import {
-  AvatarStack, BadgeButton, BadgeText, Button, ButtonTextCap, EmptyState, InfoBanner,
+  AppGoContext, AvatarStack, BadgeButton, BadgeText, Button, ButtonTextCap, EmptyState, InfoBanner,
   PageBar, Panel, SignalBanner, Tag, UserHeader,
 } from '../ds';
-import { MessageAdd01Icon } from '../../assets/system-icons';
+import {
+  CalendarSetting02Icon, CalendarUpload02Icon, CopyIcon, MessageAdd01Icon, Notification01Icon, PauseIcon, PlayIcon,
+} from '../../assets/system-icons';
 import { BODY_5B, BODY_5C, BODY_6, TITLE_5B, TITLE_6 } from '../ds/type';
 import {
   MEETINGS, MEETINGS_DONE, MEETINGS_TARGET, WEEK,
@@ -116,6 +120,7 @@ export function UpcomingView({ empty = false }: {
   /** PRODUCTION's new user, with nothing booked. */
   empty?: boolean;
 } = {}) {
+  const go = useContext(AppGoContext);
   /* `Upcoming` in the copy spec, verbatim, with the no-upcoming calendar
      (#5): a page turns and the clock finds nothing booked. */
   if (empty) {
@@ -127,13 +132,26 @@ export function UpcomingView({ empty = false }: {
           title="No meetings scheduled"
           body="Meetings land here once a match fits your availability."
           action="Set availability"
+          onAction={() => go?.('availability')}
         />
       </div>
     );
   }
   return (
     <div className={'overflow-hidden ' + CARD}>
-      <PageBar title="Your upcoming matches" />
+      <PageBar
+        title="Your upcoming matches"
+        /* Audit item 19: what the dots open. */
+        menu={[
+          {
+            label: 'Sync to calendar',
+            glyph: CalendarUpload02Icon,
+            onSelect: () => toast('Your upcoming matches will show in your calendar.'),
+          },
+          { label: 'Edit availability', glyph: CalendarSetting02Icon, onSelect: () => go?.('availability') },
+          { label: 'Meeting reminders', glyph: Notification01Icon, onSelect: () => go?.('notifications') },
+        ]}
+      />
       {MEETINGS.map((m, i) => (
         <MeetingCard key={m.handle} meeting={m} divided={i < MEETINGS.length - 1} />
       ))}
@@ -234,8 +252,34 @@ function WeekRowItem({ row }: { row: WeekRow }) {
  * The header's action is `more-options`, not "See all".
  */
 function AvailabilityPanel() {
+  const go = useContext(AppGoContext);
+  const [paused, setPaused] = useState(false);
+  const asText = WEEK.map((r) => `${r.day} ${r.slots.map((x) => x.time).join(', ')}`).join('\n');
   return (
-    <Panel title="Your availability" action="more" pad={0}>
+    <Panel
+      title="Your availability"
+      action="more"
+      pad={0}
+      menu={[
+        { label: 'Edit availability', glyph: CalendarSetting02Icon, onSelect: () => go?.('availability') },
+        {
+          label: paused ? 'Resume new matches' : 'Pause new matches',
+          glyph: paused ? PlayIcon : PauseIcon,
+          onSelect: () => {
+            setPaused((p) => !p);
+            toast(paused ? 'New matches are back on.' : 'Paused. Nobody new is booked until you resume.');
+          },
+        },
+        {
+          label: 'Copy as text',
+          glyph: CopyIcon,
+          onSelect: () => {
+            void navigator.clipboard?.writeText(`${asText}\nAll times EST.`).catch(() => undefined);
+            toast('Your week is copied.');
+          },
+        },
+      ]}
+    >
       <div className="flex w-full flex-col" data-node="1101:15943">
         <ProgressStack />
         <div
@@ -253,7 +297,7 @@ function AvailabilityPanel() {
           <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_5B}>
             All times EST. Windows repeat every week.
           </p>
-          <ButtonTextCap>Manage in settings</ButtonTextCap>
+          <ButtonTextCap onClick={() => go?.('availability')}>Manage in settings</ButtonTextCap>
         </div>
       </div>
     </Panel>

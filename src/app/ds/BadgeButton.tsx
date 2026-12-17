@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Burst, POP_OFF, POP_ON } from './Burst';
 import { BREATHE_BUTTON, BREATHE_GLYPH, BREATHE_SURFACE } from './breathe';
 import { Icon, type Glyph } from './Icon';
@@ -52,6 +52,7 @@ export function BadgeButton({
   onClick,
   doneGlyph,
   doneLabel,
+  done: doneProp,
 }: {
   label: string;
   glyph: Glyph;
@@ -81,9 +82,20 @@ export function BadgeButton({
   doneGlyph?: Glyph;
   /** What the button says once done: "Following Ana Duarte". */
   doneLabel?: string;
+  /** CONTROLLED: the caller says when it is done (Copy link is done once
+   *  the copy lands, and undone 1.6s later). Clicks then only call
+   *  `onClick`; the pop and burst follow the prop. */
+  done?: boolean;
 }) {
   const sm = size === 'sm';
   const [press, setPress] = useState({ n: 0, on: false });
+  const controlled = doneProp !== undefined;
+  const last = useRef(doneProp);
+  useEffect(() => {
+    if (!controlled || last.current === doneProp) return;
+    last.current = doneProp;
+    setPress((p) => ({ n: p.n + 1, on: Boolean(doneProp) }));
+  }, [controlled, doneProp]);
   const done = Boolean(doneGlyph) && press.on;
   const shown = done && doneGlyph ? doneGlyph : glyph;
   const name = done && doneLabel ? doneLabel : label;
@@ -94,7 +106,7 @@ export function BadgeButton({
         aria-label={name}
         aria-pressed={doneGlyph ? done : undefined}
         onClick={() => {
-          if (doneGlyph) setPress((p) => ({ n: p.n + 1, on: !p.on }));
+          if (doneGlyph && !controlled) setPress((p) => ({ n: p.n + 1, on: !p.on }));
           onClick?.();
         }}
         /* THE BREATHE, not the text buttons' ripple: the fill and ring are

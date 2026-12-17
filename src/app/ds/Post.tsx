@@ -5,6 +5,7 @@ import { Burst, POP_OFF, POP_ON } from './Burst';
 import { Icon } from './Icon';
 import { MediaViewer, VideoPlayer } from './Media';
 import { usePersonLink, ViewerHandleContext } from './personLink';
+import { PersonPeek } from './PersonPeek';
 import { PostMenu, type PostOutcome } from './PostMenu';
 import { ButtonText } from './Button';
 import { Tooltip } from './Tooltip';
@@ -178,7 +179,9 @@ export function UserHeader({
           tabIndex={onProfile ? -1 : undefined}
           aria-hidden={onProfile ? true : undefined}
         >
-          <Avatar name={avatar} src={avatarSrc} person={name} size="lg" />
+          <PersonPeek who={{ avatar, handle, name }}>
+            <Avatar name={avatar} src={avatarSrc} person={name} size="lg" />
+          </PersonPeek>
         </span>
         <div className="flex min-w-0 flex-1 items-start gap-[6px]">
           {/* `flex-1` HERE IS WHAT PUT THE BADGE ON THE WRONG SIDE OF THE ROW.
@@ -206,14 +209,16 @@ export function UserHeader({
                 tabIndex={onProfile ? 0 : undefined}
                 onKeyDown={onProfile ? (e) => { if (e.key === 'Enter') onProfile(); } : undefined}
               >
-                <p
-                  className={
-                    'truncate text-[var(--text-default-heading)] ' +
-                    (size === 'lg' ? TITLE_3 : TITLE_4B)
-                  }
-                >
-                  {name}
-                </p>
+                <PersonPeek who={{ avatar, handle, name }}>
+                  <p
+                    className={
+                      'truncate text-[var(--text-default-heading)] ' +
+                      (size === 'lg' ? TITLE_3 : TITLE_4B)
+                    }
+                  >
+                    {name}
+                  </p>
+                </PersonPeek>
                 {verified && <VerifiedBadge label={`${name} is verified`} />}
               </div>
               {time && (
@@ -709,6 +714,7 @@ export function Post({
       blocked: `You blocked ${post.handle}.`,
       reported: 'Thanks for reporting. We’ll review this post.',
       deleted: 'Post deleted.',
+      disavowed: `You disavowed ${post.handle}. They’re under Matches, Disavowed, if you change your mind.`,
     };
     return (
       <article
@@ -719,7 +725,8 @@ export function Post({
         aria-live="polite"
       >
         <p className={'min-w-0 flex-1 text-[var(--text-default-caption)] ' + BODY_4A}>{notice[outcome]}</p>
-        {outcome !== 'deleted' && (
+        {/* A disavowal is undone where it is kept, with RETRACT. */}
+        {outcome !== 'deleted' && outcome !== 'disavowed' && (
           <ButtonText color="blue" onClick={() => setOutcome(null)}>
             UNDO
           </ButtonText>
@@ -751,6 +758,7 @@ export function Post({
                 <PostMenu
                   name={post.name}
                   handle={post.handle}
+                  avatar={post.avatar}
                   own={viewer !== undefined && viewer === post.handle}
                   link={`${window.location.origin}/prototype#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`}
                   onOutcome={setOutcome}

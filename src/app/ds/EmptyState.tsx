@@ -62,7 +62,7 @@ const PRESET: Record<EmptyStateKind, { Art: SpotArt; title: string; body: string
   success: {
     Art: SuccessFlutter,
     title: 'That’s all for this week.',
-    body: 'Come by next week for the next batch of suggestions.',
+    body: 'Come by next week for the next batch of 10 suggestions.',
   },
 };
 

@@ -447,7 +447,7 @@ function SuggestionsDone({ onMatches }: { onMatches?: () => void }) {
         <EmptyState
           kind="success"
           title="That’s all for this week."
-          body="Come by next week for the next batch of suggestions. Anyone you matched with is waiting in your matches."
+          body="Come by next week for the next batch of 10 suggestions. Anyone you matched with is waiting in your matches."
           action={onMatches && 'MY MATCHES'}
           onAction={onMatches}
         />

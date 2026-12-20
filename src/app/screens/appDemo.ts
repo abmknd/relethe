@@ -414,6 +414,136 @@ export const PROFILES: Profile[] = [
     formats: ['In-person', 'Video call'],
     socials: ['linkedin', 'website', 'substack'],
   },
+  /* THE OTHER SEVEN (owner, audit item 10): the deck is ten a week, so the
+     prototype deals ten. Each is a persona the app already draws, with the
+     same bio and interests their profile shows, and two reasons written
+     for Elena. */
+  {
+    name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark', role: 'Essayist',
+    city: 'San Francisco, USA',
+    about: 'I write essays about technology and attention, and help product teams write like people. Formerly a journalist; still allergic to jargon.',
+    interests: ['Writing', 'Essays', 'Attention', 'Technology', 'Philosophy', 'Bookshops', 'Running'],
+    bullets: [
+      { pre: 'His last essay was on ', emph: 'interfaces that respect attention', post: ', the thread you keep pulling on in your posts.' },
+      { pre: 'You both reread the same three bookmarked posts this month, ', emph: 'all on product ethics', post: '.' },
+    ],
+    endorsers: [
+      { name: 'lauren-shepard', person: 'Lauren Shepard' },
+      { name: 'iris-morrow', person: 'Iris Morrow' },
+      { name: 'maya-frost', person: 'Maya Frost' },
+    ],
+    endorseName: 'Lauren Shepard', endorseRest: 'and 4 others.',
+    formats: ['In-person', 'Video call'],
+    socials: ['website', 'substack'],
+  },
+  {
+    name: 'Ana Duarte', handle: '@anaduarte', avatar: 'ana-duarte', role: 'Product Designer',
+    city: 'São Paulo, Brazil',
+    about: 'Product designer at a fintech in São Paulo, painter on Sundays. I care about interfaces that feel like a good conversation: warm, clear, and never in a hurry.',
+    interests: ['Product Design', 'Painting', 'Typography', 'Fintech', 'Samba', 'Coffee', 'Design Ethics'],
+    bullets: [
+      { pre: 'A designer who lists ', emph: 'Design Ethics', post: ' beside her craft, as you do.' },
+      { pre: 'She asked for intros to independent designers ', emph: 'the same week you went independent', post: '.' },
+    ],
+    endorsers: [
+      { name: 'river-castellano', person: 'River Castellano' },
+      { name: 'sofia-mendes', person: 'Sofia Mendes' },
+      { name: 'anya-kurosawa', person: 'Anya Kurosawa' },
+    ],
+    endorseName: 'River Castellano', endorseRest: 'and 6 others.',
+    formats: ['Video call', 'In-person'],
+    socials: ['linkedin', 'website'],
+  },
+  {
+    name: 'Maya Frost', handle: '@mayafrost', avatar: 'maya-frost', role: 'Organizational Psychologist',
+    city: 'Amsterdam, Netherlands',
+    about: 'I help teams have the conversation they keep postponing. Organizational psychologist in Amsterdam, with a soft spot for feedback that is kind and blunt at once.',
+    interests: ['Psychology', 'Teams', 'Feedback', 'Cycling', 'Poetry', 'Mediation', 'Coffee'],
+    bullets: [
+      { pre: 'She endorsed you after your ', emph: 'talk on hard design reviews', post: ', and you have never met.' },
+      { pre: 'Amsterdam is four hours by train from Frankfurt, and ', emph: 'she is in Frankfurt in two weeks', post: '.' },
+    ],
+    endorsers: [
+      { name: 'iris-morrow', person: 'Iris Morrow' },
+      { name: 'abel-kant', person: 'Abel Kant' },
+      { name: 'elena-voss', person: 'Elena Voss' },
+    ],
+    endorseName: 'Iris Morrow', endorseRest: 'and 9 others.',
+    formats: ['Video call', 'In-person'],
+    socials: ['linkedin', 'substack'],
+  },
+  {
+    name: 'Priya Nair', handle: '@priyanair', avatar: 'priya-nair', role: 'Healthtech Founder',
+    city: 'Bengaluru, India',
+    about: 'Physician turned founder, building remote triage for clinics across South India. Twenty years of medicine taught me to listen first and diagnose second.',
+    interests: ['Healthcare', 'Clinical AI', 'Cooking', 'Carnatic Music', 'Mentoring', 'Public Health', 'Yoga'],
+    bullets: [
+      { pre: 'Her triage app needs ', emph: 'a designer who thinks about consent', post: ', which is your last three projects.' },
+      { pre: 'You both want to ', emph: 'mentor someone this year', post: ' and said so in your goals.' },
+    ],
+    endorsers: [
+      { name: 'anika-sharma', person: 'Anika Sharma' },
+      { name: 'devito-ramit', person: 'Devito Ramit' },
+      { name: 'eleanor-hughes', person: 'Eleanor Hughes' },
+    ],
+    endorseName: 'Anika Sharma', endorseRest: 'and 7 others.',
+    formats: ['Video call', 'In-person'],
+    socials: ['linkedin', 'website'],
+  },
+  {
+    name: 'Remi Falade', handle: '@remifalade', avatar: 'remi-falade', role: 'Principal Architect',
+    city: 'London, UK',
+    about: 'Architect in London for thirty years, now designing libraries and community spaces. I believe a building should make strangers more likely to talk.',
+    interests: ['Architecture', 'Libraries', 'Urbanism', 'Jazz', 'Teaching', 'Furniture', 'Cricket'],
+    bullets: [
+      { pre: 'He designs ', emph: 'rooms that make strangers talk', post: '; you design screens that try to.' },
+      { pre: 'Thirty years in, he is looking for ', emph: 'one younger designer to trade notes with', post: '.' },
+    ],
+    endorsers: [
+      { name: 'eleanor-hughes', person: 'Eleanor Hughes' },
+      { name: 'lauren-shepard', person: 'Lauren Shepard' },
+      { name: 'george-tracy', person: 'George Tracy' },
+    ],
+    endorseName: 'Eleanor Hughes', endorseRest: 'and 11 others.',
+    formats: ['In-person', 'Video call'],
+    socials: ['website'],
+  },
+  {
+    name: 'Eleanor Hughes', handle: '@eleanorhughes', avatar: 'eleanor-hughes', role: 'Climate Tech Founder',
+    city: 'Dublin, Ireland',
+    about: 'Building soil sensors for small farms across Ireland and the UK. Ex-agronomist, reluctant CEO, enthusiastic gardener. Happiest with dirt under my nails.',
+    interests: ['Climate Tech', 'Agriculture', 'Gardening', 'Hardware', 'Sea Swimming', 'Folk Music', 'Ecology'],
+    bullets: [
+      { pre: 'Her farmers read the dashboard ', emph: 'in a field, on a phone, in the rain', post: ', the kind of constraint you like.' },
+      { pre: 'You are both free ', emph: 'Saturday mornings', post: ', the one slot your weeks share.' },
+    ],
+    endorsers: [
+      { name: 'remi-falade', person: 'Remi Falade' },
+      { name: 'lauren-shepard', person: 'Lauren Shepard' },
+      { name: 'abel-kant', person: 'Abel Kant' },
+    ],
+    endorseName: 'Remi Falade', endorseRest: 'and 3 others.',
+    formats: ['In-person', 'Video call'],
+    socials: ['linkedin', 'website'],
+  },
+  {
+    name: 'Lauren Shepard', handle: '@laurenshepard', avatar: 'lauren-shepard', role: 'Books Editor',
+    city: 'Boston, USA',
+    about: 'Nonfiction editor in Boston. I spend my days helping smart people say one thing clearly. Weekends are for used bookstores and long walks by the Charles.',
+    interests: ['Books', 'Editing', 'Essays', 'History', 'Walking', 'Poetry', 'Libraries'],
+    bullets: [
+      { pre: 'She is editing ', emph: 'a book on ethical design', post: ' and wants a practitioner to read the draft.' },
+      { pre: 'You both keep a ', emph: 'reading list longer than a year', post: ', and hers has your name on a post.' },
+    ],
+    endorsers: [
+      { name: 'theo-lark', person: 'Theo Lark' },
+      { name: 'eleanor-hughes', person: 'Eleanor Hughes' },
+      { name: 'iris-morrow', person: 'Iris Morrow' },
+    ],
+    endorseName: 'Theo Lark', endorseRest: 'and 2 others.',
+    formats: ['In-person', 'Video call'],
+    socials: ['website', 'substack'],
+  },
 ];
 
 // ------------------------------------------------------------------ insights

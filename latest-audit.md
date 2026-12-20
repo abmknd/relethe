@@ -75,8 +75,8 @@ I'll walk you through the full check:
 - [x] 6 stat values at Title 1
 - [x] 7 KYC reachable behind the demo password
 - [x] 8 Explore demo moves to the footer logo
-- [ ] 9 Explore page review
-- [ ] 10 ten Suggested matches; "next batch of 10 suggestions"
+- [x] 9 Explore page review
+- [x] 10 ten Suggested matches; "next batch of 10 suggestions"
 - [x] 11 message buttons open a prefilled chat
 - [ ] 12 See all opens a modal
 - [ ] 13 Activity > Replies to the frame

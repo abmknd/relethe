@@ -4,8 +4,8 @@ Read this first in a new session. It is the state of Relethe's front end,
 the rules that govern it, and the things that were learned the hard way.
 
 **Folder:** `C:\Users\Beably\relethe` · **Branch:** `front-end-demo-pages`
-(kept fast-forwarded onto `front-end-demo-updates`) · **PR:** none open
-(#121, #122, #123 and #124 are merged; the audit work needs a new one)
+(kept fast-forwarded onto `front-end-demo-updates`) · **PR:** #125
+into `main`, the audit work (#121 to #124 are merged)
 **Companion docs:** `design.md` (the system) · `illustration.md` (generated
 art) · `docs/backend-gaps.md` · `docs/archive/brand-migration-plan.md` (the
 phases, historical)
@@ -28,10 +28,10 @@ before touching anything, in this order:
   4. illustration.md       how the animated spot illustrations are made.
                            Read before touching src/assets/spot-illustrations.
 
-FIRST, run `git status`, then `gh pr list`. As of 2026-12-20 NO PR IS OPEN:
-#124 merged on 17 Dec, before the audit. The owner's 28-item audit
-(latest-audit.md, all ticked) is f9afe95 to 4ba706b on both branches and is
-NOT in main, so relethe.com does not show it. It needs a new PR into main.
+FIRST, run `git status`, then `gh pr list`. PR #125 (opened 2026-12-20,
+front-end-demo-updates into main) carries the owner's 28-item audit
+(latest-audit.md, all ticked), f9afe95 to 4ba706b. Until the owner merges
+it, relethe.com does not show the audit. #124 merged before that work.
 
 LAUNCH SCOPE (owner, 2026-12-16): 20 Dec ships the DESKTOP PROTOTYPE ONLY,
 behind the landing page. No phone pass, no live-app migration before it.
@@ -109,8 +109,7 @@ every change the same session), `Roadmap to Sanity` (launch date: 20 Dec
 2026; ask before assuming it moved).
 
 NEXT, in order (section 1, "Next up", has detail):
-  1. Open a PR from front-end-demo-updates into main with the audit work,
-     when the owner says so. The owner merges it.
+  1. The owner merges PR #125 (the audit work) into main.
   2. Build the confirmation pop-ups from the map in Notion (Rebrand
      Tracker, 4d) once the owner has reviewed it.
   AFTER 20 DEC:
@@ -411,8 +410,8 @@ choose a new one.
 
 ### Next up — in this order
 
-**Updated 2026-12-20.** The audit is done (above). First is a PR into
-`main` for it; then the confirmation pop-ups. Launch is **2026-12-20** per `Roadmap to
+**Updated 2026-12-20.** The audit is done (above). First is merging
+PR #125 into `main`; then the confirmation pop-ups. Launch is **2026-12-20** per `Roadmap to
 Sanity`. Done 16 Dec: Insights v17 to v21 (1080 mainframe, center layout,
 title stacks, rhythm axis, flag tooltips), InsightStar, KarmaMark,
 DropdownButton, the 20 padding on every page, and the folder restructure
@@ -434,9 +433,8 @@ standing backlog behind it.
     re-locks everyone. The landing's nav JOIN NOW still has no action.
 0c. **Go live.** The new landing and the demo door reached `main` through
     #121 to #124, the last on 17 Dec. The audit work since then has not:
-    ten commits, `f9afe95` to `4ba706b`, need a new PR into `main`, which
-    Vercel deploys to relethe.com. On 20 Dec they merged cleanly in a dry
-    run.
+    ten commits, `f9afe95` to `4ba706b`, wait in PR #125. Merging it
+    deploys to relethe.com.
 0c2. **Confirmation pop-ups.** The map is in the Rebrand Tracker, 4d. Build
     from `ds/ConfirmDialog` after the owner reviews it.
 0d. **Move the live app page by page** onto `src/app/screens`, wired to the
@@ -812,8 +810,9 @@ python -I scripts/.lf.py     # BEFORE EVERY COMMIT. Converts changed files to LF
 - **Push from Bash, not PowerShell.** PowerShell cannot prompt for credentials
   and fails with "could not read Username for 'https://github.com'".
 
-**No PR is open** (2026-12-20). Run `gh pr list` before assuming one: #124
-merged on 17 Dec and later pushes were wrongly reported as being in it.
+The open PR is **#125** (2026-12-20); a push updates it until it merges. Run
+`gh pr list` before assuming that: #124 merged on 17 Dec and later pushes
+were wrongly reported as being in it.
 
 ---
 
@@ -970,7 +969,7 @@ rebuild is `f780263`; the blue version is in the history before it.
   is correct but ugly.
 
 **In your court**
-- **The PR for the audit work.** Say when to open it, then merge it.
+- **Merge PR #125**, the audit work. Merging deploys to relethe.com.
 - **Deploy the Supabase email function.** `email.ts` has the new brand
   colour; live emails keep the old one until it is deployed.
 - **Read the invented copy:** the "why you two" lines on the seven new

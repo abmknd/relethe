@@ -4,7 +4,8 @@ Read this first in a new session. It is the state of Relethe's front end,
 the rules that govern it, and the things that were learned the hard way.
 
 **Folder:** `C:\Users\Beably\relethe` · **Branch:** `front-end-demo-pages`
-(kept fast-forwarded onto `front-end-demo-updates`) · **PR:** #121
+(kept fast-forwarded onto `front-end-demo-updates`) · **PR:** none open
+(#121, #122, #123 and #124 are merged; the audit work needs a new one)
 **Companion docs:** `design.md` (the system) · `illustration.md` (generated
 art) · `docs/backend-gaps.md` · `docs/archive/brand-migration-plan.md` (the
 phases, historical)
@@ -27,7 +28,10 @@ before touching anything, in this order:
   4. illustration.md       how the animated spot illustrations are made.
                            Read before touching src/assets/spot-illustrations.
 
-FIRST, run `git status`. The 2026-12-16 restructure shipped as 9dbcf21.
+FIRST, run `git status`, then `gh pr list`. As of 2026-12-20 NO PR IS OPEN:
+#124 merged on 17 Dec, before the audit. The owner's 28-item audit
+(latest-audit.md, all ticked) is f9afe95 to 4ba706b on both branches and is
+NOT in main, so relethe.com does not show it. It needs a new PR into main.
 
 LAUNCH SCOPE (owner, 2026-12-16): 20 Dec ships the DESKTOP PROTOTYPE ONLY,
 behind the landing page. No phone pass, no live-app migration before it.
@@ -105,33 +109,33 @@ every change the same session), `Roadmap to Sanity` (launch date: 20 Dec
 2026; ask before assuming it moved).
 
 NEXT, in order (section 1, "Next up", has detail):
-  1. The demo door is BUILT (screens/demoGate.tsx). It needs the owner to
-     set VITE_DEMO_PASSWORD_SHA256 in Vercel; unset, production stays shut.
-  2. Go live: relethe.com (Vercel, deploys from main) still serves the old
-     landing page. The new one is "/" on this branch; it needs a PR into
-     main (119 commits behind as of 16 Dec).
-  3. Desktop polish of the prototype for the pitch; then pressed and
-     focus states.
+  1. Open a PR from front-end-demo-updates into main with the audit work,
+     when the owner says so. The owner merges it.
+  2. Build the confirmation pop-ups from the map in Notion (Rebrand
+     Tracker, 4d) once the owner has reviewed it.
   AFTER 20 DEC:
-  4. Move the live app page by page: sign-in, then For you, matches,
+  3. Move the live app page by page: sign-in, then For you, matches,
      messages, profile, settings, each wired to the API.
-  5. Phone pass at 375 on every page.
-  6. Rooms after launch (30 Jan) from the owner's communities.html draft.
-  7. Dark mode, after the marks get a dark-surface ink rule.
+  4. Phone pass at 375 on every page.
+  5. Rooms after launch (30 Jan) from the owner's communities.html draft.
+  6. Dark mode, after the marks get a dark-surface ink rule.
 
 MECHANICS:
   - `npm run check:frontend` (typecheck, lint, build) must pass before any
     commit; 5 old lint warnings are allowed. Constants go in .ts files, not
     .tsx (a non-component export from .tsx adds a warning).
-  - Dev server: preview config "relethe" (port 5173). ~8GB RAM: stop the
+  - Dev server: preview config "relethe-dev" (port 5173). ~8GB RAM: stop the
     dev server before `vite build` or it can run out of memory. Moving a
     file Vite has served leaves a cached 500: restart the server.
+  - `.lf.py` rewrites CRLF in EVERY changed file, images included, and
+    corrupts them. Stage binary files before running it.
   - Commit: run `python -I scripts/.lf.py` (untracked on purpose), write the
     message to .commitmsg.txt, `git commit -q -F .commitmsg.txt`, delete it.
     Push BOTH branches from Bash (PowerShell cannot prompt for credentials):
       git push origin front-end-demo-pages
       git push origin front-end-demo-pages:front-end-demo-updates
-    PR #121 carries the branch. Never push to main; "deploy" means a PR.
+    Check `gh pr list` before saying a PR carries a push: a merged PR takes
+    no new commits. Never push to main; "deploy" means a PR.
   - .env.local holds the REAL keys (incl. the service-role key). Never print
     its values; never commit it.
 
@@ -243,6 +247,37 @@ by looking.
   handle, takes first members, and says the room launches 30 January.
   Pyramid icon for Rooms; the owner's karma-filled and karma-outlined for
   karma.
+
+### The owner's 28-item audit (2026-12-17 to 20, DONE, not in main)
+
+The list is verbatim in `latest-audit.md` with its checklist. The reference
+images are in `docs/latest-audit-refs/`, git-ignored because they hold
+third-party content; never commit them.
+
+| Commit | Items | What |
+|---|---|---|
+| `f9afe95` | 1, 7, 8 | brand assets, sign-up flow behind the demo password, footer door |
+| `f836669` | 4, 5, 6, 17, 18 | stat strips, `PanelDropdown`, `BannerBadge`, form spacing |
+| `eea919b` | 15 | `Burst` success pop; follow's plus turns into a check |
+| `d83a36a` | 2, 19 to 22 | `PersonPeek` hover card, 3-dots menus, disavow, retract |
+| `e4f39a8` | 14, 16 | reply modal from any post, `ShareMenu` |
+| `b1f3234` | 11, 24, 25 | message buttons open a chat, floating composer, New chat |
+| `de9bee1` | 9, 10 | Explore's category rail, ten Suggested people |
+| `7e5df25` | 23 | Synthesizer topic picker |
+| `e783456` | 12, 13, 26 | `SeeAllModal`, Activity > Replies, one Support chat |
+| `4ba706b` | 3 | confirmation pop-ups mapped in Notion, none built |
+
+- **Checked 20 Dec at `4ba706b`:** typecheck and lint pass (the 5 allowed
+  warnings), and Vercel's build of that commit succeeded. No local build was
+  run: the laptop had 0.9GB of memory free.
+- **See all:** pass `seeAll` to `Panel` (`PeopleCard` does it itself, with
+  `more` for extra people) and `page` for "Go to page". Only Insights'
+  Endorsements has a page wired.
+- **`overflow-hidden` clips menus.** The Synthesizer's session strip hid its
+  own topic picker until the clip came off. Look there first when a menu's
+  chevron turns and nothing shows.
+- **Contexts live in `ds/personLink.ts`**, and hooks and constants stay in
+  `.ts` files, so component files export components only.
 
 ---
 
@@ -376,8 +411,9 @@ choose a new one.
 
 ### Next up — in this order
 
-**Updated 2026-12-16 (evening).** Launch is **2026-12-20** per `Roadmap to
-Sanity`. Done today: Insights v17 to v21 (1080 mainframe, center layout,
+**Updated 2026-12-20.** The audit is done (above). First is a PR into
+`main` for it; then the confirmation pop-ups. Launch is **2026-12-20** per `Roadmap to
+Sanity`. Done 16 Dec: Insights v17 to v21 (1080 mainframe, center layout,
 title stacks, rhythm axis, flag tooltips), InsightStar, KarmaMark,
 DropdownButton, the 20 padding on every page, and the folder restructure
 (nothing named "rebrand", pre-rebrand layout, duplicates and dead files
@@ -396,12 +432,13 @@ standing backlog behind it.
     Unset, a production build stays SHUT and `npm run dev` stays open. A
     browser remembers the hash it opened with, so changing the password
     re-locks everyone. The landing's nav JOIN NOW still has no action.
-0c. **Go live.** relethe.com is Vercel, deploying from `main`, which has not
-    moved since 4 Sep and still serves the old landing. The new landing is
-    "/" on this branch. A PR into `main` carries it; decide first whether
-    `/prototype` is gated or left out of the live build (it carries the
-    demo personas). The landing's signup uses the same `signup()` as before,
-    so no backend work is needed for it.
+0c. **Go live.** The new landing and the demo door reached `main` through
+    #121 to #124, the last on 17 Dec. The audit work since then has not:
+    ten commits, `f9afe95` to `4ba706b`, need a new PR into `main`, which
+    Vercel deploys to relethe.com. On 20 Dec they merged cleanly in a dry
+    run.
+0c2. **Confirmation pop-ups.** The map is in the Rebrand Tracker, 4d. Build
+    from `ds/ConfirmDialog` after the owner reviews it.
 0d. **Move the live app page by page** onto `src/app/screens`, wired to the
     API: sign-in, For you, matches, messages, profile, settings. Delete each
     older page in `src/app` (and its parts, and `assets/old-app/` images) as
@@ -775,7 +812,8 @@ python -I scripts/.lf.py     # BEFORE EVERY COMMIT. Converts changed files to LF
 - **Push from Bash, not PowerShell.** PowerShell cannot prompt for credentials
   and fails with "could not read Username for 'https://github.com'".
 
-The open PR is **#121**; a push updates it, so do not open another.
+**No PR is open** (2026-12-20). Run `gh pr list` before assuming one: #124
+merged on 17 Dec and later pushes were wrongly reported as being in it.
 
 ---
 
@@ -883,6 +921,10 @@ rebuild is `f780263`; the blue version is in the history before it.
 ## 7. Open flags
 
 **In my court**
+- **Built but thin, from the audit:** picking an Explore category only
+  changes the tag, since posts carry no category. "Delete conversation"
+  only shows a toast. Session-strip answers are per topic but the count
+  stays "4 questions".
 - `/matches` still renders its own old page; it is the Matches row of the shell's
   own rail and should join it next.
 - **Feedback-state marks are done (14 Dec).** Nine wait on screens that do
@@ -928,6 +970,14 @@ rebuild is `f780263`; the blue version is in the history before it.
   is correct but ugly.
 
 **In your court**
+- **The PR for the audit work.** Say when to open it, then merge it.
+- **Deploy the Supabase email function.** `email.ts` has the new brand
+  colour; live emails keep the old one until it is deployed.
+- **Read the invented copy:** the "why you two" lines on the seven new
+  Suggested people, the extra people in the See all lists, and the
+  Synthesizer's Interests and Deal breakers questions.
+- **Review the confirmation pop-up map** in the Rebrand Tracker, 4d.
+- **Icon gaps**, Rebrand Tracker 4e: two sort glyphs stand in as a plus.
 - ~~Mainframe padding, 20 or 24?~~ CLOSED 2026-12-16: 20 on every page
   (center 432).
 - ~~The Gavel mark is under review and may be dead.~~ CLOSED 2026-12-01:
@@ -953,9 +1003,9 @@ rebuild is `f780263`; the blue version is in the history before it.
   old Communities copy. It needs the owner's approval before those screens
   are built.
 - ~~What ships on 20 Dec.~~ CLOSED 2026-12-16: the desktop prototype only.
-- **The demo password.** Browser-side gate chosen 2026-12-16. Pick the
-  password and set its SHA-256 as `VITE_DEMO_PASSWORD_SHA256` in Vercel
-  (Production) before the PR into `main` merges, or the demo stays shut.
+- **The demo password** is read from `VITE_DEMO_PASSWORD_SHA256` in Vercel.
+  The fix for spaces around it went live with #124. To change it, change
+  the variable and redeploy.
 - **Profile banner images**, to be generated in Gemini.
 - **Launch checks**: Vercel off Hobby (commercial use), OAuth providers in
   Supabase, the full loop smoke-tested on prod with two real accounts, the

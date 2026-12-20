@@ -89,7 +89,7 @@ I'll walk you through the full check:
 - [x] 20 retract confirmation
 - [x] 21 disavow in post menu and profile
 - [x] 22 invite copy-link
-- [ ] 23 Synthesizer goals dropdown; Flash Intros cancel
+- [x] 23 Synthesizer goals dropdown; Flash Intros cancel
 - [x] 24 messages floating composer
 - [x] 25 new chat modal
 - [ ] 26 Support chat restored

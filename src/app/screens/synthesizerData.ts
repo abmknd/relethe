@@ -45,6 +45,47 @@ export const PROMPT = {
 } as const;
 
 /**
+ * WHAT A SESSION CAN ASK ABOUT (the owner's sketch, audit item 23). The
+ * `Goals` pill in the session strip opens these three, each in its log
+ * stack's tone, with where it stands; Synthesizer starts on whichever is
+ * thinnest, and picking another asks about that instead. Goals is the
+ * frame's own question; the other two are written from Elena's logs.
+ */
+export const PROMPT_TOPICS = [
+  {
+    topic: 'Goals',
+    tone: 'success',
+    status: 'Last updated in July',
+    question: PROMPT.question,
+    answers: PROMPT.answers,
+  },
+  {
+    topic: 'Interests',
+    tone: 'secondary',
+    status: 'Four picked up, none confirmed',
+    question: 'What have you been pulled toward lately?',
+    answers: [
+      'Responsible AI tools',
+      'Ethical bio-hacking',
+      'Early parenthood',
+      'Something else entirely',
+    ],
+  },
+  {
+    topic: 'Deal breakers',
+    tone: 'warning',
+    status: 'Eight on file, all current',
+    question: 'What kind of conversation would you rather skip?',
+    answers: [
+      'Transactional networking',
+      'People who dismiss responsible AI',
+      'Recruiters and pitches',
+      'Nothing, I am open',
+    ],
+  },
+] as const;
+
+/**
  * One line of a `signal-list`, as the frame builds it: a run of plain text and
  * `Badge Text` pills rather than a sentence with markup in it.
  *

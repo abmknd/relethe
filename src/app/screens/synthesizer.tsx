@@ -1,15 +1,15 @@
 import { useRef, useState, type ReactNode, type Ref } from 'react';
 import {
-  Avatar, HOVER_GLYPH, HOVER_PRESS, Icon, NavItem, Sidebar,
-  BODY_4A, BODY_5A, BODY_5B, BODY_6, TITLE_2, TITLE_3, TITLE_5,
+  Avatar, HOVER_GLYPH, HOVER_PRESS, Icon, NavItem, Sidebar, useDismiss,
+  BODY_4A, BODY_5A, BODY_5B, BODY_6, BODY_6B, TITLE_2, TITLE_3, TITLE_5,
 } from '../ds';
 import {
   ArrowDown01SharpIcon, ArrowUp02SharpIcon, BookOpen02Icon, BulbIcon,
   Cancel01Icon, FireIcon, Mic02Icon, MoleculesIcon, PuzzleIcon, Target02Icon,
-  ZapIcon,
+  Tick02Icon, ZapIcon,
 } from '../../assets/system-icons';
 import {
-  COHORT, FLASH_INTROS, LOG_STACKS, PROMPT, SYNTHESIZER_TABS,
+  COHORT, FLASH_INTROS, LOG_STACKS, PROMPT, PROMPT_TOPICS, SYNTHESIZER_TABS,
   type IntroPart, type LogTone, type SignalPart, type SynthesizerTab,
 } from './synthesizerData';
 import { GoalsAside, GoalsView } from './synthesizerGoals';
@@ -173,12 +173,18 @@ function LogStackCard({
  */
 function PromptBar({ inputRef }: { inputRef?: Ref<HTMLInputElement> }) {
   const [value, setValue] = useState('');
+  const [topic, setTopic] = useState<(typeof PROMPT_TOPICS)[number]['topic']>('Goals');
+  const [picking, setPicking] = useState(false);
+  const pick = useRef<HTMLDivElement>(null);
+  useDismiss(picking, () => setPicking(false), pick);
+  const current = PROMPT_TOPICS.find((t) => t.topic === topic) ?? PROMPT_TOPICS[0];
   return (
     <div className="flex w-full flex-col items-center" data-node="1384:39526">
       <div className="-mb-[2px] flex w-full flex-col items-start px-[8px]" data-node="1384:39527">
         <div
           className={
-            'flex h-[40px] w-full items-center justify-between overflow-hidden rounded-t-[16px] ' +
+            /* No overflow clip: the topic picker hangs out of this strip. */
+            'flex h-[40px] w-full items-center justify-between rounded-t-[16px] ' +
             'bg-[var(--surface-primary-subtle)] py-[6px] pl-[12px] pr-[4px]'
           }
           data-node="1384:39528"
@@ -209,22 +215,73 @@ function PromptBar({ inputRef }: { inputRef?: Ref<HTMLInputElement> }) {
           {/* `Button` 1369:33106 — `px-8 py-2` round on the same tint as the
               strip, so it reads as a control cut out of it rather than a chip
               laid on top. */}
-          <button
-            type="button"
-            className={
-              'flex shrink-0 items-center gap-[4px] rounded-[var(--border-radius-round)] ' +
-              'bg-[var(--surface-primary-subtle)] px-[8px] py-[2px]'
-            }
-            data-node="1384:39538"
-          >
-            <span className="flex items-center gap-[4px]">
-              <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-primary-default)]" />
-              <span className={'text-[var(--text-default-heading)] ' + BODY_5A}>{PROMPT.topic}</span>
-            </span>
-            <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
-              <Icon as={ArrowDown01SharpIcon} size={16} />
-            </span>
-          </button>
+          <div ref={pick} className="relative flex shrink-0">
+            <button
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded={picking}
+              aria-label="What this session asks about"
+              onClick={() => setPicking((o) => !o)}
+              className={
+                'flex shrink-0 items-center gap-[4px] rounded-[var(--border-radius-round)] ' +
+                'bg-[var(--surface-primary-subtle)] px-[8px] py-[2px] transition-colors hover:bg-[var(--surface-primary-subtle-hover)]'
+              }
+              data-node="1384:39538"
+            >
+              <span className="flex items-center gap-[4px]">
+                <span aria-hidden className={'size-[4px] shrink-0 rounded-full ' + TONE_DOT[current.tone]} />
+                <span className={'text-[var(--text-default-heading)] ' + BODY_5A}>{current.topic}</span>
+              </span>
+              <span className={'flex shrink-0 text-[var(--icons-neutral-default)] transition-transform duration-200 ' + (picking ? 'rotate-180' : '')}>
+                <Icon as={ArrowDown01SharpIcon} size={16} />
+              </span>
+            </button>
+            {/* THE TOPIC PICKER (owner's sketch, audit item 23): the
+                panel-dropdown's surface, one row per topic, a 6 dot in its
+                log tone, the name over where it stands, a tick on the one
+                being asked; then a ruled note on how a session picks. */}
+            {picking && (
+              <div
+                role="listbox"
+                aria-label="What this session asks about"
+                className={
+                  'absolute right-0 top-[calc(100%+8px)] z-50 flex w-[248px] flex-col overflow-hidden ' +
+                  'rounded-[16px] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] ' +
+                  'shadow-[0_1px_10px_0_rgba(0,0,0,0.02),1px_0_10px_0_rgba(0,0,0,0.02)] ' +
+                  'origin-top-right motion-safe:animate-[rb-tip-in_200ms_cubic-bezier(.34,1.4,.64,1)_both]'
+                }
+              >
+                {PROMPT_TOPICS.map((t) => (
+                  <button
+                    key={t.topic}
+                    type="button"
+                    role="option"
+                    aria-selected={t.topic === topic}
+                    onClick={() => {
+                      setTopic(t.topic);
+                      setValue('');
+                      setPicking(false);
+                    }}
+                    className="flex w-full items-start gap-[10px] px-[16px] py-[10px] text-left transition-colors hover:bg-[var(--surface-primary-subtle)]"
+                  >
+                    <span aria-hidden className={'mt-[5px] size-[6px] shrink-0 rounded-full ' + TONE_DOT[t.tone]} />
+                    <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+                      <span className={'text-[var(--text-default-heading)] ' + TITLE_5}>{t.topic}</span>
+                      <span className={'text-[var(--text-default-subtle)] ' + BODY_6B}>{t.status}</span>
+                    </span>
+                    {t.topic === topic && (
+                      <span className="mt-[1px] flex shrink-0 text-[var(--icons-primary-default)]">
+                        <Icon as={Tick02Icon} size={16} />
+                      </span>
+                    )}
+                  </button>
+                ))}
+                <p className={'border-t border-[var(--border-neutral-default)] px-[16px] py-[10px] text-[var(--text-default-subtle)] ' + BODY_6B}>
+                  It starts on whichever is thinnest.
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -241,14 +298,14 @@ function PromptBar({ inputRef }: { inputRef?: Ref<HTMLInputElement> }) {
         <div className="flex w-full flex-col items-start justify-center gap-[16px]" data-node="1384:39540">
           <div className="flex w-full items-center px-[16px]">
             <p className={'min-w-0 flex-1 text-[var(--text-default-body)] ' + TITLE_3}>
-              {PROMPT.question}
+              {current.question}
             </p>
           </div>
           {/* `answers` 1384:39543 — a wrapping 8-gap row of `Chip` 872:7981,
               each `min-w-[184px]`. Two fit a 392 row, so the four take two
               lines and the block is 56. */}
           <div className="flex w-full flex-wrap content-center items-center gap-[8px] px-[16px]" data-node="1384:39543">
-            {PROMPT.answers.map((a) => (
+            {current.answers.map((a) => (
               <button
                 key={a}
                 type="button"
@@ -284,7 +341,7 @@ function PromptBar({ inputRef }: { inputRef?: Ref<HTMLInputElement> }) {
                     value={value}
                     onChange={(e) => setValue(e.currentTarget.value)}
                     placeholder={PROMPT.placeholder}
-                    aria-label={PROMPT.question}
+                    aria-label={current.question}
                     className={
                       'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
                       'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
@@ -602,8 +659,10 @@ function FlashIntroPanel() {
                   type="button"
                   aria-label="Dismiss introduction"
                   className={
-                    'grid shrink-0 place-items-center rounded-[var(--border-radius-round)] ' +
-                    'bg-[var(--surface-neutral-subtle)] p-[4px] text-[var(--icons-neutral-default)]'
+                    /* Blue 50, the same 20 (owner, audit item 23). */
+                    'grid shrink-0 place-items-center rounded-[var(--border-radius-round)] transition-colors ' +
+                    'bg-[var(--surface-primary-subtle)] p-[4px] text-[var(--icons-neutral-default)] ' +
+                    'hover:bg-[var(--surface-primary-subtle-hover)]'
                   }
                 >
                   <Icon as={Cancel01Icon} size={12} />

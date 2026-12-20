@@ -78,8 +78,8 @@ I'll walk you through the full check:
 - [x] 9 Explore page review
 - [x] 10 ten Suggested matches; "next batch of 10 suggestions"
 - [x] 11 message buttons open a prefilled chat
-- [ ] 12 See all opens a modal
-- [ ] 13 Activity > Replies to the frame
+- [x] 12 See all opens a modal
+- [x] 13 Activity > Replies to the frame
 - [x] 14 reply modal
 - [x] 15 action badge success animation
 - [x] 16 share menu
@@ -92,4 +92,4 @@ I'll walk you through the full check:
 - [x] 23 Synthesizer goals dropdown; Flash Intros cancel
 - [x] 24 messages floating composer
 - [x] 25 new chat modal
-- [ ] 26 Support chat restored
+- [x] 26 Support chat restored

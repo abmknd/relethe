@@ -856,6 +856,12 @@ export function Reply({
   const [liked, setLiked] = useState(post.liked ?? false);
   const [echoed, setEchoed] = useState(post.echoed ?? false);
   const [saved, setSaved] = useState(post.bookmarked ?? false);
+  const [viewing, setViewing] = useState<number | null>(null);
+  const [outcome, setOutcome] = useState<PostOutcome | null>(null);
+  const viewer = useContext(ViewerHandleContext);
+  const link = `${window.location.origin}/prototype#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`;
+  /* A hidden or muted reply folds away; Post carries the notice and UNDO. */
+  if (outcome) return null;
   return (
     <article
       className={
@@ -905,9 +911,22 @@ export function Reply({
               <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.time}</span>
             </>
           )}
+          {/* THE 3-DOTS, as on every post (Activity > Replies frame). */}
+          <span className="ml-auto flex shrink-0">
+            <PostMenu
+              name={post.name}
+              handle={post.handle}
+              avatar={post.avatar}
+              own={viewer !== undefined && viewer === post.handle}
+              link={link}
+              onOutcome={setOutcome}
+            />
+          </span>
         </div>
 
         <p className={'w-full text-[var(--text-default-body)] ' + BODY_3A}>{post.body}</p>
+        {/* MEDIA, for the post a reply answers (Activity > Replies). */}
+        {post.media && <PostMedia media={post.media} onOpen={setViewing} />}
 
         <div className="flex w-full items-center justify-between" data-node="1173:17305">
           <div className="flex shrink-0 items-start gap-[8px]">
@@ -938,10 +957,23 @@ export function Reply({
               onClick={() => setSaved((v) => !v)}
               round
             />
-            <Action type="share" glyph={Share05Icon} label="Share" round />
+            <ShareMenu
+              link={link}
+              title={`${post.name} on Relethe`}
+              trigger={(toggle) => <Action type="share" glyph={Share05Icon} label="Share" round onClick={toggle} />}
+            />
           </div>
         </div>
       </div>
+      {post.media && (
+        <MediaViewer
+          open={viewing !== null}
+          onClose={() => setViewing(null)}
+          label={`${post.name}'s ${post.media.kind === 'video' ? 'video' : 'image'}`}
+        >
+          <ExpandedMedia media={post.media} at={viewing ?? 0} onClose={() => setViewing(null)} />
+        </MediaViewer>
+      )}
     </article>
   );
 }

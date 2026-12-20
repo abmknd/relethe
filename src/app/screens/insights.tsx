@@ -4,7 +4,7 @@ import { ArrowDown01SharpIcon, ArrowRight01SharpIcon } from '../../assets/system
 import {
   ButtonText, ChartHead, ChartKey, Collapse, DayGrid, DisclosureRow, DropdownButton, EmptyState, Gauge, InsightCard,
   InsightPanel, KarmaMark, KarmaRow, KpiRow, MeterRow, MetricRow, PillBar, Podium, RangeRows, RankRows, ReadBack, Rhythm,
-  Section, Sieve, StatTile, StatTiles, Stream, Tag, TipLines, TraitGrid, TraitTile, TrendBadge,
+  SeeAllModal, Section, Sieve, StatTile, StatTiles, Stream, Tag, TipLines, TraitGrid, TraitTile, TrendBadge,
   BODY_5L, BODY_6B, DATA_1, TITLE_4B,
   type DayCell,
 } from '../ds';
@@ -14,6 +14,7 @@ import {
   RHYTHM, RHYTHM_KEY, SESSIONS, SIEVE_KEY, SIGNAL_STREAM, SIGNALS, STAGES, WHEN_CELLS, WK12, endorseLine,
   type InsightsLink, type OrbitScope, type Period,
 } from './insightsData';
+import { EndorsedList } from './pages';
 
 /**
  * HOME / INSIGHTS — rebuilt 2026-12-16 to the owner's Insights redesign
@@ -79,6 +80,7 @@ export function InsightsView({ empty = false, onAction, onGo }: {
   const [period, setPeriod] = useState<Period>('week');
   const [allNumbers, setAllNumbers] = useState(false);
   const [allSignals, setAllSignals] = useState(false);
+  const [seeingEndorsed, setSeeingEndorsed] = useState(false);
 
   /* `Insights` in the copy spec, verbatim, with Orbit (#2): the numbers are
      not missing, they have not been produced yet. */
@@ -250,7 +252,9 @@ export function InsightsView({ empty = false, onAction, onGo }: {
 
       {/* 5 · ENDORSEMENTS */}
       <InsightCard>
-        <Section title="Endorsements" action={<Link onClick={go(onGo, 'endorsed')}>See all</Link>}>
+        {/* SEE ALL OPENS THE ENDORSED LIST IN A MODAL (audit item 12);
+            its "Go to page" is where this link used to go. */}
+        <Section title="Endorsements" action={<Link onClick={() => setSeeingEndorsed(true)}>See all</Link>}>
           <p className={'mt-[8px] text-[var(--text-default-subtle)] ' + BODY_6B}>
             {e.lead && (
               <b
@@ -293,6 +297,15 @@ export function InsightsView({ empty = false, onAction, onGo }: {
           )}
         </Section>
       </InsightCard>
+      {seeingEndorsed && (
+        <SeeAllModal
+          title="People you endorsed"
+          onClose={() => setSeeingEndorsed(false)}
+          onGoToPage={go(onGo, 'endorsed')}
+        >
+          <EndorsedList />
+        </SeeAllModal>
+      )}
     </div>
   );
 }

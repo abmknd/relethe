@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   Button, ConfirmDialog, EmptyState, FollowRow, IllustratedCard, InfoBanner, InterestTags,
-  InviteCard, PageBar, Panel, PeopleCard, PersonCard, PersonPeek, Post, SearchBar,
+  InviteCard, PageBar, Panel, PeopleCard, PersonCard, PersonPeek, Post, Reply, SearchBar,
   SignalBanner, TabBar, ToggleButton, type PanelRow,
 } from '../ds';
 import { toast } from 'sonner';
@@ -9,8 +9,8 @@ import { HelpCircleIcon, MessageAdd01Icon, PlusSignIcon, SearchIcon, UserAdd02Ic
 import { useInvite } from './useInvite';
 import { NothingSent, PeekingCat } from '../../assets/spot-illustrations';
 import {
-  CONSIDER_ENDORSING, DISAVOWED, ENDORSED, ENDORSED_BY_INVITE, ENDORSED_TAGS,
-  FAVES, FOLLOW, INVITED, INVITED_TAGS, POSTS, REVIEW_MATCHES, type DisavowedRow,
+  ACTIVITY_REPLIES, CONSIDER_ENDORSING, DISAVOWED, ENDORSED, ENDORSED_BY_INVITE, ENDORSED_TAGS,
+  FAVES, FAVES_MORE, FOLLOW, FOLLOW_MORE, INVITED, INVITED_TAGS, POSTS, REVIEW_MATCHES, type DisavowedRow,
 } from './appDemo';
 
 /**
@@ -77,7 +77,7 @@ export function FollowingAside() {
   return (
     <Aside>
       <InviteCard onAction={useInvite()} />
-      <PeopleCard title="Who to follow" people={FOLLOW} action={PlusSignIcon} actionLabel={(n) => `Follow ${n}`} />
+      <PeopleCard title="Who to follow" people={FOLLOW} more={FOLLOW_MORE} action={PlusSignIcon} actionLabel={(n) => `Follow ${n}`} />
     </Aside>
   );
 }
@@ -143,9 +143,19 @@ export function ActivityView() {
         ))}
       </TabBar>
       <div className={'overflow-hidden ' + CARD}>
-        {posts.map((post) => (
-          <Post key={'act-' + tab + post.handle + post.time} post={post} />
-        ))}
+        {/* REPLIES IS ITS OWN FRAME (audit item 13): each post Elena
+            answered, its avatar's thread line running down to her reply,
+            then a rule before the next pair. */}
+        {ACTIVITY_TABS[tab] === 'Replies'
+          ? ACTIVITY_REPLIES.map(({ post, reply }) => (
+              <div key={'re-' + post.handle} className="border-b border-[var(--border-neutral-default)] last:border-b-0">
+                <Reply post={post} thread divided={false} />
+                <Reply post={reply} divided={false} />
+              </div>
+            ))
+          : posts.map((post) => (
+              <Post key={'act-' + tab + post.handle + post.time} post={post} />
+            ))}
       </div>
     </div>
   );
@@ -155,7 +165,7 @@ export function HomeAside() {
   return (
     <Aside>
       <InviteCard onAction={useInvite()} />
-      <PeopleCard title="Who to follow" people={FOLLOW} action={PlusSignIcon} actionLabel={(n) => `Follow ${n}`} />
+      <PeopleCard title="Who to follow" people={FOLLOW} more={FOLLOW_MORE} action={PlusSignIcon} actionLabel={(n) => `Follow ${n}`} />
     </Aside>
   );
 }
@@ -204,6 +214,20 @@ function TaggedList({
         </PersonCard>
       ))}
     </div>
+  );
+}
+
+/** The Endorsed page's list alone, for Insights' See all modal (audit
+ *  item 12): no bar, no menu, no side panels. */
+export function EndorsedList() {
+  return (
+    <>
+      {ENDORSED.map((p, i) => (
+        <PersonCard key={p.handle} person={p} divided={i < ENDORSED.length - 1}>
+          <InterestTags tags={ENDORSED_TAGS[i] ?? []} />
+        </PersonCard>
+      ))}
+    </>
   );
 }
 
@@ -411,7 +435,21 @@ export function DisavowedAside({ onReview }: { onReview?: (who: (typeof REVIEW_M
       <InviteCard onAction={useInvite()} />
       {/* `review-past-matches` 1116:19201 — `bar-content` starts at y=0 here,
           not y=6 as on `your-faves`, so the panel's padding is 0. */}
-      <Panel title="Review matches" pad={0}>
+      <Panel
+        title="Review matches"
+        pad={0}
+        seeAll={REVIEW_MATCHES.map((p) => (
+          <FollowRow
+            key={p.handle}
+            person={p}
+            trailing={
+              <Button size="sm" tone="subtle" onClick={onReview && (() => onReview(p))}>
+                REVIEW
+              </Button>
+            }
+          />
+        ))}
+      >
         <div className="flex flex-col pb-[8px]">
           {REVIEW_MATCHES.map((p) => (
             <FollowRow
@@ -433,7 +471,7 @@ export function DisavowedAside({ onReview }: { onReview?: (who: (typeof REVIEW_M
 export function MatchesAside() {
   return (
     <Aside>
-      <PeopleCard title="Your faves" people={FAVES} action={MessageAdd01Icon} actionLabel={(n) => `Message ${n}`} />
+      <PeopleCard title="Your faves" people={FAVES} more={FAVES_MORE} action={MessageAdd01Icon} actionLabel={(n) => `Message ${n}`} />
       <IllustratedCard
         variant="blue"
         title="Activate Synthesizer"

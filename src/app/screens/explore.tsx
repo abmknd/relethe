@@ -5,7 +5,7 @@ import {
 } from '../ds';
 import { ArrowRight01SharpIcon, PlusSignIcon } from '../../assets/system-icons';
 import { useInvite } from './useInvite';
-import { CATEGORIES, FOLLOW, POSTS } from './appDemo';
+import { CATEGORIES, FOLLOW, FOLLOW_MORE, POSTS } from './appDemo';
 
 /**
  * HOME / EXPLORE — `home / explore` 1019:3421.
@@ -177,7 +177,7 @@ export function ExploreView() {
               than being left behind as dead code; both are in git if the
               panel comes back. */}
           <InviteCard onAction={useInvite()} />
-          <PeopleCard title="Who to follow" people={FOLLOW} action={PlusSignIcon} actionLabel={(n) => `Follow ${n}`} />
+          <PeopleCard title="Who to follow" people={FOLLOW} more={FOLLOW_MORE} action={PlusSignIcon} actionLabel={(n) => `Follow ${n}`} />
         </aside>
       </div>
     </main>

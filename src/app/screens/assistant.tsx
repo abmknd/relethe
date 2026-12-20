@@ -105,22 +105,17 @@ export function Assistant({
 
   const open = mode !== null;
 
-  // The first open seeds the panel. A later one only adds the hand-off line,
-  // and only when it came in asking for a person: re-opening to read what you
-  // were already told should not say it all again.
+  // ONE PANEL, WHICHEVER DOOR (audit item 26). "Start a message" on the
+  // support aside used to open a bare variant: the hand-off line and nothing
+  // else, no rep faces and no suggestions. Both doors now open the same
+  // panel, the opener, the faces of who answers, and the suggested asks;
+  // the faces row is the route to a person from either. Re-opening keeps
+  // what was already said.
   useEffect(() => {
     if (!open) return;
-    setTurns((t) => {
-      if (t.length === 0) {
-        return mode === 'human'
-          ? [{ who: 'them', text: HUMAN_LEDE, time: now() }]
-          : [{ who: 'them', text: OPENER, lead: true, time: now() }, { who: 'reach' }];
-      }
-      return mode === 'human' ? [...t, { who: 'them', text: HUMAN_LEDE, time: now() }] : t;
-    });
-    if (mode === 'ask') setAsks((a) => (a.length ? a : FIRST_ASKS));
-    else setAsks([]);
-  }, [open, mode]);
+    setTurns((t) => (t.length ? t : [{ who: 'them', text: OPENER, lead: true, time: now() }, { who: 'reach' }]));
+    setAsks((a) => (a.length ? a : FIRST_ASKS));
+  }, [open]);
 
   // Escape closes, the way every overlay in the kit does.
   useEffect(() => {

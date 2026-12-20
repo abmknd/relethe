@@ -67,6 +67,9 @@ import rainyDay from '../../assets/post-images/rainy-day.webp';
 import absurdVoid from '../../assets/post-images/absurd-void.webp';
 import pierreClementi from '../../assets/post-videos/pierre-clementi.mp4';
 import eyesGuy from '../../assets/post-videos/eyes-guy.mp4';
+import dogWalk from '../../assets/post-images/dog-walk.webp';
+import archivalMoment from '../../assets/post-images/archival-moment.webp';
+import restingCat from '../../assets/post-videos/resting-cat.mp4';
 
 const MEDIA = {
   desk: deskSetup,
@@ -323,6 +326,22 @@ export const FAVES: PersonRow[] = [
 /** `who-to-follow` 750:288. THREE of the frame's four: Kai Shore is dropped by
  *  product decision, so this is no longer verbatim. (His handle was the one
  *  with no `@` in the frame — that oddity leaves with him.) */
+/**
+ * THE FULL LISTS BEHIND "SEE ALL" (audit item 12). Each side panel shows its
+ * first three or four; the modal shows these after them. People from the
+ * cast, with notes in each panel's own register.
+ */
+export const FOLLOW_MORE: PersonRow[] = [
+  { name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin', note: '4 shared interests' },
+  { name: 'Eleanor Hughes', handle: '@eleanorhughes', avatar: 'eleanor-hughes', note: 'Endorsed by Marcus Jin' },
+  { name: 'Sofia Mendes', handle: '@sofiamendes', avatar: 'sofia-mendes', note: '3 mutuals' },
+  { name: 'Daniel Hartmann', handle: '@danielhartmann', avatar: 'daniel-hartmann', note: 'In 2 of your rooms' },
+];
+export const FAVES_MORE: PersonRow[] = [
+  { name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant', note: 'Met once · you follow each other' },
+  { name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin', note: 'Met once · you follow each other' },
+];
+
 export const FOLLOW: PersonRow[] = [
   { name: 'Anika Sharma', handle: '@anikasharma', avatar: 'anika-sharma', note: 'Endorsed by George Tracy' },
   { name: 'Ana Duarte', handle: '@anaduarte', avatar: 'ana-duarte', note: '6 shared interests' },
@@ -631,5 +650,53 @@ export const REPLIES: PostRecord[] = [
     name: 'Anya Kurosawa', handle: '@anyakurosawa', time: '32m', likes: 2, replies: 0, echoes: 0,
     avatar: 'anya-kurosawa', verified: true, media: null,
     body: 'Four meetings is a small sample and I still believe you, which is its own kind of evidence about the question.',
+  },
+];
+
+/**
+ * ACTIVITY > REPLIES (audit item 13, the owner's Figma frame): what Elena
+ * replied to, each post threaded down to her reply. Four pairs in the
+ * frame's order and media (a photo, text, a link card, a 9:16 clip), the
+ * frame's people and its counts: 127 / 34 / 19 on the post, 8 / 1 / 0 on
+ * hers. Captions are the frame's, without its em-dashes.
+ */
+const elenaReply = (time: string, body: string): PostRecord => ({
+  ...ME, verified: true, time, likes: 8, replies: 1, echoes: 0, media: null, body,
+});
+export const ACTIVITY_REPLIES: { post: PostRecord; reply: PostRecord }[] = [
+  {
+    post: {
+      name: 'Priya Nair', handle: '@priyanair', avatar: 'priya-nair', verified: true,
+      time: '5h', likes: 127, replies: 34, echoes: 19, liked: true, echoed: true,
+      media: { kind: 'photo', photos: [{ src: dogWalk, aspect: '1478/1064', alt: 'A golden retriever on an autumn path at sunset' }] },
+      body: 'The best part of a morning walk is how quickly the neighborhood stops feeling like scenery. You notice who is awake, which gardens changed, and what your dog has decided is urgent.',
+    },
+    reply: elenaReply('5h', 'Mine has a completely different map of the block than I do. Every tree is apparently breaking news.'),
+  },
+  {
+    post: {
+      name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', verified: true,
+      time: '5h', likes: 127, replies: 34, echoes: 19, echoed: true, media: null,
+      body: 'A useful test for any plan: can you explain what would make you change it? If the answer is no, it is probably an identity, not a strategy.',
+    },
+    reply: elenaReply('5h', 'Adding this to our next planning doc. We are very good at defending plans after the assumptions have expired.'),
+  },
+  {
+    post: {
+      name: 'Iris Morrow', handle: '@irismorrow', avatar: 'iris-morrow', verified: true,
+      time: '5h', likes: 127, replies: 34, echoes: 19, echoed: true,
+      media: { kind: 'link', src: archivalMoment, aspect: '1478/1064', subject: 'How Archival Images Shape Public Memory', source: 'lithub.com' },
+      body: 'This essay traces how archival photographs shape public memory long after the room has emptied. Images do not just preserve history; they influence which version survives.',
+    },
+    reply: elenaReply('5h', 'A reminder that photographs never arrive without context. Who framed the moment, and who was left outside it, matters just as much as what we see.'),
+  },
+  {
+    post: {
+      name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark', verified: true,
+      time: '5h', likes: 127, replies: 34, echoes: 19, echoed: true,
+      media: { kind: 'video', src: restingCat, aspect: '720/1280' },
+      body: 'The exact moment a rescue kitten decided the interview was over. Turn the sound on for the tiniest protest.',
+    },
+    reply: elenaReply('5h', 'The way she keeps talking while the kitten negotiates an exit is perfect.'),
   },
 ];

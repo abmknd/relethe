@@ -69,7 +69,7 @@ I'll walk you through the full check:
 - [x] 27 saved (this file)
 - [x] 1 favicon, metadata, brand assets (share image, icons, email logo and buttons; edge function needs a deploy)
 - [x] 2 profile hover card
-- [ ] 3 confirmation pop-ups mapped in Notion (map only)
+- [x] 3 confirmation pop-ups mapped in Notion (map only)
 - [x] 4 Insights number strips as one container
 - [x] 5 panel-dropdown / nav-dropdown
 - [x] 6 stat values at Title 1

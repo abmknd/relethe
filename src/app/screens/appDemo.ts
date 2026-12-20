@@ -67,6 +67,9 @@ import rainyDay from '../../assets/post-images/rainy-day.webp';
 import absurdVoid from '../../assets/post-images/absurd-void.webp';
 import pierreClementi from '../../assets/post-videos/pierre-clementi.mp4';
 import eyesGuy from '../../assets/post-videos/eyes-guy.mp4';
+import dogWalk from '../../assets/post-images/dog-walk.webp';
+import archivalMoment from '../../assets/post-images/archival-moment.webp';
+import restingCat from '../../assets/post-videos/resting-cat.mp4';
 
 const MEDIA = {
   desk: deskSetup,
@@ -323,6 +326,22 @@ export const FAVES: PersonRow[] = [
 /** `who-to-follow` 750:288. THREE of the frame's four: Kai Shore is dropped by
  *  product decision, so this is no longer verbatim. (His handle was the one
  *  with no `@` in the frame — that oddity leaves with him.) */
+/**
+ * THE FULL LISTS BEHIND "SEE ALL" (audit item 12). Each side panel shows its
+ * first three or four; the modal shows these after them. People from the
+ * cast, with notes in each panel's own register.
+ */
+export const FOLLOW_MORE: PersonRow[] = [
+  { name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin', note: '4 shared interests' },
+  { name: 'Eleanor Hughes', handle: '@eleanorhughes', avatar: 'eleanor-hughes', note: 'Endorsed by Marcus Jin' },
+  { name: 'Sofia Mendes', handle: '@sofiamendes', avatar: 'sofia-mendes', note: '3 mutuals' },
+  { name: 'Daniel Hartmann', handle: '@danielhartmann', avatar: 'daniel-hartmann', note: 'In 2 of your rooms' },
+];
+export const FAVES_MORE: PersonRow[] = [
+  { name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant', note: 'Met once · you follow each other' },
+  { name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin', note: 'Met once · you follow each other' },
+];
+
 export const FOLLOW: PersonRow[] = [
   { name: 'Anika Sharma', handle: '@anikasharma', avatar: 'anika-sharma', note: 'Endorsed by George Tracy' },
   { name: 'Ana Duarte', handle: '@anaduarte', avatar: 'ana-duarte', note: '6 shared interests' },
@@ -414,6 +433,136 @@ export const PROFILES: Profile[] = [
     formats: ['In-person', 'Video call'],
     socials: ['linkedin', 'website', 'substack'],
   },
+  /* THE OTHER SEVEN (owner, audit item 10): the deck is ten a week, so the
+     prototype deals ten. Each is a persona the app already draws, with the
+     same bio and interests their profile shows, and two reasons written
+     for Elena. */
+  {
+    name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark', role: 'Essayist',
+    city: 'San Francisco, USA',
+    about: 'I write essays about technology and attention, and help product teams write like people. Formerly a journalist; still allergic to jargon.',
+    interests: ['Writing', 'Essays', 'Attention', 'Technology', 'Philosophy', 'Bookshops', 'Running'],
+    bullets: [
+      { pre: 'His last essay was on ', emph: 'interfaces that respect attention', post: ', the thread you keep pulling on in your posts.' },
+      { pre: 'You both reread the same three bookmarked posts this month, ', emph: 'all on product ethics', post: '.' },
+    ],
+    endorsers: [
+      { name: 'lauren-shepard', person: 'Lauren Shepard' },
+      { name: 'iris-morrow', person: 'Iris Morrow' },
+      { name: 'maya-frost', person: 'Maya Frost' },
+    ],
+    endorseName: 'Lauren Shepard', endorseRest: 'and 4 others.',
+    formats: ['In-person', 'Video call'],
+    socials: ['website', 'substack'],
+  },
+  {
+    name: 'Ana Duarte', handle: '@anaduarte', avatar: 'ana-duarte', role: 'Product Designer',
+    city: 'São Paulo, Brazil',
+    about: 'Product designer at a fintech in São Paulo, painter on Sundays. I care about interfaces that feel like a good conversation: warm, clear, and never in a hurry.',
+    interests: ['Product Design', 'Painting', 'Typography', 'Fintech', 'Samba', 'Coffee', 'Design Ethics'],
+    bullets: [
+      { pre: 'A designer who lists ', emph: 'Design Ethics', post: ' beside her craft, as you do.' },
+      { pre: 'She asked for intros to independent designers ', emph: 'the same week you went independent', post: '.' },
+    ],
+    endorsers: [
+      { name: 'river-castellano', person: 'River Castellano' },
+      { name: 'sofia-mendes', person: 'Sofia Mendes' },
+      { name: 'anya-kurosawa', person: 'Anya Kurosawa' },
+    ],
+    endorseName: 'River Castellano', endorseRest: 'and 6 others.',
+    formats: ['Video call', 'In-person'],
+    socials: ['linkedin', 'website'],
+  },
+  {
+    name: 'Maya Frost', handle: '@mayafrost', avatar: 'maya-frost', role: 'Organizational Psychologist',
+    city: 'Amsterdam, Netherlands',
+    about: 'I help teams have the conversation they keep postponing. Organizational psychologist in Amsterdam, with a soft spot for feedback that is kind and blunt at once.',
+    interests: ['Psychology', 'Teams', 'Feedback', 'Cycling', 'Poetry', 'Mediation', 'Coffee'],
+    bullets: [
+      { pre: 'She endorsed you after your ', emph: 'talk on hard design reviews', post: ', and you have never met.' },
+      { pre: 'Amsterdam is four hours by train from Frankfurt, and ', emph: 'she is in Frankfurt in two weeks', post: '.' },
+    ],
+    endorsers: [
+      { name: 'iris-morrow', person: 'Iris Morrow' },
+      { name: 'abel-kant', person: 'Abel Kant' },
+      { name: 'elena-voss', person: 'Elena Voss' },
+    ],
+    endorseName: 'Iris Morrow', endorseRest: 'and 9 others.',
+    formats: ['Video call', 'In-person'],
+    socials: ['linkedin', 'substack'],
+  },
+  {
+    name: 'Priya Nair', handle: '@priyanair', avatar: 'priya-nair', role: 'Healthtech Founder',
+    city: 'Bengaluru, India',
+    about: 'Physician turned founder, building remote triage for clinics across South India. Twenty years of medicine taught me to listen first and diagnose second.',
+    interests: ['Healthcare', 'Clinical AI', 'Cooking', 'Carnatic Music', 'Mentoring', 'Public Health', 'Yoga'],
+    bullets: [
+      { pre: 'Her triage app needs ', emph: 'a designer who thinks about consent', post: ', which is your last three projects.' },
+      { pre: 'You both want to ', emph: 'mentor someone this year', post: ' and said so in your goals.' },
+    ],
+    endorsers: [
+      { name: 'anika-sharma', person: 'Anika Sharma' },
+      { name: 'devito-ramit', person: 'Devito Ramit' },
+      { name: 'eleanor-hughes', person: 'Eleanor Hughes' },
+    ],
+    endorseName: 'Anika Sharma', endorseRest: 'and 7 others.',
+    formats: ['Video call', 'In-person'],
+    socials: ['linkedin', 'website'],
+  },
+  {
+    name: 'Remi Falade', handle: '@remifalade', avatar: 'remi-falade', role: 'Principal Architect',
+    city: 'London, UK',
+    about: 'Architect in London for thirty years, now designing libraries and community spaces. I believe a building should make strangers more likely to talk.',
+    interests: ['Architecture', 'Libraries', 'Urbanism', 'Jazz', 'Teaching', 'Furniture', 'Cricket'],
+    bullets: [
+      { pre: 'He designs ', emph: 'rooms that make strangers talk', post: '; you design screens that try to.' },
+      { pre: 'Thirty years in, he is looking for ', emph: 'one younger designer to trade notes with', post: '.' },
+    ],
+    endorsers: [
+      { name: 'eleanor-hughes', person: 'Eleanor Hughes' },
+      { name: 'lauren-shepard', person: 'Lauren Shepard' },
+      { name: 'george-tracy', person: 'George Tracy' },
+    ],
+    endorseName: 'Eleanor Hughes', endorseRest: 'and 11 others.',
+    formats: ['In-person', 'Video call'],
+    socials: ['website'],
+  },
+  {
+    name: 'Eleanor Hughes', handle: '@eleanorhughes', avatar: 'eleanor-hughes', role: 'Climate Tech Founder',
+    city: 'Dublin, Ireland',
+    about: 'Building soil sensors for small farms across Ireland and the UK. Ex-agronomist, reluctant CEO, enthusiastic gardener. Happiest with dirt under my nails.',
+    interests: ['Climate Tech', 'Agriculture', 'Gardening', 'Hardware', 'Sea Swimming', 'Folk Music', 'Ecology'],
+    bullets: [
+      { pre: 'Her farmers read the dashboard ', emph: 'in a field, on a phone, in the rain', post: ', the kind of constraint you like.' },
+      { pre: 'You are both free ', emph: 'Saturday mornings', post: ', the one slot your weeks share.' },
+    ],
+    endorsers: [
+      { name: 'remi-falade', person: 'Remi Falade' },
+      { name: 'lauren-shepard', person: 'Lauren Shepard' },
+      { name: 'abel-kant', person: 'Abel Kant' },
+    ],
+    endorseName: 'Remi Falade', endorseRest: 'and 3 others.',
+    formats: ['In-person', 'Video call'],
+    socials: ['linkedin', 'website'],
+  },
+  {
+    name: 'Lauren Shepard', handle: '@laurenshepard', avatar: 'lauren-shepard', role: 'Books Editor',
+    city: 'Boston, USA',
+    about: 'Nonfiction editor in Boston. I spend my days helping smart people say one thing clearly. Weekends are for used bookstores and long walks by the Charles.',
+    interests: ['Books', 'Editing', 'Essays', 'History', 'Walking', 'Poetry', 'Libraries'],
+    bullets: [
+      { pre: 'She is editing ', emph: 'a book on ethical design', post: ' and wants a practitioner to read the draft.' },
+      { pre: 'You both keep a ', emph: 'reading list longer than a year', post: ', and hers has your name on a post.' },
+    ],
+    endorsers: [
+      { name: 'theo-lark', person: 'Theo Lark' },
+      { name: 'eleanor-hughes', person: 'Eleanor Hughes' },
+      { name: 'iris-morrow', person: 'Iris Morrow' },
+    ],
+    endorseName: 'Theo Lark', endorseRest: 'and 2 others.',
+    formats: ['In-person', 'Video call'],
+    socials: ['website', 'substack'],
+  },
 ];
 
 // ------------------------------------------------------------------ insights
@@ -501,5 +650,53 @@ export const REPLIES: PostRecord[] = [
     name: 'Anya Kurosawa', handle: '@anyakurosawa', time: '32m', likes: 2, replies: 0, echoes: 0,
     avatar: 'anya-kurosawa', verified: true, media: null,
     body: 'Four meetings is a small sample and I still believe you, which is its own kind of evidence about the question.',
+  },
+];
+
+/**
+ * ACTIVITY > REPLIES (audit item 13, the owner's Figma frame): what Elena
+ * replied to, each post threaded down to her reply. Four pairs in the
+ * frame's order and media (a photo, text, a link card, a 9:16 clip), the
+ * frame's people and its counts: 127 / 34 / 19 on the post, 8 / 1 / 0 on
+ * hers. Captions are the frame's, without its em-dashes.
+ */
+const elenaReply = (time: string, body: string): PostRecord => ({
+  ...ME, verified: true, time, likes: 8, replies: 1, echoes: 0, media: null, body,
+});
+export const ACTIVITY_REPLIES: { post: PostRecord; reply: PostRecord }[] = [
+  {
+    post: {
+      name: 'Priya Nair', handle: '@priyanair', avatar: 'priya-nair', verified: true,
+      time: '5h', likes: 127, replies: 34, echoes: 19, liked: true, echoed: true,
+      media: { kind: 'photo', photos: [{ src: dogWalk, aspect: '1478/1064', alt: 'A golden retriever on an autumn path at sunset' }] },
+      body: 'The best part of a morning walk is how quickly the neighborhood stops feeling like scenery. You notice who is awake, which gardens changed, and what your dog has decided is urgent.',
+    },
+    reply: elenaReply('5h', 'Mine has a completely different map of the block than I do. Every tree is apparently breaking news.'),
+  },
+  {
+    post: {
+      name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', verified: true,
+      time: '5h', likes: 127, replies: 34, echoes: 19, echoed: true, media: null,
+      body: 'A useful test for any plan: can you explain what would make you change it? If the answer is no, it is probably an identity, not a strategy.',
+    },
+    reply: elenaReply('5h', 'Adding this to our next planning doc. We are very good at defending plans after the assumptions have expired.'),
+  },
+  {
+    post: {
+      name: 'Iris Morrow', handle: '@irismorrow', avatar: 'iris-morrow', verified: true,
+      time: '5h', likes: 127, replies: 34, echoes: 19, echoed: true,
+      media: { kind: 'link', src: archivalMoment, aspect: '1478/1064', subject: 'How Archival Images Shape Public Memory', source: 'lithub.com' },
+      body: 'This essay traces how archival photographs shape public memory long after the room has emptied. Images do not just preserve history; they influence which version survives.',
+    },
+    reply: elenaReply('5h', 'A reminder that photographs never arrive without context. Who framed the moment, and who was left outside it, matters just as much as what we see.'),
+  },
+  {
+    post: {
+      name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark', verified: true,
+      time: '5h', likes: 127, replies: 34, echoes: 19, echoed: true,
+      media: { kind: 'video', src: restingCat, aspect: '720/1280' },
+      body: 'The exact moment a rescue kitten decided the interview was over. Turn the sound on for the tiniest protest.',
+    },
+    reply: elenaReply('5h', 'The way she keeps talking while the kitten negotiates an exit is perfect.'),
   },
 ];

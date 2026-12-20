@@ -26,6 +26,10 @@ export function ConfirmDialog({
   title,
   body,
   action,
+  cancel = 'CANCEL',
+  art,
+  children,
+  disabled = false,
   onConfirm,
   onCancel,
 }: {
@@ -34,6 +38,15 @@ export function ConfirmDialog({
   body?: ReactNode;
   /** The action's label, e.g. UNFOLLOW. */
   action: string;
+  /** The quiet button's label: CANCEL, or NEVERMIND on a retract. */
+  cancel?: string;
+  /** A spot illustration over the title, centred (the retract's cat). */
+  art?: ReactNode;
+  /** A choice the action depends on, between the copy and the buttons
+   *  (Disavow's reasons). */
+  children?: ReactNode;
+  /** The action waits for that choice. */
+  disabled?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -73,11 +86,13 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="rb-confirm-title"
         aria-describedby={body ? 'rb-confirm-body' : undefined}
+        data-component="confirm-dialog"
         className={
           'flex w-[320px] max-w-full flex-col gap-[24px] rounded-[16px] bg-[var(--surface-neutral-default)] p-[24px] ' +
           'shadow-[0_8px_32px_0_rgba(0,0,0,0.24)] motion-safe:animate-[rb-tip-in_220ms_cubic-bezier(.34,1.4,.64,1)_both]'
         }
       >
+        {art && <div className="-mb-[8px] flex justify-center">{art}</div>}
         <div className="flex flex-col gap-[8px]">
           <h2 id="rb-confirm-title" className={'text-[var(--text-default-heading)] ' + TITLE_2}>
             {title}
@@ -88,12 +103,13 @@ export function ConfirmDialog({
             </p>
           )}
         </div>
+        {children}
         <div className="flex flex-col gap-[12px]">
-          <Button tone="fill" block onClick={onConfirm}>
+          <Button tone="fill" block disabled={disabled} onClick={onConfirm}>
             {action}
           </Button>
           <Button tone="neutral" block onClick={onCancel}>
-            CANCEL
+            {cancel}
           </Button>
         </div>
       </div>

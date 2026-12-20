@@ -1,9 +1,13 @@
 import { useContext, useState, type ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
+import { Burst, POP_OFF, POP_ON } from './Burst';
 import { Icon } from './Icon';
 import { MediaViewer, VideoPlayer } from './Media';
-import { usePersonLink, ViewerHandleContext } from './personLink';
+import { ReplyContext, usePersonLink, ViewerHandleContext } from './personLink';
+import { ComposeReply } from './Modal';
+import { PersonPeek } from './PersonPeek';
+import { ShareMenu } from './ShareMenu';
 import { PostMenu, type PostOutcome } from './PostMenu';
 import { ButtonText } from './Button';
 import { Tooltip } from './Tooltip';
@@ -177,7 +181,9 @@ export function UserHeader({
           tabIndex={onProfile ? -1 : undefined}
           aria-hidden={onProfile ? true : undefined}
         >
-          <Avatar name={avatar} src={avatarSrc} person={name} size="lg" />
+          <PersonPeek who={{ avatar, handle, name }}>
+            <Avatar name={avatar} src={avatarSrc} person={name} size="lg" />
+          </PersonPeek>
         </span>
         <div className="flex min-w-0 flex-1 items-start gap-[6px]">
           {/* `flex-1` HERE IS WHAT PUT THE BADGE ON THE WRONG SIDE OF THE ROW.
@@ -205,14 +211,16 @@ export function UserHeader({
                 tabIndex={onProfile ? 0 : undefined}
                 onKeyDown={onProfile ? (e) => { if (e.key === 'Enter') onProfile(); } : undefined}
               >
-                <p
-                  className={
-                    'truncate text-[var(--text-default-heading)] ' +
-                    (size === 'lg' ? TITLE_3 : TITLE_4B)
-                  }
-                >
-                  {name}
-                </p>
+                <PersonPeek who={{ avatar, handle, name }}>
+                  <p
+                    className={
+                      'truncate text-[var(--text-default-heading)] ' +
+                      (size === 'lg' ? TITLE_3 : TITLE_4B)
+                    }
+                  >
+                    {name}
+                  </p>
+                </PersonPeek>
                 {verified && <VerifiedBadge label={`${name} is verified`} />}
               </div>
               {time && (
@@ -496,11 +504,6 @@ export type ActionType = keyof typeof ACTION_TONE;
  * post that loads already liked just shows a red heart. All of it sits behind
  * `motion-safe:`.
  */
-const BURST = Array.from({ length: 8 }, (_, i) => {
-  const a = (i / 8) * Math.PI * 2 + 0.2;
-  const r = i % 2 ? 18 : 14;
-  return { dx: `${(Math.cos(a) * r).toFixed(2)}px`, dy: `${(Math.sin(a) * r).toFixed(2)}px`, big: i % 2 === 0 };
-});
 
 /** A number that rolls a line when it changes. The previous value leaves as
  *  the new one arrives, both inside one clipped line, so the row never
@@ -595,27 +598,15 @@ function Action({
               (press.n === 0
                 ? ''
                 : press.on
-                  ? 'motion-safe:animate-[rb-squash_520ms_cubic-bezier(.37,0,.63,1)_both]'
-                  : 'motion-safe:animate-[rb-dip_300ms_cubic-bezier(.37,0,.63,1)_both]')
+                  ? POP_ON
+                  : POP_OFF)
             }
           >
             <Icon as={glyph} size={16} />
           </span>
-          {type === 'like' && press.n > 0 && press.on && (
-            <span key={'burst' + press.n} aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 size-0">
-              {BURST.map((d, i) => (
-                <span
-                  key={i}
-                  className={
-                    'absolute rounded-full bg-current opacity-0 ' +
-                    (d.big ? '-left-[2.5px] -top-[2.5px] size-[5px] ' : '-left-[2px] -top-[2px] size-[4px] ') +
-                    'motion-safe:animate-[rb-burst_550ms_cubic-bezier(.22,1,.36,1)_both]'
-                  }
-                  style={{ ['--dx' as string]: d.dx, ['--dy' as string]: d.dy }}
-                />
-              ))}
-            </span>
-          )}
+          {/* Every toggle that turns ON throws the burst: like, repost and
+              bookmark (owner, 2026-12-17; it was the like's alone). */}
+          {press.n > 0 && press.on && <Burst key={'burst' + press.n} />}
         </span>
         {/* THE COUNT TAKES THE BUTTON'S INK, so on hover it turns with the glyph
             (owner's direction, 2026-12-14). At rest that ink is the disabled
@@ -670,6 +661,13 @@ export function Post({
      Mute, Block and Report: the choice lands at once and can be taken back. */
   const [outcome, setOutcome] = useState<PostOutcome | null>(null);
   const viewer = useContext(ViewerHandleContext);
+  /* REPLY OPENS THE REPLY MODAL where the post is (audit item 14); it used
+     to open the post page. Once sent, the app opens the page with the
+     reply under it. A caller's own `onReply` (the post page's) wins. */
+  const replyTo = useContext(ReplyContext);
+  const [replying, setReplying] = useState(false);
+  const reply = onReply ?? (replyTo ? () => setReplying(true) : undefined);
+  const link = `${window.location.origin}/prototype#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`;
 
   /* ONE ACTION BAR, DRAWN TWICE: under the post, and under the media in the
      viewer. Same state, so a like in the viewer is the like on the post. */
@@ -690,7 +688,7 @@ export function Post({
           glyph={MessageMultiple02Icon}
           count={post.replies}
           label="Reply"
-          onClick={onReply}
+          onClick={reply}
           dark={dark}
         />
         <Action
@@ -713,7 +711,14 @@ export function Post({
           round
           dark={dark}
         />
-        <Action type="share" glyph={Share05Icon} label="Share" round dark={dark} />
+        {/* SHARE OPENS ITS MENU (audit item 16). */}
+        <ShareMenu
+          link={link}
+          title={`${post.name} on Relethe`}
+          trigger={(toggle) => (
+            <Action type="share" glyph={Share05Icon} label="Share" round dark={dark} onClick={toggle} />
+          )}
+        />
       </div>
     </div>
   );
@@ -725,6 +730,7 @@ export function Post({
       blocked: `You blocked ${post.handle}.`,
       reported: 'Thanks for reporting. We’ll review this post.',
       deleted: 'Post deleted.',
+      disavowed: `You disavowed ${post.handle}. They’re under Matches, Disavowed, if you change your mind.`,
     };
     return (
       <article
@@ -735,7 +741,8 @@ export function Post({
         aria-live="polite"
       >
         <p className={'min-w-0 flex-1 text-[var(--text-default-caption)] ' + BODY_4A}>{notice[outcome]}</p>
-        {outcome !== 'deleted' && (
+        {/* A disavowal is undone where it is kept, with RETRACT. */}
+        {outcome !== 'deleted' && outcome !== 'disavowed' && (
           <ButtonText color="blue" onClick={() => setOutcome(null)}>
             UNDO
           </ButtonText>
@@ -767,8 +774,9 @@ export function Post({
                 <PostMenu
                   name={post.name}
                   handle={post.handle}
+                  avatar={post.avatar}
                   own={viewer !== undefined && viewer === post.handle}
-                  link={`${window.location.origin}/prototype#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`}
+                  link={link}
                   onOutcome={setOutcome}
                 />
               }
@@ -797,6 +805,15 @@ export function Post({
         >
           <ExpandedMedia media={post.media} at={viewing ?? 0} onClose={() => setViewing(null)} />
         </MediaViewer>
+      )}
+      {replyTo && replying && (
+        <ComposeReply
+          open
+          onClose={() => setReplying(false)}
+          post={post}
+          me={replyTo.me}
+          onPost={(body, nsfw) => replyTo.onReplied(post, body, nsfw)}
+        />
       )}
     </article>
   );
@@ -839,6 +856,12 @@ export function Reply({
   const [liked, setLiked] = useState(post.liked ?? false);
   const [echoed, setEchoed] = useState(post.echoed ?? false);
   const [saved, setSaved] = useState(post.bookmarked ?? false);
+  const [viewing, setViewing] = useState<number | null>(null);
+  const [outcome, setOutcome] = useState<PostOutcome | null>(null);
+  const viewer = useContext(ViewerHandleContext);
+  const link = `${window.location.origin}/prototype#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`;
+  /* A hidden or muted reply folds away; Post carries the notice and UNDO. */
+  if (outcome) return null;
   return (
     <article
       className={
@@ -888,9 +911,22 @@ export function Reply({
               <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.time}</span>
             </>
           )}
+          {/* THE 3-DOTS, as on every post (Activity > Replies frame). */}
+          <span className="ml-auto flex shrink-0">
+            <PostMenu
+              name={post.name}
+              handle={post.handle}
+              avatar={post.avatar}
+              own={viewer !== undefined && viewer === post.handle}
+              link={link}
+              onOutcome={setOutcome}
+            />
+          </span>
         </div>
 
         <p className={'w-full text-[var(--text-default-body)] ' + BODY_3A}>{post.body}</p>
+        {/* MEDIA, for the post a reply answers (Activity > Replies). */}
+        {post.media && <PostMedia media={post.media} onOpen={setViewing} />}
 
         <div className="flex w-full items-center justify-between" data-node="1173:17305">
           <div className="flex shrink-0 items-start gap-[8px]">
@@ -921,10 +957,23 @@ export function Reply({
               onClick={() => setSaved((v) => !v)}
               round
             />
-            <Action type="share" glyph={Share05Icon} label="Share" round />
+            <ShareMenu
+              link={link}
+              title={`${post.name} on Relethe`}
+              trigger={(toggle) => <Action type="share" glyph={Share05Icon} label="Share" round onClick={toggle} />}
+            />
           </div>
         </div>
       </div>
+      {post.media && (
+        <MediaViewer
+          open={viewing !== null}
+          onClose={() => setViewing(null)}
+          label={`${post.name}'s ${post.media.kind === 'video' ? 'video' : 'image'}`}
+        >
+          <ExpandedMedia media={post.media} at={viewing ?? 0} onClose={() => setViewing(null)} />
+        </MediaViewer>
+      )}
     </article>
   );
 }

@@ -1,11 +1,15 @@
-import type { ReactNode, Ref } from 'react';
+import { useState, type ReactNode, type Ref } from 'react';
+import { SeeAllModal } from './SeeAll';
 import type { AvatarName } from '../../assets/avatars';
 import { BadgeButton } from './BadgeButton';
 import { BadgeText } from './Tag';
 import { Button, ButtonText } from './Button';
 import { Icon, type Glyph } from './Icon';
 import { UserHeader } from './Post';
-import { MoreHorizontalCircle01Icon, SearchIcon } from '../../assets/system-icons';
+import { MessageAdd01Icon, PlusSignIcon, SearchIcon, Tick02Icon } from '../../assets/system-icons';
+import { useMessage } from './personLink';
+import { OptionsMenu } from './OptionsMenu';
+import type { PanelRow } from './PanelDropdown';
 import adamArt from '../../assets/app/creation-of-adam.webp';
 import cafeArt from '../../assets/app/cafe-illustration.webp';
 import { BODY_3A, TITLE_2 } from './type';
@@ -123,6 +127,9 @@ export function Panel({
   action = 'see-all',
   pad = 6,
   onAction,
+  menu,
+  seeAll,
+  page,
   children,
 }: {
   title: string;
@@ -131,23 +138,23 @@ export function Panel({
   action?: 'see-all' | 'more' | ReactNode;
   pad?: number;
   onAction?: () => void;
+  /** What `more` opens (audit item 19). */
+  menu?: PanelRow[];
+  /** The whole list, which "See all" opens in a modal (audit item 12). */
+  seeAll?: ReactNode;
+  /** The list's own page, if it has one: the modal's "Go to page". */
+  page?: () => void;
   children: ReactNode;
 }) {
+  const [seeing, setSeeing] = useState(false);
   return (
     <div className={'flex w-full flex-col ' + CARD}>
       <div className="flex items-center justify-between p-[16px] shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]">
         <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>{title}</span>
         {action === 'see-all' ? (
-          <ButtonText onClick={onAction}>See all</ButtonText>
+          <ButtonText onClick={seeAll ? () => setSeeing(true) : onAction}>See all</ButtonText>
         ) : action === 'more' ? (
-          <button
-            type="button"
-            onClick={onAction}
-            aria-label={`${title} options`}
-            className="flex shrink-0 items-center justify-center text-[var(--icons-neutral-default)]"
-          >
-            <Icon as={MoreHorizontalCircle01Icon} size={16} />
-          </button>
+          menu ? <OptionsMenu label={`${title} options`} rows={menu} /> : null
         ) : (
           (action as ReactNode)
         )}
@@ -155,6 +162,11 @@ export function Panel({
       <div className="flex flex-col" style={{ paddingTop: pad, paddingBottom: pad }}>
         {children}
       </div>
+      {seeing && (
+        <SeeAllModal title={title} onClose={() => setSeeing(false)} onGoToPage={page}>
+          {seeAll}
+        </SeeAllModal>
+      )}
     </div>
   );
 }
@@ -206,6 +218,7 @@ export function FollowRow({
    */
   trailing?: ReactNode;
 }) {
+  const message = useMessage({ name: person.name, handle: person.handle, avatar: person.avatar });
   return (
     <div
       className={
@@ -230,6 +243,12 @@ export function FollowRow({
               label={actionLabel ? actionLabel(person.name) : person.name}
               glyph={action}
               tone="subtle"
+              /* FOLLOW's plus turns into a check, with the success pop
+                 (owner, 2026-12-17). */
+              doneGlyph={action === PlusSignIcon ? Tick02Icon : undefined}
+              doneLabel={action === PlusSignIcon ? `Following ${person.name}` : undefined}
+              /* A message glyph opens their chat (audit item 11). */
+              onClick={action === MessageAdd01Icon ? message : undefined}
             />
           ) : null)
         }
@@ -261,15 +280,27 @@ export function PeopleCard({
   action,
   actionLabel,
   onAction,
+  more = [],
+  page,
 }: {
   title: string;
   people: PersonRow[];
   action?: Glyph;
   actionLabel?: (name: string) => string;
   onAction?: () => void;
+  /** Who the full list adds under the panel's few, in its See all modal. */
+  more?: PersonRow[];
+  page?: () => void;
 }) {
   return (
-    <Panel title={title} onAction={onAction}>
+    <Panel
+      title={title}
+      onAction={onAction}
+      page={page}
+      seeAll={[...people, ...more].map((p) => (
+        <FollowRow key={p.handle} person={p} action={action} actionLabel={actionLabel} />
+      ))}
+    >
       <div className="flex flex-col pb-[8px]">
         {people.map((p) => (
           <FollowRow key={p.handle} person={p} action={action} actionLabel={actionLabel} />

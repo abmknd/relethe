@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { RoomsComingSoon, CreateRoomModal } from './screens/rooms';
 import type { RoomRow } from './screens/roomsData';
 import { useLocation, useNavigate } from 'react-router';
+import { forgetDemo } from './screens/demoAccess';
 import '../styles/app.css';
 import {
   AppShell,
@@ -39,8 +40,11 @@ import { EditProfileModal } from './screens/editProfile';
 import { InviteProvider } from './screens/inviteModal';
 import { type SynthesizerTab } from './screens/synthesizerData';
 import { type SettingsTab } from './screens/settingsData';
-import { FEED_RAIL, MATCH_PAGES, PROFILES, RAILS } from './screens/appDemo';
-import { PersonLinkContext, ViewerHandleContext, type PersonRef, type PostRecord } from './ds';
+import { FEED_RAIL, MATCH_PAGES, ME, PROFILES, RAILS, type DisavowedRow } from './screens/appDemo';
+import {
+  AppGoContext, DisavowContext, PersonLinkContext, PersonPeekContext, ReplyContext, ViewerHandleContext,
+  type AppPlace, type PersonRef, type PostRecord,
+} from './ds';
 
 /**
  * THE DEMO COMPOSITION, AND THE PROTOTYPE'S ROUTER.
@@ -129,6 +133,84 @@ export default function PrototypePage() {
     setMessages(false);
     setOpenProfile(person);
   };
+  /* A REPLY SENT FROM A POST'S MODAL (audit item 14) opens that post's page
+     with the reply on top. Cleared whenever another post is opened. */
+  const [sentReplies, setSentReplies] = useState<PostRecord[]>([]);
+  const replyCtx = useMemo(
+    () => ({
+      me: { ...ME, verified: true },
+      onReplied: (post: PostRecord, body: string) => {
+        setSentReplies([{ ...ME, verified: true, time: 'now', body, likes: 0, replies: 0, echoes: 0 }]);
+        setMenu(null);
+        setMessages(false);
+        setOpenProfile(null);
+        setOpenPost(post);
+      },
+    }),
+    [],
+  );
+  useEffect(() => {
+    if (!openPost) setSentReplies([]);
+  }, [openPost]);
+  /* A page's menu row or link, to the page that owns it (audit item 19). */
+  const appGo = useMemo(
+    () => (to: AppPlace, who?: PersonRef) => {
+      closeOverlays();
+      if (to === 'messages') {
+        // A fresh object each time, so asking for the same person twice
+        // still opens their thread.
+        setMessageTo(who ? { ...who } : null);
+        setMessages(true);
+        return;
+      }
+      setSettingsTab(to === 'availability' ? 'Availability' : 'Notifications');
+      setMenu('Settings');
+    },
+    [],
+  );
+  /* DISAVOWED IN THIS SESSION (audit item 21): a post's or a profile's
+     menu adds the person and the reasons, and Matches, Disavowed lists them
+     first, in the page's own sentence. */
+  const [disavowed, setDisavowed] = useState<DisavowedRow[]>([]);
+  const onDisavow = useMemo(
+    () => (who: PersonRef, reasons: string[]) => {
+      const p = personaFor(who);
+      const name = p?.name ?? who.name ?? who.handle ?? '';
+      const parts: DisavowedRow['reason'] = [`You disavowed ${name.split(' ')[0]} because of `];
+      reasons.forEach((r, i) => {
+        if (i > 0) parts.push(i === reasons.length - 1 ? ' and ' : ', ');
+        parts.push({ link: r.toLowerCase() });
+      });
+      const row: DisavowedRow = {
+        name,
+        handle: p?.handle ?? who.handle ?? '',
+        avatar: p?.avatar ?? who.avatar,
+        verified: p?.verified,
+        bio: p?.bio ?? '',
+        reason: parts,
+      };
+      setDisavowed((d) => [row, ...d.filter((x) => x.handle !== row.handle)]);
+    },
+    [],
+  );
+  /* The hover card's cast (audit item 2): anyone with a record, except you.
+     MESSAGE opens Messages. */
+  const peek = useMemo(
+    () => ({
+      lookup: (who: PersonRef) => {
+        const p = personaFor(who);
+        if (!p || p === PROFILE_MINE) return undefined;
+        return { name: p.name, handle: p.handle, avatar: p.avatar, verified: p.verified, bio: p.bio };
+      },
+      message: (who: PersonRef) => {
+        closeOverlays();
+        setMessageTo({ ...who });
+        setMessages(true);
+      },
+    }),
+    // closeOverlays only calls state setters, which are stable.
+    [],
+  );
   // A profile opens at its top, not at the scroll the feed was left at. After
   // render, so the page being scrolled is the profile's. BOTH scrollers: the
   // legacy page styles make `<body>` the scroll container on this route, so
@@ -142,6 +224,8 @@ export default function PrototypePage() {
   // The header's chat mark opens `messages / default` 1163:17419. Like a
   // profile it owns the whole 1200 grid, so it rides the same `wide` path.
   const [messages, setMessages] = useState(false);
+  /* Who Messages opens on (audit item 11): a MESSAGE button's person. */
+  const [messageTo, setMessageTo] = useState<PersonRef | null>(null);
   // `profile / setting` 1258:23425 — the Edit Profile modal, which opens OVER
   // `profile / yours` rather than replacing it. A modal, so it is a boolean
   // beside the page rather than another entry in the screen table.
@@ -260,7 +344,7 @@ export default function PrototypePage() {
        progress meter beside "No meetings scheduled" contradict it. */
     Upcoming: { view: <UpcomingView empty={prodEmpty} />, aside: prodEmpty ? undefined : <UpcomingAside /> },
     Disavowed: {
-      view: <DisavowedView />,
+      view: <DisavowedView added={disavowed} />,
       aside: <DisavowedAside onReview={showProfile} />,
     },
   };
@@ -268,7 +352,7 @@ export default function PrototypePage() {
   // Messages owns the whole grid too, and sits above a profile so that the
   // chat mark works from anywhere.
   const messagesScreen: Screen | undefined = messages
-    ? { view: <MessagesView empty={prodEmpty} /> }
+    ? { view: <MessagesView empty={prodEmpty} to={messageTo} /> }
     : undefined;
 
   // A profile opens over everything and owns the whole grid: see `wide`.
@@ -291,7 +375,9 @@ export default function PrototypePage() {
     ? {
         view: (
           <PostPageView
+            key={openPost.handle + openPost.time + sentReplies.length}
             post={openPost}
+            sent={sentReplies}
             onBack={() => setOpenPost(null)}
             onOpenProfile={showProfile}
           />
@@ -410,6 +496,10 @@ export default function PrototypePage() {
        threaded through every aside. See `app/inviteModal`. */
     <InviteProvider>
     <PersonLinkContext.Provider value={showProfile}>
+    <PersonPeekContext.Provider value={peek}>
+    <DisavowContext.Provider value={onDisavow}>
+    <AppGoContext.Provider value={appGo}>
+    <ReplyContext.Provider value={replyCtx}>
     <ViewerHandleContext.Provider value={PROFILE_MINE.handle}>
     <AppShell
       /* NO SECTION IS LIT OFF THE THREE SECTIONS. Profiles, messages and the
@@ -443,6 +533,9 @@ export default function PrototypePage() {
       onMenu={(label) => {
         closeOverlays();
         if (label === 'Logout') {
+          // Shuts the demo door: the next visit asks for the password and
+          // walks the KYC again (owner, 2026-12-17).
+          forgetDemo();
           navigate('/');
           return;
         }
@@ -459,6 +552,7 @@ export default function PrototypePage() {
       }}
       onChat={() => {
         closeOverlays();
+        setMessageTo(null);
         setMessages(true);
       }}
       aside={screen?.aside}
@@ -546,6 +640,10 @@ export default function PrototypePage() {
     {editing && <EditProfileModal onClose={() => setEditing(false)} />}
     {creatingRoom && <CreateRoomModal onClose={() => setCreatingRoom(false)} />}
     </ViewerHandleContext.Provider>
+    </ReplyContext.Provider>
+    </AppGoContext.Provider>
+    </DisavowContext.Provider>
+    </PersonPeekContext.Provider>
     </PersonLinkContext.Provider>
     </InviteProvider>
   );

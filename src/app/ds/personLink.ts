@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { AvatarName } from '../../assets/avatars';
+import type { PostRecord } from './Post';
 
 /**
  * WHO A NAME OR A FACE OPENS. The app provides one opener at the top, and
@@ -28,3 +29,57 @@ export function usePersonLink(who: PersonRef, onProfile?: () => void): (() => vo
  * Mute, Block, Report).
  */
 export const ViewerHandleContext = createContext<string | undefined>(undefined);
+
+/**
+ * WHAT A HOVER CARD SHOWS (`PersonPeek`). The app fills it from its cast:
+ * `lookup` answers a name, handle or face with the person, or nothing (no
+ * card); `message` opens a chat with them.
+ */
+export type PersonPeekData = {
+  name: string;
+  handle: string;
+  avatar?: AvatarName;
+  verified?: boolean;
+  bio?: string;
+};
+export const PersonPeekContext = createContext<{
+  lookup: (who: PersonRef) => PersonPeekData | undefined;
+  message?: (who: PersonRef) => void;
+} | null>(null);
+
+/**
+ * WHERE A DISAVOWAL GOES. A post's or a profile's options menu asks why
+ * (`DisavowDialog`) and hands the person and the reasons here; the app keeps
+ * the list `matches / disavowed` shows. Without a provider the menu still
+ * asks, and the post folds away, but nothing is kept.
+ */
+export const DisavowContext = createContext<((who: PersonRef, reasons: string[]) => void) | null>(null);
+
+/**
+ * WHERE A MENU ROW OR A LINK GOES INSIDE THE APP. Pages are drawn without
+ * knowing the prototype's router; the prototype answers these.
+ */
+export type AppPlace = 'availability' | 'notifications' | 'messages';
+export const AppGoContext = createContext<((to: AppPlace, who?: PersonRef) => void) | null>(null);
+
+/**
+ * A MESSAGE BUTTON (audit item 11): opens Messages on this person, their
+ * thread or a new one, with "Hi Abel, " in the field. Undefined where the
+ * app provides no router (the gallery), so the button stays inert there.
+ */
+export function useMessage(who: PersonRef): (() => void) | undefined {
+  const go = useContext(AppGoContext);
+  if (!go) return undefined;
+  return () => go('messages', who);
+}
+
+/**
+ * WHO IS REPLYING, AND WHERE A SENT REPLY GOES (audit item 14). A post's
+ * Reply opens the reply modal over wherever the post is; once sent, the app
+ * opens that post's page with the reply under it.
+ */
+export type ReplyAuthor = { name: string; handle: string; avatar?: AvatarName; verified?: boolean };
+export const ReplyContext = createContext<{
+  me: ReplyAuthor;
+  onReplied: (post: PostRecord, body: string, nsfw: boolean) => void;
+} | null>(null);

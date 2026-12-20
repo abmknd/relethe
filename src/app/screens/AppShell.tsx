@@ -21,7 +21,7 @@ import {
   UserCheck02Icon, PyramidIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
 } from '../../assets/system-icons';
 import {
-  FAVES, FEED_RAIL, FOLLOW, MATCHES, ME, NAV, POSTS, RAILS,
+  FAVES, FAVES_MORE, FEED_RAIL, FOLLOW, FOLLOW_MORE, MATCHES, ME, NAV, POSTS, RAILS,
   type Profile,
 } from './appDemo';
 import { useInvite } from './useInvite';
@@ -261,7 +261,6 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
           key={post.handle + post.time}
           post={post}
           onOpen={onOpenPost && (() => onOpenPost(post))}
-          onReply={onOpenPost && (() => onOpenPost(post))}
           onProfile={onOpenProfile && (() => onOpenProfile(post))}
         />
       ))}
@@ -448,7 +447,7 @@ function SuggestionsDone({ onMatches }: { onMatches?: () => void }) {
         <EmptyState
           kind="success"
           title="That’s all for this week."
-          body="Come by next week for the next batch of suggestions. Anyone you matched with is waiting in your matches."
+          body="Come by next week for the next batch of 10 suggestions. Anyone you matched with is waiting in your matches."
           action={onMatches && 'MY MATCHES'}
           onAction={onMatches}
         />
@@ -693,6 +692,7 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
           <PeopleCard
             title="Who to follow"
             people={FOLLOW}
+            more={FOLLOW_MORE}
             action={PlusSignIcon}
             actionLabel={(n) => `Follow ${n}`}
           />
@@ -706,6 +706,7 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
           <PeopleCard
             title="Your faves"
             people={FAVES}
+            more={FAVES_MORE}
             action={MessageAdd01Icon}
             actionLabel={(n) => `Message ${n}`}
           />

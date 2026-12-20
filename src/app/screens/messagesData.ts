@@ -24,6 +24,8 @@ export type Conversation = {
   preview: string;
   /** `Badge Icon` on the avatar — the 6px unread mark at (3,3). */
   unread?: boolean;
+  /** Started in this session (a MESSAGE button, NEW CHAT): no history. */
+  fresh?: boolean;
 };
 
 /** `conv-list` 1145:10172 — five 68-tall rows. Sofia Mendes and Daniel

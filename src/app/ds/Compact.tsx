@@ -57,9 +57,23 @@ const COMPACT_FILL = {
   /* White, for a tile that sits ON a Blue 50 surface: the icon banner. A
      Blue 50 tile on a Blue 50 banner has no edge at all. */
   surface: 'bg-[var(--surface-neutral-default)]',
+  /* Blue 200, for the BANNER BADGE: the tile in an info banner's lead
+     (owner, 2026-12-17). It replaced the white tile, which read as a hole
+     in the banner rather than a mark on it. */
+  banner: 'bg-[var(--color-blue-200)]',
 } as const;
 
 export type CompactTile = keyof typeof COMPACT_BOX;
+
+/**
+ * BANNER BADGE — the 32 compact icon that leads an info banner: `p-8` on the
+ * 4 radius, a 16 glyph, Blue 200 fill (owner, 2026-12-17). The invite
+ * modal's karma note and the create-a-room notes place it, through
+ * `SettingsBanner`'s `glyph`.
+ */
+export function BannerBadge({ glyph }: { glyph: Glyph }) {
+  return <CompactIcon glyph={glyph} tile={32} tone="banner" />;
+}
 
 export function CompactIcon({
   glyph,

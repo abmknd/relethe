@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Children, Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown01SharpIcon } from '../../assets/system-icons';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
@@ -236,31 +236,39 @@ export function ReadBack({ children, action, flush = false }: { children: ReactN
 }
 
 /**
- * STAT TILE — a number over its label, in a Blue 50 well: `p-16` on a 10
- * radius, Data 1 over Body 6B subtle. Tiles share a row on a 12 gap and split
- * it evenly. On a phone the padding drops to 12 and the label may wrap.
+ * STAT TILE — a number over its label: Stat value (Title 1) over Body 6B
+ * subtle, `p-12`. It has no fill of its own: tiles sit in one `StatTiles`
+ * well and split it evenly. On a phone the label may wrap.
  */
 export function StatTile({ value, label }: { value: ReactNode; label: string }) {
   return (
-    <div
-      className={
-        'flex min-w-0 flex-[1_1_0] flex-col gap-[8px] rounded-[10px] bg-[var(--surface-primary-subtle)] p-[12px]'
-      }
-    >
+    <div className="flex min-w-0 flex-[1_1_0] flex-col gap-[8px] p-[12px]">
       <b className={'text-[var(--text-default-heading)] ' + DATA_1}>{value}</b>
-      <span
-        className={
-          'text-[var(--text-default-subtle)] ' + BODY_6B
-        }
-      >
-        {label}
-      </span>
+      <span className={'text-[var(--text-default-subtle)] ' + BODY_6B}>{label}</span>
     </div>
   );
 }
 
+/**
+ * STAT TILES — ONE Blue 50 well on the 10 radius, its tiles divided by 1px
+ * rules in Blue 100 (one step up from the fill, the border rule) that stop
+ * 12 short of the top and bottom, so a rule never touches the well's edge
+ * (owner, 2026-12-17; it was three detached wells on an 8 gap).
+ */
 export function StatTiles({ children }: { children: ReactNode }) {
-  return <div className="mt-[20px] flex gap-[8px]">{children}</div>;
+  const tiles = Children.toArray(children);
+  return (
+    <div className="mt-[20px] flex rounded-[10px] bg-[var(--surface-primary-subtle)]">
+      {tiles.map((tile, i) => (
+        <Fragment key={i}>
+          {i > 0 && (
+            <span aria-hidden className="my-[12px] w-px shrink-0 bg-[var(--border-primary-subtle-hover)]" />
+          )}
+          {tile}
+        </Fragment>
+      ))}
+    </div>
+  );
 }
 
 /**

@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import {
-  Avatar, AvatarStack, BadgeButton, Button, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
-  PersonLinkContext, Post, Tag, TabBar, ToggleButton, VerifiedBadge,
+  AppGoContext, Avatar, AvatarStack, BadgeButton, Button, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
+  PersonLinkContext, Post, PostMenu, Tag, TabBar, ToggleButton, VerifiedBadge, type PersonRef,
   BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6,
 } from '../ds';
 import { MessageAdd01Icon } from '../../assets/system-icons';
@@ -190,6 +190,8 @@ function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
   own?: boolean;
   onEdit?: () => void;
 }) {
+  const go = useContext(AppGoContext);
+  const message = go ? (who: PersonRef) => go('messages', who) : undefined;
   return (
     <div className="flex w-full flex-col" data-node={own ? '1173:17189' : '1241:55505'}>
       <div className="relative h-[130px] w-full overflow-hidden" data-node="1241:55506">
@@ -226,11 +228,21 @@ function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
             <Button tone="subtle" wide onClick={onEdit}>EDIT PROFILE</Button>
           ) : (
             <>
+              {/* The 3-dots badge (audit item 21): the post menu's rows,
+                  about the person. */}
+              <PostMenu
+                subject="profile"
+                name={person.name}
+                handle={person.handle}
+                avatar={person.avatar}
+                link={`${window.location.origin}/prototype#${person.handle.slice(1)}`}
+              />
               {/* `message-add-01`, not `user-add-02`. */}
               <BadgeButton
                 label={`Message ${person.name}`}
                 glyph={MessageAdd01Icon}
                 tone="outline"
+                onClick={() => message?.({ name: person.name, handle: person.handle, avatar: person.avatar })}
               />
               {/* `md-fill-subtle` 768:3483, with the `Scale/500` padding the
                   FOLLOW instance sets in place of the variant's `Scale/400`. */}
@@ -419,7 +431,6 @@ export function ProfileOthersView({
                 post={p}
                 divided={i < posts.length - 1}
                 onOpen={onOpenPost && (() => onOpenPost(p))}
-                onReply={onOpenPost && (() => onOpenPost(p))}
               />
             ))}
           </PersonLinkContext.Provider>
@@ -526,7 +537,6 @@ export function ProfileYoursView({
               post={p}
               divided={i < shown.length - 1}
               onOpen={onOpenPost && (() => onOpenPost(p))}
-              onReply={onOpenPost && (() => onOpenPost(p))}
             />
           ))
         )}

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import {
-  BadgeText, Button, EmailFields, EmptyState, FieldGroup, Icon, isEmail, Modal, ModalForm,
-  SettingsBanner, SettingsBar, SettingsField, BODY_4A,
+  Button, EmailFields, EmptyState, FieldGroup, FieldLead, isEmail, Modal, ModalForm,
+  RecipientsDropdown, SettingsBanner, SettingsBar, SettingsField, BODY_4A,
 } from '../ds';
-import { PlusSignIcon, PyramidIcon } from '../../assets/system-icons';
+import { InformationDiamondIcon, PlusSignIcon, PyramidIcon } from '../../assets/system-icons';
 import { ComingSoon, ReadingNook } from '../../assets/spot-illustrations';
 import { ROOM_LAUNCH, ROOM_NAME_MAX, ROOM_PAGES, roomHandle, type RoomRow } from './roomsData';
 
@@ -61,7 +61,7 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
   if (done) {
     return (
       <Modal open onClose={onClose} label="Room set up" top="tall">
-        <SettingsBar title="Create a room" onBack={onClose} />
+        <SettingsBar title="Create a room" onBack={onClose} backLabel="Back" />
         <div className="flex w-full justify-center">
           <EmptyState
             kind="success"
@@ -70,18 +70,10 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
             body={
               <>
                 {done.handle} launches on {ROOM_LAUNCH} and will be ready for you then.
-                {done.invited.length > 0 && (
-                  <>
-                    {' '}Your invites are out, and the door opens for them the same day.
-                    <span className="mt-[16px] flex flex-wrap justify-center gap-[8px]">
-                      {done.invited.map((e) => (
-                        <BadgeText key={e} size="sm">{e}</BadgeText>
-                      ))}
-                    </span>
-                  </>
-                )}
+                {done.invited.length > 0 && ' Your invites are out, and the door opens for them the same day.'}
               </>
             }
+            extra={done.invited.length > 0 && <RecipientsDropdown emails={done.invited} />}
             action="DONE"
             onAction={onClose}
           />
@@ -123,13 +115,7 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
         </FieldGroup>
 
         <FieldGroup label="Room handle" note="Made from the name">
-          <SettingsField
-            lead={
-              <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
-                <Icon as={PyramidIcon} size={16} />
-              </span>
-            }
-          >
+          <SettingsField lead={<FieldLead glyph={PyramidIcon} />}>
             <div className="flex min-w-0 flex-1 items-center py-[2px]">
               <span
                 className={
@@ -145,6 +131,10 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
 
         <FieldGroup label="First members" htmlFor="room-email" note={`Up to ${MAX_EMAILS} at a time`}>
           <EmailFields emails={emails} onChange={setEmails} max={MAX_EMAILS} idPrefix="room" />
+          {/* The owner's note (2026-12-17), under the addresses it is about. */}
+          <span className="mt-[8px] flex">
+            <SettingsBanner glyph={InformationDiamondIcon} parts={['Emails that aren’t on Relethe yet get an invite to join.']} />
+          </span>
         </FieldGroup>
       </ModalForm>
     </Modal>

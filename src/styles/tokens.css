@@ -256,6 +256,7 @@
 
   --icons-neutral-default:   var(--color-neutral-900);
   --icons-neutral-subtle:    var(--color-neutral-250); /* the post separation dot */
+  --icons-neutral-placeholder: var(--color-neutral-300); /* a field's lead glyph, in the placeholder's grey (2026-12-17) */
   --icons-neutral-on-color:  var(--color-white);       /* an icon on a blue fill */
   --icons-primary-default:   var(--color-blue-600);
   --icons-primary-default-hover: var(--color-blue-700);

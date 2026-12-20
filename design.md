@@ -1060,6 +1060,14 @@ What each axis actually changes, for the next set:
 Text is a 20-tall annotation on a row — a status beside a name, a note under a
 handle. Reach for the one whose height the row already implies.
 
+### 5.15.3 Menus, banners, forms (owner's audit, 2026-12-17) — normative
+
+- **Two dropdowns.** `NavDropdown` (the Profile Menu) is the top bar's and the phone tab bar's: padded surface, Body 3A rows, 20 glyphs. `PanelDropdown` is every menu that opens from inside a page (post and profile options, a title row's dropdown button, a panel's 3-dots): no surface padding, rows edge to edge (`px-16 py-10`), Body 4A labels and 16 glyphs, one rung under the page's own text. `useDismiss` closes either on a press outside, Escape or a scroll.
+- **Stat values** are Title 1 (20/24 Medium); `DATA_1` adds tabular figures.
+- **Stat strips** (`StatTiles`) are one Blue 50 well, tiles divided by 1px Blue 100 rules inset 12 from the top and bottom.
+- **Banner badge** (`BannerBadge`): the 32 compact icon (`p-8`, radius 4, 16 glyph) on Blue 200 that leads an info banner.
+- **Form modals** (`ModalForm`): 24 between groups; 8 label to field, row to row and field to hint or error; 16 from the last row to the group's own action. A field's lead glyph is `--icons-neutral-placeholder` (`FieldLead`). An email row is checked when it is left, never while typed in: red ring, Body 5A error under it. Success states take `SettingsBar backLabel="Back"` and list recipients in a `RecipientsDropdown` (Blue 50, 32 tall).
+
 ### 5.16 Sidebar — normative
 
 `Sidebar` (907:22811) has **three types**, six items each, and each item's glyph

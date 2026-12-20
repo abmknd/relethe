@@ -1,4 +1,8 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
+import { Calendar02Icon, Mic02Icon, PlusSignIcon, SentIcon } from '../../assets/system-icons';
+import { BadgeButton } from './BadgeButton';
+import { Icon } from './Icon';
+import { Tooltip } from './Tooltip';
 import { BODY_4A, BODY_6 } from './type';
 
 /**
@@ -158,6 +162,95 @@ export function MessageField({
           }
         />
         {trailing}
+      </div>
+    </form>
+  );
+}
+
+/**
+ * CHAT COMPOSER — the thread's floating message box (owner's reference,
+ * audit item 24).
+ *
+ *     [+] [calendar]  ( Message...                          mic )
+ *
+ * Two 32 white outlined Badge Buttons (attach, schedule a meeting), then a
+ * round 40 field with the mic INSIDE it, on the right. Once there is text
+ * the mic gives way to Send in Blue 600, so the one slot is always the next
+ * thing to do. It floats: the caller pins it to the bottom of the thread
+ * (`sticky`), and a white fade behind it lets the messages slide under.
+ */
+export function ChatComposer({
+  value,
+  onChange,
+  onSend,
+  onAttach,
+  onSchedule,
+  placeholder = 'Message',
+  inputRef,
+}: {
+  value: string;
+  onChange: (text: string) => void;
+  onSend: (text: string) => void;
+  onAttach?: () => void;
+  onSchedule?: () => void;
+  placeholder?: string;
+  inputRef?: Ref<HTMLInputElement>;
+}) {
+  const ready = value.trim().length > 0;
+  return (
+    <form
+      className={
+        'sticky bottom-0 z-10 flex w-full items-center gap-[8px] px-[20px] pb-[20px] pt-[24px] ' +
+        'bg-[linear-gradient(to_bottom,transparent,var(--surface-neutral-default)_40%)]'
+      }
+      data-component="chat-composer"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (ready) onSend(value.trim());
+      }}
+    >
+      <BadgeButton label="Add a file or photo" glyph={PlusSignIcon} onClick={onAttach} />
+      <BadgeButton label="Schedule a meeting" glyph={Calendar02Icon} onClick={onSchedule} />
+      <div
+        className={
+          'flex h-[40px] min-w-0 flex-1 items-center gap-[8px] rounded-[var(--border-radius-round)] pl-[16px] pr-[6px] ' +
+          'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--border-neutral-default),0_4px_16px_0_rgba(0,0,0,0.06)] ' +
+          'focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default),0_4px_16px_0_rgba(0,0,0,0.06)]'
+        }
+      >
+        <input
+          ref={inputRef}
+          value={value}
+          onChange={(e) => onChange(e.currentTarget.value)}
+          placeholder={placeholder}
+          aria-label="Message"
+          className={
+            'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
+            'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
+          }
+        />
+        {ready ? (
+          <button
+            type="submit"
+            aria-label="Send"
+            className={
+              'grid size-[28px] shrink-0 place-items-center rounded-full bg-[var(--surface-primary-default)] ' +
+              'text-[var(--text-neutral-heading)] motion-safe:animate-[rb-tip-in_200ms_cubic-bezier(.34,1.4,.64,1)_both]'
+            }
+          >
+            <Icon as={SentIcon} size={16} />
+          </button>
+        ) : (
+          <Tooltip label="Record a voice note">
+            <button
+              type="button"
+              aria-label="Record a voice note"
+              className="grid size-[28px] shrink-0 place-items-center rounded-full text-[var(--icons-neutral-default)]"
+            >
+              <Icon as={Mic02Icon} size={16} />
+            </button>
+          </Tooltip>
+        )}
       </div>
     </form>
   );

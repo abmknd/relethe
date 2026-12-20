@@ -7,9 +7,9 @@ import { Tooltip } from './Tooltip';
 import { Icon, type Glyph } from './Icon';
 import { VerifiedBadge } from './VerifiedBadge';
 import {
-  Camera02Icon, FileAttachmentIcon, Image02Icon, MoreHorizontalIcon, PlusSignIcon, SmileIcon,
+  Camera02Icon, Cancel01Icon, Tick02Icon, FileAttachmentIcon, Image02Icon, PlusSignIcon, SmileIcon,
 } from '../../assets/system-icons';
-import { BODY_3A, BODY_4A, BODY_5A, TITLE_4B } from './type';
+import { BODY_3A, BODY_4A, BODY_5A, TITLE_4B, TITLE_6 } from './type';
 
 /**
  * MODALS — `modal-overlay` + `modal-card`.
@@ -264,11 +264,14 @@ function ComposerToolbar({
   ready,
   onCancel,
   onPost,
+  action = 'POST',
 }: {
   tools: { glyph: Glyph; label: string }[];
   ready: boolean;
-  onCancel: () => void;
+  /** Omitted where the card's own top bar closes it (the reply modal). */
+  onCancel?: () => void;
   onPost: () => void;
+  action?: string;
 }) {
   return (
     <>
@@ -298,9 +301,9 @@ function ComposerToolbar({
           ))}
         </div>
         <div className="flex items-center gap-[16px]">
-          <ButtonText color="black" onClick={onCancel}>Cancel</ButtonText>
+          {onCancel && <ButtonText color="black" onClick={onCancel}>Cancel</ButtonText>}
           <Button tone="fill" disabled={!ready} onClick={onPost}>
-            POST
+            {action}
           </Button>
         </div>
       </div>
@@ -337,17 +340,34 @@ export function ComposeReply({
 }: {
   open: boolean;
   onClose: () => void;
-  onPost?: (text: string) => void;
+  onPost?: (text: string, nsfw: boolean) => void;
   /** The post being replied to. */
   post: { name: string; handle: string; time: string; body: string; avatar?: AvatarName; avatarSrc?: string; verified?: boolean };
   /** The author of the reply. */
   me: { name: string; handle: string; avatar?: AvatarName; avatarSrc?: string; verified?: boolean };
 }) {
   const [text, setText] = useState('');
+  const [nsfw, setNsfw] = useState(false);
 
   return (
     <Modal open={open} onClose={onClose} label={`Reply to ${post.handle}`}>
-      <div className="flex w-full flex-col px-[20px] pt-[20px]" data-node="1075:6821">
+      {/* THE TOP BAR (owner's reference, audit item 14): close on the left;
+          on the right, where the reference keeps Drafts, the NSFW tag, a
+          Blue 50 pill in Blue 600 ink led by the circular Check. */}
+      <div className="flex w-full items-center justify-between px-[20px] pt-[16px]">
+        <Tooltip label="Close">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="flex size-[20px] items-center justify-center rounded-full text-[var(--icons-neutral-default)]"
+          >
+            <Icon as={Cancel01Icon} size={20} />
+          </button>
+        </Tooltip>
+        <CheckTag checked={nsfw} onChange={setNsfw} label="NSFW" />
+      </div>
+      <div className="flex w-full flex-col px-[20px] pt-[16px]" data-node="1075:6821">
         <div className="flex w-full items-start gap-[6px]">
           <div className="flex w-[40px] shrink-0 flex-col items-center self-stretch">
             <Avatar name={post.avatar} src={post.avatarSrc} person={post.name} size="lg" />
@@ -360,15 +380,11 @@ export function ComposeReply({
               <span className={'min-w-0 truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.handle}</span>
               <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />
               <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.time}</span>
-              <button
-                type="button"
-                aria-label="More"
-                className="ml-auto flex shrink-0 items-center justify-center text-[var(--icons-neutral-default)]"
-              >
-                <Icon as={MoreHorizontalIcon} size={16} />
-              </button>
             </div>
             <p className={'w-full text-[var(--text-default-body)] ' + BODY_3A}>{post.body}</p>
+            <p className={'w-full text-[var(--text-default-placeholder)] ' + BODY_4A}>
+              Replying to <span className="text-[var(--text-default-highlight-blue)]">{post.handle}</span>
+            </p>
           </div>
         </div>
 
@@ -403,13 +419,49 @@ export function ComposeReply({
           { glyph: SmileIcon, label: 'Add an emoji' },
         ]}
         ready={text.trim().length > 0}
-        onCancel={onClose}
+        action="REPLY"
         onPost={() => {
-          onPost?.(text);
+          onPost?.(text, nsfw);
           setText('');
+          setNsfw(false);
           onClose();
         }}
       />
     </Modal>
+  );
+}
+
+/**
+ * CHECK TAG — the reply modal's NSFW toggle: a Blue 50 pill, Blue 600 label
+ * in Title 6, led by a 16 circular check in `Check`'s drawing (audit item
+ * 14). One button with `role="checkbox"`: `Check`'s circle is a radio input,
+ * which a second click cannot turn off, and a toggle has to.
+ */
+function CheckTag({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className={
+        'inline-flex h-[28px] items-center gap-[6px] rounded-[var(--border-radius-round)] pl-[6px] pr-[12px] ' +
+        'bg-[var(--surface-primary-subtle)] text-[var(--text-primary-default)] transition-colors ' +
+        'hover:bg-[var(--surface-primary-subtle-hover)] ' + TITLE_6
+      }
+    >
+      <span
+        aria-hidden
+        className={
+          'grid size-[16px] place-items-center rounded-full p-[2px] transition-colors ' +
+          (checked
+            ? 'bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]'
+            : 'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--border-primary-default)]')
+        }
+      >
+        {checked && <Icon as={Tick02Icon} size={12} />}
+      </span>
+      {label}
+    </button>
   );
 }

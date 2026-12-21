@@ -1,16 +1,15 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
 import type { Ref } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import {
-  AppGoContext, Avatar, AvatarStack, BadgeButton, BadgeIcon, Bubble, ChatComposer, Chip, EmptyState, Icon, Modal,
+  AppGoContext, Avatar, AvatarStack, BadgeButton, BadgeIcon, BadgeText, Bubble, CHAT_GAP, ChatComposer, Check, chatRun, RUN, type Said, Chip, ConfirmDialog, EmptyState, Icon, Modal, readImage, undoToast,
   MessageMeta, SettingsBar, SearchBar, TabBar, Tag,
   OptionsMenu, PersonLinkContext, ToggleButton, VerifiedBadge, type PersonRef,
-  BODY_4A, BODY_5A, TITLE_2, TITLE_4B, TITLE_6,
+  BODY_4A, BODY_5A, TITLE_2, TITLE_4B, TITLE_6, toast,
 } from '../ds';
 import {
-  Cancel01Icon, Delete02Icon, Mail01Icon, MailOpenIcon, MessageAdd01Icon, MessageUser01Icon, MuteIcon,
-  PlusSignIcon, Setting01Icon, UserGroupIcon, ViewIcon,
+  ArrowLeft02RoundIcon, Delete02Icon, FileAttachmentIcon, Mail01Icon, Mic02Icon, MailOpenIcon, MessageAdd01Icon, MessageUser01Icon, MuteIcon,
+  PlusSignIcon, Setting01Icon, ViewIcon,
 } from '../../assets/system-icons';
 import { Brandmark } from '../components/landing/brand';
 import { PeekingCat } from '../../assets/spot-illustrations';
@@ -20,6 +19,9 @@ import {
 } from './messagesData';
 import { ME } from './appDemo';
 import { PERSONAS, personaFor } from './personas';
+import { PickTimeDialog } from './meetingDialogs';
+import { dateOf } from './upcomingStore';
+import { FILL_WINDOW } from './fillPanel';
 
 /**
  * MESSAGES — `messages / messages` 1128:13796, `messages / default` 1163:17419
@@ -73,7 +75,7 @@ function ConversationRow({
         'flex w-full items-start px-[16px] py-[14px] text-left transition-colors ' +
         (active
           ? 'bg-[var(--surface-primary-subtle)]'
-          : 'hover:bg-[var(--surface-neutral-subtle)]')
+          : 'hover:bg-[var(--surface-primary-subtle)]')
       }
       data-node="1211:53017"
     >
@@ -119,8 +121,9 @@ const CONV_TABS = ['ALL', 'DIRECT', 'UNREAD'] as const;
  *     messages-nav        128    16 + 40 + 16 + 40 + 16
  */
 function ConversationsPanel({
-  conversations, active, onPick, tab, onTab, searchRef, onNewChat, onReadAll,
+  conversations, active, onPick, tab, onTab, searchRef, onNewChat, onReadAll, onRequests,
 }: {
+  onRequests?: () => void;
   /** Passed in, not read from the data module: `MessagesView`'s `empty` had
    *  never reached this column, so the empty frame drew a full inbox. */
   conversations: typeof CONVERSATIONS;
@@ -136,32 +139,20 @@ function ConversationsPanel({
   onReadAll?: () => void;
 }) {
   const go = useContext(AppGoContext);
-  const list = tab === 'UNREAD' ? conversations.filter((c) => c.unread) : conversations;
+  const [q, setQ] = useState('');
+  const list = (tab === 'UNREAD' ? conversations.filter((c) => c.unread) : conversations).filter((c) =>
+    (c.name + ' ' + c.preview).toLowerCase().includes(q.trim().toLowerCase()),
+  );
   return (
-    /**
-     * THE ONE LEFT COLUMN IN THE APP THAT IS BOTH STUCK AND FLOORED.
-     *
-     * Everywhere else the left column is a `Sidebar` of six rows — short, so
-     * pinning it costs nothing and it has no height of its own to state. Here
-     * it is the conversation list, which is the page's primary navigation and
-     * which you scroll a thread against: it has to stay on screen while the
-     * middle column moves, and it has to fill the window rather than stopping
-     * after four conversations and leaving a short white card beside a long
-     * one.
-     *
-     * The floor is arithmetic, like the rail's offset: the header is 64 and
-     * the grid's own top padding is 24, so a column pinned at 88 has
-     * `100vh - 88` of window below it, and the page's `pb-80` is what keeps
-     * the bottom edge off the viewport floor. `self-stretch` is gone with it —
-     * it stretched the card to the row, which is the tallest column, not the
-     * window.
-     */
+    /* AS TALL AS THE THREAD BESIDE IT, and both as tall as the window
+       (`FILL_WINDOW`): the list scrolls inside its card and neither column
+       moves the page. */
     <div
-      className={CARD + ' sticky top-[88px] min-h-[calc(100vh-168px)] max-[1180px]:static max-[1180px]:min-h-0'}
+      className={CARD + ' ' + FILL_WINDOW + (active ? ' max-[860px]:hidden' : '')}
       data-node="1145:10159"
     >
       <div
-        className="flex w-full flex-col border-b border-[var(--border-neutral-default)]"
+        className="flex w-full shrink-0 flex-col border-b border-[var(--border-neutral-default)]"
         data-node="1145:10160"
       >
         <div className="flex w-full items-center justify-between p-[16px]" data-node="1128:15115">
@@ -174,7 +165,7 @@ function ConversationsPanel({
               {
                 label: 'Message requests',
                 glyph: MessageUser01Icon,
-                onSelect: () => toast('No message requests. People you haven’t matched with land here.'),
+                onSelect: () => onRequests?.(),
               },
               { label: 'Message settings', glyph: Setting01Icon, onSelect: () => go?.('notifications') },
             ]}
@@ -183,7 +174,7 @@ function ConversationsPanel({
 
         {/* 128 = 16 + 40 + 16 + 40 + 16. */}
         <div className="flex w-full flex-col gap-[16px] p-[16px]" data-node="1128:15164">
-          <SearchBar inputRef={searchRef} />
+          <SearchBar inputRef={searchRef} value={q} onChange={setQ} />
           <div className="flex w-full items-center justify-between" data-node="1163:14257">
             {/* 234 x 40 — the TRACKED Tab Bar, and ALL carries the unread dot. */}
             <TabBar label="Conversation filter" track>
@@ -210,12 +201,12 @@ function ConversationsPanel({
         </div>
       </div>
 
-      <div className="flex w-full flex-col" data-node="1145:10172">
+      <div className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto" data-node="1145:10172">
         {list.length === 0 ? (
           /* `messages / empty` 1163:18782 — one centred line 64 below the
              rule, and no illustration in this column. */
           <p className={'w-full px-[16px] pt-[64px] text-center text-[var(--text-default-placeholder)] ' + BODY_4A}>
-            No messages yet.
+            {q.trim() ? 'Nobody by that name yet.' : tab === 'UNREAD' && conversations.length > 0 ? 'You’re all caught up.' : 'No messages yet.'}
           </p>
         ) : (
           list.map((c) => (
@@ -245,28 +236,52 @@ function ReletheMark() {
 }
 
 /** `chat-header` 1163:14596 — 62 tall: a 40 avatar at y=10 beside a two-line
- *  block, and `more-options` on the right. */
-function ChatHeader({ p, onLeave }: { p: Partner; onLeave?: () => void }) {
+ *  block, and `more-options` on the right.
+ *
+ *  THE PERSON IS A LINK to their profile, here and only here: the list on the
+ *  left picks a thread and the column on the right is already about them.
+ *  After the name, "Matched" on the badge that says "Upcoming" on that page,
+ *  where Relethe made the introduction; under it, when they were last here (owner, 2026-12-21). */
+function ChatHeader({ p, onBack, onLeave, onDelete }: {
+  p: Partner;
+  /** One column wide, the thread covers the list: this brings it back. */
+  onBack: () => void;
+  onLeave?: () => void;
+  onDelete?: (forBoth: boolean) => void;
+}) {
+  const [deleting, setDeleting] = useState(false);
+  const [both, setBoth] = useState(false);
+  const first = p.name.split(' ')[0];
   const openProfile = useContext(PersonLinkContext);
   const [muted, setMuted] = useState(false);
+  const visit = () => openProfile?.({ avatar: p.avatar, name: p.name });
   return (
     <div
-      className="flex w-full items-start justify-between px-[20px] py-[10px]"
+      className="flex w-full shrink-0 items-start justify-between gap-[12px] border-b border-[var(--border-neutral-default)] px-[20px] py-[10px]"
       data-node="1163:14596"
     >
-      <div className="flex min-w-0 items-start gap-[8px]" data-node="1163:14597">
-        <span className="mt-[1px] flex shrink-0">
+      <button
+        type="button"
+        onClick={onBack}
+        aria-label="Back to messages"
+        className="mt-[11px] hidden size-[20px] shrink-0 items-center justify-center text-[var(--icons-neutral-default)] max-[860px]:flex"
+      >
+        <Icon as={ArrowLeft02RoundIcon} size={20} />
+      </button>
+      <div className="flex min-w-0 flex-1 items-start gap-[8px]" data-node="1163:14597">
+        <button type="button" onClick={visit} aria-label={`Open ${p.name}’s profile`} className="mt-[1px] flex shrink-0 rounded-full">
           <Avatar name={p.avatar} person={p.name} size="lg" />
-        </span>
+        </button>
         <div className="flex min-w-0 flex-col" data-node="1163:14599">
-          <div className="flex items-center gap-[6px]" data-node="1163:14600">
-            <span className={'truncate text-[var(--text-default-heading)] ' + TITLE_4B}>
+          <div className="flex min-w-0 items-center gap-[6px]" data-node="1163:14600">
+            <button type="button" onClick={visit} className={'min-w-0 truncate text-left text-[var(--text-default-heading)] hover:underline ' + TITLE_4B}>
               {p.name}
-            </span>
+            </button>
             {p.verified && <VerifiedBadge label={`${p.name} is verified`} />}
+            {p.matched && <BadgeText tone="primary">Matched</BadgeText>}
           </div>
-          <span className={'mt-[2px] truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>
-            {p.matchedOn}
+          <span className={'mt-[2px] truncate text-[var(--text-default-placeholder)] ' + BODY_5A}>
+            Last seen: {p.seen}
           </span>
         </div>
       </div>
@@ -274,13 +289,13 @@ function ChatHeader({ p, onLeave }: { p: Partner; onLeave?: () => void }) {
         <OptionsMenu
           label="Conversation options"
           rows={[
-            { label: 'View profile', glyph: ViewIcon, onSelect: () => openProfile?.({ avatar: p.avatar, name: p.name }) },
+            { label: 'View profile', glyph: ViewIcon, onSelect: visit },
             {
               label: muted ? 'Unmute conversation' : 'Mute conversation',
               glyph: MuteIcon,
               onSelect: () => {
                 setMuted((m) => !m);
-                toast(muted ? `${p.name.split(' ')[0]}’s messages notify you again.` : `Muted. ${p.name.split(' ')[0]}’s messages won’t notify you.`);
+                undoToast(muted ? `${first}’s messages notify you again.` : `Muted. ${first}’s messages won’t notify you.`, () => setMuted(muted));
               },
             },
             {
@@ -294,17 +309,43 @@ function ChatHeader({ p, onLeave }: { p: Partner; onLeave?: () => void }) {
               label: 'Delete conversation',
               glyph: Delete02Icon,
               danger: true,
-              onSelect: () => toast('Conversations can’t be deleted in the demo.'),
+              onSelect: () => setDeleting(true),
             },
           ]}
         />
+        {deleting && (
+          /* The owner's reference (2026-12-21): the question, the warning, and
+             the copy they keep unless you say otherwise. Its auto-delete link
+             came off the same day. */
+          <ConfirmDialog
+            open
+            tone="danger"
+            title={`Are you sure you want to delete all message history with ${p.name}?`}
+            body="This action cannot be undone."
+            action="DELETE"
+            onConfirm={() => onDelete?.(both)}
+            onCancel={() => {
+              setDeleting(false);
+              setBoth(false);
+            }}
+          >
+            <label className={'flex cursor-pointer items-center gap-[8px] text-[var(--text-default-body)] ' + BODY_4A}>
+              <Check checked={both} onChange={setBoth} />
+              Also delete for {first}
+            </label>
+          </ConfirmDialog>
+        )}
       </span>
     </div>
   );
 }
 
-/** `messages-area` 1145:10394 — the thread. Entries sit at a 20 gap in a 20
- *  gutter; an `automated` run stacks its bubbles at 6 under one mark. */
+/** Who said an entry, for the chat rule. Dates and notices end a run. */
+const saidBy = (e: ChatEntry): Said =>
+  e.kind === 'date' || e.kind === 'status' ? null : { who: e.kind, time: e.time };
+
+/** `messages-area` 1145:10394 — the thread, in a 20 gutter. What is signed and
+ *  how far apart things sit is `ds/chatRuns.ts`, not this file. */
 function ChatThread({
   entries,
   onSuggest,
@@ -313,17 +354,19 @@ function ChatThread({
   entries: ChatEntry[];
   partner: { name: string; avatar?: AvatarName };
   /** A suggestion chip drops its text into the reply field rather than sending
-   *  it, which is what the prototype's own flow does. */
+   *  it, and the row goes: it has done its job. Absent, there is no row. */
   onSuggest?: (text: string) => void;
 }) {
+  const said = entries.map(saidBy);
   return (
-    <div className="flex w-full flex-col gap-[16px] px-[20px] pt-[20px]" data-node="1145:10394">
+    <div className="flex w-full flex-1 shrink-0 flex-col px-[20px] pt-[20px]" data-node="1145:10394">
       {entries.map((e, i) => {
+        const { gap, signs } = chatRun(said, i);
         if (e.kind === 'date') {
           return (
             <p
               key={i}
-              className={'w-full text-center text-[var(--text-default-placeholder)] ' + TITLE_6}
+              className={gap + ' w-full text-center text-[var(--text-default-placeholder)] ' + TITLE_6}
               data-node="1145:10395"
             >
               {e.label}
@@ -332,18 +375,18 @@ function ChatThread({
         }
         if (e.kind === 'status') {
           return (
-            <div key={i} data-node="1163:16220" className="flex w-full">
+            <div key={i} data-node="1163:16220" className={'flex w-full ' + gap}>
               <Bubble text={e.text} tone="status" />
             </div>
           );
         }
         if (e.kind === 'automated') {
           return (
-            <div key={i} className="flex w-full flex-col gap-[6px]" data-node="1163:15996">
+            <div key={i} className={RUN + ' ' + gap} data-node="1163:15996">
               {e.text.map((t, j) => (
-                <Bubble key={j} text={t} tone="in" />
+                <Bubble key={j} text={t} tone="in" tail={signs && j === e.text.length - 1} />
               ))}
-              <MessageMeta side="in" time={e.time} mark={<ReletheMark />} />
+              {signs && <MessageMeta side="in" time={e.time} mark={<ReletheMark />} />}
             </div>
           );
         }
@@ -351,21 +394,37 @@ function ChatThread({
         return (
           <div
             key={i}
-            className={'flex w-full flex-col gap-[6px] ' + (out ? 'pl-[36px]' : '')}
+            className={RUN + ' ' + gap + (out ? ' pl-[36px]' : '')}
             data-node={out ? '1163:16179' : '1163:16126'}
           >
-            <Bubble text={e.text} tone={out ? 'out' : 'in'} />
-            <MessageMeta
-              side={e.kind}
-              time={e.time}
-              mark={
-                out ? (
-                  <Avatar name="elena-voss" person="Elena Voss" size="xs" />
-                ) : (
-                  <Avatar name={partner.avatar} person={partner.name} size="xs" />
-                )
-              }
-            />
+            <Bubble text={e.text || undefined} tone={out ? 'out' : 'in'} tail={signs}>
+              {e.file?.src ? (
+                <img src={e.file.src} alt={e.file.name} className="max-h-[240px] w-full rounded-[8px] object-cover" />
+              ) : e.file ? (
+                <span className="flex items-center gap-[8px]">
+                  <Icon as={FileAttachmentIcon} size={16} />
+                  <span className="min-w-0 truncate">{e.file.name}</span>
+                </span>
+              ) : e.voice ? (
+                <span className="flex items-center gap-[8px]">
+                  <Icon as={Mic02Icon} size={16} />
+                  Voice note, {e.voice}
+                </span>
+              ) : null}
+            </Bubble>
+            {signs && (
+              <MessageMeta
+                side={e.kind}
+                time={e.time}
+                mark={
+                  out ? (
+                    <Avatar name="elena-voss" person="Elena Voss" size="xs" />
+                  ) : (
+                    <Avatar name={partner.avatar} person={partner.name} size="xs" />
+                  )
+                }
+              />
+            )}
           </div>
         );
       })}
@@ -376,13 +435,15 @@ function ChatThread({
           THE CHIPS ARE `Size=md`, NOT THE COMPONENT'S DEFAULT `sm`. 1163:17187
           is 160x32 and 1163:17199 is 164x32; `sm` draws 24 and takes the type
           down to Body 5A with it. This is the axis-default trap again. */}
-      <div className="flex w-full flex-wrap gap-[8px] py-[10px]" data-node="1163:16885">
-        {SUGGESTIONS.map((s) => (
-          <Chip key={s} size="md" onClick={onSuggest ? () => onSuggest(s) : undefined}>
-            {s}
-          </Chip>
-        ))}
-      </div>
+      {onSuggest && (
+        <div className={'flex w-full flex-wrap gap-[8px] pb-[10px] ' + CHAT_GAP.between} data-node="1163:16885">
+          {SUGGESTIONS.map((s) => (
+            <Chip key={s} size="md" onClick={() => onSuggest(s)}>
+              {s}
+            </Chip>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -394,7 +455,7 @@ function ChatThread({
 function PartnerPanel({ p }: { p: Partner }) {
   const RULE = 'border-b border-[var(--border-neutral-default)]';
   return (
-    <div className={CARD + ' self-start'} data-node="1163:15576">
+    <div className={CARD + ' max-h-[calc(100dvh-104px)] self-start overflow-y-auto max-[1180px]:hidden'} data-node="1163:15576">
       {/* 286 = 20 + 64 + 4 + 62 + 4 + 112 + 20, centred on the avatar. */}
       <div className={'flex w-full flex-col items-center px-[20px] py-[20px] ' + RULE} data-node="1163:15580">
         <Avatar name={p.avatar} person={p.name} size="xl" />
@@ -466,13 +527,15 @@ type Partner = typeof CHAT_PARTNER;
 function partnerFor(c: Conversation): Partner {
   if (c.name === CHAT_PARTNER.name) return CHAT_PARTNER;
   const p = personaFor({ avatar: c.avatar, name: c.name });
-  if (!p) return { ...CHAT_PARTNER, name: c.name, avatar: c.avatar, matchedOn: 'On Relethe' };
+  const seen = c.seen ?? '1hr ago';
+  if (!p) return { ...CHAT_PARTNER, name: c.name, avatar: c.avatar, matched: Boolean(c.matched), seen };
   return {
     name: p.name,
     avatar: p.avatar ?? c.avatar,
     verified: p.verified ?? false,
     vocation: p.vocation,
-    matchedOn: c.fresh ? 'New conversation' : 'Connected on Relethe',
+    matched: Boolean(c.matched),
+    seen,
     bio: p.bio,
     interests: p.interests,
     endorsers: p.endorsers,
@@ -483,10 +546,22 @@ function partnerFor(c: Conversation): Partner {
 
 /** The frame draws one thread, Marcus's. Every other row opens on the
  *  message its preview shows; a new conversation opens empty. */
-function threadFor(c: Conversation): ChatEntry[] {
+function threadFor(c: Conversation, cleared: string[]): ChatEntry[] {
+  if (cleared.includes(c.name)) return [];
   if (c.name === CHAT_PARTNER.name) return THREAD;
   if (c.fresh) return [];
-  return [{ kind: 'date', label: 'Earlier' }, { kind: 'in', text: c.preview.replace(/\.{3}$/, '…'), time: c.time }];
+  return [
+    { kind: 'date', label: c.day ?? 'Today' },
+    { kind: 'in', text: c.full ?? c.preview, time: c.at ?? '09:00 AM' },
+  ];
+}
+
+/** What was said before, then what was said in this visit under its own
+ *  "Today", unless the thread is already on today. */
+function withToday(before: ChatEntry[], now: ChatEntry[]): ChatEntry[] {
+  if (now.length === 0) return before;
+  const last = [...before].reverse().find((e) => e.kind === 'date');
+  return last?.kind === 'date' && last.label === 'Today' ? [...before, ...now] : [...before, { kind: 'date', label: 'Today' }, ...now];
 }
 
 export function MessagesView({
@@ -516,6 +591,8 @@ export function MessagesView({
      puts its dot back (audit item 19). */
   const [readAll, setReadAll] = useState(false);
   const [unread, setUnread] = useState<string[]>([]);
+  /* Deleted threads: writing to that person again starts empty. */
+  const [cleared, setCleared] = useState<string[]>([]);
   const list = empty
     ? []
     : convs.map((c) => ({ ...c, unread: unread.includes(c.name) || (!readAll && c.unread) }));
@@ -556,31 +633,49 @@ export function MessagesView({
 
   /**
    * NEW CHAT opens the New message modal (owner's reference, audit item
-   * 25): To, Create a group, and the people you can write to.
+   * 25): To, and the people you can write to.
    */
   const newChat = () => setPicking(true);
 
-  const send = (text: string) => {
+  const add = (name: string, entry: ChatEntry, preview: string) => {
+    setSent((m) => ({ ...m, [name]: [...(m[name] ?? []), entry] }));
+    setConvs((cs) => cs.map((c) => (c.name === name ? { ...c, preview, time: 'now' } : c)));
+  };
+  const send = (text: string, extra: { file?: { name: string; src?: string }; voice?: string } = {}) => {
     if (!current) return;
     const entry: ChatEntry = {
       kind: 'out',
       text,
+      ...extra,
       time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase(),
     };
-    setSent((m) => ({ ...m, [current.name]: [...(m[current.name] ?? []), entry] }));
-    setConvs((cs) => cs.map((c) => (c.name === current.name ? { ...c, preview: `You: ${text}`, time: 'now' } : c)));
-    setDraft('');
+    add(current.name, entry, `You: ${text || extra.file?.name || 'Voice note'}`);
+    if (text) setDraft('');
   };
+  const attach = useRef<HTMLInputElement>(null);
+  const [scheduling, setScheduling] = useState(false);
+  const [requests, setRequests] = useState(false);
 
   const partner = current ? partnerFor(current) : null;
+  const entries = current ? withToday(threadFor(current, cleared), sent[current.name] ?? []) : [];
+
+  /* THE THREAD OPENS AT ITS NEWEST MESSAGE and stays there as you write. */
+  const scroll = useRef<HTMLDivElement>(null);
+  /* A suggestion is offered once: picked or passed by with a message of your
+     own, the row leaves that thread. */
+  const [suggested, setSuggested] = useState<string[]>([]);
+  useEffect(() => {
+    const el = scroll.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [open, entries.length, suggested.length]);
 
   return (
     <div
       className={
-        'grid w-full items-start gap-[20px] max-[1180px]:grid-cols-[minmax(0,1fr)] ' +
+        'grid w-full items-start gap-[20px] max-[860px]:grid-cols-[minmax(0,1fr)] ' +
         (showThread
-          ? 'grid-cols-[320px_minmax(0,1fr)_320px]'
-          : 'grid-cols-[320px_minmax(0,1fr)]')
+          ? 'grid-cols-[320px_minmax(0,1fr)_320px] max-[1180px]:min-[861px]:grid-cols-[280px_minmax(0,1fr)]'
+          : 'grid-cols-[320px_minmax(0,1fr)] max-[1180px]:min-[861px]:grid-cols-[280px_minmax(0,1fr)]')
       }
       data-node="1128:13808"
     >
@@ -594,35 +689,89 @@ export function MessagesView({
         tab={tab}
         onTab={setTab}
         onNewChat={newChat}
+        onRequests={() => setRequests(true)}
         onReadAll={() => {
+          const before = { readAll, unread };
           setReadAll(true);
           setUnread([]);
+          undoToast('Everything is marked as read.', () => {
+            setReadAll(before.readAll);
+            setUnread(before.unread);
+          });
         }}
       />
 
-      {/* `overflow-clip`, not hidden: the corners still clip, and the
-          composer can stick to the bottom of the window as the thread
-          scrolls under it. */}
-      <div className={CARD.replace('overflow-hidden', 'overflow-clip')} data-node="1145:10351">
+      {/* THE WHOLE CARD IS ALWAYS IN VIEW, 20 clear of the window's foot. The
+          bar and the composer hold still and only the thread moves. */}
+      <div className={CARD + ' ' + FILL_WINDOW + (showThread ? '' : ' max-[860px]:h-auto max-[860px]:min-h-0')} data-node="1145:10351">
         {showThread && current && partner ? (
           <>
             <ChatHeader
               key={current.name}
               p={partner}
+              onBack={() => setOpen(null)}
               onLeave={() => {
-                setUnread((u) => [...u, current.name]);
+                const name = current.name;
+                setUnread((u) => [...u, name]);
                 setOpen(null);
+                undoToast('Marked as unread.', () => {
+                  setUnread((u) => u.filter((x) => x !== name));
+                  setOpen(name);
+                });
+              }}
+              onDelete={(forBoth) => {
+                const name = current.name;
+                setConvs((cs) => cs.filter((c) => c.name !== name));
+                setSent(({ [name]: _gone, ...rest }) => rest);
+                setCleared((c) => [...c, name]);
+                setOpen(null);
+                toast(forBoth ? `Conversation deleted for you and ${name.split(' ')[0]}.` : 'Conversation deleted.');
               }}
             />
-            {threadFor(current).length + (sent[current.name]?.length ?? 0) === 0 ? (
-              <p className={'px-[20px] pt-[40px] text-center text-[var(--text-default-placeholder)] ' + BODY_4A}>
+            <input
+              ref={attach}
+              type="file"
+              hidden
+              onChange={async (e) => {
+                const input = e.currentTarget;
+                const file = input.files?.[0];
+                input.value = '';
+                if (!file) return;
+                const image = await readImage(file);
+                send('', { file: { name: file.name, src: image?.src } });
+              }}
+            />
+            {scheduling && (
+              <PickTimeDialog
+                name={partner.name}
+                title={`Meet ${partner.name.split(' ')[0]}?`}
+                action="PROPOSE THIS TIME"
+                onConfirm={(when, note) => {
+                  setScheduling(false);
+                  add(current.name, { kind: 'status', text: `You proposed ${dateOf(when)}. Waiting for ${partner.name.split(' ')[0]}.` }, 'You proposed a time.');
+                  if (note) send(note);
+                }}
+                onCancel={() => setScheduling(false)}
+              />
+            )}
+            <div ref={scroll} className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto">
+            {entries.length === 0 ? (
+              <p className={'flex-1 px-[20px] pt-[40px] text-center text-[var(--text-default-placeholder)] ' + BODY_4A}>
                 This is the start of your conversation with {partner.name.split(' ')[0]}.
               </p>
             ) : (
               <ChatThread
-                entries={[...threadFor(current), ...(sent[current.name] ?? [])]}
+                entries={entries}
                 partner={partner}
-                onSuggest={current.name === CHAT_PARTNER.name ? setDraft : undefined}
+                onSuggest={
+                  current.name === CHAT_PARTNER.name && !sent[current.name] && !suggested.includes(current.name)
+                    ? (text) => {
+                        setDraft(text);
+                        setSuggested((x) => [...x, current.name]);
+                        field.current?.focus();
+                      }
+                    : undefined
+                }
               />
             )}
             <ChatComposer
@@ -630,9 +779,11 @@ export function MessagesView({
               value={draft}
               onChange={setDraft}
               onSend={send}
-              onAttach={() => toast('Attachments arrive with launch.')}
-              onSchedule={() => toast(`Scheduling with ${partner.name.split(' ')[0]} opens from Upcoming.`)}
+              onAttach={() => attach.current?.click()}
+              onSchedule={() => setScheduling(true)}
+              onVoice={(voice) => send('', { voice })}
             />
+            </div>
           </>
         ) : (
           /* `empty-state-content` 1163:18749 / 1163:18786. The frame's mark
@@ -659,6 +810,15 @@ export function MessagesView({
 
       {showThread && partner && <PartnerPanel p={partner} />}
 
+      {requests && (
+        <Modal open onClose={() => setRequests(false)} label="Message requests" top="tall">
+          <SettingsBar
+            title="Message requests"
+            onBack={() => setRequests(false)}
+          />
+          <NoRequests />
+        </Modal>
+      )}
       {picking && (
         <NewChatModal
           onClose={() => setPicking(false)}
@@ -672,13 +832,27 @@ export function MessagesView({
   );
 }
 
+/** Nobody is waiting: people you have not matched with land here. */
+function NoRequests() {
+  return (
+    <div className="flex w-full justify-center">
+      <EmptyState
+        kind="empty"
+        art={PeekingCat}
+        title="No message requests"
+        body="When someone you haven’t matched with writes to you, they wait here until you let them in."
+      />
+    </div>
+  );
+}
+
 /**
  * NEW MESSAGE — what NEW CHAT opens (owner's reference, audit item 25).
  *
- * The modal's own bar (Title 2, and a close badge), then the To field in
- * `SearchBar`'s drawing, then CREATE A GROUP and the people you can write
- * to: a 40 avatar beside name (Title 4B, verified) over handle (Body 4A
- * placeholder), each row hovering Blue 50. Typing filters by name or
+ * The modal's own bar (the back arrow and the title), then the To field in
+ * `SearchBar`'s drawing, then the people you can write to: a 40 avatar beside
+ * name (Title 4B, verified) over handle (Body 4A placeholder), in a padded
+ * list whose rows take the sidebars' rounded Blue 50 hover. Typing filters by name or
  * handle; picking one opens their thread with the greeting in the field.
  */
 function NewChatModal({ onClose, onPick }: { onClose: () => void; onPick: (who: PersonRef) => void }) {
@@ -693,7 +867,7 @@ function NewChatModal({ onClose, onPick }: { onClose: () => void; onPick: (who: 
     <Modal open onClose={onClose} label="New message" top="tall">
       <SettingsBar
         title="New message"
-        action={<BadgeButton label="Close" glyph={Cancel01Icon} onClick={onClose} />}
+        onBack={onClose}
       />
       <div className="flex w-full flex-col gap-[8px] px-[20px] pt-[16px]">
         <label
@@ -717,23 +891,13 @@ function NewChatModal({ onClose, onPick }: { onClose: () => void; onPick: (who: 
           />
         </label>
       </div>
-      <div className="flex max-h-[420px] w-full flex-col overflow-y-auto py-[8px]">
-        <button
-          type="button"
-          onClick={() => toast('Group chats arrive with Rooms.')}
-          className={'flex w-full items-center gap-[12px] px-[20px] py-[10px] text-left transition-colors hover:bg-[var(--surface-primary-subtle)] text-[var(--text-default-heading)] ' + TITLE_4B}
-        >
-          <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-[var(--surface-primary-subtle)] text-[var(--icons-neutral-default)]">
-            <Icon as={UserGroupIcon} size={16} />
-          </span>
-          Create a group
-        </button>
+      <div className="flex mb-[16px] max-h-[420px] w-full flex-col gap-[2px] overflow-y-auto px-[8px] pt-[8px]">
         {people.map((p) => (
           <button
             key={p.handle}
             type="button"
             onClick={() => onPick({ name: p.name, handle: p.handle, avatar: p.avatar })}
-            className="flex w-full items-center gap-[12px] px-[20px] py-[10px] text-left transition-colors hover:bg-[var(--surface-primary-subtle)]"
+            className="flex w-full items-center gap-[12px] rounded-[var(--border-radius-md)] px-[12px] py-[10px] text-left transition-colors hover:bg-[var(--surface-primary-subtle)]"
           >
             <Avatar name={p.avatar} person={p.name} size="lg" />
             <span className="flex min-w-0 flex-col">

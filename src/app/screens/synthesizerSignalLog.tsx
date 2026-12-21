@@ -1,10 +1,12 @@
-import { useState } from 'react';
-import { CountNob, Icon, BODY_4A, BODY_4B, BODY_5A, BODY_6, BODY_6B, TITLE_2, TITLE_5 } from '../ds';
+import { useRef, useState } from 'react';
+import { CountNob, Icon, PanelDropdown, useDismiss, BODY_4A, BODY_4B, BODY_5A, BODY_6, BODY_6B, TITLE_2, TITLE_5 } from '../ds';
 import {
   ArrowDown01SharpIcon, FireIcon, SearchIcon, ViewIcon,
 } from '../../assets/system-icons';
 import { CARD, EmptyPanel, PanelBar, RULE } from './synthesizerKit';
 import { Orbit } from '../../assets/spot-illustrations';
+import { createStore } from './store';
+import { downloadText } from './downloadText';
 import {
   LOGGED_TOTAL, LOG_MONTHS, TRACK_RECORD, WHERE_FROM,
   type LogTone, type ProsePart, type SignalPart,
@@ -92,6 +94,32 @@ function Prose({ parts, className }: { parts: ProsePart[]; className: string }) 
   );
 }
 
+/** The aside's search, read by the list in the middle. */
+const logQuery = createStore('');
+
+const plain = (parts: SignalPart[]) => parts.map((p) => (typeof p === 'string' ? p : p.tag)).join('');
+
+/** Everything logged with its words, as a text file. The months that carry a
+ *  count and no entries say only the count, like the page does. */
+const logAsText = () =>
+  ['RELETHE SIGNAL LOG', `${LOGGED_TOTAL} logged`, '']
+    .concat(
+      LOG_MONTHS.flatMap((m) => [
+        `${m.label} (${m.count})`,
+        ...m.signals.map((s) => `  ${s.date}  ${s.kind}: ${plain(s.parts)}  [${s.source}]`),
+        '',
+      ]),
+    )
+    .join('\n');
+
+/** The buckets a signal lands in, as the filter names them. */
+const BUCKETS = [
+  { label: 'All', kind: null, dot: 'bg-[var(--icons-primary-default)]' },
+  { label: 'Goals', kind: 'Goal', dot: TONE_DOT.success },
+  { label: 'Interests', kind: 'Interests', dot: TONE_DOT.secondary },
+  { label: 'Deal-breakers', kind: 'Deal-breaker', dot: TONE_DOT.warning },
+] as const;
+
 export function SignalLogView({ empty = false, onAction }: {
   /** PRODUCTION's new user: nothing read yet. */
   empty?: boolean;
@@ -99,6 +127,11 @@ export function SignalLogView({ empty = false, onAction }: {
   onAction?: () => void;
 }) {
   const [open, setOpen] = useState<string>(LOG_MONTHS[0].label);
+  const [bucket, setBucket] = useState<(typeof BUCKETS)[number]>(BUCKETS[0]);
+  const [picking, setPicking] = useState(false);
+  const pick = useRef<HTMLSpanElement>(null);
+  useDismiss(picking, () => setPicking(false), pick);
+  const q = logQuery.use().trim().toLowerCase();
 
   /* `Signal log` in the copy spec, verbatim. Orbit (#2) rather than the cat:
      nothing is missing here, the engine simply has not read enough yet. */
@@ -135,17 +168,31 @@ export function SignalLogView({ empty = false, onAction }: {
             </span>
             {/* The bucket filter. A `Badge Icon` dot then the label, the same
                 shape the Prompt Bar's `prompt-type` takes. */}
+            <span ref={pick} className="relative flex">
             <button
               type="button"
+              aria-haspopup="menu"
+              aria-expanded={picking}
+              aria-label={`Showing ${bucket.label}. Filter the log`}
+              onClick={() => setPicking((o) => !o)}
               className={
                 'flex shrink-0 items-center gap-[4px] rounded-[var(--border-radius-round)] px-[8px] py-[2px] ' +
                 'text-[var(--text-default-heading)] ' + BODY_5A
               }
             >
-              <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-primary-default)]" />
-              All
+              <span aria-hidden className={'size-[4px] shrink-0 rounded-full ' + bucket.dot} />
+              {bucket.label}
               <Icon as={ArrowDown01SharpIcon} size={16} />
             </button>
+            {picking && (
+              <PanelDropdown
+                label="Filter the log"
+                width={200}
+                onClose={() => setPicking(false)}
+                rows={BUCKETS.map((b) => ({ label: b.label, checked: b.label === bucket.label, onSelect: () => setBucket(b) }))}
+              />
+            )}
+            </span>
           </>
         }
       />
@@ -157,6 +204,9 @@ export function SignalLogView({ empty = false, onAction }: {
       <div className="flex w-full flex-col items-start gap-[16px] px-[12px] pt-[16px]">
         {LOG_MONTHS.map((m) => {
           const isOpen = open === m.label && m.signals.length > 0;
+          const shown = m.signals.filter(
+            (s) => (!bucket.kind || s.kind === bucket.kind) && plain(s.parts).toLowerCase().includes(q),
+          );
           return (
             <div
               key={m.label}
@@ -194,12 +244,17 @@ export function SignalLogView({ empty = false, onAction }: {
                 /* `log-stack` 1533:48052 — 661 against 660 of entries, so the
                    stack carries one real rule of its own at the bottom. */
                 <div className="flex w-full flex-col items-start border-b border-[var(--border-neutral-default)]">
-                  {m.signals.map((sig, i) => (
+                  {shown.length === 0 && (
+                    <p className={'w-full p-[16px] text-center text-[var(--text-default-placeholder)] ' + BODY_4A}>
+                      Nothing matches that.
+                    </p>
+                  )}
+                  {shown.map((sig, i) => (
                     <div
                       key={i}
                       className={
                         'flex w-full flex-col items-start gap-[8px] p-[16px] ' +
-                        (i === m.signals.length - 1 ? '' : RULE)
+                        (i === shown.length - 1 ? '' : RULE)
                       }
                       data-node="1533:48055"
                     >
@@ -214,10 +269,16 @@ export function SignalLogView({ empty = false, onAction }: {
                         <span className={'shrink-0 text-[var(--text-default-caption)] ' + BODY_6}>{sig.source}</span>
                         <Dot />
                         <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_6}>{sig.date}</span>
-                        <span className="ml-auto flex shrink-0 items-center gap-[4px] text-[var(--text-default-caption)]">
+                        {/* Every entry here came from a session, so it opens
+                            the page sessions are held on. */}
+                        <button
+                          type="button"
+                          onClick={onAction}
+                          className="ml-auto flex shrink-0 items-center gap-[4px] text-[var(--text-default-caption)]"
+                        >
                           <span className={BODY_6}>View</span>
                           <Icon as={ViewIcon} size={16} />
-                        </span>
+                        </button>
                       </div>
                     </div>
                   ))}
@@ -244,6 +305,7 @@ function Dot() {
 // ------------------------------------------------------------ right column
 
 export function SignalLogAside() {
+  const query = logQuery.use();
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[16px] max-[1000px]:max-w-none">
       {/* `Search bar` 1533:46310 — 40, not the 48 the settings field is. */}
@@ -258,6 +320,8 @@ export function SignalLogAside() {
           <Icon as={SearchIcon} size={16} />
         </span>
         <input
+          value={query}
+          onChange={(e) => logQuery.set(e.currentTarget.value)}
           placeholder="Search all logs"
           aria-label="Search all logs"
           className={
@@ -302,7 +366,11 @@ export function SignalLogAside() {
         {/* `download-footer` 1537:42512 — 44, and its padding is UNEVEN: the
             button sits at y=8 and the block ends 16 below it. */}
         <div className="flex w-full items-center px-[16px] pb-[16px] pt-[8px]">
-          <button type="button" className={'text-[var(--text-default-highlight-blue)] ' + BODY_4A}>
+          <button
+            type="button"
+            onClick={() => downloadText('relethe-signal-log.txt', logAsText())}
+            className={'text-[var(--text-default-highlight-blue)] ' + BODY_4A}
+          >
             {WHERE_FROM.action}
           </button>
         </div>

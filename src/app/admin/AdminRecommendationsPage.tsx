@@ -71,7 +71,7 @@ function statusFromScore(score: number, canUseMic: boolean): TrialMeetingReadine
   return 'failed';
 }
 
-export default function AdminConnectPage() {
+export default function AdminRecommendationsPage() {
   const [users, setUsers] = useState<AppUser[]>([]);
   const [selectedUserId, setSelectedUserId] = useState('');
   const [recommendations, setRecommendations] = useState<Recommendation[]>([]);

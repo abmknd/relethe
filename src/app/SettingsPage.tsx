@@ -205,10 +205,10 @@ export default function SettingsPage() {
     },
     {
       id: 'community',
-      title: 'Community',
+      title: 'Rooms',
       icon: <Globe size={14} strokeWidth={1.5} />,
       items: [
-        { title: 'Community invites', desc: 'When you get invited to an exclusive community', email: true, push: true },
+        { title: 'Room invites', desc: 'When you get invited to a room', email: true, push: true },
         { title: 'Relethe updates', desc: 'Product news and feature announcements', email: true, push: true },
       ]
     },
@@ -1005,7 +1005,7 @@ export default function SettingsPage() {
                         </li>
                         <li className="flex items-center gap-2 text-[12px] font-light text-white/[0.25]">
                           <div className="w-[3px] h-[3px] rounded-full bg-[#7FFF00]/40 flex-shrink-0" />
-                          Get matched within your communities and goals
+                          Get matched within your rooms and goals
                         </li>
                       </ul>
                     </div>

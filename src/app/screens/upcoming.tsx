@@ -1,18 +1,19 @@
 import { useContext, useState } from 'react';
-import { toast } from 'sonner';
 import { NoUpcoming } from '../../assets/spot-illustrations';
 import {
   AppGoContext, AvatarStack, BadgeButton, BadgeText, Button, ButtonTextCap, EmptyState, InfoBanner,
-  PageBar, Panel, SignalBanner, Tag, useMessage, UserHeader,
+  OptionsMenu, PageBar, Panel, BannerInfo, Tag, karmaToast, undoToast, useMessage, UserHeader, toast,
 } from '../ds';
 import {
-  CalendarSetting02Icon, CalendarUpload02Icon, CopyIcon, MessageAdd01Icon, Notification01Icon, PauseIcon, PlayIcon,
+  Calendar02Icon, CalendarSetting02Icon, CalendarUpload02Icon, Cancel01Icon, CopyIcon, MessageAdd01Icon, Notification01Icon, PauseIcon, PlayIcon,
 } from '../../assets/system-icons';
 import { BODY_5B, BODY_5C, BODY_6, TITLE_5B, TITLE_6 } from '../ds/type';
 import {
-  MEETINGS, MEETINGS_DONE, MEETINGS_TARGET, WEEK,
+  MEETINGS_DONE, MEETINGS_TARGET,
   type Meeting, type WeekRow,
 } from './upcomingData';
+import { cancelMeeting, dateOf, meetings, moveMeeting, weekWith } from './upcomingStore';
+import { CancelMeetingDialog, PickTimeDialog } from './meetingDialogs';
 
 /**
  * MATCHES / UPCOMING — `matches / upcoming` 1085:19187.
@@ -44,7 +45,7 @@ const CARD = 'rounded-[16px] bg-[var(--surface-neutral-default)]';
  * WEIGHT AND INK and not in size: the day is Regular `text/default/caption`,
  * the time is Medium `text/default/body`. Both 13/16 uppercase.
  */
-function MeetInfo({ meeting }: { meeting: Meeting }) {
+function MeetInfo({ meeting, onMove, onDrop }: { meeting: Meeting; onMove: () => void; onDrop: () => void }) {
   return (
     <div className="flex w-full items-center gap-[4px]" data-node="1085:19209">
       <Tag size="sm" tone={meeting.tag.tone}>{meeting.tag.label}</Tag>
@@ -52,6 +53,17 @@ function MeetInfo({ meeting }: { meeting: Meeting }) {
         <span className={'text-[var(--text-default-caption)] ' + BODY_5C}>{meeting.day}</span>
         <span className={'text-[var(--text-default-body)] ' + TITLE_5B}>{meeting.time}</span>
       </div>
+      {/* Every meeting can be moved or called off, not only the next one, and
+          the frame's buttons are the next one's alone. */}
+      <span className="ml-auto flex">
+        <OptionsMenu
+          label={`Options for your meeting with ${meeting.name}`}
+          rows={[
+            { label: 'Reschedule', glyph: Calendar02Icon, onSelect: onMove },
+            { label: 'Cancel meeting', glyph: Cancel01Icon, danger: true, onSelect: onDrop },
+          ]}
+        />
+      </span>
     </div>
   );
 }
@@ -90,13 +102,15 @@ function MeetingMatch({ meeting }: { meeting: Meeting }) {
           <BadgeButton label={`Message ${meeting.name}`} glyph={MessageAdd01Icon} tone="subtle" onClick={message} />
         }
       />
-      <SignalBanner parts={meeting.signal} />
+      <BannerInfo parts={meeting.signal} />
     </div>
   );
 }
 
 /** `upcoming-next` 1085:19207 and `upcoming-upcoming` 1094:11917. */
 function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean }) {
+  const [asking, setAsking] = useState<null | 'move' | 'drop'>(null);
+  const first = meeting.name.split(' ')[0];
   return (
     <article
       className={
@@ -105,13 +119,38 @@ function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean 
       }
       data-node="1085:19207"
     >
-      <MeetInfo meeting={meeting} />
+      <MeetInfo meeting={meeting} onMove={() => setAsking('move')} onDrop={() => setAsking('drop')} />
       <MeetingMatch meeting={meeting} />
       {meeting.actions && (
         <div className="flex items-center gap-[12px]" data-node="1094:12139">
-          <Button tone="subtle-dark">RESCHEDULE</Button>
-          <Button tone="fill">JOIN CALL</Button>
+          <Button tone="subtle-dark" onClick={() => setAsking('move')}>RESCHEDULE</Button>
+          <Button tone="fill" onClick={() => toast(`Your call with ${first} opens at ${meeting.when.time}.`, { type: 'info' })}>JOIN CALL</Button>
         </div>
+      )}
+      {asking === 'move' && (
+        <PickTimeDialog
+          name={meeting.name}
+          title={`Move your meeting with ${first}?`}
+          action="MOVE MEETING"
+          onConfirm={(when) => {
+            setAsking(null);
+            moveMeeting(meeting.handle, when);
+            toast(`Moved to ${dateOf(when)}. ${first} has been told.`);
+            karmaToast(3, 'Meeting rescheduled');
+          }}
+          onCancel={() => setAsking(null)}
+        />
+      )}
+      {asking === 'drop' && (
+        <CancelMeetingDialog
+          name={meeting.name}
+          when={dateOf(meeting.when)}
+          onConfirm={() => {
+            cancelMeeting(meeting.handle);
+            toast(`Cancelled. ${first} has been told.`);
+          }}
+          onCancel={() => setAsking(null)}
+        />
       )}
     </article>
   );
@@ -122,9 +161,10 @@ export function UpcomingView({ empty = false }: {
   empty?: boolean;
 } = {}) {
   const go = useContext(AppGoContext);
+  const booked = meetings.use();
   /* `Upcoming` in the copy spec, verbatim, with the no-upcoming calendar
      (#5): a page turns and the clock finds nothing booked. */
-  if (empty) {
+  if (empty || booked.length === 0) {
     return (
       <div className={'overflow-hidden ' + CARD}>
         <EmptyState
@@ -153,8 +193,8 @@ export function UpcomingView({ empty = false }: {
           { label: 'Meeting reminders', glyph: Notification01Icon, onSelect: () => go?.('notifications') },
         ]}
       />
-      {MEETINGS.map((m, i) => (
-        <MeetingCard key={m.handle} meeting={m} divided={i < MEETINGS.length - 1} />
+      {booked.map((m, i) => (
+        <MeetingCard key={m.handle} meeting={m} divided={i < booked.length - 1} />
       ))}
     </div>
   );
@@ -255,7 +295,8 @@ function WeekRowItem({ row }: { row: WeekRow }) {
 function AvailabilityPanel() {
   const go = useContext(AppGoContext);
   const [paused, setPaused] = useState(false);
-  const asText = WEEK.map((r) => `${r.day} ${r.slots.map((x) => x.time).join(', ')}`).join('\n');
+  const week = weekWith(meetings.use());
+  const asText = week.map((r) => `${r.day} ${r.slots.map((x) => x.time).join(', ')}`).join('\n');
   return (
     <Panel
       title="Your availability"
@@ -268,7 +309,9 @@ function AvailabilityPanel() {
           glyph: paused ? PlayIcon : PauseIcon,
           onSelect: () => {
             setPaused((p) => !p);
-            toast(paused ? 'New matches are back on.' : 'Paused. Nobody new is booked until you resume.');
+            undoToast(paused ? 'New matches are back on.' : 'Paused. Nobody new is booked until you resume.', () =>
+              setPaused(paused),
+            );
           },
         },
         {
@@ -290,7 +333,7 @@ function AvailabilityPanel() {
           }
           data-node="1101:15954"
         >
-          {WEEK.map((r) => (
+          {week.map((r) => (
             <WeekRowItem key={r.day} row={r} />
           ))}
         </div>

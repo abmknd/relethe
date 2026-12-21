@@ -1,12 +1,15 @@
-import { useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import {
-  Button, FieldBadgeButton, FieldChip, IllustratedCard, Label, NavItem, Panel,
+  AppGoContext, Button, ConfirmDialog, FieldBadgeButton, FieldChip, IllustratedCard, Label, NavItem, Panel,
   PillButton, RadioSelection, SaveButton, SettingRow, SettingsBar, SettingsBlock,
-  SettingsBanner, SettingsField, SettingsList, Sidebar, SwitchButton, TagSelection,
+  SettingsBanner, SettingsField, SettingsList, Sidebar, SwitchButton, TagSelection, BODY_4A, toast,
 } from '../ds';
 import {
   SETTINGS_CARDS, SETTINGS_TABS, SETTINGS_TIPS,
-  type SettingsTab, type TipPart, ACCOUNT } from './settingsData';
+  type SettingsTab, type TipPart,
+} from './settingsData';
+import { applyNow, applyTips, saveSettings, useSettings } from './settingsStore';
+import { DeleteAccountDialog, PasswordDialog } from './accountDialogs';
 import cityLights from '../../assets/app/networked-city-lights.webp';
 import { AvailabilitySettingsView } from './settingsAvailability';
 import { NotificationsSettingsView } from './settingsNotifications';
@@ -33,10 +36,22 @@ import {
 
 const CARD = 'flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]';
 
-function SettingsShell({ title, children }: { title: string; children: ReactNode }) {
+/** SAVE wakes when the page differs from what was last saved. `onSave` is for
+ *  a page that has to ask something first (Account, on a new email). */
+function SettingsShell({ tab, title, onSave, children }: {
+  tab: SettingsTab;
+  title: string;
+  onSave?: () => void;
+  children: ReactNode;
+}) {
+  const { dirty } = useSettings(tab);
+  const save = () => {
+    saveSettings(tab);
+    toast('Saved.');
+  };
   return (
     <div className={CARD}>
-      <SettingsBar title={title} action={<SaveButton />} />
+      <SettingsBar title={title} action={<SaveButton disabled={!dirty} onClick={onSave ?? save} />} />
       {children}
     </div>
   );
@@ -68,7 +83,7 @@ const CARD_ART_CROP = { height: '228.571%', top: '-64.595%' };
 /**
  * One `signal-banner`, with the setting names in blue.
  *
- * MOVED TO THE DS as `SignalBanner` when `settings / availability` placed the
+ * MOVED TO THE DS as `BannerInfo` when `settings / availability` placed the
  * same node 1317:46939 in a main column rather than an aside. `TipPart` and
  * `BannerPart` are the same shape, so this is a rename at the call site and
  * nothing else.
@@ -106,7 +121,7 @@ export function SettingsAside({ tab }: { tab: SettingsTab }) {
       )}
       <Panel
         title="Recommendations"
-        action={<Button size="xs" style="straight" tone="subtle" glyph={ZapIcon}>Apply</Button>}
+        action={<Button size="xs" style="straight" tone="subtle" glyph={ZapIcon} onClick={() => toast(applyTips(tab) ? (tab === 'Account' ? 'Apple is connected.' : 'Applied. Save to keep it.') : 'You’re already set up this way.')}>Apply</Button>}
         pad={0}
       >
         {/* `bar-content` 1330:38122 is 176 around a 140 list at y=16, so the
@@ -132,35 +147,115 @@ export function SettingsAside({ tab }: { tab: SettingsTab }) {
  *     delete account      170
  */
 export function AccountSettingsView() {
-  const [email, setEmail] = useState<string>(ACCOUNT.email);
-  const [birthday, setBirthday] = useState<string>(ACCOUNT.birthday);
-  const [location, setLocation] = useState<string>(ACCOUNT.location);
+  const { v, saved, set } = useSettings('Account');
+  const go = useContext(AppGoContext);
+  const [asking, setAsking] = useState<null | 'email' | 'password' | 'deactivate' | 'delete'>(null);
+  const [disconnecting, setDisconnecting] = useState<string | null>(null);
+  const close = () => setAsking(null);
+  const keep = () => {
+    saveSettings('Account');
+    toast('Saved.');
+  };
+  /** The pill at the end of a connected-account row: green asks before it
+   *  disconnects, blue connects at once. */
+  const pill = (name: string) =>
+    v.connected.includes(name) ? (
+      <PillButton tone="success" label={`Disconnect ${name}`} onClick={() => setDisconnecting(name)}>Connected</PillButton>
+    ) : (
+      <PillButton
+        tone="primary"
+        label={`Connect ${name}`}
+        onClick={() => {
+          applyNow('Account', { connected: [...v.connected, name] });
+          toast(`${name} is connected.`);
+        }}
+      >
+        Connect
+      </PillButton>
+    );
   return (
-    <SettingsShell title="Account Settings">
+    <SettingsShell
+      tab="Account"
+      title="Account Settings"
+      onSave={() => (v.email !== saved.email ? setAsking('email') : keep())}
+    >
+      {asking === 'email' && (
+        <PasswordDialog
+          title="Confirm it’s you"
+          body={`You’re changing the email you sign in with to ${v.email}. Enter your password to go on.`}
+          action="CHANGE EMAIL"
+          onConfirm={() => {
+            close();
+            keep();
+          }}
+          onCancel={close}
+        />
+      )}
+      {asking === 'password' && (
+        <PasswordDialog
+          title="Change your password"
+          body="You’ll stay signed in here. Everywhere else signs out."
+          action="CHANGE PASSWORD"
+          next
+          onConfirm={() => {
+            close();
+            toast('Your password is changed.');
+          }}
+          onCancel={close}
+        />
+      )}
+      {asking === 'deactivate' && (
+        <ConfirmDialog
+          open
+          title="Deactivate your account?"
+          body="Your profile and posts disappear, and you stop being matched. People you’ve messaged see “Relethe member” instead of your name. Sign in again whenever you like and it all comes back."
+          action="DEACTIVATE"
+          onConfirm={() => go?.('signed-out')}
+          onCancel={close}
+        />
+      )}
+      {asking === 'delete' && <DeleteAccountDialog onConfirm={() => go?.('signed-out')} onCancel={close} />}
+      {disconnecting && (
+        <ConfirmDialog
+          open
+          title={`Disconnect ${disconnecting}?`}
+          body={
+            disconnecting.includes('Calendar')
+              ? 'New meetings won’t reach your calendar. The ones already in it stay.'
+              : `You won’t be able to sign in with ${disconnecting} until you connect it again.`
+          }
+          action="DISCONNECT"
+          onConfirm={() => {
+            applyNow('Account', { connected: v.connected.filter((c) => c !== disconnecting) });
+            setDisconnecting(null);
+          }}
+          onCancel={() => setDisconnecting(null)}
+        />
+      )}
       {/* `input` 1291:28364 — 457: five 72 fields on a 16 gap, `p-16`, and the
           hairline. NOT the Label-over-list shape the other blocks use, so this
           one is laid out directly rather than through `SettingsBlock`. The rule
           is a border for the reason given there: 16 + 424 + 16 + 1 = 457. */}
       <div className="flex w-full flex-col items-start gap-[16px] border-b border-[var(--border-neutral-default)] p-[16px]">
         <Field label="Email address">
-          <SettingsField type="email" value={email} onChange={setEmail} placeholder="name@address.com" />
+          <SettingsField type="email" value={v.email} onChange={(email) => set({ email })} placeholder="name@address.com" />
         </Field>
         <Field label="Password">
           <SettingsField
             type="password"
             placeholder="********"
-            action={<FieldBadgeButton glyph={Edit02Icon} label="Change password" />}
+            action={<FieldBadgeButton glyph={Edit02Icon} label="Change password" onClick={() => setAsking('password')} />}
           />
         </Field>
         <Field label="Birthday">
-          <SettingsField value={birthday} onChange={setBirthday} placeholder="01/01/1900" iconRight={ArrowDown01SharpIcon} />
+          <SettingsField value={v.birthday} onChange={(birthday) => set({ birthday })} placeholder="01/01/1900" iconRight={ArrowDown01SharpIcon} />
         </Field>
         <Field label="Location">
           {/* `Flags` 1296:30315 at `Property 1=GB` puts a 24x16 flag in the
               `lead` slot. It is an exported image, not a library icon, and the
               flag set is not in the repo — so the slot is left empty rather
               than filled with a glyph drawn to stand in for it. */}
-          <SettingsField value={location} onChange={setLocation} placeholder="London" iconRight={ArrowDown01SharpIcon} />
+          <SettingsField value={v.location} onChange={(location) => set({ location })} placeholder="London" iconRight={ArrowDown01SharpIcon} />
         </Field>
         <Field label="Languages">
           {/* `Chips` 1297:35909 — a wrapping 10-gap row in a `tight` field.
@@ -169,8 +264,10 @@ export function AccountSettingsView() {
               frame is ignored, as `FieldChip` explains. */}
           <SettingsField tight>
             <div className="flex min-w-0 flex-1 flex-wrap content-start items-start gap-[10px]" data-node="1297:35909">
-              <FieldChip onRemove={() => {}}>English</FieldChip>
-              <FieldChip onRemove={() => {}}>French</FieldChip>
+              {v.languages.map((l) => (
+                <FieldChip key={l} onRemove={() => set({ languages: v.languages.filter((x) => x !== l) })}>{l}</FieldChip>
+              ))}
+              <LanguageField onAdd={(l) => !v.languages.includes(l) && set({ languages: [...v.languages, l] })} />
             </div>
           </SettingsField>
         </Field>
@@ -181,13 +278,13 @@ export function AccountSettingsView() {
           <SettingRow
             glyph={Calendar04Icon}
             title="Google Calendar"
-            trailing={<PillButton tone="success">Connected</PillButton>}
+            trailing={pill('Google Calendar')}
           />
-          <SettingRow glyph={AppleIcon} title="Apple" trailing={<PillButton tone="primary">Connect</PillButton>} />
+          <SettingRow glyph={AppleIcon} title="Apple" trailing={pill('Apple')} />
           <SettingRow
             glyph={GoogleIcon}
             title="Google"
-            trailing={<PillButton tone="success">Connected</PillButton>}
+            trailing={pill('Google')}
             last
           />
         </SettingsList>
@@ -198,17 +295,39 @@ export function AccountSettingsView() {
           <SettingRow
             glyph={HourglassIcon}
             title="Deactivate account"
-            trailing={<PillButton tone="danger">Deactivate</PillButton>}
+            trailing={<PillButton tone="danger" onClick={() => setAsking('deactivate')}>Deactivate</PillButton>}
           />
           <SettingRow
             glyph={Delete02Icon}
             title="Delete account"
-            trailing={<PillButton tone="danger">Delete</PillButton>}
+            trailing={<PillButton tone="danger" onClick={() => setAsking('delete')}>Delete</PillButton>}
             last
           />
         </SettingsList>
       </SettingsBlock>
     </SettingsShell>
+  );
+}
+
+/** Another language, typed after the chips and kept on Enter. */
+function LanguageField({ onAdd }: { onAdd: (l: string) => void }) {
+  const [text, setText] = useState('');
+  return (
+    <input
+      value={text}
+      onChange={(e) => setText(e.currentTarget.value)}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' || !text.trim()) return;
+        onAdd(text.trim());
+        setText('');
+      }}
+      placeholder="Add a language"
+      aria-label="Add a language"
+      className={
+        'h-[24px] w-[110px] min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
+        'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
+      }
+    />
   );
 }
 
@@ -227,21 +346,22 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 /** `settings / security` 1328:32805 — 446 tall, two blocks of two rows. */
 export function SecuritySettingsView() {
+  const { v, set } = useSettings('Security');
   return (
-    <SettingsShell title="Security">
+    <SettingsShell tab="Security" title="Security">
       <SettingsBlock label="Two-factor authentication" help="">
         <SettingsList>
           <SettingRow
             glyph={LockedIcon}
             title="Text message"
             sub="Use your mobile phone to receive code"
-            trailing={<SwitchButton on={false} size="sm" label="Text message two-factor" />}
+            trailing={<SwitchButton on={v.text} size="sm" label="Text message two-factor" onChange={(text) => set({ text })} />}
           />
           <SettingRow
             glyph={Tag01Icon}
             title="Authentication app"
             sub="Use authentication app to receive code"
-            trailing={<SwitchButton on size="sm" label="Authenticator two-factor" />}
+            trailing={<SwitchButton on={v.app} size="sm" label="Authenticator two-factor" onChange={(app) => set({ app })} />}
             last
           />
         </SettingsList>
@@ -308,16 +428,10 @@ const AUTO_DELETE = ['30 days', '60 days', '1 year', 'Never'] as const;
  * `sm`. One state is on: Post tagging.
  */
 export function PrivacySettingsView() {
-  const [autoDelete, setAutoDelete] = useState<string>('Never');
-  const [privatePosts, setPrivatePosts] = useState(false);
-  const [tagging, setTagging] = useState(true);
-  const [recording, setRecording] = useState(false);
-  const [participants, setParticipants] = useState(false);
-  const [byEmail, setByEmail] = useState(false);
-  const [byPhone, setByPhone] = useState(false);
+  const { v, set } = useSettings('Privacy');
 
   return (
-    <SettingsShell title="Privacy">
+    <SettingsShell tab="Privacy" title="Privacy">
       <SettingsBlock label="your content" help="">
         <SettingsList>
           <SettingRow
@@ -326,10 +440,10 @@ export function PrivacySettingsView() {
             sub="Posts are only visible to people who follow you."
             trailing={
               <SwitchButton
-                on={privatePosts}
+                on={v.privatePosts}
                 size="xs"
                 label="Private posts"
-                onChange={setPrivatePosts}
+                onChange={(privatePosts) => set({ privatePosts })}
               />
             }
           />
@@ -337,7 +451,7 @@ export function PrivacySettingsView() {
             glyph={Tag01Icon}
             title="Post tagging"
             sub="Allow people to tag you in their posts."
-            trailing={<SwitchButton on={tagging} size="xs" label="Post tagging" onChange={setTagging} />}
+            trailing={<SwitchButton on={v.tagging} size="xs" label="Post tagging" onChange={(tagging) => set({ tagging })} />}
             last
           />
         </SettingsList>
@@ -350,7 +464,7 @@ export function PrivacySettingsView() {
             title="Allow recording"
             sub="Let other person(s) in call record call."
             trailing={
-              <SwitchButton on={recording} size="xs" label="Allow recording" onChange={setRecording} />
+              <SwitchButton on={v.recording} size="xs" label="Allow recording" onChange={(recording) => set({ recording })} />
             }
           />
           <SettingRow
@@ -359,10 +473,10 @@ export function PrivacySettingsView() {
             sub="Let others apart from your match to join call."
             trailing={
               <SwitchButton
-                on={participants}
+                on={v.participants}
                 size="xs"
                 label="Allow participants"
-                onChange={setParticipants}
+                onChange={(participants) => set({ participants })}
               />
             }
             last
@@ -376,8 +490,8 @@ export function PrivacySettingsView() {
           label="Auto-delete messages after"
           help=""
           options={AUTO_DELETE}
-          value={autoDelete}
-          onChange={setAutoDelete}
+          value={v.autoDelete}
+          onChange={(autoDelete) => set({ autoDelete })}
         />
       </SettingsBlock>
 
@@ -389,10 +503,10 @@ export function PrivacySettingsView() {
             sub="Let people who have your email address find you."
             trailing={
               <SwitchButton
-                on={byEmail}
+                on={v.byEmail}
                 size="xs"
                 label="Allow people with your email find you"
-                onChange={setByEmail}
+                onChange={(byEmail) => set({ byEmail })}
               />
             }
           />
@@ -402,10 +516,10 @@ export function PrivacySettingsView() {
             sub="Let people who have your phone number find you."
             trailing={
               <SwitchButton
-                on={byPhone}
+                on={v.byPhone}
                 size="xs"
                 label="Allow people with your number find you"
-                onChange={setByPhone}
+                onChange={(byPhone) => set({ byPhone })}
               />
             }
             last
@@ -452,14 +566,11 @@ const TIMELINE_RANKINGS = ['Chronological', 'Relevance', 'Reverse chronological'
  * `Size=xs` — the track measures 36 x 20 in the export, where `sm` is 44 x 24.
  */
 export function PreferencesSettingsView() {
-  const [sensitive, setSensitive] = useState(false);
-  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const { v, set } = useSettings('Preferences');
   const [open, setOpen] = useState<'mode' | 'ranking' | null>(null);
-  const [mode, setMode] = useState('');
-  const [ranking, setRanking] = useState('');
 
   return (
-    <SettingsShell title="Preferences">
+    <SettingsShell tab="Preferences" title="Preferences">
       <SettingsBlock label="feed" help="" last>
         <SettingsList>
           <SettingRow
@@ -467,10 +578,10 @@ export function PreferencesSettingsView() {
             title="Show sensitive stuff"
             trailing={
               <SwitchButton
-                on={sensitive}
+                on={v.sensitive}
                 size="xs"
                 label="Show sensitive stuff"
-                onChange={setSensitive}
+                onChange={(sensitive) => set({ sensitive })}
               />
             }
           />
@@ -479,10 +590,10 @@ export function PreferencesSettingsView() {
             title="Show only verified"
             trailing={
               <SwitchButton
-                on={verifiedOnly}
+                on={v.verifiedOnly}
                 size="xs"
                 label="Show only verified"
-                onChange={setVerifiedOnly}
+                onChange={(verifiedOnly) => set({ verifiedOnly })}
               />
             }
             last
@@ -491,24 +602,24 @@ export function PreferencesSettingsView() {
         <TagSelection
           title="Timeline mode"
           placeholder="Editorial"
-          value={mode}
+          value={v.mode}
           options={TIMELINE_MODES}
           open={open === 'mode'}
           onToggle={() => setOpen((o) => (o === 'mode' ? null : 'mode'))}
-          onPick={(v) => {
-            setMode(v);
+          onPick={(mode) => {
+            set({ mode });
             setOpen(null);
           }}
         />
         <TagSelection
           title="Timeline ranking"
           placeholder="Chronological"
-          value={ranking}
+          value={v.ranking}
           options={TIMELINE_RANKINGS}
           open={open === 'ranking'}
           onToggle={() => setOpen((o) => (o === 'ranking' ? null : 'ranking'))}
-          onPick={(v) => {
-            setRanking(v);
+          onPick={(ranking) => {
+            set({ ranking });
             setOpen(null);
           }}
         />
@@ -541,7 +652,7 @@ export function PreferencesSettingsView() {
  *
  * Only Notifications was right from the start. All six are the 20px draws,
  * because every row is a `Nav Item` at `lg`. `tongue` is mirrored by the
- * file, the way `molecules` is on the synthesizer rail.
+ * file, the way `synthesizer-outlined` is on the synthesizer rail.
  */
 const SETTINGS_RAIL_ICON: Record<SettingsTab, typeof TongueIcon> = {
   Account: TongueIcon,

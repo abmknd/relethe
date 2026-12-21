@@ -66,6 +66,17 @@ I'll walk you through the full check:
 
 ## Progress
 
+All 28 are built and live (PR #125). A second check on 2026-12-21 found buttons
+near them that still do nothing; those are batch 1A of the
+[Relethe Launch Plan](https://app.notion.com/p/43dc106a400881b48505dc2ef5fb7bf4).
+
+**Second look, 2026-12-21, after the owner found several done wrong.** Corrected
+that day: 2 hover card, 5 dropdown padding, 12 See all spacing, 13 thread line,
+14 NSFW colour, 17 banners, 18 sent-to list, 20 retract, 21 disavow, 22 copy
+icon, 23 Synthesizer (now a chat), 24 and 25 Messages. Looked at again and
+unchanged: 1, 4, 6, 8, 9, 15, 16, 19, 26. Not looked at again: 7
+(the sign-up steps behind the password), and 10 and 11 past their first screen.
+
 - [x] 27 saved (this file)
 - [x] 1 favicon, metadata, brand assets (share image, icons, email logo and buttons; edge function needs a deploy)
 - [x] 2 profile hover card

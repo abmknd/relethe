@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import {
   Alert02Icon, CreditCardIcon, Database01Icon, Flag02Icon, Layers01Icon,
-  MoreHorizontalIcon, SecurityIcon, TelephoneIcon, UserMultipleIcon,
+  MoreHorizontalCircle01Icon, SecurityIcon, TelephoneIcon, UserMultipleIcon,
   UserRemove02Icon, BulbIcon,
 } from '../../assets/system-icons';
 
@@ -209,7 +209,7 @@ export const CATEGORIES: Category[] = [
     receipt: 'Sent. Billing is answered within a day.',
   },
   {
-    id: 'c7', glyph: MoreHorizontalIcon, t: 'Something else',
+    id: 'c7', glyph: MoreHorizontalCircle01Icon, t: 'Something else',
     s: 'None of the above fits.',
     ph: 'Tell us in your own words.',
     receipt: 'Sent. Someone will read it and route it.',

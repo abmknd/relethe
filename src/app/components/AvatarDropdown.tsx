@@ -26,7 +26,7 @@ export function AvatarDropdown({ avatarUrl }: AvatarDropdownProps) {
   const menuItems = [
     { icon: User,         label: "Profile",     action: () => navigate("/profile") },
     { icon: MessageSquare, label: "Messages",   action: () => navigate("/messages") },
-    { icon: Users,        label: "Communities", action: () => navigate("/communities") },
+    { icon: Users,        label: "Rooms", action: () => navigate("/rooms") },
     { icon: Settings,     label: "Settings",    action: () => navigate("/settings") },
     { icon: HelpCircle,   label: "Support",     action: () => {} },
   ];

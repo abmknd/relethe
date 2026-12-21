@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   BadgeText, Button, Chip, CompactIcon, Hint, Icon, IllustratedCard, InfoBanner,
-  Label, Modal, SearchBar, BODY_3A, BODY_4A, BODY_6, TITLE_3, TITLE_5,
+  DiscardDialog, Label, Modal, SearchBar, useLeave, BODY_3A, BODY_4A, BODY_6, TITLE_3, TITLE_5,
 } from '../ds';
 import { ArrowDown01SharpIcon, ArrowRight01SharpIcon, Cancel01Icon } from '../../assets/system-icons';
 import { PanelBar, RULE, RowButton } from './synthesizerKit';
@@ -418,10 +418,13 @@ function ComplaintModal({ c, onClose }: { c: Complaint; onClose: () => void }) {
   const f = useForm(c.pick?.one);
   const id = 'complaint-' + c.id;
   const title = c.full ?? c.t;
+  const typed = Boolean(f.said.trim() || f.who.trim() || f.picked.length || f.chosen.length);
+  const guard = useLeave(typed && !f.sent, onClose);
 
   return (
-    <Modal open onClose={onClose} label={title} top="tall">
-      <PanelBar title={title} action={<RowButton glyph={Cancel01Icon} label="Close" onClick={onClose} />} />
+    <Modal open onClose={guard.leave} label={title} top="tall">
+      <DiscardDialog guard={guard} title="Leave this unsent?" body="Nothing has been sent, and what you’ve written will be lost." />
+      <PanelBar title={title} action={<RowButton glyph={Cancel01Icon} label="Close" onClick={guard.leave} />} />
       {f.sent ? (
         <div className="flex w-full flex-col items-start gap-[16px] p-[16px]">
           <InfoBanner title="Sent" body={c.receipt} />

@@ -1,44 +1,39 @@
-import { useRef, useState, type ReactNode, type Ref } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
-  Avatar, HOVER_GLYPH, HOVER_PRESS, Icon, NavItem, Sidebar, useDismiss,
-  BODY_4A, BODY_5A, BODY_5B, BODY_6, BODY_6B, TITLE_2, TITLE_3, TITLE_5,
+  Avatar, Collapse, Icon, NavItem, Sidebar, toast,
+  BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_5,
 } from '../ds';
 import {
-  ArrowDown01SharpIcon, ArrowUp02SharpIcon, BookOpen02Icon, BulbIcon,
-  Cancel01Icon, FireIcon, Mic02Icon, MoleculesIcon, PuzzleIcon, Target02Icon,
-  Tick02Icon, ZapIcon,
+  ArrowDown01SharpIcon, BookOpen02Icon, BulbIcon, Cancel01Icon, FireIcon, PuzzleIcon,
+  SynthesizerOutlinedIcon, Target02Icon, ZapIcon,
 } from '../../assets/system-icons';
 import {
-  COHORT, FLASH_INTROS, LOG_STACKS, PROMPT, PROMPT_TOPICS, SYNTHESIZER_TABS,
-  type IntroPart, type LogTone, type SignalPart, type SynthesizerTab,
+  COHORT, SYNTHESIZER_TABS,
+  type FlashIntro, type IntroPart, type LogTone, type SignalPart, type SynthesizerTab,
 } from './synthesizerData';
 import { GoalsAside, GoalsView } from './synthesizerGoals';
 import { IceBreakersAside, IceBreakersView } from './synthesizerIceBreakers';
 import { InterestsAside, InterestsView } from './synthesizerInterests';
 import { SignalLogAside, SignalLogView } from './synthesizerSignalLog';
 import { SubscriptionView } from './subscription';
-import { EmptyPanel } from './synthesizerKit';
+import { SynthChat } from './synthChat';
+import { intros, todaysLog } from './synthesizerStore';
+import { PassDialog } from './PassDialog';
+import { shouldAskToPass } from './passing';
 
 /**
- * SYNTHESIZER — `synthesizer / synthesizer` 1361:28066.
+ * SYNTHESIZER — `synthesizer / synthesizer` 1361:28066, as the owner redrew it
+ * (2026-12-21).
  *
- * Where the `Synthesizer` row of the header's dropdown goes. It was landing on
- * a "not built yet" card.
+ * THE NARROW GRID, like settings: the 1080 mainframe.
  *
- * THE NARROW GRID, like settings: `app-grid` is 1080 at x=180, not the 1200 the
- * profile frames use. 24 + 248 + 20 + 424 + 20 + 320 + 24.
+ *     Sidebar        248   Type=synthesizer
+ *     main           432   the chat with Synth, as tall as the window
+ *                          (`synthChat.tsx`)
+ *     right-sidebar  320   Your cohort, Flash Intros, Today's log, 16 apart
  *
- *     Sidebar        1361:28079   248 x 324   Type=synthesizer
- *     main           1384:39525   424 x 842   Prompt Bar 224, signal-logs 602
- *     right-sidebar  1361:28126   320 x 898   task-rows 412, flash-intro 470
- *
- * Both column gaps are 16, not the grid's 20: the middle puts `signal-logs` at
- * y=240 under a 224 Prompt Bar, and the right puts `flash-intro` at y=428 under
- * a 412 `task-rows`.
- *
- * ONLY THIS FRAME IS BUILT. The other nine synthesizer frames are listed in
- * `SYNTHESIZER_NODE`, and the rail's five other rows say which one they are
- * waiting on rather than rendering something else under the name.
+ * The prompt bar that stood over Today's log is gone: its question is the
+ * chat's QUESTIONNAIRE mode, and the log moved to the right column.
  */
 
 const CARD = 'flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]';
@@ -125,7 +120,8 @@ function SignalLine({ parts, tone }: { parts: SignalPart[]; tone: LogTone }) {
   );
 }
 
-/** `log-stack` 1385:39937 — a tinted header over a `signal-list` of lines. */
+/** `log-stack` 1385:39937 — a tinted header over a `signal-list` of lines. The
+ *  header opens and closes its list. */
 function LogStackCard({
   label, tone, lines, last,
 }: {
@@ -134,11 +130,17 @@ function LogStackCard({
   lines: SignalPart[][];
   last: boolean;
 }) {
+  const [open, setOpen] = useState(true);
   return (
     <div className={'flex w-full flex-col ' + (last ? '' : RULE)} data-node="1385:39937">
       {/* `stack-header` — `px-16 py-12`, the tone's subtle fill, and a 4px
           Badge Icon dot ahead of the label. */}
-      <div className={'flex w-full flex-col items-start px-[16px] py-[12px] ' + TONE_BG[tone]}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className={'flex w-full flex-col items-start px-[16px] py-[12px] text-left ' + TONE_BG[tone]}
+      >
         <div className="flex w-full items-center gap-[6px]">
           <span className="flex min-w-0 flex-1 items-center gap-[4px]">
             <span aria-hidden className={'size-[4px] shrink-0 rounded-full ' + TONE_DOT[tone]} />
@@ -146,254 +148,19 @@ function LogStackCard({
               {label}
             </span>
           </span>
-          <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
+          <span className={'flex shrink-0 text-[var(--icons-neutral-default)] transition-transform duration-200 ' + (open ? '' : '-rotate-90')}>
             <Icon as={ArrowDown01SharpIcon} size={16} />
           </span>
         </div>
-      </div>
-      <div className="flex w-full flex-col items-start gap-[12px] p-[16px]" data-node="1385:39940">
-        {lines.map((parts, i) => (
-          <SignalLine key={i} parts={parts} tone={tone} />
-        ))}
-      </div>
+      </button>
+      <Collapse open={open}>
+        <div className="flex w-full flex-col items-start gap-[12px] p-[16px]" data-node="1385:39940">
+          {lines.map((parts, i) => (
+            <SignalLine key={i} parts={parts} tone={tone} />
+          ))}
+        </div>
+      </Collapse>
     </div>
-  );
-}
-
-/**
- * `Prompt Bar` 1384:39526 — 424x224.
- *
- * THE TWO HALVES OVERLAP BY TWO PIXELS, and that is the point of the shape:
- * `info-rack` is a 40-tall tinted strip with `mb-[-2px]`, so the white
- * `prompt-container` below rides over its bottom edge and the two read as one
- * object with a coloured tab on top. 40 - 2 + 186 = 224.
- *
- * The rack is `px-8`, so the strip is inset 8 either side and the container is
- * not — the tab is narrower than the card under it.
- */
-function PromptBar({ inputRef }: { inputRef?: Ref<HTMLInputElement> }) {
-  const [value, setValue] = useState('');
-  const [topic, setTopic] = useState<(typeof PROMPT_TOPICS)[number]['topic']>('Goals');
-  const [picking, setPicking] = useState(false);
-  const pick = useRef<HTMLDivElement>(null);
-  useDismiss(picking, () => setPicking(false), pick);
-  const current = PROMPT_TOPICS.find((t) => t.topic === topic) ?? PROMPT_TOPICS[0];
-  return (
-    <div className="flex w-full flex-col items-center" data-node="1384:39526">
-      <div className="-mb-[2px] flex w-full flex-col items-start px-[8px]" data-node="1384:39527">
-        <div
-          className={
-            /* No overflow clip: the topic picker hangs out of this strip. */
-            'flex h-[40px] w-full items-center justify-between rounded-t-[16px] ' +
-            'bg-[var(--surface-primary-subtle)] py-[6px] pl-[12px] pr-[4px]'
-          }
-          data-node="1384:39528"
-        >
-          <div className="flex shrink-0 items-center gap-[6px]">
-            {/* Body 5B — 13/16 Light. It reads against the `Goals` chip at
-                the other end of the strip, which is Body 5A, so the two ends
-                of the rack sit on one size and the count is the lighter of
-                them. Body 6 made it a caption under a chip it is level with. */}
-            <span className={'text-[var(--text-default-subtle)] ' + BODY_5B}>{PROMPT.count}</span>
-            {/* `goal-progress-dots` 1384:39532 — 25x4: four 4px dots on a 3
-                gap, the first filled. Drawn rather than exported; a row of
-                dots has no design in it. */}
-            <span className="flex shrink-0 items-center gap-[3px]" aria-hidden>
-              {[0, 1, 2, 3].map((i) => (
-                <span
-                  key={i}
-                  className={
-                    'size-[4px] rounded-full ' +
-                    (i === 0
-                      ? 'bg-[var(--icons-primary-default)]'
-                      : 'bg-[var(--border-primary-subtle-focus)]')
-                  }
-                />
-              ))}
-            </span>
-          </div>
-          {/* `Button` 1369:33106 — `px-8 py-2` round on the same tint as the
-              strip, so it reads as a control cut out of it rather than a chip
-              laid on top. */}
-          <div ref={pick} className="relative flex shrink-0">
-            <button
-              type="button"
-              aria-haspopup="listbox"
-              aria-expanded={picking}
-              aria-label="What this session asks about"
-              onClick={() => setPicking((o) => !o)}
-              className={
-                'flex shrink-0 items-center gap-[4px] rounded-[var(--border-radius-round)] ' +
-                'bg-[var(--surface-primary-subtle)] px-[8px] py-[2px] transition-colors hover:bg-[var(--surface-primary-subtle-hover)]'
-              }
-              data-node="1384:39538"
-            >
-              <span className="flex items-center gap-[4px]">
-                <span aria-hidden className={'size-[4px] shrink-0 rounded-full ' + TONE_DOT[current.tone]} />
-                <span className={'text-[var(--text-default-heading)] ' + BODY_5A}>{current.topic}</span>
-              </span>
-              <span className={'flex shrink-0 text-[var(--icons-neutral-default)] transition-transform duration-200 ' + (picking ? 'rotate-180' : '')}>
-                <Icon as={ArrowDown01SharpIcon} size={16} />
-              </span>
-            </button>
-            {/* THE TOPIC PICKER (owner's sketch, audit item 23): the
-                panel-dropdown's surface, one row per topic, a 6 dot in its
-                log tone, the name over where it stands, a tick on the one
-                being asked; then a ruled note on how a session picks. */}
-            {picking && (
-              <div
-                role="listbox"
-                aria-label="What this session asks about"
-                className={
-                  'absolute right-0 top-[calc(100%+8px)] z-50 flex w-[248px] flex-col overflow-hidden ' +
-                  'rounded-[16px] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] ' +
-                  'shadow-[0_1px_10px_0_rgba(0,0,0,0.02),1px_0_10px_0_rgba(0,0,0,0.02)] ' +
-                  'origin-top-right motion-safe:animate-[rb-tip-in_200ms_cubic-bezier(.34,1.4,.64,1)_both]'
-                }
-              >
-                {PROMPT_TOPICS.map((t) => (
-                  <button
-                    key={t.topic}
-                    type="button"
-                    role="option"
-                    aria-selected={t.topic === topic}
-                    onClick={() => {
-                      setTopic(t.topic);
-                      setValue('');
-                      setPicking(false);
-                    }}
-                    className="flex w-full items-start gap-[10px] px-[16px] py-[10px] text-left transition-colors hover:bg-[var(--surface-primary-subtle)]"
-                  >
-                    <span aria-hidden className={'mt-[5px] size-[6px] shrink-0 rounded-full ' + TONE_DOT[t.tone]} />
-                    <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
-                      <span className={'text-[var(--text-default-heading)] ' + TITLE_5}>{t.topic}</span>
-                      <span className={'text-[var(--text-default-subtle)] ' + BODY_6B}>{t.status}</span>
-                    </span>
-                    {t.topic === topic && (
-                      <span className="mt-[1px] flex shrink-0 text-[var(--icons-primary-default)]">
-                        <Icon as={Tick02Icon} size={16} />
-                      </span>
-                    )}
-                  </button>
-                ))}
-                <p className={'border-t border-[var(--border-neutral-default)] px-[16px] py-[10px] text-[var(--text-default-subtle)] ' + BODY_6B}>
-                  It starts on whichever is thinnest.
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* `prompt-container` 1384:39539 — `py-16 gap-12` on a REAL 1px border:
-          16 + 92 + 12 + 48 + 16 = 184 against a stated 186, and the missing 2
-          is the hairline each side. */}
-      <div
-        className={
-          'flex w-full flex-col items-start justify-center gap-[12px] overflow-hidden rounded-[16px] ' +
-          'border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] py-[16px]'
-        }
-        data-node="1384:39539"
-      >
-        <div className="flex w-full flex-col items-start justify-center gap-[16px]" data-node="1384:39540">
-          <div className="flex w-full items-center px-[16px]">
-            <p className={'min-w-0 flex-1 text-[var(--text-default-body)] ' + TITLE_3}>
-              {current.question}
-            </p>
-          </div>
-          {/* `answers` 1384:39543 — a wrapping 8-gap row of `Chip` 872:7981,
-              each `min-w-[184px]`. Two fit a 392 row, so the four take two
-              lines and the block is 56. */}
-          <div className="flex w-full flex-wrap content-center items-center gap-[8px] px-[16px]" data-node="1384:39543">
-            {current.answers.map((a) => (
-              <button
-                key={a}
-                type="button"
-                className={
-                  'flex min-w-[184px] shrink-0 items-center gap-[8px] rounded-[var(--border-radius-md)] ' +
-                  'bg-[var(--surface-neutral-subtle)] shadow-[inset_0_0_0_1px_var(--border-disabled-deep)] ' +
-                  'px-[8px] py-[4px] text-left text-[var(--text-default-body)] ' + BODY_5A
-                }
-                onClick={() => setValue(a)}
-              >
-                {a}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* `Field Buttoned` with TWO trailing Badge Buttons — a 12px `mic-02`
-            and a 12px `arrow-up-02-sharp`, both `p-4` round on
-            `surface/primary/subtle`. */}
-        <div className="flex w-full flex-col items-start justify-center px-[16px]" data-node="1384:39548">
-          <div className="flex w-full items-start">
-            <div
-              className={
-                'flex min-w-0 flex-1 items-center gap-[8px] rounded-[var(--border-radius-md)] ' +
-                'bg-[var(--surface-neutral-default)] px-[16px] py-[8px] ' +
-                'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]'
-              }
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-[8px] py-[4px]">
-                <div className="flex min-w-0 flex-1 items-center py-[2px]">
-                  <input
-                    ref={inputRef}
-                    value={value}
-                    onChange={(e) => setValue(e.currentTarget.value)}
-                    placeholder={PROMPT.placeholder}
-                    aria-label={current.question}
-                    className={
-                      'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
-                      'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
-                    }
-                  />
-                </div>
-              </div>
-              <PromptBadge label="Answer by voice" glyph={Mic02Icon} />
-              <PromptBadge label="Send answer" glyph={ArrowUp02SharpIcon} />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/**
- * `Badge Button` 767:2791 as the prompt field places it — `Size=sm`, so `p-4`
- * round on `surface/primary/subtle` around a 12px glyph, 20 in all.
- *
- * THE GLYPHS ARE NOT BLUE, and they were. Sampled off the 3x export of
- * `synthesizer / synthesizer`, both marks are a flat #706c6c across their
- * strokes — `text/default/subtle`, Neutral 500 — on the Blue 50 fill. Not
- * anti-aliasing: 234 pixels of the mic sit at exactly that value, which is a
- * plateau, not an edge. `icons/primary/default` is #0000f2 and is drawn
- * nowhere in that field.
- *
- * It is a text token on an icon, which is the same oddity `FieldBadgeButton`'s
- * ring carries; no `icons/*` token in the set resolves to Neutral 500. Logged
- * rather than substituted, because the measured value is the fact and the
- * token name is the file's own filing.
- *
- * The reason it reads right: these two sit INSIDE a field, beside a
- * placeholder. A blue mark there claims to be the primary action of the row
- * while the row is still empty, which is the one thing the send control must
- * not do until there is something to send.
- */
-function PromptBadge({ label, glyph }: { label: string; glyph: Parameters<typeof Icon>[0]['as'] }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      className={
-        'grid shrink-0 place-items-center rounded-[var(--border-radius-round)] ' +
-        'bg-[var(--surface-primary-subtle)] p-[4px] text-[var(--text-default-subtle)] ' +
-        HOVER_PRESS
-      }
-      data-node="767:2791"
-    >
-      <Icon as={glyph} size={12} className={HOVER_GLYPH} />
-    </button>
   );
 }
 
@@ -422,7 +189,6 @@ export function SynthesizerView({ tab, empty = false, onTab }: {
    *  render the copy spec's empty state. */
   empty?: boolean;
 }) {
-  const promptRef = useRef<HTMLInputElement>(null);
   if (tab === 'Goals') return <GoalsView empty={empty} />;
   // `synthesizer / subscription` 1545:51381 — 764 wide with no aside, which
   // `SynthesizerAside` already answers by returning null for this tab.
@@ -432,86 +198,43 @@ export function SynthesizerView({ tab, empty = false, onTab }: {
   if (tab === 'Signal log') {
     return <SignalLogView empty={empty} onAction={onTab && (() => onTab('Synthesizer'))} />;
   }
-  // THE "NOT ASSEMBLED YET" CARD IS GONE, because every row of the rail now
-  // renders its own frame: Subscription was the last one standing on it, and
-  // a placeholder that no tab can reach is a placeholder that rots.
-  // `SYNTHESIZER_NODE` stays in the data as the record of which node each tab
-  // came from.
+  return <SynthChat empty={empty} onTab={onTab} />;
+}
 
+/** `signal-logs` 1385:39928 — "Today's log", three stacks. In the right column
+ *  since 2026-12-21, so a pill that does not fit beside its words takes the
+ *  next line rather than being cut at the card's edge. */
+function TodaysLogPanel() {
+  const stacks = todaysLog.use();
   return (
-    /* The 16 is the frame's: `signal-logs` sits at y=240 under a 224 Prompt
-       Bar, not at the grid's 20. */
-    <div className="flex w-full flex-col gap-[16px]" data-node="1384:39525">
-      <PromptBar inputRef={promptRef} />
-      {empty ? (
-        /* No sessions yet. The prompt bar stays, because it IS the session:
-           START A SESSION puts the caret in it rather than opening anything. */
-        <EmptyPanel
-          title="Today’s log"
-          headline="No sessions yet"
-          line="One deep session tells the engine more than a month of scrolling."
-          action="Start a session"
-          onAction={() => promptRef.current?.focus()}
-        />
-      ) : (
-      <div
-        className={
-          'flex w-full flex-col items-start overflow-hidden rounded-[16px] ' +
-          'bg-[var(--surface-neutral-default)] ' +
-          'shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
+    <div className={CARD} data-node="1385:39928">
+      <PanelBar
+        title="Today’s log"
+        action={
+          <span
+            className={
+              'shrink-0 rounded-[var(--border-radius-round)] bg-[var(--surface-primary-subtle)] ' +
+              'px-[6px] py-[2px] uppercase text-[var(--text-default-body)] ' + TITLE_5
+            }
+          >
+            Today
+          </span>
         }
-        data-node="1385:39928"
-      >
-        <PanelBar
-          title="Today’s log"
-          action={
-            <span
-              className={
-                'shrink-0 rounded-[var(--border-radius-round)] bg-[var(--surface-primary-subtle)] ' +
-                'px-[6px] py-[2px] uppercase text-[var(--text-default-body)] ' + TITLE_5
-              }
-            >
-              Today
-            </span>
-          }
-        />
-        {LOG_STACKS.map((s, i) => (
-          <LogStackCard
-            key={s.label}
-            label={s.label}
-            tone={s.tone}
-            lines={s.lines}
-            last={i === LOG_STACKS.length - 1}
-          />
-        ))}
-      </div>
-      )}
+      />
+      {stacks.map((s, i) => (
+        <LogStackCard key={s.label} label={s.label} tone={s.tone} lines={s.lines} last={i === stacks.length - 1} />
+      ))}
     </div>
   );
 }
 
 // ------------------------------------------------------------ right column
 
-/**
- * `Badge Text` 860:3043 at `Size=sm` — the cohort delta.
- *
- * THE SIZE AXIS CHANGES MORE THAN THE PADDING. Between `xs` and `sm` this
- * component restyles its status as well:
- *
- *            xs                              sm
- *     box    px-8 py-2, radius 6             px-8 py-4, radius md 8
- *     type   12/16                           13/16, Body 5A
- *     fill   surface/<status>/subtle         surface/<status>/on-color-hover
- *     ink    text/<status>/deep              text/default/heading
- *
- * So the pill goes from a tinted whisper to a solid chip, and the number
- * stops carrying the colour — the fill does. Written out because changing
- * only the padding would have left it half-converted.
- */
+/** The cohort delta: a tinted pill with the number in the tone's own ink
+ *  (owner, 2026-12-21; it was a solid chip with a black number). */
 const DELTA = {
-  success: 'bg-[var(--surface-success-on-color-hover)]',
-  warning: 'bg-[var(--surface-warning-on-color-hover)]',
-  secondary: 'bg-[var(--surface-secondary-on-color-hover)]',
+  success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-deep)]',
+  warning: 'bg-[var(--surface-warning-subtle)] text-[var(--text-warning-default-hover)]',
 } as const;
 
 function CohortPanel() {
@@ -556,7 +279,7 @@ function CohortPanel() {
               <span
                 className={
                   'shrink-0 rounded-[var(--border-radius-md)] px-[8px] py-[4px] ' +
-                  'text-[var(--text-default-heading)] ' + BODY_5A + ' ' +
+                  BODY_5A + ' ' +
                   /* The PILL follows the sign; the DOT follows the bucket.
                      `Ethical bio-hacking` is the one row where they differ. */
                   DELTA[s.delta.startsWith('-') ? 'warning' : 'success']
@@ -572,17 +295,16 @@ function CohortPanel() {
   );
 }
 
-/** `Chip` 863:4134 as a flash intro places it — `px-8 py-4` radius 8 on
+/** `Chip` 863:4134 as a flash intro places it: radius 8 on
  *  `surface/primary/subtle` behind a 1px `border/primary/subtle-hover`. A
- *  person chip adds a `Number Symbol` of initials and drops the left padding
- *  to 3 so the avatar sits tight against the edge. */
+ *  person chip leads with their initials. */
 function IntroChip({ children, lead }: { children: string; lead?: ReactNode }) {
   return (
     <span
       className={
-        'inline-flex shrink-0 items-center gap-[10px] rounded-[var(--border-radius-md)] ' +
+        'mr-[4px] inline-flex items-center gap-[4px] rounded-[var(--border-radius-md)] align-middle ' +
         'border border-[var(--border-primary-subtle-hover)] bg-[var(--surface-primary-subtle)] ' +
-        'py-[4px] pr-[8px] ' + (lead ? 'pl-[3px]' : 'pl-[8px]')
+        'px-[8px] py-[3px] ' + (lead ? '!mr-0' : '')
       }
       data-node="863:4134"
     >
@@ -608,9 +330,26 @@ function ConfidenceMeter() {
   );
 }
 
+/** Who an intro is about: the person in its sentence. */
+const whoIn = (intro: FlashIntro) =>
+  intro.body.reduce<string>((name, part) => (typeof part !== 'string' && 'person' in part ? part.person : name), '');
+
 function FlashIntroPanel() {
+  const waiting = intros.use();
+  const [passing, setPassing] = useState<FlashIntro | null>(null);
+  const drop = (id: string) => intros.set((xs) => xs.filter((x) => x.id !== id));
   return (
     <div className={CARD} data-node="1391:40148">
+      {passing && (
+        <PassDialog
+          name={whoIn(passing)}
+          onConfirm={() => {
+            drop(passing.id);
+            setPassing(null);
+          }}
+          onCancel={() => setPassing(null)}
+        />
+      )}
       <PanelBar
         title="Flash Intros"
         action={
@@ -629,7 +368,12 @@ function FlashIntroPanel() {
       {/* `bar-content` 1391:40154 — `pt-16 pb-20 px-16`, a 12 gap. The bottom
           gutter is 20 and the top is 16, like every other `bar-content`. */}
       <div className="flex w-full flex-col items-start gap-[12px] px-[16px] pb-[20px] pt-[16px]">
-        {FLASH_INTROS.map((intro) => (
+        {waiting.length === 0 && (
+          <p className={'w-full text-[var(--text-default-placeholder)] ' + BODY_4A}>
+            No intros waiting. New ones land here between your weekly five.
+          </p>
+        )}
+        {waiting.map((intro) => (
           <div
             key={intro.id}
             className={
@@ -638,11 +382,13 @@ function FlashIntroPanel() {
             }
             data-node="1391:40156"
           >
-            <div className="flex w-full flex-wrap content-center items-center gap-x-[8px] gap-y-[4px] p-[12px]">
+            {/* ONE SENTENCE with chips in it, on a 28 line, so the words run on
+                past a chip instead of starting a line of their own. */}
+            <p className={'w-full p-[12px] text-[var(--text-default-heading)] ' + BODY_4A + ' !leading-[28px]'}>
               {intro.body.map((part, i) => (
                 <IntroPartView key={i} part={part} />
               ))}
-            </div>
+            </p>
             {/* `intro-footer` 1394:40393 — `px-12 py-10` over a REAL top rule. */}
             <div
               className={
@@ -657,12 +403,13 @@ function FlashIntroPanel() {
               <span className="flex shrink-0 items-center justify-end gap-[10px]">
                 <button
                   type="button"
-                  aria-label="Dismiss introduction"
+                  aria-label={`Pass on ${whoIn(intro)}`}
+                  onClick={() => (shouldAskToPass() ? setPassing(intro) : drop(intro.id))}
                   className={
-                    /* Blue 50, the same 20 (owner, audit item 23). */
+                    /* Grey 50, the same 20 (owner's screen, 2026-12-21). */
                     'grid shrink-0 place-items-center rounded-[var(--border-radius-round)] transition-colors ' +
-                    'bg-[var(--surface-primary-subtle)] p-[4px] text-[var(--icons-neutral-default)] ' +
-                    'hover:bg-[var(--surface-primary-subtle-hover)]'
+                    'bg-[var(--surface-neutral-subtle)] p-[4px] text-[var(--icons-neutral-default)] ' +
+                    'hover:bg-[var(--surface-neutral-subtle-hover)]'
                   }
                 >
                   <Icon as={Cancel01Icon} size={12} />
@@ -673,6 +420,10 @@ function FlashIntroPanel() {
                     14/16 Regular, not the uppercase BUTTON_2A. */}
                 <button
                   type="button"
+                  onClick={() => {
+                    drop(intro.id);
+                    toast(`Accepted. We’ll find a time for you and ${whoIn(intro).split(' ')[0]}.`);
+                  }}
                   className={
                     'shrink-0 rounded-[8px] bg-[var(--surface-primary-default)] px-[16px] py-[8px] ' +
                     'text-[var(--text-primary-on-color)] text-[14px] font-normal leading-[16px]'
@@ -690,16 +441,10 @@ function FlashIntroPanel() {
 }
 
 function IntroPartView({ part }: { part: IntroPart }) {
-  if (typeof part === 'string') {
-    return (
-      <span className={'max-w-[264px] py-[2px] text-[var(--text-default-heading)] ' + BODY_4A}>
-        {part.trim()}
-      </span>
-    );
-  }
+  if (typeof part === 'string') return <>{part}</>;
   if ('chip' in part) return <IntroChip>{part.chip}</IntroChip>;
   return (
-    <span className="flex shrink-0 items-center gap-[8px]">
+    <span className="inline-flex items-center gap-[8px] align-middle">
       {/* `avatar-trigger` 1398:41666 — a 20 avatar ringed in
           `border/primary/highlight`, outside the chip rather than in it. */}
       <span className="flex shrink-0 rounded-full border border-[var(--border-primary-highlight)]">
@@ -707,7 +452,7 @@ function IntroPartView({ part }: { part: IntroPart }) {
       </span>
       <IntroChip
         lead={
-          <span className={'flex items-center px-[5px] text-[var(--text-default-highlight-blue)] ' + BODY_6}>
+          <span className={'flex items-center text-[var(--text-default-highlight-blue)] ' + BODY_6}>
             {part.initials}
           </span>
         }
@@ -718,7 +463,7 @@ function IntroPartView({ part }: { part: IntroPart }) {
   );
 }
 
-export function SynthesizerAside({ tab }: { tab: SynthesizerTab }) {
+export function SynthesizerAside({ tab, empty = false }: { tab: SynthesizerTab; empty?: boolean }) {
   if (tab === 'Goals') return <GoalsAside />;
   if (tab === 'Ice breakers') return <IceBreakersAside />;
   if (tab === 'Interests') return <InterestsAside />;
@@ -733,6 +478,8 @@ export function SynthesizerAside({ tab }: { tab: SynthesizerTab }) {
     >
       <CohortPanel />
       <FlashIntroPanel />
+      {/* Nothing is logged before the first session. */}
+      {!empty && <TodaysLogPanel />}
     </aside>
   );
 }
@@ -746,7 +493,7 @@ export function SynthesizerAside({ tab }: { tab: SynthesizerTab }) {
  * ALL SIX GLYPHS WERE THE ROOMS SET and all six have since been
  * finished in the file. Read live:
  *
- *     Synthesizer   user-group           ->  molecules
+ *     Synthesizer   user-group           ->  synthesizer-outlined
  *     Goals         mail-open            ->  target-02
  *     Interests     volleyball           ->  book-open-02
  *     Ice breakers  calendar-favorite-02 ->  puzzle
@@ -758,8 +505,8 @@ export function SynthesizerAside({ tab }: { tab: SynthesizerTab }) {
  * placements — the ice-breaker and signal-log count badges — are 16, and one
  * component per glyph is the point of `Icon`'s `grid`.
  */
-const RAIL_ICON: Record<SynthesizerTab, typeof MoleculesIcon> = {
-  Synthesizer: MoleculesIcon,
+const RAIL_ICON: Record<SynthesizerTab, typeof SynthesizerOutlinedIcon> = {
+  Synthesizer: SynthesizerOutlinedIcon,
   Goals: Target02Icon,
   Interests: BookOpen02Icon,
   'Ice breakers': PuzzleIcon,

@@ -29,40 +29,28 @@ export const SYNTHESIZER_NODE: Record<SynthesizerTab, string> = {
   Subscription: '1545:51381, with a second at 1570:29603',
 };
 
-/** `prompt-container` 1384:39539 — the question and its four `Chip` answers. */
-export const PROMPT = {
-  count: '4 questions',
-  /** `prompt-type` 1384:39537 — which bucket this session is filling. */
-  topic: 'Goals',
-  question: 'Right now, what kind of connection matters most?',
-  answers: [
-    'People in SF tech community',
-    'I just need people to talk to',
-    'People who just started a family',
-    'Caltech engineering alums',
-  ],
-  placeholder: 'In your own words...',
-} as const;
-
 /**
- * WHAT A SESSION CAN ASK ABOUT (the owner's sketch, audit item 23). The
- * `Goals` pill in the session strip opens these three, each in its log
- * stack's tone, with where it stands; Synthesizer starts on whichever is
- * thinnest, and picking another asks about that instead. Goals is the
- * frame's own question; the other two are written from Elena's logs.
+ * THE SESSION'S FOUR QUESTIONS, in the order the Questionnaire asks them. The
+ * topic is the log stack an answer lands in.
+ *
+ * The first is the frame's own (`prompt-container` 1384:39539). The next two
+ * are written from Elena's logs (audit item 23). The strip has always said "4
+ * questions" and there were three, so the fourth was written on 2026-12-21 and
+ * is flagged for the owner's read.
  */
-export const PROMPT_TOPICS = [
+export const QUESTIONS = [
   {
     topic: 'Goals',
-    tone: 'success',
-    status: 'Last updated in July',
-    question: PROMPT.question,
-    answers: PROMPT.answers,
+    question: 'Right now, what kind of connection matters most?',
+    answers: [
+      'People in SF tech community',
+      'I just need people to talk to',
+      'People who just started a family',
+      'Caltech engineering alums',
+    ],
   },
   {
     topic: 'Interests',
-    tone: 'secondary',
-    status: 'Four picked up, none confirmed',
     question: 'What have you been pulled toward lately?',
     answers: [
       'Responsible AI tools',
@@ -73,14 +61,22 @@ export const PROMPT_TOPICS = [
   },
   {
     topic: 'Deal breakers',
-    tone: 'warning',
-    status: 'Eight on file, all current',
     question: 'What kind of conversation would you rather skip?',
     answers: [
       'Transactional networking',
       'People who dismiss responsible AI',
       'Recruiters and pitches',
       'Nothing, I am open',
+    ],
+  },
+  {
+    topic: 'Goals',
+    question: 'What would make this week’s meetings worth your time?',
+    answers: [
+      'One person I’d meet again',
+      'A second opinion on my work',
+      'A door I can’t open alone',
+      'Good company, nothing more',
     ],
   },
 ] as const;

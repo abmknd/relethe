@@ -1,15 +1,17 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import {
-  Button, ConfirmDialog, EmptyState, FollowRow, IllustratedCard, InfoBanner, InterestTags,
-  InviteCard, PageBar, Panel, PeopleCard, PersonCard, PersonPeek, Post, Reply, SearchBar,
-  SignalBanner, TabBar, ToggleButton, type PanelRow,
+  AppGoContext, BadgeButton, Button, ConfirmDialog, EmptyState, FollowRow, IllustratedCard, InfoBanner, InterestTags,
+  InviteCard, OptionsMenu, PageBar, Panel, PeopleCard, PersonCard, PersonPeek, Post, Reply, SearchBar,
+  BannerInfo, RetractDialog, TabBar, ToggleButton, toast, useMessage, VerdictDialog, type PanelRow, type PersonRecord,
 } from '../ds';
-import { toast } from 'sonner';
-import { HelpCircleIcon, MessageAdd01Icon, PlusSignIcon, SearchIcon, UserAdd02Icon } from '../../assets/system-icons';
+import { Cancel01Icon, HelpCircleIcon, MessageAdd01Icon, PlusSignIcon, SearchIcon, UserAdd02Icon, UserRemove02Icon } from '../../assets/system-icons';
 import { useInvite } from './useInvite';
-import { NothingSent, PeekingCat } from '../../assets/spot-illustrations';
+import { endorsed, unendorse } from './endorsedStore';
+import { matching } from './exploreData';
+import { NothingMatches, PageSearch } from './searching';
+import { NothingSent } from '../../assets/spot-illustrations';
 import {
-  ACTIVITY_REPLIES, CONSIDER_ENDORSING, DISAVOWED, ENDORSED, ENDORSED_BY_INVITE, ENDORSED_TAGS,
+  ACTIVITY_REPLIES, CONSIDER_ENDORSING, DISAVOWED, ENDORSED_BY_INVITE,
   FAVES, FAVES_MORE, FOLLOW, FOLLOW_MORE, INVITED, INVITED_TAGS, POSTS, REVIEW_MATCHES, type DisavowedRow,
 } from './appDemo';
 
@@ -39,7 +41,7 @@ import {
 function Aside({ children }: { children: React.ReactNode }) {
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none">
-      <SearchBar />
+      <PageSearch />
       {children}
     </aside>
   );
@@ -90,6 +92,10 @@ export function FollowingAside() {
  * that differs from the matches bar, which is why `PageBar` takes a node.
  */
 export function BookmarksView() {
+  const [searching, setSearching] = useState(false);
+  const [q, setQ] = useState('');
+  const kept = POSTS.filter((p) => p.media).concat(POSTS.filter((p) => !p.media));
+  const shown = matching(kept, q);
   return (
     <div className={'overflow-hidden ' + CARD}>
       <PageBar
@@ -97,20 +103,31 @@ export function BookmarksView() {
         trailing={
           <button
             type="button"
-            aria-label="Search bookmarks"
+            aria-label={searching ? 'Close search' : 'Search bookmarks'}
+            aria-expanded={searching}
+            onClick={() => {
+              setSearching(!searching);
+              setQ('');
+            }}
             className="grid size-[20px] shrink-0 place-items-center text-[var(--icons-neutral-default)]"
           >
-            <SearchIcon size={16} />
+            {searching ? <Cancel01Icon size={16} /> : <SearchIcon size={16} />}
           </button>
         }
       />
+      {searching && (
+        <div className="border-b border-[var(--border-neutral-default)] px-[16px] py-[12px]">
+          <SearchBar autoFocus placeholder="Search your bookmarks" value={q} onChange={setQ} />
+        </div>
+      )}
       {/* EVERY ROW IS BOOKMARKED. `home / bookmarks` sets `Action Icon` to
           `Status=active, Type=bookmark` on all of them, which is the only
           honest state for a list of things you bookmarked. The record's own
           like and echo flags still ride along. */}
-      {POSTS.filter((p) => p.media).concat(POSTS.filter((p) => !p.media)).map((post) => (
+      {shown.map((post) => (
         <Post key={'bm-' + post.handle + post.time} post={{ ...post, bookmarked: true }} />
       ))}
+      {shown.length === 0 && <NothingMatches onClear={() => setQ('')} />}
     </div>
   );
 }
@@ -186,17 +203,26 @@ function TaggedList({
   people,
   tags,
   extra = [],
+  undo,
+  onUndo,
 }: {
   title: string;
-  people: typeof ENDORSED;
+  people: PersonRecord[];
   tags: string[][];
   /** The page's own rows, above the shared Sort (audit item 19). */
   extra?: PanelRow[];
+  /** What each card's own menu takes back, and what it asks first. */
+  undo: { label: string; title: (first: string) => string; body: (first: string) => string; action: string; done: (first: string) => { title: string; body: string } };
+  /** Where the list is kept outside this page. */
+  onUndo?: (handle: string) => void;
 }) {
+  const [gone, setGone] = useState<string[]>([]);
+  const [asking, setAsking] = useState<PersonRecord | null>(null);
+  const [verdict, setVerdict] = useState<{ title: string; body: string } | null>(null);
   /* NEWEST FIRST is the file's order; the menu flips it. `sort` has no glyph
      of its own yet (Rebrand Tracker 4e), so it shows the plus. */
   const [oldest, setOldest] = useState(false);
-  const rows = people.map((p, i) => ({ p, tags: tags[i] ?? [] }));
+  const rows = people.map((p, i) => ({ p, tags: tags[i] ?? [] })).filter(({ p }) => !gone.includes(p.handle));
   if (oldest) rows.reverse();
   return (
     <div className={'overflow-hidden ' + CARD}>
@@ -209,22 +235,61 @@ function TaggedList({
         ]}
       />
       {rows.map(({ p, tags: t }, i) => (
-        <PersonCard key={p.handle} person={p} divided={i < rows.length - 1}>
+        <PersonCard
+          key={p.handle}
+          person={p}
+          divided={i < rows.length - 1}
+          trailing={
+            <span className="flex items-center gap-[10px]">
+              <MessageBadge person={p} />
+              <OptionsMenu
+                label={`Options for ${p.name}`}
+                rows={[{ label: undo.label, glyph: UserRemove02Icon, danger: true, onSelect: () => setAsking(p) }]}
+              />
+            </span>
+          }
+        >
           <InterestTags tags={t} />
         </PersonCard>
       ))}
+      {rows.length === 0 && (
+        <EmptyState kind="empty" title="Nobody here now" body="You’ve taken back the last one." />
+      )}
+      {asking && (
+        <ConfirmDialog
+          open
+          title={undo.title(asking.name.split(' ')[0])}
+          body={undo.body(asking.name.split(' ')[0])}
+          action={undo.action}
+          onConfirm={() => {
+            if (onUndo) onUndo(asking.handle);
+            else setGone((g) => [...g, asking.handle]);
+            setVerdict(undo.done(asking.name.split(' ')[0]));
+            setAsking(null);
+          }}
+          onCancel={() => setAsking(null)}
+        />
+      )}
+      {verdict && <VerdictDialog title={verdict.title} body={verdict.body} onClose={() => setVerdict(null)} />}
     </div>
   );
+}
+
+/** The message badge a person card carries, beside that card's own menu. */
+function MessageBadge({ person }: { person: PersonRecord }) {
+  const message = useMessage({ name: person.name, handle: person.handle, avatar: person.avatar });
+  return <BadgeButton label={`Message ${person.name}`} glyph={MessageAdd01Icon} tone="subtle" onClick={message} />;
 }
 
 /** The Endorsed page's list alone, for Insights' See all modal (audit
  *  item 12): no bar, no menu, no side panels. */
 export function EndorsedList() {
+  const list = endorsed.use();
   return (
     <>
-      {ENDORSED.map((p, i) => (
-        <PersonCard key={p.handle} person={p} divided={i < ENDORSED.length - 1}>
-          <InterestTags tags={ENDORSED_TAGS[i] ?? []} />
+      {list.map(({ person: p, tags }, i) => (
+        <PersonCard key={p.handle} person={p} divided={i < list.length - 1}>
+          <InterestTags tags={tags} />
         </PersonCard>
       ))}
     </>
@@ -232,17 +297,26 @@ export function EndorsedList() {
 }
 
 export function EndorsedView() {
+  const list = endorsed.use();
   return (
     <TaggedList
       title="People you endorsed"
-      people={ENDORSED}
-      tags={ENDORSED_TAGS}
+      people={list.map((e) => e.person)}
+      tags={list.map((e) => e.tags)}
+      onUndo={unendorse}
+      undo={{
+        label: 'Un-endorse',
+        title: (n) => `Un-endorse ${n}?`,
+        body: (n) => `${n}’s matches stop seeing your name beside theirs. They won’t be notified.`,
+        action: 'UN-ENDORSE',
+        done: (n) => ({ title: `You no longer endorse ${n}`, body: `Your name is gone from ${n}’s matches. They won’t be notified.` }),
+      }}
       extra={[
         {
           label: 'How endorsing works',
           glyph: HelpCircleIcon,
           onSelect: () =>
-            toast('An endorsement vouches for someone in their matches. You can quietly un-endorse without them being notified.'),
+            toast('An endorsement vouches for someone in their matches. You can quietly un-endorse without them being notified.', { type: 'info', duration: 8000 }),
         },
       ]}
     />
@@ -277,6 +351,13 @@ export function InvitedView({ empty = false }: {
       title="People you invited"
       people={INVITED}
       tags={INVITED_TAGS}
+      undo={{
+        label: 'Revoke invite',
+        title: (n) => `Revoke ${n}’s invite?`,
+        body: (n) => `The link you sent stops working and your endorsement of ${n} goes with it. If ${n} has already joined, they keep their account.`,
+        action: 'REVOKE',
+        done: (n) => ({ title: 'Invite revoked', body: `${n}’s link has stopped working, and your endorsement went with it.` }),
+      }}
       extra={[{ label: 'Invite someone', glyph: UserAdd02Icon, onSelect: invite }]}
     />
   );
@@ -338,17 +419,12 @@ export function InvitedAside() {
  * Retracting removes the row, because the whole point of the page is that a
  * disavowal is reversible and the banner says so.
  */
-export function DisavowedView({ added = [] }: { added?: DisavowedRow[] }) {
-  const [retracted, setRetracted] = useState<string[]>([]);
-  /* RETRACT ASKS FIRST (audit item 20): the peeking cat over "Are you
-     sure?", the person's name in blue Medium with their hover card, I'M
-     SURE to retract and NEVERMIND to keep it. */
+export function DisavowedView({ rows: list = DISAVOWED, onRetract }: {
+  /** Newest first. The app holds the list, so a profile and this page agree. */
+  rows?: DisavowedRow[];
+  onRetract?: (handle: string) => void;
+}) {
   const [asking, setAsking] = useState<DisavowedRow | null>(null);
-  /* The people disavowed in this session (from a post's or a profile's
-     menu) come first, newest on top, then the file's three. */
-  const list = [...added, ...DISAVOWED.filter((d) => !added.some((a) => a.handle === d.handle))].filter(
-    (p) => !retracted.includes(p.handle),
-  );
   return (
     <div className={'overflow-hidden ' + CARD}>
       <PageBar
@@ -358,7 +434,7 @@ export function DisavowedView({ added = [] }: { added?: DisavowedRow[] }) {
             label: 'How disavowing works',
             glyph: HelpCircleIcon,
             onSelect: () =>
-              toast('Relethe stops suggesting someone you disavow, and learns from why. RETRACT brings them back.'),
+              toast('Relethe stops suggesting someone you disavow, and learns from why. RETRACT brings them back.', { type: 'info', duration: 8000 }),
           },
         ]}
       />
@@ -377,30 +453,19 @@ export function DisavowedView({ added = [] }: { added?: DisavowedRow[] }) {
             </Button>
           }
         >
-          <SignalBanner parts={p.reason} />
+          <BannerInfo parts={p.reason} />
         </PersonCard>
       ))}
       {asking && (
-        <ConfirmDialog
-          open
-          art={<PeekingCat size={120} />}
-          title="Are you sure?"
-          body={
-            <>
-              You’re about to retract what you flagged about{' '}
-              <PersonPeek inline who={{ name: asking.name, handle: asking.handle, avatar: asking.avatar }}>
-                <span className="font-medium text-[var(--text-default-highlight-blue)]">{asking.name}</span>
-              </PersonPeek>
-              .
-            </>
+        <RetractDialog
+          name={asking.name}
+          who={
+            <PersonPeek inline who={{ name: asking.name, handle: asking.handle, avatar: asking.avatar }}>
+              <span className="font-medium text-[var(--text-default-highlight-blue)]">{asking.name}</span>
+            </PersonPeek>
           }
-          action="I’M SURE"
-          cancel="NEVERMIND"
-          onConfirm={() => {
-            setRetracted((r) => [...r, asking.handle]);
-            setAsking(null);
-          }}
-          onCancel={() => setAsking(null)}
+          onRetract={() => onRetract?.(asking.handle)}
+          onClose={() => setAsking(null)}
         />
       )}
       {list.length === 0 && (
@@ -425,6 +490,7 @@ export function DisavowedView({ added = [] }: { added?: DisavowedRow[] }) {
  * rather than the green. The rows rendered with an empty slot.
  */
 export function DisavowedAside({ onReview }: { onReview?: (who: (typeof REVIEW_MATCHES)[number]) => void }) {
+  const go = useContext(AppGoContext);
   return (
     <Aside>
       {/* `card-playful-illustrated` 1116:19193 is the SAME invite card the feed
@@ -438,6 +504,7 @@ export function DisavowedAside({ onReview }: { onReview?: (who: (typeof REVIEW_M
       <Panel
         title="Review matches"
         pad={0}
+        page={() => go?.('matches')}
         seeAll={REVIEW_MATCHES.map((p) => (
           <FollowRow
             key={p.handle}
@@ -469,6 +536,7 @@ export function DisavowedAside({ onReview }: { onReview?: (who: (typeof REVIEW_M
 }
 
 export function MatchesAside() {
+  const go = useContext(AppGoContext);
   return (
     <Aside>
       <PeopleCard title="Your faves" people={FAVES} more={FAVES_MORE} action={MessageAdd01Icon} actionLabel={(n) => `Message ${n}`} />
@@ -476,6 +544,7 @@ export function MatchesAside() {
         variant="blue"
         title="Activate Synthesizer"
         action="ACTIVATE"
+        onAction={() => go?.('synthesizer')}
         body="Set your own standards for who reaches you, meet beyond your weekly five, and let the engine work a wider circle on your behalf."
       />
     </Aside>

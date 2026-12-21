@@ -66,9 +66,14 @@ export function SearchBar({
   placeholder = 'Search',
   value,
   onChange,
+  onSubmit,
+  autoFocus,
   inputRef,
 }: {
+  autoFocus?: boolean;
   placeholder?: string;
+  /** Enter, for a bar that takes you somewhere rather than filtering here. */
+  onSubmit?: () => void;
   /** Controlled when both are given; uncontrolled, and purely decorative,
    *  when neither is — which is how the matches rail places it. */
   value?: string;
@@ -92,10 +97,12 @@ export function SearchBar({
       </span>
       <input
         ref={inputRef}
+        autoFocus={autoFocus}
         placeholder={placeholder}
         aria-label={placeholder}
         value={value}
         onChange={onChange && ((e) => onChange(e.currentTarget.value))}
+        onKeyDown={onSubmit && ((e) => { if (e.key === 'Enter') onSubmit(); })}
         className={
           'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
           'placeholder:text-[var(--text-default-placeholder)] ' + BODY_3A

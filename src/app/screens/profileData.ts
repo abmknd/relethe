@@ -29,6 +29,9 @@ export type ProfileRecord = {
   name: string;
   handle: string;
   avatar?: AvatarName;
+  /** A picture of your own, picked in EDIT PROFILE. */
+  avatarSrc?: string;
+  /** `''` when the cover photo was taken off. */
   banner: string;
   verified?: boolean;
   vocation: string;

@@ -1,5 +1,9 @@
 # Alignment Plan: 40-Path Map (Hardened v2)
 
+> **Where are we, and what is next?** See [Relethe Launch Plan](https://app.notion.com/p/43dc106a400881b48505dc2ef5fb7bf4) in Notion. This file
+> is the product design behind it. "Today" below means 4 July 2026; Phases 0 to 2
+> have shipped since, and "communities" are now called Rooms.
+
 **Adopted:** 2026-07-04.
 **Source:** the 40-Path User Flow map (hardened v2, July 4 2026 loophole audit), reviewed against the repo at `main`.
 **Status key:** each phase is shippable on its own. Engine changes land once in `mvp/` and flow to production through the existing edge-function imports (`run-weekly-matching` imports the matcher directly). Every phase extends the BDD suite it touches.
@@ -14,7 +18,7 @@
 | 02 Offer / Ask | Generic reframes, trust score | Fields exist (asks/offers/objectives/who_to_meet), no input-quality detection, no trust score |
 | 03 Availability | Required, 21-day window | Slots + timezone-normalized overlap exist and the matcher hard-requires overlap, but availability is not captured in KYC, so a user can finish onboarding unmatchable (Claire, L1-S8) |
 | 04 Match | Verified same-org exclusion, edit limiting, stage/experience filters | Strong matcher: blocked users, same email domain, local-only, format overlap, 2-of-3 signal minimum, rejection/cooldown filters, weighted scoring, CEP boost, diversity penalty. No stage field, no experience proximity, no edit snapshotting, org exclusion is email-domain only |
-| 05 Blind rationale | Abstracted, no identity | The opposite: ConnectPage shows full candidate profile, score, and raw `whyMatched` strings before commitment |
+| 05 Blind rationale | Abstracted, no identity | The opposite: the Suggested page (then called Connect) shows full candidate profile, score, and raw `whyMatched` strings before commitment |
 | 06 Mutual blind accept | Double-blind gate | Does not exist. Accept is one-sided; recommendations are per-user rows with no pair-level state |
 | 07 Reveal + HITL dial | Graduated 10/25/50% | HITL is binary and always-on. On one-sided accept, `sendIntroEmails` mails both identities to each other |
 | 08 Scheduling | Reminders, no-show taxonomy, three strikes | Meetings table with statuses, calendar-URL builder, overlap-slot finder. No reminders, no attendance confirmation, no no-show concept |
@@ -59,7 +63,7 @@ Everything in steps 05 to 10 hangs off two things the schema does not have: a pa
 ### Phase 1: The blind gate (steps 05, 06, 07)
 
 1. **Abstracted rationale generator** (`mvp/context/`): maps matcher signals to non-identifying claims: role category, overlap themes, availability compatibility, confidence band. Hard rule enforced in code and test: no name, photo, handle, company, city, or free-text quote from the other profile passes through. Every claim traces to a stored signal (L2-S2).
-2. **Blind match card** (ConnectPage rework): abstracted rationale, confidence band, accept / decline, optional one-tap decline reason that writes to `trust_signals` and is never shown to the other user.
+2. **Blind match card** (the Suggested page): abstracted rationale, confidence band, accept / decline, optional one-tap decline reason that writes to `trust_signals` and is never shown to the other user.
 3. **Mutual accept logic**: both sides accept blind → `mutual_accepted` → reveal. Either declines → `declined_silent`, no notification, no reveal, cooldown recorded.
 4. **Reveal screen**: names, photos, full rationale, scheduling handoff, reachable only in `revealed` state. Server-side enforcement: RLS and API payloads must never ship identity in the blind state.
 5. **HITL policy hooks**: `auto_approve_rate` config (0 / 10 / 25 / 50%), minimum-sample floor, verified-tenure weighting, `white_glove` flag forcing manual review on a user's first match. Ships parked at 0.

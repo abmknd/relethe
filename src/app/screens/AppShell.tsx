@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { Brandmark } from '../components/landing/brand';
 import {
-  Avatar, AvatarStack, BadgeButton, BODY_3A, BODY_4A, BODY_5A,
+  AppGoContext, Avatar, AvatarStack, BadgeButton, BODY_3A, BODY_4A, BODY_5A,
   Button, ComposePost, Divider, EmptyState, FloatingTabBar, Icon, IllustratedCard, InviteCard,
   MOBILE_TABBAR_CLEARANCE, MobileTopBar, RailStrip,
-  NavItem, PageBar, PeopleCard, PersonCard, Post, ProfileMenu, SearchBar,
-  SectionLabel, SignalBanner, Sidebar, SuggestedProfile, TabBar as TabBarRow,
+  NavItem, PageBar, PeopleCard, PersonCard, Post, ProfileMenu,
+  SectionLabel, BannerInfo, Sidebar, SuggestedProfile, TabBar as TabBarRow,
   Tag, TITLE_4B, TITLE_6,
   ToggleButton, type PostRecord,
 } from '../ds';
@@ -18,13 +18,14 @@ import {
   Message01Icon, MessageAdd01Icon,
   Notification01Icon, PlusSignCircleIcon, PlusSignIcon, PuzzleIcon,
   SearchingIcon, SentIcon, Setting03Icon, SubstackIcon, UserAdd02Icon,
-  UserCheck02Icon, PyramidIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
+  UserCheck02Icon, RoomsOutlinedIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
 } from '../../assets/system-icons';
 import {
   FAVES, FAVES_MORE, FEED_RAIL, FOLLOW, FOLLOW_MORE, MATCHES, ME, NAV, POSTS, RAILS,
   type Profile,
 } from './appDemo';
 import { useInvite } from './useInvite';
+import { PageSearch } from './searching';
 
 /**
  * THE APP SHELL — `relethe-feed` 907:22311 (Matches) and 911:4246 (Suggested).
@@ -162,7 +163,7 @@ const RAIL_ICON: Record<string, typeof Home01Icon> = {
   Invited: UserAdd02Icon,
   Disavowed: UserRemove02Icon,
   // Type=communities, 908:22878
-  Rooms: PyramidIcon,
+  Rooms: RoomsOutlinedIcon,
   Invites: MailOpenIcon,
   'Open-house': VolleyballIcon,
   Events: CalendarFavorite02Icon,
@@ -274,10 +275,10 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
         /* The prototype has no backend, so a post lands at the top of the
            column and lives for the session. That is what a pitch build needs
            it to do; nothing here pretends to persist. */
-        onPost={(body) =>
+        onPost={(body, _nsfw, media) =>
           setDrafts((d) => [
             {
-              name: ME.name, handle: ME.handle, time: 'now', body,
+              name: ME.name, handle: ME.handle, time: 'now', body, media,
               avatar: ME.avatar, verified: true,
               likes: 0, replies: 0, echoes: 0,
             },
@@ -317,6 +318,7 @@ function MatchesView({ empty = false }: {
   /** PRODUCTION's new user, before any match. */
   empty?: boolean;
 } = {}) {
+  const go = useContext(AppGoContext);
   const invite = useInvite();   /* before any return: hooks run in the same order every render */
   /* `Matches` in the copy spec, verbatim, with the handset (#11): it gives
      one polite nudge in its cradle, then rests. Nothing has called yet. */
@@ -329,6 +331,7 @@ function MatchesView({ empty = false }: {
           title="You haven't had any matches yet"
           body="Turn on matching and set your availability. Up to five introductions a week, scheduled for you."
           action="Turn on matching"
+          onAction={() => go?.('availability')}
         />
       </div>
     );
@@ -340,7 +343,7 @@ function MatchesView({ empty = false }: {
       <PageBar title="Invite someone" trailing="plus" onAction={invite} />
       {MATCHES.map((m, i) => (
         <PersonCard key={m.handle} person={m} divided={i < MATCHES.length - 1}>
-          <SignalBanner pre={m.signal.pre} link={m.signal.link} post={m.signal.post} tone={m.signal.tone} />
+          <BannerInfo pre={m.signal.pre} link={m.signal.link} post={m.signal.post} tone={m.signal.tone} />
         </PersonCard>
       ))}
     </div>
@@ -396,9 +399,9 @@ function UnbuiltView({ title, node, what }: { title: string; node: string; what:
 /** Keyed, so a profile names which socials it has rather than the view always
  *  drawing all three. A live record under the blind gate has none. */
 const SOCIALS = {
-  linkedin: { label: 'LinkedIn', glyph: Linkedin02Icon },
-  website: { label: 'Personal website', glyph: GlobalIcon },
-  substack: { label: 'Substack', glyph: SubstackIcon },
+  linkedin: { label: 'LinkedIn', glyph: Linkedin02Icon, href: 'https://www.linkedin.com' },
+  website: { label: 'Personal website', glyph: GlobalIcon, href: 'https://example.com' },
+  substack: { label: 'Substack', glyph: SubstackIcon, href: 'https://substack.com' },
 } as const;
 
 export type SocialKey = keyof typeof SOCIALS;
@@ -592,13 +595,14 @@ function SuggestionsView({
                   {/* The one place the file uses PRIMARY ink on a subtle fill.
                       Every other Badge Button in the app is neutral. */}
                   {profile.socials.map((key) => (
-                    <BadgeButton
-                      key={key}
-                      label={SOCIALS[key].label}
-                      glyph={SOCIALS[key].glyph}
-                      tone="subtle"
-                      ink="primary"
-                    />
+                    <a key={key} href={SOCIALS[key].href} target="_blank" rel="noreferrer noopener" className="flex">
+                      <BadgeButton
+                        label={SOCIALS[key].label}
+                        glyph={SOCIALS[key].glyph}
+                        tone="subtle"
+                        ink="primary"
+                      />
+                    </a>
                   ))}
                 </div>
               </section>
@@ -682,9 +686,10 @@ function SuggestionsView({
 
 function AsideColumn({ isFeed }: { isFeed: boolean }) {
   const invite = useInvite();
+  const go = useContext(AppGoContext);
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none">
-      <SearchBar />
+      <PageSearch />
 
       {isFeed ? (
         <>
@@ -707,6 +712,7 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
             title="Your faves"
             people={FAVES}
             more={FAVES_MORE}
+            page={() => go?.('matches')}
             action={MessageAdd01Icon}
             actionLabel={(n) => `Message ${n}`}
           />
@@ -715,6 +721,7 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
             title="Activate Synthesizer"
             /* The frame reads INVITE here; the label is ACTIVATE. */
             action="ACTIVATE"
+            onAction={() => go?.('synthesizer')}
             /* FIVE, not ten. The frame says "weekly ten"; the weekly cap is
                five introductions and the Empty States copy spec makes any copy
                implying more a defect, not a preference. */
@@ -733,7 +740,7 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
  *
  * A LAYOUT, NOT A SCREEN. It owns the header, the rail and the grid; the caller
  * owns the state and supplies the middle column. That split is what lets the
- * live `/connect` page and the demo preview render the same chrome from very
+ * live `/suggested` page and the demo preview render the same chrome from very
  * different data, instead of the shell reaching for one fixed source.
  *
  * `aside` is omitted on Suggested, and the grid drops to two columns to match —
@@ -876,7 +883,7 @@ export function AppShell({
             item's containing block is its GRID AREA, which spans the full row,
             so the sticky has the whole column to move through. */}
         {!wide && (
-          <div className="sticky top-[88px] max-[740px]:hidden">
+          <div className="sticky top-[84px] max-[740px]:hidden">
             {railSlot ?? <Rail items={railItems} active={rail} onPick={onRail} />}
           </div>
         )}
@@ -932,7 +939,7 @@ export function AppShell({
         tabs={[
           { label: 'Home', glyph: Home01Icon, active: nav === 0, onClick: () => onNav(0) },
           { label: 'Matches', glyph: PuzzleIcon, active: nav === 1, onClick: () => onNav(1) },
-          { label: 'Rooms', glyph: PyramidIcon, active: nav === 2, onClick: () => onNav(2) },
+          { label: 'Rooms', glyph: RoomsOutlinedIcon, active: nav === 2, onClick: () => onNav(2) },
           { label: 'Messages', glyph: Message01Icon, dot: true, onClick: onChat },
           { label: 'Notifs', glyph: Notification01Icon, onClick: onBell },
         ]}

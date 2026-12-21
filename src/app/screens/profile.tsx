@@ -1,16 +1,18 @@
 import { useContext, useState } from 'react';
 import {
   AppGoContext, Avatar, AvatarStack, BadgeButton, Button, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
-  PersonLinkContext, Post, PostMenu, Tag, TabBar, ToggleButton, VerifiedBadge, type PersonRef,
+  PersonLinkContext, Post, PostMenu, Reply, Tag, TabBar, ToggleButton, VerifiedBadge, type PersonRef,
   BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6,
 } from '../ds';
 import { MessageAdd01Icon } from '../../assets/system-icons';
 import { NothingHere } from '../../assets/spot-illustrations';
 import type { PostRecord } from '../ds';
 import {
-  MY_FEED, PROFILE_FEED, PROFILE_MINE, PROFILE_OTHER, type ProfileRecord,
+  MY_FEED, PROFILE_FEED, PROFILE_OTHER, type ProfileRecord,
 } from './profileData';
+import { useMyProfile } from './profileStore';
 import { ME } from './appDemo';
+import { echoesOf, repliesOf } from './personaActivity';
 
 /**
  * PROFILE / OTHERS — `profile / others` 1241:55466.
@@ -194,18 +196,22 @@ function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
   const message = go ? (who: PersonRef) => go('messages', who) : undefined;
   return (
     <div className="flex w-full flex-col" data-node={own ? '1173:17189' : '1241:55505'}>
-      <div className="relative h-[130px] w-full overflow-hidden" data-node="1241:55506">
+      <div className="relative h-[130px] w-full overflow-hidden bg-[var(--surface-primary-subtle)]" data-node="1241:55506">
         {/* The crop differs by a third of a percent between the two frames and
             it is the file's, not a rounding: `others` hangs its 472 square at
             y=-130 and `yours` at y=-132. */}
-        <img
-          src={person.banner}
-          alt=""
-          className={
-            'absolute left-0 top-0 aspect-square w-full max-w-none object-cover ' +
-            (own ? '-translate-y-[27.966%]' : '-translate-y-[27.542%]')
-          }
-        />
+        {person.banner && (
+          <img
+            src={person.banner}
+            alt=""
+            className={
+              'absolute left-0 top-0 w-full max-w-none object-cover ' +
+              (person.banner.startsWith('blob:')
+                ? 'h-full'
+                : 'aspect-square ' + (own ? '-translate-y-[27.966%]' : '-translate-y-[27.542%]'))
+            }
+          />
+        )}
       </div>
 
       {/* 156 = 40 + 100 + 16, and 160 + a rule on your own page. */}
@@ -217,7 +223,7 @@ function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
         data-node="1241:55508"
       >
         <div className="absolute left-[20px] top-[-55px]" data-node="1241:55521">
-          <Avatar name={person.avatar} person={person.name} size="xxxl" />
+          <Avatar name={person.avatar} src={person.avatarSrc} person={person.name} size="xxxl" />
         </div>
 
         <div
@@ -364,6 +370,9 @@ export function ProfileOthersView({
 }) {
   const [tab, setTab] = useState<(typeof PROFILE_TABS)[number]>('POSTS');
   const [following, setFollowing] = useState(false);
+  const replies = repliesOf(person);
+  const echoes = echoesOf(person);
+  const shownCount = { POSTS: posts, REPLIES: replies, ECHOES: echoes }[tab].length;
 
   return (
     /* A GRID, NOT A FLEX ROW. The columns are fixed at 320 and the middle is
@@ -393,13 +402,13 @@ export function ProfileOthersView({
           following={following}
           onFollow={() => setFollowing(!following)}
         />
-          {/* `profile-nav` 1241:56529 — 64 tall: the Tab Bar is 32 at y=16, so
-              `py-16`, and it is inset by 12 rather than the usual 16. The
+          {/* `profile-nav` 1241:56529 — 60 tall: the Tab Bar is 32 in `py-14`
+              (the frame's 64 less 4, owner, 2026-12-21), and it is inset by 12 rather than the usual 16. The
               row is a BLUE 50 BAR across the card (owner's update,
               2026-12-14, measured #f2f2fd edge to edge), so the white pill
               reads on it as it does on the activity and messages tracks. */}
           <div
-            className={'flex w-full items-center bg-[var(--surface-primary-subtle)] px-[12px] py-[16px] ' + RULE}
+            className={'flex w-full items-center bg-[var(--surface-primary-subtle)] px-[12px] py-[14px] ' + RULE}
             data-node="1241:56529"
           >
             {/* 32 tall and no rounded track of its own: the bar is the row.
@@ -423,9 +432,36 @@ export function ProfileOthersView({
             </TabBar>
           </div>
           {/* Every post here is the person whose page this is, so the author is
-              NOT a link: tapping it would reload the page you are already on. */}
+              NOT a link: tapping it would reload the page you are already on.
+              On REPLIES and ECHOES the other authors are links as usual. */}
+          {tab === 'REPLIES' &&
+            replies.map(({ post, reply }, i) => (
+              <div key={reply.body} className={i < replies.length - 1 ? RULE : ''}>
+                <Reply post={post} thread divided={false} />
+                <PersonLinkContext.Provider value={null}>
+                  <Reply post={reply} divided={false} />
+                </PersonLinkContext.Provider>
+              </div>
+            ))}
+          {tab === 'ECHOES' &&
+            echoes.map((p, i) => (
+              <Post
+                key={'echo-' + p.handle + p.time}
+                post={p}
+                divided={i < echoes.length - 1}
+                onOpen={onOpenPost && (() => onOpenPost(p))}
+              />
+            ))}
+          {shownCount === 0 && (
+            <EmptyState
+              kind="empty"
+              art={NothingHere}
+              title={tab === 'POSTS' ? 'No posts yet' : tab === 'REPLIES' ? 'No replies yet' : 'No echoes yet'}
+              body={`When ${person.name.split(' ')[0]} ${tab === 'POSTS' ? 'posts' : tab === 'REPLIES' ? 'answers someone' : 'echoes a post'}, it shows here.`}
+            />
+          )}
           <PersonLinkContext.Provider value={null}>
-            {posts.map((p, i) => (
+            {tab === 'POSTS' && posts.map((p, i) => (
               <Post
                 key={p.handle + i}
                 post={p}
@@ -473,7 +509,7 @@ export function ProfileOthersView({
  * file does not draw.
  */
 export function ProfileYoursView({
-  person = PROFILE_MINE,
+  person: given,
   posts = MY_FEED,
   onOpenPost,
   onEdit,
@@ -490,6 +526,8 @@ export function ProfileYoursView({
   /* WRITE A POST opens `home / compose-post`, the same modal the feed's bar
      opens. A post written here lands at the top of this list, so the empty
      state gives way to the post the way it would in the product. */
+  const mine = useMyProfile();
+  const person = given ?? mine;
   const [composing, setComposing] = useState(false);
   const [drafts, setDrafts] = useState<PostRecord[]>([]);
   const shown = [...drafts, ...(empty ? [] : posts)];
@@ -507,8 +545,8 @@ export function ProfileYoursView({
         name={ME.name}
         handle={ME.handle}
         avatar={ME.avatar}
-        onPost={(body) =>
-          setDrafts((d) => [{ ...ME, time: 'now', body, likes: 0, replies: 0, echoes: 0 }, ...d])
+        onPost={(body, _nsfw, media) =>
+          setDrafts((d) => [{ ...ME, time: 'now', body, media, likes: 0, replies: 0, echoes: 0 }, ...d])
         }
       />
       <ProfileLeft person={person} />

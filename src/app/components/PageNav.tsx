@@ -6,7 +6,7 @@ interface PageNavProps {
 export function PageNav({ activePage, onPageChange }: PageNavProps) {
   const tabs = [
     { id: "posts" as const, label: "POST" },
-    { id: "matches" as const, label: "CONNECT" },
+    { id: "matches" as const, label: "MATCHES" },
   ];
 
   return (

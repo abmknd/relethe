@@ -5,7 +5,7 @@ import { Avatar } from './Avatar';
 import { Icon, type Glyph } from './Icon';
 import { SwitchButton } from './Switch';
 import {
-  MenuLogoutIcon, MenuSupportIcon, MenuSynthesizerIcon, Setting01Icon,
+  MenuLogoutIcon, MenuSupportIcon, Setting01Icon, SynthesizerOutlinedIcon,
 } from '../../assets/system-icons';
 import { BODY_3A } from './type';
 
@@ -48,9 +48,6 @@ export type ProfileMenuItem = {
   label: string;
   /** The trailing 16px glyph. `View profile` has none — it shows an avatar. */
   glyph?: Glyph;
-  /** Figma draws the Synthesizer arrow rotated 180 and flipped on X, which is
-   *  a net flip on Y. The mirror belongs to the usage, not the exported file. */
-  flipped?: boolean;
   /** The `Nob` count badge in `item-stack`. */
   count?: number;
   /** Shows the 20px avatar in the trailing slot instead of a glyph. */
@@ -63,7 +60,7 @@ export type ProfileMenuItem = {
  *  component costs the file its fast-refresh boundary. */
 const PROFILE_MENU_ITEMS: ProfileMenuItem[] = [
   { label: 'View profile', avatar: true },
-  { label: 'Synthesizer', glyph: MenuSynthesizerIcon, flipped: true, count: 4 },
+  { label: 'Synthesizer', glyph: SynthesizerOutlinedIcon, count: 4 },
   { label: 'Settings', glyph: Setting01Icon },
   { label: 'Support', glyph: MenuSupportIcon },
   { label: 'Logout', glyph: MenuLogoutIcon },
@@ -199,7 +196,7 @@ export function ProfileMenu({
                   {item.avatar ? (
                     <Avatar name={avatar} src={avatarSrc} person={name} size="xs" />
                   ) : (
-                    item.glyph && <Icon as={item.glyph} size={16} className={item.flipped ? '-scale-y-100' : undefined} />
+                    item.glyph && <Icon as={item.glyph} size={16} />
                   )}
                 </span>
               </button>

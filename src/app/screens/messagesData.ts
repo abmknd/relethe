@@ -26,6 +26,16 @@ export type Conversation = {
   unread?: boolean;
   /** Started in this session (a MESSAGE button, NEW CHAT): no history. */
   fresh?: boolean;
+  /** Relethe put the two of you together: the title bar says MATCHED. */
+  matched?: boolean;
+  /** Under the name in the title bar, after "Last seen:". Minutes, then hours,
+   *  then the date. */
+  seen?: string;
+  /** When the preview's message was sent, for the thread it opens on. */
+  day?: string;
+  at?: string;
+  /** The whole message where the preview cuts it. */
+  full?: string;
 };
 
 /** `conv-list` 1145:10172 — five 68-tall rows. Sofia Mendes and Daniel
@@ -33,23 +43,24 @@ export type Conversation = {
  *  falls back to her initials, which `Avatar` already draws. */
 export const CONVERSATIONS: Conversation[] = [
   {
-    name: 'Marcus Jin', avatar: 'marcus-jin', verified: true, time: '5h', unread: true,
+    name: 'Marcus Jin', avatar: 'marcus-jin', verified: true, time: '5h', unread: true, matched: true, seen: '3 minutes ago',
     preview: 'Looking forward to our meeting Thursda...',
   },
   {
-    name: 'Anika Sharma', avatar: 'anika-sharma', verified: true, time: '1d',
+    name: 'Anika Sharma', avatar: 'anika-sharma', verified: true, time: '1d', matched: true, seen: '12hrs ago', day: 'Yesterday', at: '06:40 PM',
     preview: "That's a really interesting take on it.",
   },
   {
-    name: 'Daniel Hartmann', avatar: 'daniel-hartmann', verified: true, time: '5h',
+    name: 'Daniel Hartmann', avatar: 'daniel-hartmann', verified: true, time: '5h', matched: true, seen: '5hrs ago', day: 'Today', at: '09:12 AM',
     preview: 'Let me know what time works for you.',
   },
   {
-    name: 'Theo Lark', avatar: 'theo-lark', verified: true, time: '1w',
+    name: 'Theo Lark', avatar: 'theo-lark', verified: true, time: '1w', matched: true, seen: 'July 14, 2026', day: 'July 13', at: '08:05 PM',
+    full: 'I read your post about memory - really good.',
     preview: 'I read your post about memory - really',
   },
   {
-    name: 'River Castellano', avatar: 'river-castellano', time: '2w',
+    name: 'River Castellano', avatar: 'river-castellano', time: '2w', seen: 'July 8, 2026', day: 'July 6', at: '11:48 AM',
     preview: 'Same. We should talk more about this.',
   },
 ];
@@ -66,7 +77,15 @@ export const CONVERSATIONS: Conversation[] = [
 export type ChatEntry =
   | { kind: 'date'; label: string }
   | { kind: 'automated'; text: string[]; time: string }
-  | { kind: 'in' | 'out'; text: string; time: string }
+  | {
+      kind: 'in' | 'out';
+      text: string;
+      time: string;
+      /** Sent with the plus: a picture (`src`) or a file (its name alone). */
+      file?: { name: string; src?: string };
+      /** A voice note, as its length: "0:07". */
+      voice?: string;
+    }
   | { kind: 'status'; text: string };
 
 export const THREAD: ChatEntry[] = [
@@ -112,7 +131,8 @@ export const CHAT_PARTNER = {
   avatar: 'marcus-jin' as AvatarName,
   verified: true,
   vocation: 'Software Engineer',
-  matchedOn: 'Matched on Jul 16, 2026',
+  matched: true,
+  seen: '3 minutes ago',
   bio: 'I build at the intersection of design and systems thinking. Happiest in rooms where someone disagrees with me. Currently focused on ethical design frameworks for emerging tech.',
   interests: [
     'Design Ethics', 'Systems Thinking', 'Effective Altruism', 'Coffee',

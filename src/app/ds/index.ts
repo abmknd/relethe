@@ -28,8 +28,7 @@
  *
  * WHERE IT IS USED
  *
- *   `../app/AppShell.tsx` is the app — FEED / MATCHES / ROOMS. The
- *   CONNECT surface next to it is retired and frozen; do not extend it.
+ *   `../screens/AppShell.tsx` is the app: FEED / MATCHES / ROOMS.
  */
 
 export * from './EmptyState';
@@ -40,7 +39,8 @@ export {
   AppGoContext, DisavowContext, PersonLinkContext, PersonPeekContext, ReplyContext, useMessage, usePersonLink, ViewerHandleContext, type AppPlace, type PersonPeekData, type PersonRef,
 } from './personLink';
 export { PersonPeek } from './PersonPeek';
-export { DisavowDialog } from './Disavow';
+export { DisavowDialog, RetractDialog } from './Disavow';
+export { VerdictDialog } from './VerdictDialog';
 export { PostMenu, type PostOutcome } from './PostMenu';
 export { DropdownButton } from './Dropdown';
 export { PanelDropdown, type PanelRow } from './PanelDropdown';
@@ -62,11 +62,19 @@ export { BadgeButton } from './BadgeButton';
 export { BadgeIcon } from './BadgeIcon';
 export { Button, ButtonText, ButtonTextCap } from './Button';
 export { ConfirmDialog } from './ConfirmDialog';
+export { DiscardDialog } from './DiscardDialog';
+export { useLeave, type Leave } from './useLeave';
+export { ToastCard, type ToastType } from './ToastCard';
+export { karmaToast, toast, type ToastOptions } from './toast';
+export { undoToast } from './undoToast';
+export { readImage, type PickedImage } from './readImage';
 export { FollowButton } from './Follow';
+export { CHAT_GAP, RUN, chatRun, type Said } from './chatRuns';
 export { Bubble, ChatComposer, MessageField, MessageMeta } from './Chat';
 export { Check } from './Check';
 export { CountNob } from './CountNob';
 export { Chip } from './Chip';
+export { BannerAnnouncement, BannerFyi, BannerInfo, type BannerPart } from './Banner';
 export { BannerBadge, CompactIcon, CompactItem } from './Compact';
 export { EnterButton } from './EnterButton';
 export { FieldNormal, FieldButtoned, type FieldStatus } from './Field';
@@ -83,7 +91,7 @@ export {
   SearchBar, type PersonRow,
 } from './Panel';
 export {
-  InterestTags, PageBar, PersonCard, SignalBanner, type PersonRecord,
+  InterestTags, PageBar, PersonCard, type PersonRecord,
 } from './PersonCard';
 export { Placeholder, type PlaceholderSize } from './Placeholder';
 /** NAV DROPDOWN is the Profile Menu: the top bar's (and the phone tab
@@ -96,9 +104,9 @@ export {
 export { VerifiedBadge } from './VerifiedBadge';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';
 export {
-  EmailFields, FieldBadgeButton, FieldChip, FieldGroup, FieldLead, ModalForm, RecipientsDropdown, PillButton, RadioSelection, SaveButton, SettingRow,
+  EmailFields, FieldBadgeButton, FieldCancel, FieldChip, FieldGroup, FieldLead, ModalForm, RecipientsDropdown, PillButton, RadioSelection, SaveButton, SettingRow,
   SettingsBanner, SettingsBar, SettingsBlock, SettingsField, SettingsList,
-  TagSelection, type BannerPart,
+  TagSelection,
 } from './Settings';
 export {
   ChartKey, Collapse, DisclosureRow, InsightCard, InsightPanel, InsightStar, KarmaRow, KpiRow, MeterRow, MetricRow,

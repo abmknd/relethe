@@ -9,18 +9,18 @@ import { BODY_4A } from './type';
  * Its sibling is NAV DROPDOWN (`NavDropdown`, the top bar's and the phone
  * tab bar's), which keeps the Profile Menu's padded rows (owner, 2026-12-17).
  *
- * Two rules set it apart from the nav one:
+ * THE SURFACE IS PADDED, like the nav one and the sidebars (owner,
+ * 2026-12-21; it ran its rows edge to edge from 17 to 21 December): `p-8`
+ * around rows 2 apart, each `px-12 py-10` on the medium radius, so a row's
+ * hover is a rounded fill inside the menu and never touches its edge.
  *
- *   NO PADDING ON THE SURFACE. The rows run edge to edge and a row's hover
- *   fill reaches the menu's own edge; the surface's radius and
- *   `overflow-hidden` round the first and last row (the owner's reference:
- *   a post's options menu, zero padding).
+ * One rule sets it apart from the nav one:
  *
  *   ONE RUNG DOWN. A row's label is one step below the page's own text, Body
  *   4A (14/20) where the page reads Body 3A (16), and its glyph 16 where the
  *   page's are 20.
  *
- * Row: `px-16 py-10`, 40 tall, label left, glyph right. A `danger` row takes
+ * Row: `px-12 py-10`, 40 tall, label left, glyph right. A `danger` row takes
  * the error ink and an error tint on hover; a `checked` row carries the
  * blue tick (a choice, as a dropdown button's list is). Surface: white, the
  * 16 radius, the Neutral 100 hairline, `dropdown-shadow-01`, grown from the
@@ -49,6 +49,9 @@ const PLACE = {
   /** Over its trigger, right edges aligned, growing upward: the share menu
    *  under a post, where below is the next post. */
   above: 'right-0 bottom-[calc(100%+8px)] origin-bottom-right',
+  /** Over its trigger, left edges aligned: a composer's tools, at the left
+   *  end of a card that would clip a menu hung to the right edge. */
+  'above-left': 'left-0 bottom-[calc(100%+8px)] origin-bottom-left',
 } as const;
 
 export function PanelDropdown({
@@ -91,6 +94,7 @@ export function PanelDropdown({
       data-component="panel-dropdown"
     >
       {head && <div className="border-b border-[var(--border-neutral-default)]">{head}</div>}
+      <div className="flex flex-col gap-[2px] p-[8px]">
       {rows.map((r) => (
         <button
           key={r.label}
@@ -102,7 +106,7 @@ export function PanelDropdown({
             if (!r.stay) onClose();
           }}
           className={
-            'flex w-full items-center justify-between gap-[10px] px-[16px] py-[10px] text-left transition-colors ' +
+            'flex w-full items-center justify-between gap-[10px] rounded-[var(--border-radius-md)] px-[12px] py-[10px] text-left transition-colors ' +
             'focus-visible:outline-none focus-visible:bg-[var(--surface-primary-subtle)] ' +
             (r.danger
               ? 'text-[var(--text-error-default)] hover:bg-[var(--surface-error-subtle)]'
@@ -126,6 +130,7 @@ export function PanelDropdown({
           )}
         </button>
       ))}
+      </div>
     </div>
   );
 }

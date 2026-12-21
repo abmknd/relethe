@@ -1,7 +1,8 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { MessageAdd01Icon } from '../../assets/system-icons';
 import { Avatar } from './Avatar';
-import { Button } from './Button';
+import { BadgeButton } from './BadgeButton';
 import { FollowButton } from './Follow';
 import { PersonLinkContext, PersonPeekContext, type PersonRef } from './personLink';
 import { VerifiedBadge } from './VerifiedBadge';
@@ -118,7 +119,7 @@ function PeekCard({
   useLayoutEffect(() => {
     const r = anchor.current?.getBoundingClientRect();
     if (!r) return;
-    const up = window.innerHeight - r.bottom < 240 && r.top > 240;
+    const up = window.innerHeight - r.bottom < 330 && r.top > 330;
     const left = Math.max(8, Math.min(r.left, window.innerWidth - W - 8));
     setAt({ left, top: up ? r.top - 8 : r.bottom + 8, up });
   }, [anchor]);
@@ -153,11 +154,14 @@ function PeekCard({
       ref={card}
       role="dialog"
       aria-label={`${data.name}, at a glance`}
+      /* A portal still bubbles to its React parents, and the parent is often
+         the name itself: without this, FOLLOW also opened the profile. */
+      onClick={(e) => e.stopPropagation()}
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
       style={{ left: at.left, top: at.top, width: W, translate: at.up ? '0 -100%' : undefined }}
       className={
-        'fixed z-[130] flex flex-col gap-[12px] p-[16px] text-left ' +
+        'fixed z-[130] flex flex-col overflow-hidden text-left ' +
         'rounded-[16px] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] ' +
         'shadow-[0_1px_10px_0_rgba(0,0,0,0.04),1px_0_10px_0_rgba(0,0,0,0.04)] ' +
         (at.up ? 'origin-bottom-left ' : 'origin-top-left ') +
@@ -165,41 +169,57 @@ function PeekCard({
       }
       data-component="person-peek"
     >
-      <div className="flex items-start justify-between gap-[12px]">
-        <div className="flex min-w-0 flex-col gap-[2px]">
+      {/* THE PROFILE CARD, SMALL (owner's reference, 2026-12-21): the banner
+          across the top, the face hung over its edge, the actions opposite,
+          then who they are, one line of bio and the two counts. */}
+      <div className="relative h-[96px] w-full overflow-hidden bg-[var(--surface-primary-subtle)]">
+        {data.banner && (
+          <img src={data.banner} alt="" className="absolute left-0 top-0 aspect-square w-full max-w-none -translate-y-[27.542%] object-cover" />
+        )}
+      </div>
+      <div className="relative flex w-full flex-col gap-[12px] px-[16px] pb-[16px]">
+        <div className="flex h-[44px] items-start justify-end gap-[8px] pt-[12px]">
           <button
             type="button"
             onClick={go}
-            className="flex min-w-0 items-center gap-[6px] text-left hover:underline"
+            aria-label={`Open ${data.name}’s profile`}
+            className="absolute left-[16px] top-[-32px] flex rounded-full bg-[var(--surface-neutral-default)] p-[3px]"
           >
+            <Avatar name={data.avatar} person={data.name} size="xl" />
+          </button>
+          <BadgeButton
+            size="sm"
+            label={`Message ${data.name}`}
+            glyph={MessageAdd01Icon}
+            onClick={() => {
+              onClose();
+              if (onMessage) onMessage(who);
+              else openProfile?.(who);
+            }}
+          />
+          <FollowButton
+            size="sm"
+            tone="fill"
+            following={following}
+            onToggle={() => setFollowing(!following)}
+            person={data.name}
+            handle={data.handle}
+          />
+        </div>
+        <div className="flex min-w-0 flex-col gap-[2px]">
+          <button type="button" onClick={go} className="flex min-w-0 items-center gap-[6px] self-start text-left hover:underline">
             <span className={'truncate text-[var(--text-default-heading)] ' + TITLE_3}>{data.name}</span>
             {data.verified && <VerifiedBadge label={`${data.name} is verified`} />}
           </button>
           <span className={'truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{data.handle}</span>
         </div>
-        <button type="button" onClick={go} aria-label={`Open ${data.name}’s profile`} className="flex shrink-0 rounded-full">
-          <Avatar name={data.avatar} person={data.name} size="xl" />
-        </button>
-      </div>
-      {data.bio && (
-        <p className={'line-clamp-2 text-[var(--text-default-body)] ' + BODY_4A}>{data.bio}</p>
-      )}
-      <div className="grid grid-cols-2 gap-[8px] [&>*]:w-full [&_button]:w-full">
-        {following ? (
-          <FollowButton following onToggle={() => setFollowing(false)} person={data.name} handle={data.handle} />
-        ) : (
-          <Button tone="fill" onClick={() => setFollowing(true)}>FOLLOW</Button>
+        {data.bio && <p className={'line-clamp-3 text-[var(--text-default-body)] ' + BODY_4A}>{data.bio}</p>}
+        {data.followers && data.following && (
+          <p className={'flex gap-[16px] text-[var(--text-default-placeholder)] ' + BODY_4A}>
+            <span><span className="font-medium text-[var(--text-default-heading)]">{data.following}</span> Following</span>
+            <span><span className="font-medium text-[var(--text-default-heading)]">{data.followers}</span> Followers</span>
+          </p>
         )}
-        <Button
-          tone="subtle"
-          onClick={() => {
-            onClose();
-            if (onMessage) onMessage(who);
-            else openProfile?.(who);
-          }}
-        >
-          MESSAGE
-        </Button>
       </div>
     </div>,
     host,

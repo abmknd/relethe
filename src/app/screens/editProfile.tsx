@@ -1,14 +1,14 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
-  Avatar, BadgeButton, Button, FieldBadgeButton, FieldGroup, Modal, ModalForm,
+  Avatar, BadgeButton, Button, ConfirmDialog, DiscardDialog, FieldBadgeButton, PanelDropdown, readImage, useDismiss, useLeave, FieldGroup, Modal, ModalForm,
   SaveButton, SettingRow, SettingsBar, SettingsField, SettingsList, BODY_4A,
-  BODY_6B,
+  BODY_6B, toast,
 } from '../ds';
 import {
   ArrowDown01SharpIcon, Camera02Icon, Delete02Icon, Edit02Icon, Image02Icon,
   InstagramIcon, Linkedin02Icon, SubstackIcon, TelegramIcon, XTwitterIcon,
 } from '../../assets/system-icons';
-import { PROFILE_MINE } from './profileData';
+import { profileEdits, useMyProfile } from './profileStore';
 
 /**
  * EDIT PROFILE — `profile / setting` 1258:23425, card 1258:25592.
@@ -110,7 +110,7 @@ function SocialRow({
 }
 
 export function EditProfileModal({ onClose }: { onClose: () => void }) {
-  const me = PROFILE_MINE;
+  const me = useMyProfile();
   /**
    * EVERY FIELD OPENS EMPTY, which is what the frame draws: all five values
    * and both label notes sample at Neutral 300, the placeholder grey, and
@@ -126,19 +126,83 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
   const [bio, setBio] = useState('');
   const [socials, setSocials] = useState<Record<string, string>>({});
 
+  /* The two pictures. `null` is "not touched"; `''` is "taken off". */
+  const [cover, setCover] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<null | 'cover' | 'photo'>(null);
+  const [menu, setMenu] = useState(false);
+  const menuBox = useRef<HTMLDivElement>(null);
+  useDismiss(menu, () => setMenu(false), menuBox);
+  const coverPick = useRef<HTMLInputElement>(null);
+  const coverShot = useRef<HTMLInputElement>(null);
+  const photoPick = useRef<HTMLInputElement>(null);
+  const handleField = useRef<HTMLDivElement>(null);
+  const pick = (put: (src: string) => void) => async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    /* Cleared, so picking the same picture twice still counts. */
+    input.value = '';
+    if (!file) return;
+    const image = await readImage(file);
+    if (image) put(image.src);
+    else toast('That file isn’t a picture we can open.', { type: 'error' });
+  };
+  const banner = cover ?? me.banner;
+  const face = photo ?? me.avatarSrc ?? null;
+  const hasPhoto = photo === null ? Boolean(me.avatar || me.avatarSrc) : photo !== '';
+
   // `Status=disabled` until something is actually different, which is what the
   // frame draws and what `SaveButton` defaults to.
   const dirty = Boolean(
-    name || handle || vocation || pronouns || bio || Object.values(socials).some(Boolean),
+    name || handle || vocation || pronouns || bio || Object.values(socials).some(Boolean) ||
+      cover !== null || photo !== null,
   );
+  const guard = useLeave(dirty, onClose);
+  const save = () => {
+    const typed = {
+      ...(name.trim() && { name: name.trim() }),
+      ...(handle.trim() && { handle: '@' + handle.trim().replace(/^@/, '') }),
+      ...(vocation.trim() && { vocation: vocation.trim() }),
+      ...(pronouns.trim() && { pronouns: pronouns.trim() }),
+      ...(bio.trim() && { bio: bio.trim() }),
+      ...(cover !== null && { banner: cover }),
+      ...(photo !== null && { avatarSrc: photo || undefined, ...(photo === '' && { avatar: undefined }) }),
+    };
+    profileEdits.set((e) => ({ ...e, ...typed }));
+    toast('Saved.');
+    onClose();
+  };
 
   return (
-    <Modal open onClose={onClose} label="Edit Profile" top="tall">
+    <Modal open onClose={guard.leave} label="Edit Profile" top="tall">
       <SettingsBar
         title="Edit Profile"
-        onBack={onClose}
-        action={<SaveButton disabled={!dirty} onClick={onClose} />}
+        onBack={guard.leave}
+        action={<SaveButton disabled={!dirty} onClick={save} />}
       />
+      <DiscardDialog guard={guard} />
+      {removing && (
+        <ConfirmDialog
+          open
+          tone="danger"
+          title={removing === 'cover' ? 'Remove your cover photo?' : 'Remove your photo?'}
+          body={
+            removing === 'cover'
+              ? 'Your profile shows a plain band until you add another.'
+              : 'People see your initials until you add another.'
+          }
+          action="REMOVE"
+          onConfirm={() => {
+            (removing === 'cover' ? setCover : setPhoto)('');
+            setRemoving(null);
+          }}
+          onCancel={() => setRemoving(null)}
+        />
+      )}
+      <input ref={coverPick} type="file" accept="image/*" hidden onChange={pick(setCover)} />
+      {/* `capture` opens the camera on a phone; a desktop falls back to files. */}
+      <input ref={coverShot} type="file" accept="image/*" capture="environment" hidden onChange={pick(setCover)} />
+      <input ref={photoPick} type="file" accept="image/*" hidden onChange={pick(setPhoto)} />
 
       {/* `cover` 1258:25594 — 130 of the profile banner, cropped the way
           `ProfileCard` crops it: a square hung by a percentage of its own
@@ -151,16 +215,23 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
           which reads as decoration rather than as the thing you press. White
           on a ring, so they hold against whatever the banner happens to be,
           centred on both axes at a 12 gap. */}
-      <div className="relative h-[130px] w-full shrink-0 overflow-hidden" data-node="1258:25594">
-        <img
-          src={me.banner}
-          alt=""
-          className="absolute left-0 top-0 aspect-square w-full max-w-none -translate-y-[27.966%] object-cover"
-        />
+      <div className="relative h-[130px] w-full shrink-0 overflow-hidden bg-[var(--surface-primary-subtle)]" data-node="1258:25594">
+        {banner && (
+          <img
+            src={banner}
+            alt=""
+            className={
+              'absolute left-0 top-0 w-full max-w-none object-cover ' +
+              /* The square crop is the engravings' own; a photo of yours is
+                 centred in the band instead. */
+              (cover || me.banner.startsWith('blob:') ? 'h-full' : 'aspect-square -translate-y-[27.966%]')
+            }
+          />
+        )}
         <div className="absolute inset-0 flex items-center justify-center gap-[12px]">
-          <BadgeButton glyph={Camera02Icon} label="Take a cover photo" />
-          <BadgeButton glyph={Image02Icon} label="Upload a cover photo" />
-          <BadgeButton glyph={Delete02Icon} label="Remove the cover photo" />
+          <BadgeButton glyph={Camera02Icon} label="Take a cover photo" onClick={() => coverShot.current?.click()} />
+          <BadgeButton glyph={Image02Icon} label="Upload a cover photo" onClick={() => coverPick.current?.click()} />
+          {banner && <BadgeButton glyph={Delete02Icon} label="Remove the cover photo" onClick={() => setRemoving('cover')} />}
         </div>
       </div>
 
@@ -181,21 +252,33 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
             pinned to its bottom lands 4 low. The same inline-box trap the
             header avatar and the Badge Button dot both carry a note about. */}
         <div className="absolute left-[20px] top-[-36px] flex">
-          <Avatar name={me.avatar} person={me.name} size="xxxl" />
+          <Avatar name={photo === null ? me.avatar : undefined} src={face || undefined} person={me.name} size="xxxl" />
           {/* On the avatar's own box at 4 and 4, which puts it on the 45 line
               where the photo's edge is furthest from the square's corner. */}
           <span className="absolute bottom-[4px] right-[4px] flex">
-            <FieldBadgeButton tone="subtle" glyph={Camera02Icon} label="Change your photo" />
+            <FieldBadgeButton tone="subtle" glyph={Camera02Icon} label="Change your photo" onClick={() => photoPick.current?.click()} />
           </span>
         </div>
-        <div className="absolute bottom-[21px] right-[20px]">
+        <div ref={menuBox} className="absolute bottom-[21px] right-[20px]">
           {/* `Button` at `md` + `subtle` + `Style=with-icon`. The file's pill
               is 135 and the component renders 131: its glyph gap is the set's
               own 2 and the instance uses 6. Four pixels on one pill is not
               worth a third gap in `Button`. */}
-          <Button tone="subtle" glyph={Image02Icon} onClick={onClose}>
+          <Button tone="subtle" glyph={Image02Icon} onClick={() => setMenu((o) => !o)}>
             EDIT AVATAR
           </Button>
+          {menu && (
+            <PanelDropdown
+              label="Your photo"
+              onClose={() => setMenu(false)}
+              rows={[
+                { label: 'Upload a photo', glyph: Image02Icon, onSelect: () => photoPick.current?.click() },
+                ...(hasPhoto
+                  ? [{ label: 'Remove photo', glyph: Delete02Icon, danger: true, onSelect: () => setRemoving('photo') }]
+                  : []),
+              ]}
+            />
+          )}
         </div>
       </div>
 
@@ -216,13 +299,21 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
         <FieldGroup label="Your handle" htmlFor="edit-handle">
           {/* The pencil is `Badge Button` 1278:26474, the same control the
               Password field on `settings / security` places. */}
+          <div ref={handleField}>
           <SettingsField
             id="edit-handle"
             value={handle}
             onChange={setHandle}
             placeholder="@jamiesmith"
-            action={<FieldBadgeButton glyph={Edit02Icon} label="Edit your handle" />}
+            action={
+              <FieldBadgeButton
+                glyph={Edit02Icon}
+                label="Edit your handle"
+                onClick={() => handleField.current?.querySelector('input')?.focus()}
+              />
+            }
           />
+          </div>
         </FieldGroup>
 
         <FieldGroup label="Vocation" htmlFor="edit-vocation">

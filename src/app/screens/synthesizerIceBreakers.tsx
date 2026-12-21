@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Avatar, CountNob, Icon, VerifiedBadge, BODY_4A, BODY_4B, BODY_6, BODY_6B, TITLE_3, TITLE_5 } from '../ds';
+import { Avatar, ConfirmDialog, CountNob, Icon, VerifiedBadge, BODY_4A, BODY_4B, BODY_6, BODY_6B, TITLE_3, TITLE_5, toast } from '../ds';
 import { FireIcon, PlusSignIcon, ViewIcon } from '../../assets/system-icons';
 import { BarButton, CARD, EmptyPanel, GoalRow, PanelBar, VisibilityBar } from './synthesizerKit';
 import {
@@ -174,6 +174,7 @@ export function IceBreakersView({ empty = false }: { empty?: boolean }) {
   /* The last written row opens, which is the state the frame draws. */
   const [open, setOpen] = useState<string | null>(breakers.length ? breakers[breakers.length - 1].title : null);
   const [picking, setPicking] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
   const left = WRITTEN.cap - breakers.length;
 
   /* PRODUCTION, nothing written yet. Copy is the spec's, verbatim. ADD AN
@@ -192,6 +193,20 @@ export function IceBreakersView({ empty = false }: { empty?: boolean }) {
 
   return (
     <div className={CARD} data-node="1510:35957">
+      {deleting && (
+        <ConfirmDialog
+          open
+          tone="danger"
+          title="Delete this ice breaker?"
+          body={`Your answer to “${deleting}” comes off your profile.`}
+          action="DELETE"
+          onConfirm={() => {
+            setBreakers((bs) => bs.filter((b) => b.title !== deleting).map((b, i) => ({ ...b, n: i + 1 })));
+            setDeleting(null);
+          }}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
       <PanelBar
         title="Ice breakers"
         action={
@@ -225,6 +240,18 @@ export function IceBreakersView({ empty = false }: { empty?: boolean }) {
             n={b.n}
             open={open === b.title}
             onToggle={() => setOpen(open === b.title ? null : b.title)}
+            onDelete={() => setDeleting(b.title)}
+            cap={1}
+            onSave={(tags) => {
+              /* An ice breaker with no answer is one you are deleting. */
+              if (!tags.length) {
+                setDeleting(b.title);
+                return;
+              }
+              setBreakers((bs) => bs.map((x) => (x.title === b.title ? { ...x, tags, answer: tags[0] } : x)));
+              setOpen(null);
+              toast('Saved.');
+            }}
             last={false}
             hint={open === b.title ? `${b.tags.length}/1` : undefined}
             tight={open !== b.title}

@@ -5,7 +5,7 @@ interface MatchesNavProps {
   onTabChange: (tab: "suggestions" | "recent" | "upcoming") => void;
   isMatchmakingEnabled: boolean;
   onToggleMatchmaking: () => void;
-  // #76.3 — when > 0, show a dot on SUGGESTIONS. ConnectPage clears it by
+  // #76.3 — when > 0, show a dot on SUGGESTIONS. SuggestedPage clears it by
   // calling markMatchesSeen on mount.
   newMatchCount?: number;
 }

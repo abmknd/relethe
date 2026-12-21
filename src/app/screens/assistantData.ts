@@ -29,7 +29,7 @@ import { ANSWERS, type Answer } from './supportData';
  * and anything LEGAL.
  */
 export const HANDOFF =
-  /(refund|charg|invoic|billing|\bbill\b|cancel|close my account|delete my account|harass|abus|threat|unsafe|creep|impersonat|stalk|report (?:him|her|them|someone|an account)|legal|lawyer|gdpr|police|my account|my data|my match|my signal|banned|ban me|suspend)/i;
+  /(refund|charg|invoic|billing|\bbill\b|cancel|close my account|delete my account|harass|abus|threat|unsafe|creep|impersonat|stalk|report (?:him|her|them|someone|an account)|legal|lawyer|gdpr|police|my account|my data|my match|my signal|banned|ban me|suspend|(?:talk|speak|write) (?:to|with) (?:a |an )?(?:real )?(?:person|human|someone|agent)|(?:real|actual) (?:person|human))/i;
 
 /** Short on purpose: the limit is stated up front, and a long opener pushes
  *  the human route below the fold on first open. */

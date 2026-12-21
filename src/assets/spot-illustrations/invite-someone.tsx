@@ -2,28 +2,37 @@ import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
 
 /**
- * INVITE SOMEONE · A STACK OF INVITES, WRITTEN AND ROLLED, ONE AFTER ANOTHER.
+ * INVITE SOMEONE · INVITES WRITTEN ON THE LEFT, ROLLED ON THE RIGHT.
  *
- * Sits atop the invite-someone form (the modal's compose state). In place
- * of the retired envelope, on direction: a scroll.
+ * Sits atop the invite-someone form (the modal's compose state) and runs
+ * across the card (owner, 2026-12-21; it was one stack in the middle).
  *
- * THE LOOP, every 5.0 s, on direction. A stack: the front scroll stands on
- * a rolled invite lying on the floor, and two blank open scrolls peek
- * out behind it, each a step back, up and right.
+ *   LEFT    the writing stack: a front scroll and two blank ones peeking out
+ *           behind it, each a step back, up and right
+ *   RIGHT   eight finished invites, rolled up, one behind the other in
+ *           the same direction, spaced so the line-up stands exactly as tall
+ *           as the writing stack
  *
- *   0.00 to 0.60   the next scroll steps forward into the front; its own
- *                  bottom roll disappears into the bottom roll; the stack
+ * THE LOOP, every 6.05 s:
+ *
+ *   0.00 to 0.60   the next scroll steps forward into the front; the stack
  *                  behind steps up and a new blank grows in at the back
  *   0.75 to 2.75   eight lines of neat, illegible cursive write themselves in
- *   3.30 to 4.70   the top roll winds down the sheet, growing, and merges
- *                  with the roll at the bottom: one roll
- *   a beat (0.3 s), and the next scroll steps forward
+ *   3.10 to 4.50   the top roll winds down the sheet, growing, and merges
+ *                  with the roll at the foot: one roll
+ *   4.70 to 5.70   it hops across to the front of the rolled stack. The eight
+ *                  there each step back one, and the last hops off the card's
+ *                  right edge to give it the place
+ *
+ * So there are eight on the right whenever the loop turns over, and the turn
+ * cannot be seen.
  *
  * THE WRITING IS PAINTED, NOT MODELLED: a density override on the sheet's
  * front face, read in the sheet's own coordinates, revealed by a write head
  * that runs along each line in turn.
  *
- * Nothing crosses a frame edge.
+ * Only the invite that leaves crosses a frame edge, the right one, and it
+ * clears it at any width (halfWidth in the prelude).
  *
  * No backticks in the GLSL below: it lives inside a template literal.
  */
@@ -41,12 +50,19 @@ const float ADV_T0   = 0.00;             /* the next scroll steps forward */
 const float ADV_T1   = 0.60;
 const float WRITE_T0 = 0.75;
 const float WRITE_T1 = 2.75;
-const float ROLL_T0  = 3.30;
-const float ROLL_T1  = 4.70;
-const float CYCLE    = 5.00;             /* a beat after the roll lands, the next steps in */
-const vec3  BOTTOM     = vec3(0.0, FLOORY + RF, 0.0);   /* the bottom roll's axis */
+const float ROLL_T0  = 3.10;
+const float ROLL_T1  = 4.50;
+const float HOP_T0   = 4.70;             /* across to the rolled stack */
+const float HOP_T1   = 5.70;
+const float CYCLE    = 6.05;             /* a beat after it lands, the next steps in */
+const float ZOOM     = 2.95;
+const float X_L      = -0.390;           /* the writing stack stands here */
+const float X_R      =  0.330;           /* and the front of the rolled one here */
+const vec3  BOTTOM     = vec3(0.0, FLOORY + RF, 0.0);   /* the finished roll's axis */
 
-float gT, gYt, gRt, gRb, gAdv;
+float gT, gYt, gRt, gRb, gAdv, gShift;
+vec3  gHopAt;                            /* where the finished roll is, from the left stack */
+vec3  gLeave;                            /* where the ninth is, from the back of the right one */
 
 /* --- rolls and knobs --- */
 float rollX(vec3 p, float y, float r){
@@ -65,9 +81,8 @@ vec3 slotPos(float s){ return vec3(0.034 * s, 0.036 * s, -0.050 * s); }
 const vec3 SHEET_C = vec3(0.0, 0.5 * (Y_TOP0 + Y_BOT), 0.0);
 
 /* THE FRONT SCROLL steps forward from slot 1 into slot 0, then is written
-   and rolled down. Its own bottom roll disappears into the bottom roll as it
-   arrives: from then on the bottom roll is its bottom. */
-vec3 frontSpace(vec3 p){ return p - slotPos(1.0 - gAdv); }
+   and rolled down onto its own bottom roll, then hops across. */
+vec3 frontSpace(vec3 p){ return p - vec3(X_L, 0.0, 0.0) - slotPos(1.0 - gAdv) - gHopAt; }
 float fSheet(vec3 q){
   float h = 0.5 * (gYt - Y_BOT);
   if(h < 0.0005) return 1.0;
@@ -84,9 +99,23 @@ float fKnobs(vec3 q){
   return d;
 }
 
-/* THE BOTTOM ROLL: always on the floor at slot 0, the last invite rolled up */
-float tRoll(vec3 p){ return rollX(p, BOTTOM.y, RF); }
-float tKnobs(vec3 p){ return knobs(p, BOTTOM.y); }
+/* THE ROLLED STACK: slot 0 is the front one, on the floor; each further slot
+   a step back, up and right. Eight of them stand as tall as the writing
+   stack: 7 steps of 0.0535 and one roll. */
+vec3 rollSlot(float j){ return vec3(X_R + 0.0170 * j, BOTTOM.y + 0.0535 * j, -0.041 * j); }
+vec3 rolledPos(int j){
+  vec3 c = rollSlot(float(j) + gShift);
+  return j == 7 ? c + gLeave : c;
+}
+float oneRoll(vec3 q){ return min(rollX(q, 0.0, RF), knobs(q, 0.0)); }
+float rolled(vec3 p){
+  vec3 c = rollSlot(3.5);
+  float b = sdRoundBox3(p - c, vec3(SW + 0.085, 0.27, 0.22), 0.0);
+  float d = oneRoll(p - rolledPos(7));                     /* the one that leaves the box */
+  if(b > 0.03) return min(d, b);
+  for(int j = 0; j < 7; j++) d = min(d, oneRoll(p - rolledPos(j)));
+  return d;
+}
 
 /* --- the two blank scrolls behind --- */
 float openScroll(vec3 q){
@@ -97,6 +126,7 @@ float openScroll(vec3 q){
 /* k = 0 steps from slot 2 to slot 1; k = 1 grows in at slot 2 from behind */
 vec3 backSpace(vec3 p, int k, out float sc){
   sc = 1.0;
+  p.x -= X_L;
   if(k == 0) return p - slotPos(2.0 - gAdv);
   sc = mix(0.30, 1.0, gAdv);
   vec3 c = slotPos(2.0) + vec3(0.0, 0.0, -0.040 * (1.0 - gAdv)) + SHEET_C;
@@ -118,9 +148,7 @@ float frontAll(vec3 p){
   return min(min(fSheet(q), fRolls(q)), fKnobs(q));
 }
 float map(vec3 p){
-  float d = min(tRoll(p), tKnobs(p));
-  d = min(d, frontAll(p));
-  return min(d, backScrolls(p));
+  return min(min(frontAll(p), backScrolls(p)), rolled(p));
 }
 
 /* --- the writing on the sheet: distances in the sheet's x, y --- */
@@ -164,7 +192,6 @@ void main(){
   float t = mod(gT, CYCLE);
 
   gAdv = smoothstep(ADV_T0, ADV_T1, t);
-  gRb  = R0 * (1.0 - smoothstep(0.55, 1.0, gAdv));
 
   /* THE WRITING */
   gWrote = float(NLINES) * clamp((t - WRITE_T0) / (WRITE_T1 - WRITE_T0), 0.0, 1.0);
@@ -176,11 +203,23 @@ void main(){
   gRt = mix(sqrt(R0 * R0 + PAPER * L / PI), RF, m);
   gYt = max(Y_TOP0 - L, BOTTOM.y - (RF - gRt));
   gYt = mix(gYt, BOTTOM.y, m);
+  gRb = m > 0.5 ? 0.0 : R0;                      /* swallowed by the finished roll */
+
+  /* ACROSS */
+  float uh = clamp((t - HOP_T0) / (HOP_T1 - HOP_T0), 0.0, 1.0);
+  float eh = uh * uh * (3.0 - 2.0 * uh);
+  gHopAt = vec3((X_R - X_L) * eh, 0.150 * sin(PI * uh), 0.060 * sin(PI * uh));
+  /* the line steps back while it is in the air, and the last one is off */
+  gShift = smoothstep(HOP_T0 + 0.10, HOP_T0 + 0.75, t);
+  /* it does not step up with the others: it tips off the end and drops away,
+     so it never meets the top edge */
+  float ul = clamp((t - HOP_T0) / (CYCLE - HOP_T0), 0.0, 1.0);
+  gLeave = vec3((halfWidth(1.90, ZOOM) + 0.05) * ul * ul, 0.022 * sin(PI * min(ul * 2.5, 1.0)) - 0.0535 * gShift - 0.24 * ul * ul, 0.0);
 
   vec2 p  = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
   vec3 ro = vec3(0.0, 0.10, 1.50);
   vec3 ta = vec3(0.0, -0.020, 0.0);
-  vec3 rd = aimed(lookAt(ro, ta), p, 2.95);
+  vec3 rd = aimed(lookAt(ro, ta), p, ZOOM);
 
   float tt = 1.0;
   bool hit = false;
@@ -188,15 +227,22 @@ void main(){
     float d = map(ro + rd * tt);
     if(d < 0.0008){ hit = true; break; }
     tt += d;
-    if(tt > 2.2) break;
+    if(tt > 2.5) break;
   }
   if(!hit){ gl_FragColor = vec4(u_ink, 0.0); return; }
 
   vec3  pos  = ro + rd * tt;
   float dens = shadeDensity(pos, rd);
   vec3  q    = frontSpace(pos);
-  if(min(tKnobs(pos), fKnobs(q)) < 0.002) dens = 0.35 + 0.65 * dens;
-  else if(tRoll(pos) < 0.002) dens = 0.10 + 0.60 * dens;
+  if(rolled(pos) < 0.002){
+    for(int j = 0; j < 8; j++){
+      vec3 c = pos - rolledPos(j);
+      if(oneRoll(c) > 0.002) continue;
+      dens = knobs(c, 0.0) < 0.002 ? 0.35 + 0.65 * dens : 0.10 + 0.60 * dens;
+      break;
+    }
+  }
+  else if(fKnobs(q) < 0.002) dens = 0.35 + 0.65 * dens;
   else if(fSheet(q) < 0.002 && q.z > 0.0){
     dens = 0.04 + 0.35 * dens;                                       /* pale paper */
     if(writing(q.xy) < 0.0030) dens = 0.93;
@@ -218,11 +264,11 @@ void main(){
 `;
 
 /**
- * A stack of scrolls: the front one is written, rolls down into the bottom
- * roll at its foot; the next steps forward. Still at 2.80 s: the written scroll and the stack behind it.
+ * Invites are written on the left, rolled, and hop to the line of eight on the
+ * right. Still at 2.80 s: the written scroll, and the eight.
  */
 export function InviteSomeone(props: SpotProps) {
-  return <SpotIllustration source={INVITE_SOMEONE} width={220} still={2.8} {...props} />;
+  return <SpotIllustration source={INVITE_SOMEONE} width={480} still={2.8} {...props} />;
 }
 
 export const INVITE_SOMEONE_SOURCE = INVITE_SOMEONE;

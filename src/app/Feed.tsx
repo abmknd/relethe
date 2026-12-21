@@ -2,7 +2,7 @@ import { FeedFilters } from "./components/FeedFilters";
 import { AvatarDropdown } from "./components/AvatarDropdown";
 import { PageNav } from "./components/PageNav";
 import { CreatePostModal } from "./components/CreatePostModal";
-import { ConnectContent } from "./components/ConnectContent";
+import { MatchesContent } from "./components/MatchesContent";
 import { RecentMatchesCentralPanel } from "./components/RecentMatchesCentralPanel";
 import { MatchesNav } from "./components/MatchesNav";
 import { FadedZoneModal } from "./components/FadedZoneModal";
@@ -986,7 +986,7 @@ export default function Feed() {
 
             {/* Matches Content */}
             {matchesTab === "suggestions" ? (
-              <ConnectContent activeTab={matchesTab} />
+              <MatchesContent activeTab={matchesTab} />
             ) : matchesTab === "recent" ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <RecentMatchesCentralPanel />

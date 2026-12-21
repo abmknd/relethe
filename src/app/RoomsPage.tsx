@@ -8,7 +8,7 @@ import ReletheLogo from '../imports/ReletheLogo';
 type ViewType = 'grid' | 'list';
 type TabType = 'my' | 'invites';
 
-interface Community {
+interface Room {
   id: number;
   name: string;
   status: 'member' | 'invited';
@@ -21,7 +21,7 @@ interface Community {
   tags: string[];
 }
 
-const mockCommunities: Community[] = [
+const mockRooms: Room[] = [
   {
     id: 1,
     name: 'European Design Leaders',
@@ -60,7 +60,7 @@ const mockCommunities: Community[] = [
   }
 ];
 
-const mockInvites: Community[] = [
+const mockInvites: Room[] = [
   {
     id: 4,
     name: 'Calm Companies Circle',
@@ -81,11 +81,11 @@ const memberAvatars = [
   'https://images.unsplash.com/photo-1672685667592-0392f458f46f?w=40&q=70&fit=crop&crop=face'
 ];
 
-export default function CommunitiesPage() {
+export default function RoomsPage() {
   const [activeTab, setActiveTab] = useState<TabType>('my');
   const [viewType, setViewType] = useState<ViewType>('grid');
-  const [communities] = useState<Community[]>(mockCommunities);
-  const [invites, setInvites] = useState<Community[]>(mockInvites);
+  const [rooms] = useState<Room[]>(mockRooms);
+  const [invites, setInvites] = useState<Room[]>(mockInvites);
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
 
@@ -128,9 +128,9 @@ export default function CommunitiesPage() {
                   : 'text-[#3a3a3a] bg-transparent hover:text-white/50'
               }`}
             >
-              My communities
+              My rooms
               <span className={`text-[9px] text-[rgba(173,255,47,0.5)]`}>
-                {communities.length}
+                {rooms.length}
               </span>
             </button>
             <button
@@ -157,7 +157,7 @@ export default function CommunitiesPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search communities..."
+                placeholder="Search rooms..."
                 className="w-[280px] h-[38px] pl-[38px] pr-4 bg-[#0b0e0b] border border-white/[0.07] rounded-[10px] text-[13px] font-light text-white/88 placeholder:text-white/25 outline-none focus:border-white/[0.12] transition-colors"
               />
             </div>
@@ -198,10 +198,10 @@ export default function CommunitiesPage() {
             {/* Page Header */}
             <div className="mb-7">
               <h1 className="font-['Cormorant_Garamond'] text-[26px] font-normal italic text-white/88 mb-[6px]">
-                Your communities
+                Your rooms
               </h1>
               <p className="text-[13px] font-light text-white/25 leading-[1.65] max-w-[520px]">
-                Invite-only spaces where you can connect with people who share your world. You only see communities you have been invited to.
+                Invite-only spaces where you can connect with people who share your world. You only see rooms you have been invited to.
               </p>
             </div>
 
@@ -228,21 +228,21 @@ export default function CommunitiesPage() {
               </button>
             )}
 
-            {communities.length === 0 ? (
+            {rooms.length === 0 ? (
               <EmptyState type="my" />
             ) : (
               <>
                 <div className="text-[13px] font-semibold tracking-[0.22em] uppercase text-white/25 mb-[14px] flex items-center gap-[10px]">
-                  Member of {communities.length} communit{communities.length === 1 ? 'y' : 'ies'}
+                  Member of {rooms.length} room{rooms.length === 1 ? '' : 's'}
                   <div className="flex-1 h-px bg-white/[0.07]" />
                 </div>
 
                 <div className={viewType === 'grid' ? 'grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-[14px]' : 'flex flex-col gap-[10px]'}>
-                  {communities.map(comm => (
+                  {rooms.map(comm => (
                     viewType === 'grid' ? (
-                      <CommunityCard key={comm.id} community={comm} onNavigate={() => navigate('/community/1')} />
+                      <RoomCard key={comm.id} room={comm} onNavigate={() => navigate('/rooms/1')} />
                     ) : (
-                      <CommunityListCard key={comm.id} community={comm} onNavigate={() => navigate('/community/1')} />
+                      <RoomListCard key={comm.id} room={comm} onNavigate={() => navigate('/rooms/1')} />
                     )
                   ))}
                 </div>
@@ -257,7 +257,7 @@ export default function CommunitiesPage() {
                 Invites
               </h1>
               <p className="text-[13px] font-light text-white/25 leading-[1.65] max-w-[520px]">
-                Communities are invite-only. Review who has invited you and decide whether to join.
+                Rooms are invite-only. Review who has invited you and decide whether to join.
               </p>
             </div>
 
@@ -275,14 +275,14 @@ export default function CommunitiesPage() {
                     viewType === 'grid' ? (
                       <InviteCard
                         key={comm.id}
-                        community={comm}
+                        room={comm}
                         onAccept={() => handleAcceptInvite(comm.id)}
                         onDecline={() => handleDeclineInvite(comm.id)}
                       />
                     ) : (
                       <InviteListCard
                         key={comm.id}
-                        community={comm}
+                        room={comm}
                         onAccept={() => handleAcceptInvite(comm.id)}
                         onDecline={() => handleDeclineInvite(comm.id)}
                       />
@@ -298,20 +298,20 @@ export default function CommunitiesPage() {
   );
 }
 
-function CommunityCard({ community, onNavigate }: { community: Community; onNavigate: () => void }) {
+function RoomCard({ room, onNavigate }: { room: Room; onNavigate: () => void }) {
   return (
     <div
       onClick={onNavigate}
       className="bg-[#0b0e0b] border border-white/[0.07] rounded-2xl overflow-hidden cursor-pointer hover:border-white/[0.12] hover:-translate-y-[2px] transition-all duration-[250ms] flex flex-col"
     >
       <div className="h-20 relative overflow-hidden">
-        <img src={community.banner} alt="" className="w-full h-full object-cover brightness-[0.6] saturate-[0.7]" loading="lazy" />
+        <img src={room.banner} alt="" className="w-full h-full object-cover brightness-[0.6] saturate-[0.7]" loading="lazy" />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[rgba(11,14,11,0.85)]" />
       </div>
       <div className="p-4 pt-4 flex flex-col flex-1">
         <div className="flex items-start justify-between gap-3 mb-2">
           <div className="w-10 h-10 rounded-[10px] overflow-hidden border-2 border-white/[0.12] flex-shrink-0 -mt-[30px] relative z-10 bg-[#0f130f]">
-            <img src={community.icon} alt="" className="w-full h-full object-cover" />
+            <img src={room.icon} alt="" className="w-full h-full object-cover" />
           </div>
           <div className="bg-[rgba(173,255,47,0.08)] rounded-[120px] px-[9px] py-[3px] flex items-center justify-center">
             <span className="font-semibold text-[11px] text-[rgba(173,255,47,0.72)] tracking-[0.88px] uppercase leading-[16.5px]">
@@ -320,10 +320,10 @@ function CommunityCard({ community, onNavigate }: { community: Community; onNavi
           </div>
         </div>
         <h3 className="font-['Cormorant_Garamond'] text-[16px] font-normal text-white/88 mb-[5px] leading-[1.3]">
-          {community.name}
+          {room.name}
         </h3>
         <p className="text-[13px] font-light text-white/52 leading-[1.65] mb-3">
-          {community.desc}
+          {room.desc}
         </p>
         <div className="flex items-center gap-[14px] pt-3 border-t border-white/[0.07] mt-auto">
           <div className="flex items-center">
@@ -336,12 +336,12 @@ function CommunityCard({ community, onNavigate }: { community: Community; onNavi
               </div>
             ))}
             <span className="text-[13px] font-light text-white/25 ml-2">
-              {community.members} members
+              {room.members} members
             </span>
           </div>
           <div className="flex items-center gap-[5px] text-[13px] font-light text-white/25 ml-auto">
             <MessageCircle size={13} strokeWidth={1.5} className="opacity-60" />
-            {community.posts} posts
+            {room.posts} posts
           </div>
         </div>
       </div>
@@ -349,68 +349,68 @@ function CommunityCard({ community, onNavigate }: { community: Community; onNavi
   );
 }
 
-function CommunityListCard({ community, onNavigate }: { community: Community; onNavigate: () => void }) {
+function RoomListCard({ room, onNavigate }: { room: Room; onNavigate: () => void }) {
   return (
     <div
       onClick={onNavigate}
       className="bg-[#0b0e0b] border border-white/[0.07] rounded-[14px] flex items-center gap-4 p-4 px-5 cursor-pointer hover:border-white/[0.12] transition-colors"
     >
       <div className="w-12 h-12 rounded-[12px] overflow-hidden border-[1.5px] border-white/[0.12] flex-shrink-0">
-        <img src={community.icon} alt="" className="w-full h-full object-cover" />
+        <img src={room.icon} alt="" className="w-full h-full object-cover" />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-[3px]">
           <h3 className="font-['Cormorant_Garamond'] text-[15px] font-normal text-white/88">
-            {community.name}
+            {room.name}
           </h3>
           <span className="text-[13px] font-semibold tracking-[0.14em] uppercase px-[9px] py-[3px] rounded-[20px] bg-[rgba(173,255,47,0.08)] text-[rgba(173,255,47,0.65)] border border-[rgba(173,255,47,0.15)]">
             Member
           </span>
         </div>
         <p className="text-[13px] font-light text-white/52 leading-[1.5] whitespace-nowrap overflow-hidden text-ellipsis">
-          {community.desc}
+          {room.desc}
         </p>
       </div>
       <div className="flex items-center gap-4 flex-shrink-0">
         <div className="flex items-center gap-[5px] text-[13px] font-light text-white/25 whitespace-nowrap">
           <Users size={13} strokeWidth={1.5} className="opacity-60" />
-          {community.members} members
+          {room.members} members
         </div>
         <div className="flex items-center gap-[5px] text-[13px] font-light text-white/25 whitespace-nowrap">
           <MessageCircle size={13} strokeWidth={1.5} className="opacity-60" />
-          {community.posts} posts
+          {room.posts} posts
         </div>
       </div>
     </div>
   );
 }
 
-function InviteCard({ community, onAccept, onDecline }: { community: Community; onAccept: () => void; onDecline: () => void }) {
+function InviteCard({ room, onAccept, onDecline }: { room: Room; onAccept: () => void; onDecline: () => void }) {
   return (
     <div className="bg-[#0b0e0b] border border-white/[0.07] rounded-2xl overflow-hidden hover:border-white/[0.12] transition-colors">
       <div className="h-20 relative overflow-hidden">
-        <img src={community.banner} alt="" className="w-full h-full object-cover brightness-[0.6] saturate-[0.7]" loading="lazy" />
+        <img src={room.banner} alt="" className="w-full h-full object-cover brightness-[0.6] saturate-[0.7]" loading="lazy" />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[rgba(11,14,11,0.85)]" />
       </div>
       <div className="p-4 pt-4">
         <div className="flex items-start justify-between gap-3 mb-2">
           <div className="w-10 h-10 rounded-[10px] overflow-hidden border-2 border-white/[0.12] flex-shrink-0 -mt-[30px] relative z-10 bg-[#0f130f]">
-            <img src={community.icon} alt="" className="w-full h-full object-cover" />
+            <img src={room.icon} alt="" className="w-full h-full object-cover" />
           </div>
           <span className="text-[13px] font-semibold tracking-[0.14em] uppercase px-[9px] py-[3px] rounded-[20px] bg-[rgba(255,200,80,0.08)] text-[rgba(255,200,80,0.65)] border border-[rgba(255,200,80,0.15)]">
             Invited
           </span>
         </div>
         <h3 className="font-['Cormorant_Garamond'] text-[16px] font-normal text-white/88 mb-[5px] leading-[1.3]">
-          {community.name}
+          {room.name}
         </h3>
         <p className="text-[13px] font-light text-white/52 leading-[1.65] mb-3">
-          {community.desc}
+          {room.desc}
         </p>
-        {community.invitedBy && (
+        {room.invitedBy && (
           <div className="flex items-center gap-[5px] text-[13px] font-light text-[rgba(255,200,80,0.5)] mb-3">
             <Users size={13} strokeWidth={1.5} />
-            Invited by {community.invitedBy}
+            Invited by {room.invitedBy}
           </div>
         )}
         <div className="flex gap-2">
@@ -430,7 +430,7 @@ function InviteCard({ community, onAccept, onDecline }: { community: Community; 
             }}
             className="flex-[1.6] px-[14px] py-[7px] rounded-lg bg-white/[0.08] border border-white/[0.14] text-white/88 text-[13px] font-medium tracking-[0.06em] hover:bg-white/[0.13] hover:text-white transition-all"
           >
-            Join community
+            Join room
           </button>
         </div>
       </div>
@@ -438,28 +438,28 @@ function InviteCard({ community, onAccept, onDecline }: { community: Community; 
   );
 }
 
-function InviteListCard({ community, onAccept, onDecline }: { community: Community; onAccept: () => void; onDecline: () => void }) {
+function InviteListCard({ room, onAccept, onDecline }: { room: Room; onAccept: () => void; onDecline: () => void }) {
   return (
     <div className="bg-[#0b0e0b] border border-white/[0.07] rounded-[14px] flex items-center gap-4 p-4 px-5 hover:border-white/[0.12] transition-colors">
       <div className="w-12 h-12 rounded-[12px] overflow-hidden border-[1.5px] border-white/[0.12] flex-shrink-0">
-        <img src={community.icon} alt="" className="w-full h-full object-cover" />
+        <img src={room.icon} alt="" className="w-full h-full object-cover" />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-[3px]">
           <h3 className="font-['Cormorant_Garamond'] text-[15px] font-normal text-white/88">
-            {community.name}
+            {room.name}
           </h3>
           <span className="text-[13px] font-semibold tracking-[0.14em] uppercase px-[9px] py-[3px] rounded-[20px] bg-[rgba(255,200,80,0.08)] text-[rgba(255,200,80,0.65)] border border-[rgba(255,200,80,0.15)]">
             Invited
           </span>
         </div>
         <p className="text-[13px] font-light text-white/52 leading-[1.5] whitespace-nowrap overflow-hidden text-ellipsis">
-          {community.desc}
+          {room.desc}
         </p>
-        {community.invitedBy && (
+        {room.invitedBy && (
           <div className="flex items-center gap-[5px] text-[13px] font-light text-[rgba(255,200,80,0.5)] mt-[3px]">
             <Users size={13} strokeWidth={1.5} />
-            Invited by {community.invitedBy}
+            Invited by {room.invitedBy}
           </div>
         )}
       </div>
@@ -498,12 +498,12 @@ function EmptyState({ type }: { type: 'my' | 'invites' }) {
         </div>
       </div>
       <h3 className="font-['Cormorant_Garamond'] text-[18px] italic font-normal text-white/88 mb-2">
-        {type === 'invites' ? 'No pending invites' : "You're not in any communities yet"}
+        {type === 'invites' ? 'No pending invites' : "You're not in any rooms yet"}
       </h3>
       <p className="text-[13px] font-light text-white/25 leading-[1.7] max-w-[300px]">
         {type === 'invites'
-          ? "When someone invites you to a community it'll appear here. Communities are invite-only — you can't apply to join."
-          : "Communities are invite-only. When a connection invites you, you'll see it in your Invites tab."}
+          ? "When someone invites you to a room it'll appear here. Rooms are invite-only — you can't apply to join."
+          : "Rooms are invite-only. When a connection invites you, you'll see it in your Invites tab."}
       </p>
     </div>
   );

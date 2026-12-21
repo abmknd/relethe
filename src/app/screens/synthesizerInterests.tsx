@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { BadgeButton, Chip, CountNob, Icon, Label, BODY_5A, BODY_6, TITLE_3 } from '../ds';
+import { BadgeButton, Chip, CountNob, Icon, Label, BODY_5A, BODY_6, TITLE_3, toast } from '../ds';
 import { ArrowDown01SharpIcon, PlusSignIcon, ViewIcon } from '../../assets/system-icons';
 import {
   BarButton, CARD, DroppedOpen, EditorChip, EditorField, PanelBar, RULE, VisibilityBar,
 } from './synthesizerKit';
 import {
-  INTERESTS, INTEREST_CAP, addedTags, allTags, rowCount, type Interest, type Topic,
+  INTEREST_CAP, addedTags, allTags, rowCount, type Interest, type Topic,
 } from './synthesizerInterestsData';
+import { addInterest, dropInterest, interests, interestsLeft, pickInterest, restoreTopic } from './synthesizerStore';
 
 /**
  * SYNTHESIZER / INTERESTS — `synthesizer / interests / opened` 1477:79990,
@@ -56,19 +57,42 @@ import {
  * near the boundary and are identical; forcing this one would mean pinning a
  * width the text does not have.
  *
- * THE CHIPS DO NOT TOGGLE, and that is deliberate rather than unfinished: the
- * goals and ice-breaker cards are the same, holding the state the frame draws
- * and letting you open and shut the editor over it. A chip that could be picked
- * here without the `Interest log` moving with it would be a page disagreeing
- * with itself; when the state is lifted, both read the same list.
+ * THE CHIPS TOGGLE, and the `Interest log` beside them moves with every pick:
+ * both read `synthesizerStore`. CANCEL in an editor puts its topic back.
  */
 
 /** `interest-input` 1477:80070 — one topic's editor, which is `dropped-open`
  *  with a label, its vocabulary, the add field and whatever was typed in. */
-function TopicEditor({ topic }: { topic: Topic }) {
+function TopicEditor({ topic, onClose }: { topic: Topic; onClose: () => void }) {
+  const [text, setText] = useState('');
+  /* As it stood when the editor opened: what CANCEL puts back. */
+  const [before] = useState(topic);
+  const full = interestsLeft(interests.use()) <= 0;
+  const tell = () => toast(`That’s all ${INTEREST_CAP}. Remove one to add another.`, { type: 'warning' });
+  const add = () => {
+    const word = text.trim();
+    if (!word) return;
+    if (full) {
+      tell();
+      return;
+    }
+    addInterest(topic.label, word);
+    setText('');
+  };
   return (
     <div className="flex w-full px-[16px]" data-node="1477:80070">
-      <DroppedOpen confirm="Save changes">
+      <DroppedOpen
+        confirm="Save changes"
+        onCancel={() => {
+          restoreTopic(before);
+          onClose();
+        }}
+        onConfirm={() => {
+          add();
+          toast('Saved.');
+          onClose();
+        }}
+      >
         <Label caps>{topic.label}</Label>
 
         {/* `chips` 1477:80074 — a wrap at a 8 gap. Dashed until picked:
@@ -84,17 +108,16 @@ function TopicEditor({ topic }: { topic: Topic }) {
             the row came out 80 short of its stated 787. The two types draw
             identically otherwise, which is why it is invisible until measured.
 
-            The cancel is inert here, as the theme switch in `Profile Menu` is:
-            it renders because the frame draws it. Picking cannot move until
-            the `Interest log` moves with it, and the log is a sibling. */}
+            Picking, typing and removing all go through `synthesizerStore`, so
+            the `Interest log` beside this moves with it. */}
         <div className="flex w-full flex-wrap content-start items-start gap-[8px]" data-node="1477:80074">
           {topic.options.map((o) =>
             topic.picked.includes(o) ? (
-              <Chip key={o} size="md" type="tag" active onRemove={() => undefined}>
+              <Chip key={o} size="md" type="tag" active onRemove={() => dropInterest(o)}>
                 {o}
               </Chip>
             ) : (
-              <Chip key={o} size="md" type="choice" style="dashed-fill">
+              <Chip key={o} size="md" type="choice" style="dashed-fill" onClick={() => (full ? tell() : pickInterest(topic.label, o))}>
                 {o}
               </Chip>
             ),
@@ -108,15 +131,18 @@ function TopicEditor({ topic }: { topic: Topic }) {
         <EditorField
           label={`Add to ${topic.label}`}
           placeholder="Add yours..."
+          value={text}
+          onChange={setText}
+          onSubmit={add}
           trailing={
-            <BadgeButton label={`Add to ${topic.label}`} glyph={PlusSignIcon} glyphSize={12} />
+            <BadgeButton label={`Add to ${topic.label}`} glyph={PlusSignIcon} glyphSize={12} onClick={add} />
           }
         />
 
         {topic.added.length > 0 && (
           <div className="flex w-full flex-wrap content-start items-start gap-[8px]" data-node="1482:83464">
             {topic.added.map((a) => (
-              <EditorChip key={a}>{a}</EditorChip>
+              <EditorChip key={a} onRemove={() => dropInterest(a)}>{a}</EditorChip>
             ))}
           </div>
         )}
@@ -175,7 +201,7 @@ function InterestRow({ row, open, onToggle, last }: {
       {open && (
         <div className="flex w-full flex-col items-start gap-[12px]" data-node="1482:83463">
           {row.topics.map((t) => (
-            <TopicEditor key={t.label} topic={t} />
+            <TopicEditor key={t.label} topic={t} onClose={onToggle} />
           ))}
         </div>
       )}
@@ -187,14 +213,17 @@ export function InterestsView() {
   /* Arrival is the closed frame. A row is independent of its neighbours — the
      open frame draws all seven at once, so they are not an exclusive set. */
   const [open, setOpen] = useState<string[]>([]);
+  const rows = interests.use();
+  /* ADD opens the first shut category: interests are added inside one. */
+  const next = rows.find((r) => !open.includes(r.title));
 
   return (
     <div className={CARD} data-node="1477:80044">
       <PanelBar
         title="Your Interests"
-        action={<BarButton glyph={PlusSignIcon}>Add</BarButton>}
+        action={<BarButton glyph={PlusSignIcon} onClick={() => next && setOpen((o) => [...o, next.title])}>Add</BarButton>}
       />
-      {INTERESTS.map((row, i) => (
+      {rows.map((row, i) => (
         <InterestRow
           key={row.title}
           row={row}
@@ -204,7 +233,7 @@ export function InterestsView() {
               o.includes(row.title) ? o.filter((t) => t !== row.title) : [...o, row.title],
             )
           }
-          last={i === INTERESTS.length - 1}
+          last={i === rows.length - 1}
         />
       ))}
       <VisibilityBar glyph={ViewIcon} label="Shown on profile" hint="Others can see these" />
@@ -244,8 +273,9 @@ function LogSection({ hint, tally, children }: {
 }
 
 export function InterestsAside() {
-  const added = addedTags();
-  const all = allTags();
+  const rows = interests.use();
+  const added = addedTags(rows);
+  const all = allTags(rows);
 
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[16px] max-[1000px]:max-w-none">
@@ -274,7 +304,7 @@ export function InterestsAside() {
             tally={`${added.length} new interest${added.length === 1 ? '' : 's'}`}
           >
             {added.map((t) => (
-              <EditorChip key={t}>{t}</EditorChip>
+              <EditorChip key={t} onRemove={() => dropInterest(t)}>{t}</EditorChip>
             ))}
           </LogSection>
         </div>
@@ -285,7 +315,7 @@ export function InterestsAside() {
             section above is outlined: in this panel they are all simply taken. */}
         <LogSection hint="All interest tags" tally={`${all.length} total interests`}>
           {all.map((t) => (
-            <Chip key={t} size="md" type="tag" active onRemove={() => undefined}>
+            <Chip key={t} size="md" type="tag" active onRemove={() => dropInterest(t)}>
               {t}
             </Chip>
           ))}

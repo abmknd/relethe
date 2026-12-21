@@ -1,7 +1,8 @@
-import type { ReactNode, Ref } from 'react';
+import { useEffect, useState, type ReactNode, type Ref } from 'react';
 import { Calendar02Icon, Mic02Icon, PlusSignIcon, SentIcon } from '../../assets/system-icons';
 import { BadgeButton } from './BadgeButton';
 import { Icon } from './Icon';
+import { FieldCancel } from './Settings';
 import { Tooltip } from './Tooltip';
 import { BODY_4A, BODY_6 } from './type';
 
@@ -54,8 +55,12 @@ const BUBBLE_TONE = {
 export function Bubble({
   text,
   tone,
+  tail = true,
   children,
 }: {
+  /** Off for every bubble of a run but its last: the squared corner points at
+   *  who spoke, and a run is signed once (`chatRuns.ts`). */
+  tail?: boolean;
   /** Omitted when the bubble's content is all `children` — the assistant's
    *  answers carry a heading and blue links, which a plain string cannot. */
   text?: string;
@@ -64,7 +69,7 @@ export function Bubble({
 }) {
   const paras = text ? text.split('\n') : [];
   return (
-    <div className={BUBBLE + ' flex flex-col gap-[4px] ' + BUBBLE_TONE[tone]}>
+    <div className={BUBBLE + ' flex flex-col gap-[4px] ' + BUBBLE_TONE[tone] + (tail ? '' : ' !rounded-[12px]')}>
       {paras.map((t, i) => (
         <p key={i}>{t}</p>
       ))}
@@ -97,6 +102,7 @@ export function MessageMeta({
     <span
       className={'flex items-center gap-[4px] ' + (side === 'out' ? 'justify-end' : '')}
       data-node="1163:16040"
+      data-part="meta"
     >
       {side === 'in' ? <>{mark}{stamp}</> : <>{stamp}{mark}</>}
     </span>
@@ -147,7 +153,7 @@ export function MessageField({
         className={
           'flex w-full items-center gap-[8px] rounded-[var(--border-radius-md)] ' +
           'bg-[var(--surface-neutral-default)] px-[16px] py-[8px] ' +
-          'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]'
+          'shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
         }
         data-node="1163:16243"
       >
@@ -176,7 +182,8 @@ export function MessageField({
  * Two 32 white outlined Badge Buttons (attach, schedule a meeting), then a
  * round 40 field with the mic INSIDE it, on the right. Once there is text
  * the mic gives way to Send in Blue 600, so the one slot is always the next
- * thing to do. It floats: the caller pins it to the bottom of the thread
+ * thing to do. It has NO focus ring (owner, 2026-12-21): the caret says it is
+ * being typed in. It floats: the caller pins it to the bottom of the thread
  * (`sticky`), and a white fade behind it lets the messages slide under.
  */
 export function ChatComposer({
@@ -185,6 +192,7 @@ export function ChatComposer({
   onSend,
   onAttach,
   onSchedule,
+  onVoice,
   placeholder = 'Message',
   inputRef,
 }: {
@@ -193,10 +201,23 @@ export function ChatComposer({
   onSend: (text: string) => void;
   onAttach?: () => void;
   onSchedule?: () => void;
+  /** A voice note was sent, `length` as "0:07". */
+  onVoice?: (length: string) => void;
   placeholder?: string;
   inputRef?: Ref<HTMLInputElement>;
 }) {
   const ready = value.trim().length > 0;
+  /* RECORDING takes the field over: a red dot and the running time where the
+     words go, a cross to throw it away, and Send in the mic's place. The
+     prototype keeps the time only; it never opens the microphone. */
+  const [secs, setSecs] = useState<number | null>(null);
+  const recording = secs !== null;
+  useEffect(() => {
+    if (!recording) return;
+    const t = window.setInterval(() => setSecs((s) => (s === null ? s : s + 1)), 1000);
+    return () => window.clearInterval(t);
+  }, [recording]);
+  const length = `${Math.floor((secs ?? 0) / 60)}:${String((secs ?? 0) % 60).padStart(2, '0')}`;
   return (
     <form
       className={
@@ -206,7 +227,10 @@ export function ChatComposer({
       data-component="chat-composer"
       onSubmit={(e) => {
         e.preventDefault();
-        if (ready) onSend(value.trim());
+        if (recording) {
+          onVoice?.(length);
+          setSecs(null);
+        } else if (ready) onSend(value.trim());
       }}
     >
       <BadgeButton label="Add a file or photo" glyph={PlusSignIcon} onClick={onAttach} />
@@ -214,22 +238,31 @@ export function ChatComposer({
       <div
         className={
           'flex h-[40px] min-w-0 flex-1 items-center gap-[8px] rounded-[var(--border-radius-round)] pl-[16px] pr-[6px] ' +
-          'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--border-neutral-default),0_4px_16px_0_rgba(0,0,0,0.06)] ' +
-          'focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default),0_4px_16px_0_rgba(0,0,0,0.06)]'
+          'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--border-neutral-default),0_4px_16px_0_rgba(0,0,0,0.06)]'
         }
       >
-        <input
-          ref={inputRef}
-          value={value}
-          onChange={(e) => onChange(e.currentTarget.value)}
-          placeholder={placeholder}
-          aria-label="Message"
-          className={
-            'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
-            'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
-          }
-        />
-        {ready ? (
+        {recording ? (
+          <span role="status" className={'flex min-w-0 flex-1 items-center gap-[8px] text-[var(--text-default-body)] ' + BODY_4A}>
+            <span aria-hidden className="size-[8px] shrink-0 rounded-full bg-[var(--surface-error-default)] motion-safe:animate-pulse" />
+            Recording {length}
+            <span className="ml-auto flex">
+              <FieldCancel label="Throw it away" onClick={() => setSecs(null)} />
+            </span>
+          </span>
+        ) : (
+          <input
+            ref={inputRef}
+            value={value}
+            onChange={(e) => onChange(e.currentTarget.value)}
+            placeholder={placeholder}
+            aria-label="Message"
+            className={
+              'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
+              'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
+            }
+          />
+        )}
+        {ready || recording ? (
           <button
             type="submit"
             aria-label="Send"
@@ -245,6 +278,7 @@ export function ChatComposer({
             <button
               type="button"
               aria-label="Record a voice note"
+              onClick={onVoice && (() => setSecs(0))}
               className="grid size-[28px] shrink-0 place-items-center rounded-full text-[var(--icons-neutral-default)]"
             >
               <Icon as={Mic02Icon} size={16} />

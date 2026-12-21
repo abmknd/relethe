@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { Check, CompactItem, SettingsBar, SettingsBlock, SettingsList } from '../ds';
+import { Check, CompactItem, SaveButton, SettingsBar, SettingsBlock, SettingsList, toast } from '../ds';
 import { BODY_4A } from '../ds/type';
 import { NOTIFICATION_GROUPS } from './settingsNotificationsData';
+import { saveSettings, useSettings } from './settingsStore';
 
 /**
  * SETTINGS / NOTIFICATIONS — `settings / notifications` 1323:51522.
@@ -80,15 +80,11 @@ function TurnOffAll({ on, onToggle, label }: { on: boolean; onToggle: (v: boolea
 export function NotificationsSettingsView() {
   /** Which rows are on. Keyed by group then index, so the two "Likes" rows in
    *  Engagements toggle independently despite sharing a title. */
-  const [on, setOn] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(
-      NOTIFICATION_GROUPS.flatMap((g, gi) => g.rows.map((r, ri) => [`${gi}.${ri}`, r.on])),
-    ),
-  );
+  const { v: { on }, set, dirty } = useSettings('Notifications');
 
   return (
     <div className={CARD}>
-      <SettingsBar title="Notification" action={<SaveBar />} />
+      <SettingsBar title="Notification" action={<SaveButton disabled={!dirty} onClick={() => { saveSettings('Notifications'); toast('Saved.'); }} />} />
       {NOTIFICATION_GROUPS.map((group, gi) => {
         const allOff = group.rows.every((_, ri) => !on[`${gi}.${ri}`]);
         return (
@@ -112,7 +108,7 @@ export function NotificationsSettingsView() {
                   title={row.title}
                   selected={on[`${gi}.${ri}`]}
                   last={ri === group.rows.length - 1}
-                  onSelect={(v) => setOn((s) => ({ ...s, [`${gi}.${ri}`]: v }))}
+                  onSelect={(v) => set({ on: { ...on, [`${gi}.${ri}`]: v } })}
                 >
                   {row.sub}
                 </CompactItem>
@@ -122,29 +118,14 @@ export function NotificationsSettingsView() {
               label={group.label}
               on={allOff}
               onToggle={(v) =>
-                setOn((s) => ({
-                  ...s,
-                  ...Object.fromEntries(group.rows.map((_, ri) => [`${gi}.${ri}`, !v])),
-                }))
+                set({
+                  on: { ...on, ...Object.fromEntries(group.rows.map((_, ri) => [`${gi}.${ri}`, !v])) },
+                })
               }
             />
           </SettingsBlock>
         );
       })}
     </div>
-  );
-}
-
-/** The `modal-bar`'s trailing control, 1328:33515 — a 70-wide Button. The
- *  Badge Button beside it in the frame is hidden. */
-function SaveBar() {
-  return (
-    <button
-      type="button"
-      disabled
-      className="shrink-0 rounded-[var(--border-radius-round)] bg-[var(--surface-neutral-subtle-hover)] px-[16px] py-[8px] text-[14px] font-medium uppercase leading-[16px] tracking-[0px] text-[var(--text-default-placeholder)]"
-    >
-      Save
-    </button>
   );
 }

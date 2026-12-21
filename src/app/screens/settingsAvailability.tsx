@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { saveSettings, useSettings } from './settingsStore';
 import type { Glyph } from '../ds/Icon';
 import {
   SaveButton, SettingRow, SettingsBanner, SettingsBar, SettingsBlock,
-  SettingsList, SwitchButton, TagSelection, BODY_6B,
+  SettingsList, SwitchButton, TagSelection, BODY_6B, toast,
 } from '../ds';
 import {
   Agreement01Icon, IncognitoIcon, Location09Icon, PlusSignIcon,
@@ -55,7 +56,7 @@ import {
  *  draws Tuesday through Sunday — MONDAY IS NOT THERE, which is the file's
  *  choice and not a truncation: six boxes, six days, and the count beside the
  *  Label reads 0/5 in the frame because nothing is picked; the
- *  prototype opens on Elena's week (ELENA_TIMES below) and reads 5/5. */
+ *  prototype opens on Elena's week (`settingsStore.ts`) and reads 5/5. */
 const DAYS = ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 
 /** The times a Day Selection offers. NOT IN THE FILE — the frame draws every
@@ -70,20 +71,6 @@ const SLOTS = [
   '18:00', '18:30', '19:00', '19:30', '20:00',
 ] as const;
 
-/**
- * ELENA'S WEEK, the same one `upcoming / your availability` shows (WEEK in
- * `upcomingData.ts`), so the two pages agree in a pitch (owner's direction,
- * 2026-12-16). One time per day, the first she keeps: five days, which is the
- * 5/5 cap exactly. Upcoming also lists Monday 5 PM; this frame has no Monday.
- */
-const ELENA_TIMES: Record<string, string> = {
-  Wednesday: '19:00',
-  Thursday: '17:00',
-  Friday: '18:00',
-  Saturday: '11:00',
-  Sunday: '11:00',
-};
-
 /** The two `Tag Selection`s, each drawn with its value already chosen as a
  *  chip. Only the chosen one is in the file; the rest are the obvious
  *  siblings of the setting, the same way `settings / preferences` declares
@@ -91,19 +78,18 @@ const ELENA_TIMES: Record<string, string> = {
 const FREQUENCIES = ['Every week', 'Every two weeks', 'Every month'] as const;
 const LENGTHS = ['15 mins', '30 mins', '45 mins', '60 mins'] as const;
 
-type Row = { title: string; sub: string; on: boolean; glyph: Glyph };
+type Row = { title: string; sub: string; glyph: Glyph };
 
 /** `Compact Item` x3 in the left card. The sub-lines are reproduced with the
  *  file's own punctuation. */
 const FORMAT: Row[] = [
-  { title: 'Video call', sub: 'Connect face-to-face over video.', on: true, glyph: Video02Icon },
+  { title: 'Video call', sub: 'Connect face-to-face over video.', glyph: Video02Icon },
   {
     title: 'Voice call',
     sub: 'Connect through an audio-only call.',
-    on: false,
     glyph: VoiceIcon,
   },
-  { title: 'In-person', sub: 'Meet face-to-face in person.', on: true, glyph: Agreement01Icon },
+  { title: 'In-person', sub: 'Meet face-to-face in person.', glyph: Agreement01Icon },
 ];
 
 /** The right card. TWO OF THESE SUB-LINES HAVE NO FULL STOP — "Only meet
@@ -114,14 +100,12 @@ const STATUS: Row[] = [
   {
     title: 'Meet local matches only',
     sub: 'Only meet people within your location',
-    on: false,
     glyph: Location09Icon,
   },
-  { title: 'Go private', sub: 'Stay anonymous before intro', on: true, glyph: IncognitoIcon },
+  { title: 'Go private', sub: 'Stay anonymous before intro', glyph: IncognitoIcon },
   {
     title: 'Pause meetings',
     sub: 'Take a break from introductions.',
-    on: false,
     glyph: Timer01Icon,
   },
 ];
@@ -170,13 +154,9 @@ function DetailCard({
 }
 
 export function AvailabilitySettingsView() {
-  const [times, setTimes] = useState<Record<string, string>>(ELENA_TIMES);
+  const { v: { times, frequency, length, format, status }, set, dirty } = useSettings('Availability');
   const [openDay, setOpenDay] = useState<string | null>(null);
-  const [frequency, setFrequency] = useState('Every week');
-  const [length, setLength] = useState('30 mins');
   const [openPref, setOpenPref] = useState<'frequency' | 'length' | null>(null);
-  const [format, setFormat] = useState(FORMAT.map((r) => r.on));
-  const [status, setStatus] = useState(STATUS.map((r) => r.on));
 
   /** The count beside MEETING TIMES is DERIVED, like every other number in the
    *  redesign. The frame says 0/5 with nothing picked; picking a time moves it. */
@@ -185,7 +165,7 @@ export function AvailabilitySettingsView() {
   return (
     <div className="flex w-full flex-col gap-[20px]">
       <div className={CARD}>
-        <SettingsBar title="Availability" action={<SaveButton />} />
+        <SettingsBar title="Availability" action={<SaveButton disabled={!dirty} onClick={() => { saveSettings('Availability'); toast('Saved.'); }} />} />
 
         <SettingsBlock
           label="meeting times"
@@ -216,7 +196,7 @@ export function AvailabilitySettingsView() {
                 open={openDay === day}
                 onToggle={() => setOpenDay((d) => (d === day ? null : day))}
                 onPick={(v) => {
-                  setTimes((t) => ({ ...t, [day]: v }));
+                  set({ times: { ...times, [day]: v } });
                   setOpenDay(null);
                 }}
               />
@@ -234,7 +214,7 @@ export function AvailabilitySettingsView() {
               open={openPref === 'frequency'}
               onToggle={() => setOpenPref((p) => (p === 'frequency' ? null : 'frequency'))}
               onPick={(v) => {
-                setFrequency(v);
+                set({ frequency: v });
                 setOpenPref(null);
               }}
             />
@@ -246,7 +226,7 @@ export function AvailabilitySettingsView() {
               open={openPref === 'length'}
               onToggle={() => setOpenPref((p) => (p === 'length' ? null : 'length'))}
               onPick={(v) => {
-                setLength(v);
+                set({ length: v });
                 setOpenPref(null);
               }}
             />
@@ -260,13 +240,13 @@ export function AvailabilitySettingsView() {
           label="meeting format"
           rows={FORMAT}
           state={format}
-          onToggle={(i, v) => setFormat((s) => s.map((x, j) => (j === i ? v : x)))}
+          onToggle={(i, v) => set({ format: format.map((x, j) => (j === i ? v : x)) })}
         />
         <DetailCard
           label="matching status"
           rows={STATUS}
           state={status}
-          onToggle={(i, v) => setStatus((s) => s.map((x, j) => (j === i ? v : x)))}
+          onToggle={(i, v) => set({ status: status.map((x, j) => (j === i ? v : x)) })}
         />
       </div>
     </div>

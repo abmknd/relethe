@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import {
   BadgeText, Button, ButtonText, Icon,
-  BODY_4A, BODY_6B, TITLE_1, TITLE_2,
+  BODY_4A, BODY_6B, TITLE_1, TITLE_2, toast,
 } from '../ds';
 import { PanelBar } from './synthesizerKit';
+import { CardModal, LeavePlusDialog, type Card } from './planDialogs';
+import { downloadText } from './downloadText';
 import {
   BASIC_INCLUDES, FEATURES, PAYMENTS, PLAN, PLANS, type Feature,
 } from './subscriptionData';
@@ -42,10 +45,11 @@ const CARD = 'flex w-full flex-col items-start overflow-hidden rounded-[16px] bg
 /** A blue phrase inside a sentence — `Cancel`, `switch`, `UPDATE`, `Receipt`.
  *  `ButtonText` is the kit's own label-only action and this is that at the
  *  sizes the frame sets, so it is placed rather than re-drawn. */
-function Link({ children, size = BODY_6B }: { children: string; size?: string }) {
+function Link({ children, size = BODY_6B, onClick }: { children: string; size?: string; onClick: () => void }) {
   return (
     <button
       type="button"
+      onClick={onClick}
       className={'inline text-[var(--text-primary-default)] hover:underline ' + size}
     >
       {children}
@@ -59,13 +63,30 @@ function Link({ children, size = BODY_6B }: { children: string; size?: string })
  * `your-plan` 1545:51382 — 232: a 52 bar in Blue 50, then a `p-16` body
  * holding a 412 box beside a 288 column at a 32 gap.
  */
-function YourPlan() {
+function YourPlan({ ending, onAsk, onKeep }: {
+  /** Plus is on its last month: cancelled, or on its way to Basic. */
+  ending: boolean;
+  onAsk: (kind: 'cancel' | 'switch') => void;
+  onKeep: () => void;
+}) {
+  const [card, setCard] = useState<Card>(PLAN.card);
+  const [updating, setUpdating] = useState(false);
   return (
     <section className={CARD} data-node="1545:51382">
+      {updating && (
+        <CardModal
+          onSave={(c) => {
+            setCard(c);
+            setUpdating(false);
+            toast('Your card is updated.');
+          }}
+          onClose={() => setUpdating(false)}
+        />
+      )}
       <PanelBar
         title="Your plan"
         tone="primary"
-        action={<BadgeText tone="success" round>ACTIVE</BadgeText>}
+        action={<BadgeText tone={ending ? 'neutral' : 'success'} round>{ending ? 'ENDING' : 'ACTIVE'}</BadgeText>}
       />
 
       <div className="flex w-full items-start gap-[32px] p-[16px]">
@@ -97,7 +118,7 @@ function YourPlan() {
           {/* 64 — `p-12` around two 20 lines, on Blue 50 at the kit's 8. */}
           <div className="flex w-full items-center gap-[12px] rounded-[var(--border-radius-md)] bg-[var(--surface-primary-subtle)] p-[12px]">
             {/* The one solid badge in the set: a card network's own mark. */}
-            <BadgeText tone="primary-solid" round>{PLAN.card.network}</BadgeText>
+            <BadgeText tone="primary-solid" round>{card.network}</BadgeText>
             {/* TWO 20 LINES, which is what makes the box 64 — `p-12` around
                 40. The second is Body 5A's 13px SET ON A 20 LINE rather than
                 its own 16: the frame puts the two baselines 20 apart and the
@@ -106,14 +127,14 @@ function YourPlan() {
                 the order they appear in the string. */}
             <span className="flex min-w-0 flex-1 flex-col">
               <span className={'truncate text-[var(--text-default-heading)] ' + BODY_4A}>
-                {PLAN.card.ending}
+                {card.ending}
               </span>
               <span className="truncate text-[13px] font-normal leading-[20px] text-[var(--text-default-subtle)]">
-                {PLAN.card.expires}
+                {card.expires}
               </span>
             </span>
             <span className="shrink-0">
-              <ButtonText>UPDATE</ButtonText>
+              <ButtonText onClick={() => setUpdating(true)}>UPDATE</ButtonText>
             </span>
           </div>
 
@@ -121,11 +142,20 @@ function YourPlan() {
               sentence, which is the same shape the support answers and the
               settings tips use. */}
           <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_6B}>
-            {`Renews on ${PLAN.renews}. `}
-            <Link>Cancel</Link>
-            {' or '}
-            <Link>switch</Link>
-            {' any time before then.'}
+            {ending ? (
+              <>
+                {`Plus ends on ${PLAN.renews}. Changed your mind? `}
+                <Link onClick={onKeep}>Keep Plus</Link>
+              </>
+            ) : (
+              <>
+                {`Renews on ${PLAN.renews}. `}
+                <Link onClick={() => onAsk('cancel')}>Cancel</Link>
+                {' or '}
+                <Link onClick={() => onAsk('switch')}>switch</Link>
+                {' any time before then.'}
+              </>
+            )}
           </p>
         </div>
       </div>
@@ -178,7 +208,7 @@ function FeatureRow({ f, on }: { f: Feature; on: boolean }) {
  * one and the card you could move to is the lighter — which is the right way
  * round, because the one you are on is a statement and the other is an offer.
  */
-function PlanCard({ plan }: { plan: (typeof PLANS)[number] }) {
+function PlanCard({ plan, onPick, ending }: { plan: (typeof PLANS)[number]; onPick: () => void; ending: boolean }) {
   const onColor = plan.current;
   return (
     <div
@@ -265,8 +295,8 @@ function PlanCard({ plan }: { plan: (typeof PLANS)[number] }) {
         </div>
 
         <span className="mt-[16px] flex w-full">
-          <Button tone="on-color" block disabled={plan.current}>
-            {plan.action}
+          <Button tone="on-color" block disabled={plan.current || ending} onClick={onPick}>
+            {!plan.current && ending ? 'FROM DECEMBER 11' : plan.action}
           </Button>
         </span>
       </div>
@@ -286,14 +316,14 @@ function PlanCard({ plan }: { plan: (typeof PLANS)[number] }) {
   );
 }
 
-function Plans() {
+function Plans({ onPick, ending }: { onPick: () => void; ending: boolean }) {
   return (
     <section className={CARD} data-node="1545:51400">
       <div className="flex w-full flex-col gap-[16px] p-[16px]">
         <h2 className={'text-[var(--text-default-heading)] ' + TITLE_2}>Plans</h2>
         <div className="flex w-full items-stretch gap-[16px]">
           {PLANS.map((p) => (
-            <PlanCard key={p.id} plan={p} />
+            <PlanCard key={p.id} plan={p} onPick={onPick} ending={ending} />
           ))}
         </div>
       </div>
@@ -339,7 +369,16 @@ function BillingHistory() {
           </span>
           <span className="flex w-[173px] shrink-0 items-center justify-between gap-[8px]">
             <BadgeText tone="success" round>PAID</BadgeText>
-            <ButtonText>Receipt</ButtonText>
+            <ButtonText
+              onClick={() =>
+                downloadText(
+                  `relethe-receipt-${p.on.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`,
+                  ['RELETHE RECEIPT', '', `Date      ${p.on}`, `Plan      ${p.what}`, `Amount    ${p.amount} USD`, 'Status    Paid'].join('\n'),
+                )
+              }
+            >
+              Receipt
+            </ButtonText>
           </span>
         </div>
       ))}
@@ -348,10 +387,29 @@ function BillingHistory() {
 }
 
 export function SubscriptionView() {
+  const [asking, setAsking] = useState<null | 'cancel' | 'switch'>(null);
+  const [ending, setEnding] = useState(false);
   return (
     <div className="flex w-full flex-col gap-[16px]" data-node="1545:51381">
-      <YourPlan />
-      <Plans />
+      {asking && (
+        <LeavePlusDialog
+          kind={asking}
+          onConfirm={() => {
+            setEnding(true);
+            setAsking(null);
+          }}
+          onCancel={() => setAsking(null)}
+        />
+      )}
+      <YourPlan
+        ending={ending}
+        onAsk={setAsking}
+        onKeep={() => {
+          setEnding(false);
+          toast('You’re staying on Plus.');
+        }}
+      />
+      <Plans onPick={() => setAsking('switch')} ending={ending} />
       <BillingHistory />
     </div>
   );

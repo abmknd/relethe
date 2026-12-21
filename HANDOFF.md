@@ -3,9 +3,14 @@
 Read this first in a new session. It is the state of Relethe's front end,
 the rules that govern it, and the things that were learned the hard way.
 
+**Where are we, and what is next?** One page answers that, and it is the only
+place dates and status are kept: **[Relethe Launch Plan](https://app.notion.com/p/43dc106a400881b48505dc2ef5fb7bf4)**
+in Notion. This file holds the rules and traps, not the schedule.
+
 **Folder:** `C:\Users\Beably\relethe` · **Branch:** `front-end-demo-pages`
-(kept fast-forwarded onto `front-end-demo-updates`) · **PR:** #125
-into `main`, the audit work (#121 to #124 are merged)
+(kept fast-forwarded onto `front-end-demo-updates`) · **PRs:** #118 to #125
+are merged. Batch 1A (5a8e11f) is pushed to both branches but NOT in `main`:
+it needs a new PR, which the owner has not asked for yet.
 **Companion docs:** `design.md` (the system) · `illustration.md` (generated
 art) · `docs/backend-gaps.md` · `docs/archive/brand-migration-plan.md` (the
 phases, historical)
@@ -28,13 +33,22 @@ before touching anything, in this order:
   4. illustration.md       how the animated spot illustrations are made.
                            Read before touching src/assets/spot-illustrations.
 
-FIRST, run `git status`, then `gh pr list`. PR #125 (opened 2026-12-20,
-front-end-demo-updates into main) carries the owner's 28-item audit
-(latest-audit.md, all ticked), f9afe95 to 4ba706b. Until the owner merges
-it, relethe.com does not show the audit. #124 merged before that work.
+FIRST, open the Relethe Launch Plan in Notion
+(https://app.notion.com/p/43dc106a400881b48505dc2ef5fb7bf4).
+It has the current stage, the dates, what is next and what waits on the
+owner. Tick items there as they land, and keep its "Now / Next / Last
+updated" box true. Do not start a second list of next steps anywhere.
+Then run `git status` and `gh pr list`.
 
-LAUNCH SCOPE (owner, 2026-12-16): 20 Dec ships the DESKTOP PROTOTYPE ONLY,
-behind the landing page. No phone pass, no live-app migration before it.
+SCOPE (owner, 2026-12-21): the desktop prototype launched 20 Dec. The front
+end is finished in the PROTOTYPE first, Rooms included, by 5 Jan 2027. Only
+then do its screens move into the live app. Product launch: 30 Jan 2027,
+first 10 invited people.
+
+WHERE IT STOPPED (2026-12-21): batch 1A and the owner's second round of 18
+items are built and tested. NEXT IS BATCH 1B, ROOMS (planned 24 to 27 Dec).
+Read HANDOFF.md section 1, "Batch 1A", "second round" and "Batch 1B", before
+starting: the first two list shared pieces to reuse, the last is the brief.
 
 THE FOLDER, and how to keep it (the owner is AuDHD and needs it clean):
   src/app/                 the app: routes.tsx, pages (*Page.tsx), api, auth
@@ -103,21 +117,11 @@ scripts/icons.manifest.json with `node scripts/import-figma-icons.mjs`
 (ONLY=name for one); never hand-draw a glyph. The owner drops raw SVG
 exports in src/assets/system-icons: move them to scripts/icons/ and import.
 
-THREE NOTION PAGES ARE NORMATIVE: `Feedback States: Copy & Illustration
+FOUR NOTION PAGES ARE NORMATIVE: `Relethe Launch Plan` (dates, status,
+next), `Feedback States: Copy & Illustration
 Spec` (copy and which of the 22 marks goes where), `Relethe Changelog` (log
-every change the same session), `Roadmap to Sanity` (launch date: 20 Dec
-2026; ask before assuming it moved).
-
-NEXT, in order (section 1, "Next up", has detail):
-  1. The owner merges PR #125 (the audit work) into main.
-  2. Build the confirmation pop-ups from the map in Notion (Rebrand
-     Tracker, 4d) once the owner has reviewed it.
-  AFTER 20 DEC:
-  3. Move the live app page by page: sign-in, then For you, matches,
-     messages, profile, settings, each wired to the API.
-  4. Phone pass at 375 on every page.
-  5. Rooms after launch (30 Jan) from the owner's communities.html draft.
-  6. Dark mode, after the marks get a dark-surface ink rule.
+every change the same session), `Roadmap to Sanity` (the owner's life plan;
+it repeats only the launch date).
 
 MECHANICS:
   - `npm run check:frontend` (typecheck, lint, build) must pass before any
@@ -171,10 +175,8 @@ Tell me you have read these and what you understand the next step to be.
 ROOMS (COMMUNITIES until 16 Dec), built from `relethe-feed` 750:184 (feed), 907:22311 (matches) and
 972:13311 (suggested). Preview at `/prototype`.
 
-**The CONNECT design is RETIRED.** CONNECT / FEED in the top bar, a three-up tab
-rail, a 600-wide card. `ConnectSurface`, `SuggestionCard`, `MatchCard` and the
-old `AppHeader` carry a FROZEN header and take no further investment. Its
-preview route is deleted. They still exist only because `/connect` mounts them.
+**There is no Connect page.** The old CONNECT design was deleted 2026-12-21; its
+job is Matches > Suggested.
 
 **A design system exists at `src/app/ds/`** — one file per Figma component,
 node id on each, re-exported from `ds/index.ts`. Avatar, AvatarStack,
@@ -186,7 +188,7 @@ ToggleButton, Questionnaire, and the type scale in `ds/type.ts`.
 records name → Figma node → size → provenance URL; `node scripts/import-figma-icons.mjs`
 regenerates `src/assets/system-icons/`. Never hand-write a glyph.
 
-**`/connect` (live) has been migrated** onto AppShell as MATCHES/Suggested. It
+**Suggested (live, `/suggested`) has been migrated** onto AppShell. It
 is the first real page on the new shell and the template for the rest.
 
 ### Phase 4, part three — spot illustrations (DONE 2026-12-14)
@@ -244,10 +246,11 @@ by looking.
 - **Rooms** (`404c836`, `44e99e3`): every Rooms rail row is the coming-soon
   rocket with a CREATE A ROOM button; the modal takes a name, shows the r/
   handle, takes first members, and says the room launches 30 January.
-  Pyramid icon for Rooms; the owner's karma-filled and karma-outlined for
+  Rooms has the owner's rooms-filled and rooms-outlined (the pyramid is
+  gone); the owner's karma-filled and karma-outlined for
   karma.
 
-### The owner's 28-item audit (2026-12-17 to 20, DONE, not in main)
+### The owner's 28-item audit (2026-12-17 to 20, merged in #125)
 
 The list is verbatim in `latest-audit.md` with its checklist. The reference
 images are in `docs/latest-audit-refs/`, git-ignored because they hold
@@ -277,6 +280,81 @@ third-party content; never commit them.
   chevron turns and nothing shows.
 - **Contexts live in `ds/personLink.ts`**, and hooks and constants stay in
   `.ts` files, so component files export components only.
+
+---
+
+### Batch 1A (2026-12-21, commit 5a8e11f): dead buttons and pop-ups
+
+Every button on the Launch Plan's 1A list now does something, and the pop-up
+map (Rebrand Tracker, 4d) is built except the three room ones and "remove a
+payment method", which has no feature yet. **Reuse these, do not rebuild them:**
+
+| Piece | What it is for |
+|---|---|
+| `ds/ConfirmDialog` | `tone="danger"` is red, only where it cannot be undone; focus then sits on the quiet button. Takes children (a field, a list) |
+| `ds/useLeave` + `ds/DiscardDialog` | "Discard this?" on a form. `const guard = useLeave(dirty, onClose)`; give `guard.leave` to the Modal's `onClose`, Back and Cancel; render `<DiscardDialog guard={guard} />` inside |
+| `ds/undoToast` | `undoToast(message, undo)`, for anything private and reversible |
+| `ds/readImage` | A picked file to `{src, aspect, name}`, or null if not an image |
+| `screens/store.ts` | `createStore(initial)` gives `{get, set, use}`, for a value two columns share. Session only: a reload resets it |
+| `screens/meetingDialogs` | `PickTimeDialog`, `CancelMeetingDialog` |
+| `screens/searching` | `PageSearch` (the aside's search, opens Explore) and `NothingMatches` |
+| `AppGoContext` (`ds/personLink.ts`) | `go('matches')` and the other places; add a place to `AppPlace` and handle it in `PrototypePage` `appGo` |
+
+The rule for which to use: ask when it cannot be undone, reaches another
+person, or throws away typing. Otherwise a toast with UNDO. Likes and echoes
+get neither, because the button undoes itself.
+
+Leaving Settings with unsaved changes is guarded in `PrototypePage` by
+`guarded(...)`. Wrap any new way of leaving that page in it.
+
+Demo only, on purpose: voice notes keep a time and never open the microphone;
+card details keep the last four digits in the tab.
+
+Left as is: `upcomingData.ts` says both "oct 17, THU" and "oct 18, THU". That
+is the Figma file's slip, kept verbatim; the owner has been told.
+
+### Batch 1A, second round (2026-12-21): the owner's 18 items
+
+design.md 5.15.3 and 5.15.4 hold the rules. The files:
+
+| Piece | What to know |
+|---|---|
+| `screens/synthChat.tsx`, `synthChatStore.ts` | The Synthesizer's middle column. The owner's two screens word for word; what Synth says on other branches is invented and listed in the Feedback States spec |
+| `screens/fillPanel.ts` | `FILL_WINDOW`. A page that uses it sets `data-fill`, and `PrototypePage` keeps its column still while a taller aside scrolls |
+| `screens/endorsedStore.ts` | `endorse(name)`, `unendorse(handle)`: shared by Endorsed, Insights and Synth |
+| `screens/personaActivity.ts` | Replies and echoes for every persona's profile |
+| `DisavowContext` | `{has, add, retract}`. A disavowed person's FOLLOW reads DISAVOWED anywhere |
+
+- **On purpose:** "Confirm all" starts chosen, because the screen already shows
+  "Schedule confirmed" under it. Log pills wrap where the screen cuts them off.
+- **Third round, same day:** the chat rule (`ds/chatRuns.ts`), confirmations
+  that pick their own width, NSFW on a new post. The NSFW tick is not stored or
+  shown on the post yet: what readers see is undecided (Launch Plan, 1D).
+- **Avatar files are cut round.** For a square photo use `assets/dummies/`.
+- **Phones:** the Synthesizer's other five pages cannot be reached on a phone.
+  It is in the Launch Plan, 1E.
+- **Rooms tables** are scoped in Notion, "Rooms back end: the plan".
+
+### Batch 1B: Rooms (NEXT, not started)
+
+The checklist is in the Launch Plan. What it does not say:
+
+- **The draft:** `C:\Users\Beably\Downloads\communities.html` (16 Dec, outside
+  the repo). Inspect, recognize, reuse: map it to ds components, never build it
+  as drawn. Its word "communities" becomes ROOMS.
+- **What exists:** `screens/rooms.tsx` (`RoomsComingSoon`, `CreateRoomModal`)
+  and `screens/roomsData.ts`. The rail is Rooms, Invites, Open-house, Events,
+  Manage, Create a room, and every row shows the coming-soon card today. The
+  draft's open/closed picker was dropped on purpose: a Room always has a door;
+  an open, live space is an Open-house.
+- **Three pop-ups come with it:** remove a member, leave a room, delete a room
+  (Tracker 4d).
+- **Group chat too:** Messages > new chat says group chats arrive with Rooms.
+- **Copy:** the spec has "Rooms (after launch, not built)". Anything it lacks
+  gets added to the spec the same day and flagged for the owner's read.
+- **Two owner decisions wait until 27 Dec** (Launch Plan, 1 and 2): whether
+  suggestions hide the person, and whether Rooms open on 30 January. Neither
+  blocks building the screens.
 
 ---
 
@@ -361,7 +439,7 @@ demographics and personal details from the hardcoded personas in
 **What they share is `src/app/ds/` and `AppShell`, and nothing else.** Both
 render the same components; only the data source and the door differ. This is
 already the shape of the code: `PrototypePage` drives `AppShell` from
-`appDemo.ts`, the live `ConnectPage` drives the same shell from the API. Keeping
+`appDemo.ts`, the live `SuggestedPage` drives the same shell from the API. Keeping
 one component layer is what stops the pitch build and the real app drifting, and
 a pitch that no longer looks like the product is worse than no pitch.
 
@@ -408,74 +486,19 @@ which goes where; `illustration.md` stays normative for how they are made.
 When a waiting mark's screen gets built, place it from the spec, do not
 choose a new one.
 
-### Next up — in this order
+### Next up
 
-**Updated 2026-12-20.** The audit is done (above). First is merging
-PR #125 into `main`; then the confirmation pop-ups. Launch is **2026-12-20** per `Roadmap to
-Sanity`. Done 16 Dec: Insights v17 to v21 (1080 mainframe, center layout,
-title stacks, rhythm axis, flag tooltips), InsightStar, KarmaMark,
-DropdownButton, the 20 padding on every page, and the folder restructure
-(nothing named "rebrand", pre-rebrand layout, duplicates and dead files
-removed). This is the order now; the older page list after it is the
-standing backlog behind it.
+Kept in the [Relethe Launch Plan](https://app.notion.com/p/43dc106a400881b48505dc2ef5fb7bf4),
+not here. Two notes it does not carry:
 
-0a. ~~Ship the restructure.~~ DONE 2026-12-16, `9dbcf21`.
-0b. ~~What ships on 20 Dec.~~ DECIDED 2026-12-16: **the desktop prototype
-    only.** The landing's forms only capture emails (`signup()`), so no
-    live-app page is reachable from it; 0d to 0h move after launch.
-0b2. ~~**The door.**~~ BUILT 2026-12-16. The landing nav's SIGN IN (which
-    led nowhere) is now EXPLORE DEMO, to `/prototype`. `screens/demoGate.tsx`
-    is a layout route over all three `/prototype` pages: the form-modal kit
-    with one PASSWORD field. The password is set as its SHA-256 in
-    `VITE_DEMO_PASSWORD_SHA256` (the command is in the file's header).
-    Unset, a production build stays SHUT and `npm run dev` stays open. A
-    browser remembers the hash it opened with, so changing the password
-    re-locks everyone. The landing's nav JOIN NOW still has no action.
-0c. **Go live.** The new landing and the demo door reached `main` through
-    #121 to #124, the last on 17 Dec. The audit work since then has not:
-    ten commits, `f9afe95` to `4ba706b`, wait in PR #125. Merging it
-    deploys to relethe.com.
-0c2. **Confirmation pop-ups.** The map is in the Rebrand Tracker, 4d. Build
-    from `ds/ConfirmDialog` after the owner reviews it.
-0d. **Move the live app page by page** onto `src/app/screens`, wired to the
-    API: sign-in, For you, matches, messages, profile, settings. Delete each
-    older page in `src/app` (and its parts, and `assets/old-app/` images) as
-    its replacement lands. Backend gaps per page: `docs/backend-gaps.md`.
-0e. **Phone pass at 375** on every page; only Insights has been checked.
-0f. ~~**Pressed and focus states.**~~ DONE 2026-12-16: one focus rule and
-    one press rule for the whole app in `surface.css` (design.md 6), live
-    focus borders on the bordered text fields, the website's buttons ripple.
-0g. **Rooms after launch**, for 30 Jan: rebuild the owner's
-    `communities.html` draft from the kit.
-0h. **Dark mode**, after the marks get a dark-surface ink rule.
-
-1. **`home / feed` `750:184`** — the FOR YOU tab and the first page. `AppShell`
-   was already built from this frame, so this is completion and wiring, not a
-   cold start.
-
-   **Centre and right columns done 2026-12-04** (`3ee692d`, `001a2b9`). The
-   rows are `ds/Post` with all three media arms, and the aside was rebuilt
-   against the current nodes. Measured against Figma: a three-line post 185.000,
-   video media 384×216, photo 384×276.438, link 384×298.438, header-row 52,
-   follow row 84, search-bar 40, aside 320, middle column 424.
-
-   **One 8px error fell out of it and it was not in the Post.** `app-grid` used
-   a 24 gap where the frame's own x-positions give 20 — the sidebar ends at 272
-   and main-content starts at 292. The middle column had been 416 since the
-   shell was built, which wrapped the first caption to a fourth line. Columns
-   are not independent of their gaps; measure the column, not the gap.
-
-   **Still open on this frame:** `app-header` 750:185 (the `Profile Menu`
-   1124:13158 is unbuilt) and the composer bar, which is a button standing in
-   for `compose-post` 1071:17294.
-2. **The rest of `home`** — following, insights, explore, bookmarks, the three
-   activity streams, post, compose-post, compose-reply. They share the shell.
-3. **`matches`** — `/matches` still renders its own old page while the shell's
-   own rail has a MATCHES tab. Same migration shape as `/connect`.
-4. **messages, profile, settings**, then **synthesizer**.
-5. **Burn down the legacy type errors** (29 as of 2026-11-11, not the 32 long
-   quoted here) so `tsconfig.check.json` can collapse into `tsconfig.json`.
-6. **Phase 6 sunset** once the pages are migrated (see section 6).
+- The prototype's password: `screens/demoGate.tsx` is a layout route over all
+  three `/prototype` pages. The password is set as its SHA-256 in
+  `VITE_DEMO_PASSWORD_SHA256` (the command is in the file's header). Unset, a
+  production build stays SHUT and `npm run dev` stays open. A browser remembers
+  the hash it opened with, so changing the password re-locks everyone.
+- Moving a live page: Suggested is the template (section 5). Delete each older
+  page in `src/app`, its parts and its `assets/old-app/` images as the
+  replacement lands.
 
 ---
 
@@ -789,7 +812,6 @@ npx tsx scripts/verify-diagnostic.mjs    # survey scoring intact
 node scripts/optimize-illustrations.mjs  # masters -> WebP q94 @1280
 ```
 
-The old Connect preview route is gone; it previewed the retired design.
 
 ### Committing (updated 2026-12-16)
 
@@ -824,8 +846,8 @@ The sunset plan, so it is not re-derived every session.
 `src/app/ds/`, previewed in `/prototype`, built from `get_design_context` on
 named nodes or the owner's files.
 
-**B · Migrate, page by page, never big-bang.** The `/connect` → MATCHES/Suggested
-move is the template: split the shell into a layout, leave the page's real
+**B · Migrate, page by page, never big-bang.** The Suggested page
+(`/suggested`, once `/connect`) is the template: split the shell into a layout, leave the page's real
 data-fetching alone, swap only what it renders, verify, ship. One small PR per
 page so any of them can be reverted alone.
 
@@ -833,8 +855,7 @@ page so any of them can be reverted alone.
 1. delete the older page in `src/app` once its replacement is live
 2. delete the parts only it used (its components, `assets/old-app/` images,
    `src/imports` dumps)
-3. delete the retired component (the frozen Connect build)
-4. KEEP the prototype's demo data: the prototype is a maintained product
+3. KEEP the prototype's demo data: the prototype is a maintained product
 
 **D · Cleanup you can trust.** With `noUnusedLocals` on, an unreferenced export
 is a BUILD ERROR, not something to hunt for — dead code announces itself. Burn
@@ -903,11 +924,7 @@ Superseded by `AppShell` (FOR YOU / MATCHES / ROOMS).
 | | |
 |---|---|
 | Preview route deleted in | `174df09` "Retire the Connect preview…" |
-| Components frozen, not deleted | `ConnectSurface`, `SuggestionCard`, `MatchCard`, old `AppHeader` |
-
-They still exist only because `/connect` mounted them, and `/connect` has since
-moved onto `AppShell` (`c4a666f`). They carry a FROZEN header. Do not extend
-them; delete them at Phase 6 sunset once nothing imports them.
+| Code deleted | 2026-12-21; in git history before that |
 
 ### The all-blue onboarding
 
@@ -918,6 +935,9 @@ rebuild is `f780263`; the blue version is in the history before it.
 ---
 
 ## 7. Open flags
+
+Technical notes only. What to do next, and what waits on the owner, is in the
+Launch Plan.
 
 **In my court**
 - **Built but thin, from the audit:** picking an Explore category only
@@ -969,13 +989,11 @@ rebuild is `f780263`; the blue version is in the history before it.
   is correct but ugly.
 
 **In your court**
-- **Merge PR #125**, the audit work. Merging deploys to relethe.com.
 - **Deploy the Supabase email function.** `email.ts` has the new brand
   colour; live emails keep the old one until it is deployed.
 - **Read the invented copy:** the "why you two" lines on the seven new
   Suggested people, the extra people in the See all lists, and the
   Synthesizer's Interests and Deal breakers questions.
-- **Review the confirmation pop-up map** in the Rebrand Tracker, 4d.
 - **Icon gaps**, Rebrand Tracker 4e: two sort glyphs stand in as a plus.
 - ~~Mainframe padding, 20 or 24?~~ CLOSED 2026-12-16: 20 on every page
   (center 432).
@@ -994,21 +1012,17 @@ rebuild is `f780263`; the blue version is in the history before it.
   arrived" from "this part is not finished", which is the whole job of the set.
   `SpirographFlower` stays the Survey pinwheel in `brand.tsx` on the marketing
   page. **The build deviates from those three frames knowingly.**
-- ~~Communities becomes Rooms?~~ CLOSED 2026-12-16: Rooms, everywhere. The
-  legacy `src/app` CommunitiesPage and `/communities` routes still say
-  Communities and are replaced at Phase 5. Figma's frames and variant names
+- ~~Communities becomes Rooms?~~ CLOSED 2026-12-16: Rooms, everywhere. The live
+  app's older pages are `RoomsPage` and `RoomPage` since 2026-12-21, and the old
+  `/communities` addresses redirect. Figma's frames and variant names
   (`Type=communities`) are the owner's to rename.
 - **Rooms after launch copy** in the Notion spec is a draft reworded from the
   old Communities copy. It needs the owner's approval before those screens
   are built.
-- ~~What ships on 20 Dec.~~ CLOSED 2026-12-16: the desktop prototype only.
 - **The demo password** is read from `VITE_DEMO_PASSWORD_SHA256` in Vercel.
   The fix for spaces around it went live with #124. To change it, change
   the variable and redeploy.
 - **Profile banner images**, to be generated in Gemini.
-- **Launch checks**: Vercel off Hobby (commercial use), OAuth providers in
-  Supabase, the full loop smoke-tested on prod with two real accounts, the
-  first 10 users picked.
 - **Confirm the direct-message rule before launch.** Messages are limited to
   people who share a room or a match, which makes a brand-new user's "New
   chat" picker empty. The spec covers the copy; the rule itself is unconfirmed.

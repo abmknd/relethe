@@ -3,12 +3,14 @@ import { BadgeButton } from './BadgeButton';
 import { Button } from './Button';
 import { Check } from './Check';
 import { Chip } from './Chip';
-import { BannerBadge, CompactIcon } from './Compact';
+import type { BannerPart } from './Banner';
+import { CompactIcon } from './Compact';
 import { Icon, type Glyph } from './Icon';
 import { Label, LabelNote } from './Label';
 import {
   ArrowDown01SharpIcon, ArrowLeft02RoundIcon, Cancel01Icon, HelpCircleIcon, MailAtSign01Icon, PlusSignIcon,
 } from '../../assets/system-icons';
+import { Tooltip } from './Tooltip';
 import { useDismiss } from './useDismiss';
 import { isEmail } from './email';
 import { BODY_4A, BODY_5A, BODY_6, BUTTON_2A, TITLE_2, TITLE_5 } from './type';
@@ -445,7 +447,7 @@ export function TagSelection({
  * Named parts render in `text/default/highlight-blue`, which is how "EST."
  * and "30 mins" read as the two values the sentence is about.
  *
- * NOT `SignalBanner` 908:23131 in `ds/PersonCard.tsx`, which takes the same
+ * NOT `BannerInfo` 908:23131 in `ds/Banner.tsx`, which takes the same
  * `parts` and the same `px-14 py-12` and then differs on the one thing that
  * is not a prop: its radius is 12 where this is 8. Measured, not assumed —
  * the availability banner's fill reaches its left edge 7 rows below its top,
@@ -453,33 +455,24 @@ export function TagSelection({
  * worse than two names, so this is `SettingsBanner`, named for where it is
  * placed, the way `FieldChip` and `SettingRow` already are.
  */
-export type BannerPart = string | { link: string };
-
-/**
- * `glyph` IS THE ONE VARIANT: the icon goes in a `BannerBadge` in front of
- * the sentence (32, Blue 200), centred against
- * it at a 12 gap. The invite modal's karma note is this banner with the
- * outlined karma mark, the create-a-room note with the pyramid: one text
- * style, the values picked out in blue, the tile saying what they are of.
- */
-export function SettingsBanner({ parts, glyph }: { parts: readonly BannerPart[]; glyph?: Glyph }) {
-  const text = parts.map((part, i) =>
-    typeof part === 'string' ? (
-      part
-    ) : (
-      <span key={i} className="text-[var(--text-default-highlight-blue)]">{part.link}</span>
-    ),
-  );
+export function SettingsBanner({ parts }: { parts: readonly BannerPart[] }) {
   return (
     <div
       className={
-        'flex w-full items-center gap-[12px] rounded-[8px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px] ' +
+        'flex w-full items-center rounded-[8px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px] ' +
         'text-[var(--text-default-heading)] ' + BODY_4A
       }
       data-node="1317:46939"
     >
-      {glyph && <BannerBadge glyph={glyph} />}
-      <p className="min-w-0 flex-1">{text}</p>
+      <p className="min-w-0 flex-1">
+        {parts.map((part, i) =>
+          typeof part === 'string' ? (
+            part
+          ) : (
+            <span key={i} className="text-[var(--text-default-highlight-blue)]">{part.link}</span>
+          ),
+        )}
+      </p>
     </div>
   );
 }
@@ -596,9 +589,12 @@ export function SettingsField({
   invalid = false,
   onBlur,
   describedBy,
+  label,
   children,
 }: {
   value?: string;
+  /** Names the input where no `Label` stands over it (a dialog's field). */
+  label?: string;
   onChange?: (v: string) => void;
   /** ERROR: the ring goes `border/error/default` (Error 600), and Error 500
    *  while typed in; the message is `FieldGroup`'s `error`. */
@@ -645,6 +641,7 @@ export function SettingsField({
         >
           <textarea
             id={id}
+            aria-label={label}
             value={value}
             placeholder={placeholder}
             onChange={(e) => onChange?.(e.currentTarget.value)}
@@ -685,6 +682,7 @@ export function SettingsField({
                   placeholder={placeholder}
                   aria-invalid={invalid || undefined}
                   aria-describedby={describedBy}
+                  aria-label={label}
                   onBlur={onBlur}
                   onChange={(e) => onChange?.(e.currentTarget.value)}
                   className={
@@ -704,6 +702,27 @@ export function SettingsField({
         {action}
       </div>
     </div>
+  );
+}
+
+/**
+ * FIELD CANCEL — the plain 16 cross that clears or removes what a field holds
+ * (owner, 2026-12-21). No circle and no ring: inside a field the field is
+ * already the container. Every ✕ inside an input is this; `FieldBadgeButton`
+ * is for a field's ACTION (edit, copy), never its cancel.
+ */
+export function FieldCancel({ label, onClick }: { label: string; onClick?: () => void }) {
+  return (
+    <Tooltip label={label}>
+      <button
+        type="button"
+        aria-label={label}
+        onClick={onClick}
+        className="flex size-[16px] shrink-0 items-center justify-center text-[var(--icons-neutral-default)] transition-colors hover:text-[var(--icons-primary-default)]"
+      >
+        <Icon as={Cancel01Icon} size={16} />
+      </button>
+    </Tooltip>
   );
 }
 
@@ -890,15 +909,19 @@ const PILL = {
 export function PillButton({
   children,
   tone = 'neutral',
+  label,
   onClick,
 }: {
   children: ReactNode;
   tone?: keyof typeof PILL;
+  /** What pressing it does, where the word shown is a state (Connected). */
+  label?: string;
   onClick?: () => void;
 }) {
   return (
     <button
       type="button"
+      aria-label={label}
       onClick={onClick}
       className={'shrink-0 whitespace-nowrap rounded-[8px] px-[12px] py-[8px] ' + BUTTON_2A + ' ' + PILL[tone]}
     >
@@ -955,8 +978,7 @@ export function EmailFields({
                 lead={<FieldLead glyph={MailAtSign01Icon} />}
                 action={
                   list.length > 1 ? (
-                    <FieldBadgeButton
-                      glyph={Cancel01Icon}
+                    <FieldCancel
                       label={`Remove address ${i + 1}`}
                       onClick={() => {
                         onChange(list.filter((_, j) => j !== i));
@@ -990,32 +1012,43 @@ export function EmailFields({
 }
 
 /**
- * WHO IT WENT TO — a form modal's success state lists the addresses it sent
- * to behind one Blue 50, 32-tall dropdown button: "3 people" or the one
- * address, a chevron that turns as it opens, and under it a white card of
- * the addresses, each led by the mail glyph (owner, 2026-12-17; they were a
- * wrapping heap of chips under the copy). The list is the panel-dropdown's
- * surface and rows, not a menu: nothing in it is chosen, so it is a list.
+ * WHO IT WENT TO — a form modal's success state names the addresses it sent
+ * to in one Blue 50, 32-tall pill (owner, 2026-12-21):
+ *
+ *     one address     the address itself. Not a button: there is nothing to open
+ *     several         "Sent to 3 emails" and a chevron that turns as it opens a
+ *                     white card of the addresses
+ *
+ * The list takes the panel-dropdown's surface and row spacing, not its role:
+ * nothing in it is chosen, so it is a list.
  */
+const RECIPIENT_PILL =
+  'inline-flex h-[32px] items-center gap-[6px] rounded-[var(--border-radius-round)] ' +
+  'bg-[var(--surface-primary-subtle)] px-[12px] text-[var(--text-primary-default)] ' + BODY_5A;
+
 export function RecipientsDropdown({ emails }: { emails: readonly string[] }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLSpanElement>(null);
   useDismiss(open, () => setOpen(false), wrap);
-  const many = emails.length > 1;
+  if (emails.length === 0) return null;
+  if (emails.length === 1) {
+    return (
+      <span className={RECIPIENT_PILL + ' max-w-full'}>
+        <Icon as={MailAtSign01Icon} size={16} />
+        <span className="min-w-0 truncate">{emails[0]}</span>
+      </span>
+    );
+  }
   return (
     <span ref={wrap} className="relative inline-flex flex-col items-center">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className={
-          'inline-flex h-[32px] items-center gap-[6px] rounded-[var(--border-radius-round)] ' +
-          'bg-[var(--surface-primary-subtle)] px-[12px] text-[var(--text-primary-default)] ' +
-          'transition-colors hover:bg-[var(--surface-primary-subtle-hover)] ' + BODY_5A
-        }
+        className={RECIPIENT_PILL + ' transition-colors hover:bg-[var(--surface-primary-subtle-hover)]'}
       >
         <Icon as={MailAtSign01Icon} size={16} />
-        {many ? `${emails.length} people` : emails[0]}
+        Sent to {emails.length} emails
         <span className={'flex transition-transform duration-200 ' + (open ? 'rotate-180' : '')}>
           <Icon as={ArrowDown01SharpIcon} size={16} />
         </span>
@@ -1025,20 +1058,19 @@ export function RecipientsDropdown({ emails }: { emails: readonly string[] }) {
           role="list"
           aria-label="Sent to"
           className={
-            'absolute top-[calc(100%+8px)] z-50 flex w-[280px] flex-col overflow-hidden text-left ' +
+            /* UPWARD: the pill sits near the foot of its modal, which would cut a
+               list opened under it. */
+            'absolute bottom-[calc(100%+8px)] z-50 flex w-[280px] flex-col gap-[2px] overflow-hidden p-[8px] text-left ' +
             'rounded-[16px] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] ' +
             'shadow-[0_1px_10px_0_rgba(0,0,0,0.02),1px_0_10px_0_rgba(0,0,0,0.02)] ' +
-            'origin-top motion-safe:animate-[rb-tip-in_200ms_cubic-bezier(.34,1.4,.64,1)_both]'
+            'origin-bottom motion-safe:animate-[rb-tip-in_200ms_cubic-bezier(.34,1.4,.64,1)_both]'
           }
         >
-          {emails.map((e, i) => (
+          {emails.map((e) => (
             <span
               key={e}
               role="listitem"
-              className={
-                'flex items-center gap-[10px] px-[16px] py-[10px] text-[var(--text-default-heading)] ' +
-                (i > 0 ? 'border-t border-[var(--border-neutral-default)] ' : '') + BODY_4A
-              }
+              className={'flex items-center gap-[10px] px-[12px] py-[10px] text-[var(--text-default-heading)] ' + BODY_4A}
             >
               <span className="flex shrink-0 text-[var(--icons-neutral-placeholder)]">
                 <Icon as={MailAtSign01Icon} size={16} />

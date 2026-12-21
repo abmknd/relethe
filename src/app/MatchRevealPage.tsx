@@ -82,7 +82,7 @@ export default function MatchRevealPage() {
               A match opens once both sides have accepted. If you just accepted, the other person hasn't yet.
             </p>
             <button
-              onClick={() => navigate('/connect')}
+              onClick={() => navigate('/suggested')}
               className="mt-6 px-4 py-2 text-[11px] rounded-[10px] border border-white/[0.14] text-white/[0.45] hover:text-white/70 hover:border-white/[0.25] transition-colors"
             >
               Back to suggestions

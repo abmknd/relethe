@@ -1,7 +1,9 @@
 # Backend gaps found during the rebrand
 
-**Deferred by decision.** The rebrand is a UI pass; nothing here gets built
-until the visual overhaul is finished. This file exists so the findings are not
+> **Where are we, and what is next?** See [Relethe Launch Plan](https://app.notion.com/p/43dc106a400881b48505dc2ef5fb7bf4) in Notion. This file
+> is the detail behind its Stage 2, not a schedule.
+
+**Deferred by decision** until the front end is finished (5 January 2027). This file exists so the findings are not
 re-derived later from memory.
 
 **How these were found:** rebuilding a surface against its Figma frame forces
@@ -19,7 +21,7 @@ plausible fiction is a lie that reaches production and is much harder to find.
 
 ---
 
-## 1. The blind gate contradicts the Connect design — DECISION NEEDED FIRST
+## 1. The blind gate contradicts the Suggested design — DECISION NEEDED FIRST
 
 Everything else in this file is a column. This one is a product decision, and
 it changes what the other entries even mean.
@@ -39,7 +41,7 @@ an assumption.** Three data points, in order:
 
 1. The **Lethe-era prototype** showed full identity at suggestion time — name,
    handle, photo, role, location, pronouns, "94% match", availability.
-2. The **ConnectPage this rebuild replaced** was blind. Checked at `27d82ef~1`:
+2. The **old Connect page this rebuild replaced** was blind. Checked at `27d82ef~1`:
    it renders only `blindRationale.roleCategory`, `confidenceBand`,
    `overlapThemes` and `availabilityCompatibility`. No `candidate.displayName`
    anywhere in the file.
@@ -57,12 +59,12 @@ Two ways this resolves, and they lead to different work:
 | **Blind gate dropped** | API ships identity at suggestion time. `design.md` 5.11 and the match card get rewritten. Every gap below becomes real work. |
 | **Blind gate stays** | This screen is the POST-REVEAL view. Suggestions needs a separate blind variant, and the gaps below apply only after reveal. |
 
-Until this is answered, `ConnectPage` maps what exists and leaves the rest
+Until this is answered, `SuggestedPage` maps what exists and leaves the rest
 blank.
 
 ---
 
-## 2. Fields the Connect card needs
+## 2. Fields the Suggested card needs
 
 **Corrected 2026-08-23.** An earlier version of this list said seven fields had
 "no column". That was wrong, and wrong in a way worth naming: I read
@@ -181,8 +183,10 @@ behalf. Probably better to prompt those users to re-pick.
 |---|---|
 | DAILY GOAL (10 dots) | **Not a gap.** The pre-rebrand page already showed "0 of 10 reviewed", derived client-side from the recommendations list, and the dots are the same number drawn differently. Only *persistence* is missing — the index resets on reload |
 | Notification badge | An unread count. Currently hardcoded true |
+| Posts, likes, bookmarks, follows | No tables at all (checked 2026-12-21). The For you page cannot be live without them |
+| Endorsements, notifications, Rooms | No tables at all (checked 2026-12-21) |
 | UPCOMING tab | A scheduled-meetings-for-me query. Currently routes to `/matches?filter=upcoming`, which nothing reads |
-| ALL MATCHES tab | Routes to the old-brand `/matches` |
+| MATCHES tab | Routes to the older `/matches` page |
 
 ---
 

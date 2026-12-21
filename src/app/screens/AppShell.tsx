@@ -733,7 +733,7 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
  *
  * A LAYOUT, NOT A SCREEN. It owns the header, the rail and the grid; the caller
  * owns the state and supplies the middle column. That split is what lets the
- * live `/connect` page and the demo preview render the same chrome from very
+ * live `/suggested` page and the demo preview render the same chrome from very
  * different data, instead of the shell reaching for one fixed source.
  *
  * `aside` is omitted on Suggested, and the grid drops to two columns to match —

@@ -28,8 +28,7 @@
  *
  * WHERE IT IS USED
  *
- *   `../app/AppShell.tsx` is the app — FEED / MATCHES / ROOMS. The
- *   CONNECT surface next to it is retired and frozen; do not extend it.
+ *   `../screens/AppShell.tsx` is the app: FEED / MATCHES / ROOMS.
  */
 
 export * from './EmptyState';

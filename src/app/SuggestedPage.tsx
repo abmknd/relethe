@@ -13,11 +13,9 @@ import type { Profile } from './screens/appDemo';
  *
  * This route is the **Suggested** row of the MATCHES tab, not a surface of its
  * own. It renders the same `AppShell` as the preview, differing only in where
- * the profile comes from. The retired CONNECT design it used to mount — its own
- * header, its own three-up tab rail — is gone.
+ * the profile comes from.
  *
- * The path is still `/connect` because that is what the app links to and
- * renaming it is a separate change with its own redirects.
+ * Reached at `/suggested`; the old `/connect` address redirects here.
  */
 
 const NAV_MATCHES = 1;
@@ -89,7 +87,7 @@ function toProfile(rec: Recommendation): Profile {
   };
 }
 
-export default function ConnectPage() {
+export default function SuggestedPage() {
   const navigate = useNavigate();
   const { user, getAccessToken } = useAuth();
   const userId = user?.id ?? '';
@@ -160,7 +158,7 @@ export default function ConnectPage() {
   // somewhere that does not exist yet.
   const onNav = (i: number) => {
     if (i === 0) navigate('/feed');
-    if (i === 2) navigate('/communities');
+    if (i === 2) navigate('/rooms');
   };
   const onRail = (i: number) => {
     const label = MATCH_RAIL[i];

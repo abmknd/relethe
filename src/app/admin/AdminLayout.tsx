@@ -23,7 +23,7 @@ export default function AdminLayout() {
             <NavLink to="/mvp/onboarding" className={linkClass}>
               Onboarding
             </NavLink>
-            <NavLink to="/mvp/connect" className={linkClass}>
+            <NavLink to="/mvp/recommendations" className={linkClass}>
               Recommendations
             </NavLink>
             <NavLink to="/mvp/admin" className={linkClass}>

@@ -66,6 +66,10 @@ I'll walk you through the full check:
 
 ## Progress
 
+All 28 are built and live (PR #125). A second check on 2026-12-21 found buttons
+near them that still do nothing; those are batch 1A of the
+[Relethe Launch Plan](https://app.notion.com/p/43dc106a400881b48505dc2ef5fb7bf4).
+
 - [x] 27 saved (this file)
 - [x] 1 favicon, metadata, brand assets (share image, icons, email logo and buttons; edge function needs a deploy)
 - [x] 2 profile hover card

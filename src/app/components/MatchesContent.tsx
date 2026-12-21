@@ -170,11 +170,11 @@ const suggestions = [
   },
 ];
 
-interface ConnectContentProps {
+interface MatchesContentProps {
   activeTab: 'suggestions' | 'recent';
 }
 
-export function ConnectContent({ activeTab }: ConnectContentProps) {
+export function MatchesContent({ activeTab }: MatchesContentProps) {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [showMatchFlash, setShowMatchFlash] = useState(false);

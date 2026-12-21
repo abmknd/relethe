@@ -984,30 +984,22 @@ circle is exact in CSS; the star waits until a screen asks for it.
 
 ### 5.15.2 The surface — normative
 
-**`src/app/screens/AppShell.tsx` is the app.** FEED / MATCHES / COMMUNITIES in
+**`src/app/screens/AppShell.tsx` is the app.** FOR YOU / MATCHES / ROOMS in
 the top bar, built from `relethe-feed` 750:184 (feed), 907:22311 (matches) and
 911:4246 (suggested).
 
-**The CONNECT surface is retired.** CONNECT / FEED in the top bar, a three-up
-tab rail, a 600-wide profile card — `ConnectSurface`, `SuggestionCard`,
-`MatchCard` and the old `AppHeader`. Its old preview route is
-deleted; the files carry a FROZEN header and take no further investment.
-
-**`/connect` has moved (2026-08-30).** It is not a surface of its own: it is the
-**Suggested** row of the MATCHES tab, `relethe-feed` 911:4246, and it now renders
-`AppShell` like the preview does. `src/app/ConnectPage.tsx` supplies real
+**There is no Connect page.** The old CONNECT design was deleted on 2026-12-21.
+What it did is the **Suggested** row of the MATCHES tab, `relethe-feed`
+911:4246. `src/app/SuggestedPage.tsx` (live, at `/suggested`) supplies real
 recommendations where `PrototypePage` supplies demo ones; nothing else differs.
-The path is still `/connect` because that is what the app links to, and renaming
-it is a separate change with its own redirects.
+The old `/connect` address redirects to `/suggested`.
 
 `AppShell` is a LAYOUT, not a screen — header, rail, grid, `children`, optional
 `aside`. Omitting `aside` drops the grid to two columns, which is the real
 difference between 911:4246 (248 + 760) and 907:22311 (248 + 416 + 320).
 
-`ConnectSurface` and friends still exist only because nothing else has claimed
-them yet. **`/matches` is the remaining caller of the old design** and is the
-Matches row of the same rail; it should join this shell next, after which the
-retired files can be deleted.
+**`/matches` is the next live page to join this shell**: it is the Matches row
+of the same rail and still draws its older design.
 
 ### 5.15.1 A variant set is AXES, not cases — normative
 
@@ -1078,8 +1070,8 @@ feed          For you home-01 · Following user-multiple · Insights chart-relat
               Explore searching · Bookmarks bookmark-01 · Activity clock-03
 matches       Matches puzzle · Suggested user-check-02 · Upcoming calendar-03
               Endorsed checkmark-badge-02 · Invited user-add-02 · Disavowed user-remove-02
-communities   Communities user-group · Invites mail-open · Open Spaces volleyball
-              Events calendar-favorite-02 · Manage setting-03 · Start a community plus-sign-circle
+rooms         Rooms user-group · Invites mail-open · Open-house volleyball
+              Events calendar-favorite-02 · Manage setting-03 · Create a room plus-sign-circle
 ```
 
 Eleven of those eighteen were previously a different glyph, chosen by reading

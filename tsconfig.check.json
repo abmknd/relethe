@@ -11,7 +11,7 @@
     "this file: unused shadcn leftovers under `components/ui` that import a",
     "`buttonVariants` the local Button never exported, a `button.tsx` /",
     "`Button.tsx` casing collision, and a handful of nullable reads in",
-    "AdminConnectPage and PostCard.",
+    "AdminRecommendationsPage and PostCard.",
     "",
     "A gate that is red on the day it lands is a gate everyone learns to ignore.",
     "This one blocks new drift immediately; the 32 are a backlog to burn down,",

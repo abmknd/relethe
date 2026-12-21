@@ -51,7 +51,7 @@ import {
  *
  * The shell is a layout with no data of its own, so the demo state — which tab,
  * which rail row, which profile, how much of the daily goal is spent — lives
- * here rather than inside it. `src/app/ConnectPage.tsx` composes the same shell
+ * here rather than inside it. `src/app/SuggestedPage.tsx` composes the same shell
  * from real recommendations; keeping the demo's state out of `AppShell` is what
  * lets both exist without one pretending to be the other.
  *

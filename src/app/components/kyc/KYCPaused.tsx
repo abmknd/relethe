@@ -24,7 +24,7 @@ export function KYCPaused({ onCompleteNow, onMaybeLater }: { onCompleteNow: () =
       </h2>
 
       <p className="max-w-[340px] text-[16px] leading-[120%] text-[var(--color-white)]">
-        Finish setting up your profile whenever you're ready. You'll find it in Connect.
+        Finish setting up your profile whenever you're ready. You'll find it in Matches.
       </p>
 
       {/* Wraps rather than shrinks: at 375 the two labels do not fit on one

@@ -9,9 +9,9 @@ import MessagesPage from "./MessagesPage";
 import MatchesPage from "./MatchesPage";
 import MatchRevealPage from "./MatchRevealPage";
 import SettingsPage from "./SettingsPage";
-import ConnectPage from "./ConnectPage";
-import CommunitiesPage from "./CommunitiesPage";
-import CommunityPage from "./CommunityPage";
+import SuggestedPage from "./SuggestedPage";
+import RoomsPage from "./RoomsPage";
+import RoomPage from "./RoomPage";
 import NotFound from "./NotFound";
 import AuthPage from "./AuthPage";
 import AuthCallback from "./AuthCallback";
@@ -20,7 +20,7 @@ import AdminRoute from "./AdminRoute";
 import AdminLayout from "./admin/AdminLayout";
 import AdminHomePage from "./admin/AdminHomePage";
 import AdminOnboardingPage from "./admin/AdminOnboardingPage";
-import AdminConnectPage from "./admin/AdminConnectPage";
+import AdminRecommendationsPage from "./admin/AdminRecommendationsPage";
 import AdminReviewPage from "./admin/AdminReviewPage";
 import AdminEventsPage from "./admin/AdminEventsPage";
 import ErrorBoundary from "./ErrorBoundary";
@@ -88,10 +88,10 @@ export const router = createBrowserRouter([
           { path: "messages", Component: MessagesPage },
           { path: "matches", Component: MatchesPage },
           { path: "matches/:id", Component: MatchRevealPage },
-          { path: "connect", Component: ConnectPage },
+          { path: "suggested", Component: SuggestedPage },
           { path: "settings", Component: SettingsPage },
-          { path: "communities", Component: CommunitiesPage },
-          { path: "community/:id", Component: CommunityPage },
+          { path: "rooms", Component: RoomsPage },
+          { path: "rooms/:id", Component: RoomPage },
         ],
       },
       {
@@ -111,8 +111,8 @@ export const router = createBrowserRouter([
                 Component: AdminOnboardingPage,
               },
               {
-                path: "connect",
-                Component: AdminConnectPage,
+                path: "recommendations",
+                Component: AdminRecommendationsPage,
               },
               {
                 path: "admin",
@@ -126,6 +126,11 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      // Old addresses, kept so saved links still land.
+      { path: "connect", element: <Navigate to="/suggested" replace /> },
+      { path: "communities", element: <Navigate to="/rooms" replace /> },
+      { path: "community/:id", element: <Navigate to="/rooms" replace /> },
+      { path: "mvp/connect", element: <Navigate to="/mvp/recommendations" replace /> },
       { path: "trial", element: <Navigate to="/mvp" replace /> },
       { path: "trial/*", element: <Navigate to="/mvp" replace /> },
       {

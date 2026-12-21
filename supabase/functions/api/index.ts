@@ -1,5 +1,5 @@
 // Relethe API — Supabase Edge Function
-// Single backend for the Relethe app (Onboarding, Settings, Connect, Matches,
+// Single backend for the Relethe app (Onboarding, Settings, Suggested, Matches,
 // Admin review, CEP, meeting readiness, messaging). Domain modules (models,
 // events, completeness) are imported via relative paths from the project root.
 // Run `supabase functions serve` from the project root.

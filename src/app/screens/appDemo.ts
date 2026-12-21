@@ -351,7 +351,7 @@ export const FOLLOW: PersonRow[] = [
 /**
  * PROFILE — the Suggested card's view model, and a CONTRACT, not demo shape.
  *
- * Both the demo preview and the live `/connect` page build one of these, so it
+ * Both the demo preview and the live `/suggested` page build one of these, so it
  * has to describe a real recommendation as well as a fictional one. Two
  * consequences:
  *

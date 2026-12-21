@@ -154,7 +154,7 @@ const mockMembers = [
   }
 ];
 
-const communities = [
+const rooms = [
   {
     id: 1,
     name: 'Conversation Design Guild',
@@ -181,7 +181,7 @@ const communities = [
   }
 ];
 
-export default function CommunityPage() {
+export default function RoomPage() {
   const [posts, setPosts] = useState(mockPosts);
   const [composeValue, setComposeValue] = useState('');
   const [showOptionsDropdown, setShowOptionsDropdown] = useState(false);
@@ -202,11 +202,11 @@ export default function CommunityPage() {
       <nav className="h-14 flex items-center justify-between px-8 bg-[#000000] border-b border-[#1a1a1a] flex-shrink-0 relative z-50">
         <div className="flex items-center gap-6">
           <Link
-            to="/communities"
+            to="/rooms"
             className="flex items-center gap-[7px] text-[13px] font-medium tracking-[0.1em] uppercase text-white/25 hover:text-white/52 transition-colors no-underline"
           >
             <ChevronLeft size={14} strokeWidth={1.5} />
-            Communities
+            Rooms
           </Link>
           <div className="w-px h-4 bg-white/[0.07]" />
           <div className="text-[13px] font-light text-white/25">
@@ -221,7 +221,7 @@ export default function CommunityPage() {
         <div className="flex-1 flex overflow-hidden min-h-0 gap-4 px-12 py-5">
           {/* Center - Feed */}
           <div className="flex-1 min-w-0 flex flex-col overflow-hidden bg-[#0b0e0b] border border-white/[0.07] rounded-2xl">
-          {/* Community Header */}
+          {/* Room Header */}
           <div className="flex-shrink-0 border-b border-white/[0.07] relative">
             <div className="h-[100px] overflow-hidden relative">
               <img
@@ -279,16 +279,16 @@ export default function CommunityPage() {
                         </button>
                         <button className="w-full px-4 py-3 flex items-center gap-3 text-[13px] font-light text-white/88 hover:bg-white/[0.06] transition-colors text-left">
                           <Volume2 size={14} strokeWidth={1.5} className="text-white/25" />
-                          Mute community
+                          Mute room
                         </button>
                         <div className="h-px bg-white/[0.07]" />
                         <button className="w-full px-4 py-3 flex items-center gap-3 text-[13px] font-light text-[#ff6b6b] hover:bg-white/[0.06] transition-colors text-left">
                           <AlertTriangle size={14} strokeWidth={1.5} />
-                          Report community
+                          Report room
                         </button>
                         <button className="w-full px-4 py-3 flex items-center gap-3 text-[13px] font-light text-[#ff6b6b] hover:bg-white/[0.06] transition-colors text-left">
                           <LogOut size={14} strokeWidth={1.5} />
-                          Leave community
+                          Leave room
                         </button>
                       </div>
                     </>

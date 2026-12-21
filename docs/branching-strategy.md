@@ -14,12 +14,12 @@
   over (Reconciliation 3b).
 - Rule: no direct pushes; changes land through PRs.
 
-### `mvp` (retired)
-- Historical Stage 2 / MVP integration branch. Promoted into `main` on
-  2026-07-01 via PR #94, so `main` == `mvp` in content.
-- Do not open new work against `mvp`. It is frozen and slated for deletion
-  once Vercel production is repointed to `main` and smoke-tested
-  (Reconciliation 3b/3d). Until then it is kept in sync with `main`.
+### `mvp` (retired and deleted)
+- Merged into `main` on 2026-07-01 (PR #94). The branch no longer exists.
+
+### `front-end-demo-pages` and `front-end-demo-updates` (current front-end work)
+- Kept identical. Work is committed to the first, and the second is the branch
+  that opens PRs into `main`.
 
 ### `demo` (stable demo branch)
 - Purpose: stable runnable demo branch for founder / investor walkthroughs.

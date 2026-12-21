@@ -2,7 +2,7 @@
 
 Relethe is a deliberately slow, curated professional intro platform. Content decays over time. Connections are earned through a weekly matching loop with human-in-the-loop review — not instant follows.
 
-**Status:** Trial complete and accepted. Now building Stage 2 / MVP for first real users.
+**Status:** the desktop prototype is live. The front end is being finished, then the product opens to its first invited people. Start with `HANDOFF.md`.
 
 ---
 
@@ -48,7 +48,7 @@ npm run demo:smoke      # wipe, reseed, smoke check, then start servers
 
 ---
 
-## Run the MVP branch locally for QA (non-technical guide)
+## Run the live app locally for QA (non-technical guide)
 
 Use this when you want to test the live Relethe MVP on your own computer, against the real Supabase database, without touching the production website. This is the right setup for cohort rehearsals and QA.
 
@@ -89,9 +89,9 @@ cd relethe
 
 ### 3. Set up your environment file (one time)
 
-1. Switch to the MVP branch and install dependencies:
+1. Switch to the main branch and install dependencies:
    ```bash
-   git checkout mvp
+   git checkout main
    npm install
    ```
 2. Make a copy of the example environment file:
@@ -113,11 +113,11 @@ cd relethe
    ```
    Save and close the file.
 
-### 4. Get the latest MVP code (every QA session)
+### 4. Get the latest code (every QA session)
 
 ```bash
 cd relethe
-git checkout mvp
+git checkout main
 git pull
 npm install
 ```
@@ -128,7 +128,7 @@ npm install
 npm run dev
 ```
 
-Wait until you see a line that says `Local: http://localhost:5173/`. Open that link in your browser. You're now running the MVP branch locally, talking to the real Supabase database.
+Wait until you see a line that says `Local: http://localhost:5173/`. Open that link in your browser. You're now running the live app locally, talking to the real Supabase database.
 
 ### 6. Stop the app
 

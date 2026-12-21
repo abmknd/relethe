@@ -56,7 +56,7 @@ export default function MatchesPage() {
       {/* Tabs */}
       <div className="h-12 flex-shrink-0 flex items-center px-8 bg-[#0b0e0b] border-b border-white/[0.07]">
         <button
-          onClick={() => navigate('/connect')}
+          onClick={() => navigate('/suggested')}
           className="h-full px-0 mr-7 text-[11px] font-medium tracking-[0.14em] uppercase border-b-2 border-transparent text-white/[0.25] hover:text-white/[0.52] transition-colors"
         >
           Suggestions
@@ -86,7 +86,7 @@ export default function MatchesPage() {
               Accept a suggestion from the recommendations page to see it here.
             </p>
             <button
-              onClick={() => navigate('/connect')}
+              onClick={() => navigate('/suggested')}
               className="mt-5 px-4 py-2 text-[11px] rounded-[10px] border border-white/[0.14] text-white/[0.45] hover:text-white/70 hover:border-white/[0.25] transition-colors"
             >
               View suggestions

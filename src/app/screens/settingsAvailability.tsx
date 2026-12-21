@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
 import { saveSettings, useSettings } from './settingsStore';
 import type { Glyph } from '../ds/Icon';
 import {
   SaveButton, SettingRow, SettingsBanner, SettingsBar, SettingsBlock,
-  SettingsList, SwitchButton, TagSelection, BODY_6B,
+  SettingsList, SwitchButton, TagSelection, BODY_6B, toast,
 } from '../ds';
 import {
   Agreement01Icon, IncognitoIcon, Location09Icon, PlusSignIcon,

@@ -5,7 +5,7 @@ import {
   Button, ComposePost, Divider, EmptyState, FloatingTabBar, Icon, IllustratedCard, InviteCard,
   MOBILE_TABBAR_CLEARANCE, MobileTopBar, RailStrip,
   NavItem, PageBar, PeopleCard, PersonCard, Post, ProfileMenu,
-  SectionLabel, SignalBanner, Sidebar, SuggestedProfile, TabBar as TabBarRow,
+  SectionLabel, BannerInfo, Sidebar, SuggestedProfile, TabBar as TabBarRow,
   Tag, TITLE_4B, TITLE_6,
   ToggleButton, type PostRecord,
 } from '../ds';
@@ -18,7 +18,7 @@ import {
   Message01Icon, MessageAdd01Icon,
   Notification01Icon, PlusSignCircleIcon, PlusSignIcon, PuzzleIcon,
   SearchingIcon, SentIcon, Setting03Icon, SubstackIcon, UserAdd02Icon,
-  UserCheck02Icon, PyramidIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
+  UserCheck02Icon, RoomsOutlinedIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
 } from '../../assets/system-icons';
 import {
   FAVES, FAVES_MORE, FEED_RAIL, FOLLOW, FOLLOW_MORE, MATCHES, ME, NAV, POSTS, RAILS,
@@ -163,7 +163,7 @@ const RAIL_ICON: Record<string, typeof Home01Icon> = {
   Invited: UserAdd02Icon,
   Disavowed: UserRemove02Icon,
   // Type=communities, 908:22878
-  Rooms: PyramidIcon,
+  Rooms: RoomsOutlinedIcon,
   Invites: MailOpenIcon,
   'Open-house': VolleyballIcon,
   Events: CalendarFavorite02Icon,
@@ -275,7 +275,7 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
         /* The prototype has no backend, so a post lands at the top of the
            column and lives for the session. That is what a pitch build needs
            it to do; nothing here pretends to persist. */
-        onPost={(body, media) =>
+        onPost={(body, _nsfw, media) =>
           setDrafts((d) => [
             {
               name: ME.name, handle: ME.handle, time: 'now', body, media,
@@ -343,7 +343,7 @@ function MatchesView({ empty = false }: {
       <PageBar title="Invite someone" trailing="plus" onAction={invite} />
       {MATCHES.map((m, i) => (
         <PersonCard key={m.handle} person={m} divided={i < MATCHES.length - 1}>
-          <SignalBanner pre={m.signal.pre} link={m.signal.link} post={m.signal.post} tone={m.signal.tone} />
+          <BannerInfo pre={m.signal.pre} link={m.signal.link} post={m.signal.post} tone={m.signal.tone} />
         </PersonCard>
       ))}
     </div>
@@ -883,7 +883,7 @@ export function AppShell({
             item's containing block is its GRID AREA, which spans the full row,
             so the sticky has the whole column to move through. */}
         {!wide && (
-          <div className="sticky top-[88px] max-[740px]:hidden">
+          <div className="sticky top-[84px] max-[740px]:hidden">
             {railSlot ?? <Rail items={railItems} active={rail} onPick={onRail} />}
           </div>
         )}
@@ -939,7 +939,7 @@ export function AppShell({
         tabs={[
           { label: 'Home', glyph: Home01Icon, active: nav === 0, onClick: () => onNav(0) },
           { label: 'Matches', glyph: PuzzleIcon, active: nav === 1, onClick: () => onNav(1) },
-          { label: 'Rooms', glyph: PyramidIcon, active: nav === 2, onClick: () => onNav(2) },
+          { label: 'Rooms', glyph: RoomsOutlinedIcon, active: nav === 2, onClick: () => onNav(2) },
           { label: 'Messages', glyph: Message01Icon, dot: true, onClick: onChat },
           { label: 'Notifs', glyph: Notification01Icon, onClick: onBell },
         ]}

@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react';
-import { toast } from 'sonner';
 import {
   Avatar, BadgeButton, Button, ConfirmDialog, DiscardDialog, FieldBadgeButton, PanelDropdown, readImage, useDismiss, useLeave, FieldGroup, Modal, ModalForm,
   SaveButton, SettingRow, SettingsBar, SettingsField, SettingsList, BODY_4A,
-  BODY_6B,
+  BODY_6B, toast,
 } from '../ds';
 import {
   ArrowDown01SharpIcon, Camera02Icon, Delete02Icon, Edit02Icon, Image02Icon,
@@ -146,7 +145,7 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
     if (!file) return;
     const image = await readImage(file);
     if (image) put(image.src);
-    else toast('That file isn’t a picture we can open.');
+    else toast('That file isn’t a picture we can open.', { type: 'error' });
   };
   const banner = cover ?? me.banner;
   const face = photo ?? me.avatarSrc ?? null;

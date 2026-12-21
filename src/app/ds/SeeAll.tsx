@@ -43,8 +43,19 @@ export function SeeAllModal({
           ) : undefined
         }
       />
-      <div className="app-scroll flex max-h-[min(600px,calc(100vh-200px))] w-full flex-col overflow-y-auto pb-[8px]">
-        {children}
+      {/* 8 under the bar, a hairline between rows, and 16 the list never
+          scrolls into, so its last row is cut by white and not by the card's
+          corner (owner, 2026-12-21). A `PersonCard` is an `article` and
+          carries its own rule. */}
+      <div className="w-full pb-[16px]">
+        <div
+          className={
+            'app-scroll flex max-h-[min(600px,calc(100vh-200px))] w-full flex-col overflow-y-auto pt-[8px] ' +
+            '[&>*+*:not(article)]:border-t [&>*]:border-[var(--border-neutral-default)]'
+          }
+        >
+          {children}
+        </div>
       </div>
     </Modal>
   );

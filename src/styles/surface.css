@@ -150,24 +150,33 @@
 :root:has(.app-root)::-webkit-scrollbar,
 :root:has(.app-root) body::-webkit-scrollbar { width: 0; height: 0; display: none; }
 
-/* Scroll chrome. A track gets its own reserved gutter so it never overlays a
-   row, and the thumb is a ramp step rather than the platform default grey.
-   design.md "Chrome - scroll and type". */
-.app-scroll {
+/* Scroll chrome, OURS: a thin rounded thumb on nothing, no arrow buttons.
+   The standard `scrollbar-width` / `scrollbar-color` pair must NOT be set
+   where `::-webkit-scrollbar` works: with it Chrome ignores the drawing
+   below and paints the platform bar, arrow buttons and all (owner,
+   2026-12-21). Only a browser without the pseudo (Firefox) gets the pair,
+   and its thin bar has no arrows. `display: block` undoes the suppression
+   above. design.md "Chrome - scroll and type". */
+.app-root .app-scroll {
   scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-black-100) transparent;
+  scrollbar-width: auto;
 }
-.app-scroll::-webkit-scrollbar { width: 8px; }
-.app-scroll::-webkit-scrollbar-track { background: transparent; }
-.app-scroll::-webkit-scrollbar-thumb {
+@supports not selector(::-webkit-scrollbar) {
+  .app-root .app-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-black-100) transparent;
+  }
+}
+.app-root .app-scroll::-webkit-scrollbar { display: block; width: 8px; height: 8px; }
+.app-root .app-scroll::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.app-root .app-scroll::-webkit-scrollbar-track { background: transparent; }
+.app-root .app-scroll::-webkit-scrollbar-thumb {
   background: var(--color-black-100);
   border-radius: 8px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
-.app-scroll-blue { scrollbar-color: var(--color-blue-500) transparent; }
-.app-scroll-blue::-webkit-scrollbar-thumb { background: var(--color-blue-500); background-clip: content-box; }
+.app-root .app-scroll-blue::-webkit-scrollbar-thumb { background: var(--color-blue-500); background-clip: content-box; }
 
 /* Step entry. The card's header and footer are fixed and only the body swaps,
    so the motion belongs to the body content and nothing else moves. */
@@ -259,3 +268,16 @@
 @keyframes rb-turn {
   to { rotate: 360deg; }
 }
+
+/* TOAST — `src/app/ds/ToastCard.tsx`. The bar along the foot is the time the
+   toast has left, in real time. It waits when sonner's own timer waits: the
+   stack hovered. It keeps running under reduced motion, because it tells the
+   time and moves nothing across the screen. */
+@keyframes rb-toast-time {
+  from { scale: 1 1; }
+  to   { scale: 0 1; }
+}
+.app-root .toast-time { animation: rb-toast-time linear forwards; animation-duration: var(--toast-time) !important; }
+[data-sonner-toast][data-expanded="true"] .toast-time { animation-play-state: paused; }
+[data-sonner-toast][data-expanded="false"][data-front="false"] [data-toast-body] { opacity: 0; }
+[data-sonner-toast][data-expanded="false"][data-front="false"] .toast-time { visibility: hidden; }

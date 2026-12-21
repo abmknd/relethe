@@ -497,21 +497,19 @@ export function VideoPlayer({
  *
  * Substack's pattern, in the kit's materials: the page goes 90% to the black
  * token, a glass close button sits top-left, the media is centred at its own
- * aspect as large as the window allows, and the post's action bar sits under
- * it so you can like or echo without closing. Escape, the close button and a
+ * aspect as large as the window allows, and NOTHING else on the dark: no
+ * action bar (owner, 2026-12-21). Escape, the close button and a
  * click on the dark all close it.
  *
  * Portalled to `body` with `app-root`, for the reasons spelled out on
  * `Modal`: a sticky rail traps anything that is not.
  */
 export function MediaViewer({
-  open, onClose, children, actions, label,
+  open, onClose, children, label,
 }: {
   open: boolean;
   onClose: () => void;
   children: ReactNode;
-  /** The post's action bar, drawn under the media. */
-  actions?: ReactNode;
   label: string;
 }) {
   const close = useRef<HTMLButtonElement>(null);
@@ -550,7 +548,6 @@ export function MediaViewer({
         <Icon as={Cancel01Icon} size={20} className="relative" />
       </button>
       <div className="flex min-h-0 w-full flex-1 items-center justify-center">{children}</div>
-      {actions && <div className="flex shrink-0 items-center">{actions}</div>}
     </div>,
     document.body,
   );

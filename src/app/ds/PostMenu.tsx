@@ -1,14 +1,14 @@
 import { useContext, useEffect, useId, useRef, useState } from 'react';
-import { toast } from 'sonner';
 import type { AvatarName } from '../../assets/avatars';
 import { Bin } from '../../assets/spot-illustrations';
 import {
-  BlockIcon, CopyIcon, Delete02Icon, Flag02Icon, HideIcon, MoreHorizontalCircle01Icon, MoreHorizontalIcon, MuteIcon,
+  BlockIcon, CopyIcon, Delete02Icon, Flag02Icon, HideIcon, MoreHorizontalCircle01Icon, MuteIcon,
   Tick02Icon, UserAdd02Icon, UserRemove02Icon,
 } from '../../assets/system-icons';
 import { BadgeButton } from './BadgeButton';
 import { ConfirmDialog } from './ConfirmDialog';
-import { DisavowDialog } from './Disavow';
+import { DisavowDialog, RetractDialog } from './Disavow';
+import { VerdictDialog } from './VerdictDialog';
 import { DisavowContext } from './personLink';
 import { Icon } from './Icon';
 import { PanelDropdown, type PanelRow } from './PanelDropdown';
@@ -20,8 +20,8 @@ import { undoToast } from './undoToast';
  * POST MENU — what a post's `more-options` opens (owner's reference,
  * 2026-12-14).
  *
- * The reference's list, in our system, on `PanelDropdown` (no surface
- * padding, rows edge to edge, Body 4A labels and 16 glyphs). The three rows that act
+ * The reference's list, in our system, on `PanelDropdown` (padded
+ * surface, rounded rows, Body 4A labels and 16 glyphs). The three rows that act
  * AGAINST someone (Mute, Block, Report) take the error ink and an error tint
  * on hover, the way the reference sets them apart in red.
  *
@@ -71,7 +71,10 @@ export function PostMenu({
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [following, setFollowing] = useState(false);
-  const [asking, setAsking] = useState<null | 'unfollow' | 'block' | 'delete' | 'disavow' | 'report'>(null);
+  const [asking, setAsking] = useState<null | 'unfollow' | 'block' | 'delete' | 'disavow' | 'retract' | 'report'>(null);
+  /* A judgement is answered by the gavel, and only then folds the post: the
+     fold unmounts this menu, and the gavel with it. */
+  const [verdict, setVerdict] = useState<{ title: string; body: string; then?: PostOutcome } | null>(null);
   const disavow = useContext(DisavowContext);
   const profile = subject === 'profile';
   const wrap = useRef<HTMLDivElement>(null);
@@ -128,7 +131,9 @@ export function PostMenu({
         { label: `${muted ? 'Unmute' : 'Mute'} ${handle}`, glyph: MuteIcon, danger: true, onSelect: mute },
         /* DISAVOW sits with the rows that act against someone, before Block:
            the lighter of the two (owner, 2026-12-17). */
-        { label: `Disavow ${handle}`, glyph: UserRemove02Icon, danger: true, onSelect: () => setAsking('disavow') },
+        disavow?.has(handle)
+          ? { label: 'Retract disavowal', glyph: UserRemove02Icon, onSelect: () => setAsking('retract') }
+          : { label: `Disavow ${handle}`, glyph: UserRemove02Icon, danger: true, onSelect: () => setAsking('disavow') },
         blocked
           ? { label: `Unblock ${handle}`, glyph: BlockIcon, onSelect: () => setBlocked(false) }
           : { label: `Block ${handle}`, glyph: BlockIcon, danger: true, onSelect: () => setAsking('block') },
@@ -152,10 +157,12 @@ export function PostMenu({
       body: `${name} won’t be able to see your posts or message you, and you won’t see theirs.`,
       action: 'BLOCK',
       run: () => {
-        if (profile) {
-          setBlocked(true);
-          toast(`You blocked ${handle}.`);
-        } else onOutcome?.('blocked');
+        if (profile) setBlocked(true);
+        setVerdict({
+          title: `${name.split(' ')[0]} is blocked`,
+          body: 'Neither of you sees the other’s posts or messages now. You can unblock them from this menu.',
+          then: profile ? undefined : 'blocked',
+        });
       },
     },
     report: {
@@ -163,8 +170,11 @@ export function PostMenu({
       body: `A person on our team reads it and decides what happens next. ${name} won’t be told it was you.`,
       action: 'REPORT',
       run: () => {
-        if (profile) toast('Thanks for reporting. We’ll review this profile.');
-        else onOutcome?.('reported');
+        setVerdict({
+          title: 'Thanks for reporting',
+          body: `We’ll review this ${profile ? 'profile' : 'post'}. ${name.split(' ')[0]} won’t be told it was you.`,
+          then: profile ? undefined : 'reported',
+        });
       },
     },
     /* The delete copy is the Feedback States spec's, one line for every
@@ -182,7 +192,7 @@ export function PostMenu({
       {profile ? (
         /* The profile's 3-dots BADGE: the 32 outline Badge Button beside
            MESSAGE, opening the menu under it. */
-        <BadgeButton label="More" glyph={MoreHorizontalIcon} tone="outline" onClick={() => setOpen((o) => !o)} />
+        <BadgeButton label="More" glyph={MoreHorizontalCircle01Icon} tone="outline" onClick={() => setOpen((o) => !o)} />
       ) : (
       <Tooltip label="More">
         <button
@@ -219,15 +229,28 @@ export function PostMenu({
         <DisavowDialog
           name={name}
           handle={handle}
-          onConfirm={(reasons) => {
-            disavow?.({ name, handle, avatar }, reasons);
+          onConfirm={(reasons, words) => disavow?.add({ name, handle, avatar }, reasons, words)}
+          onCancel={() => setAsking(null)}
+          onDone={() => {
             setAsking(null);
             onOutcome?.('disavowed');
           }}
-          onCancel={() => setAsking(null)}
         />
       )}
-      {asking && asking !== 'disavow' && (
+      {asking === 'retract' && (
+        <RetractDialog name={name} onRetract={() => disavow?.retract(handle)} onClose={() => setAsking(null)} />
+      )}
+      {verdict && (
+        <VerdictDialog
+          title={verdict.title}
+          body={verdict.body}
+          onClose={() => {
+            setVerdict(null);
+            if (verdict.then) onOutcome?.(verdict.then);
+          }}
+        />
+      )}
+      {asking && asking !== 'disavow' && asking !== 'retract' && (
         <ConfirmDialog
           open
           tone={asking === 'delete' ? 'danger' : 'default'}

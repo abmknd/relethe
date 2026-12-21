@@ -45,10 +45,10 @@ end is finished in the PROTOTYPE first, Rooms included, by 5 Jan 2027. Only
 then do its screens move into the live app. Product launch: 30 Jan 2027,
 first 10 invited people.
 
-WHERE IT STOPPED (2026-12-21): batch 1A is built, tested and pushed. NEXT IS
-BATCH 1B, ROOMS (planned 24 to 27 Dec). Read HANDOFF.md section 1, "Batch 1A"
-and "Batch 1B", before starting: the first lists shared pieces to reuse, the
-second is the brief.
+WHERE IT STOPPED (2026-12-21): batch 1A and the owner's second round of 18
+items are built and tested. NEXT IS BATCH 1B, ROOMS (planned 24 to 27 Dec).
+Read HANDOFF.md section 1, "Batch 1A", "second round" and "Batch 1B", before
+starting: the first two list shared pieces to reuse, the last is the brief.
 
 THE FOLDER, and how to keep it (the owner is AuDHD and needs it clean):
   src/app/                 the app: routes.tsx, pages (*Page.tsx), api, auth
@@ -246,7 +246,8 @@ by looking.
 - **Rooms** (`404c836`, `44e99e3`): every Rooms rail row is the coming-soon
   rocket with a CREATE A ROOM button; the modal takes a name, shows the r/
   handle, takes first members, and says the room launches 30 January.
-  Pyramid icon for Rooms; the owner's karma-filled and karma-outlined for
+  Rooms has the owner's rooms-filled and rooms-outlined (the pyramid is
+  gone); the owner's karma-filled and karma-outlined for
   karma.
 
 ### The owner's 28-item audit (2026-12-17 to 20, merged in #125)
@@ -311,6 +312,28 @@ card details keep the last four digits in the tab.
 
 Left as is: `upcomingData.ts` says both "oct 17, THU" and "oct 18, THU". That
 is the Figma file's slip, kept verbatim; the owner has been told.
+
+### Batch 1A, second round (2026-12-21): the owner's 18 items
+
+design.md 5.15.3 and 5.15.4 hold the rules. The files:
+
+| Piece | What to know |
+|---|---|
+| `screens/synthChat.tsx`, `synthChatStore.ts` | The Synthesizer's middle column. The owner's two screens word for word; what Synth says on other branches is invented and listed in the Feedback States spec |
+| `screens/fillPanel.ts` | `FILL_WINDOW`. A page that uses it sets `data-fill`, and `PrototypePage` keeps its column still while a taller aside scrolls |
+| `screens/endorsedStore.ts` | `endorse(name)`, `unendorse(handle)`: shared by Endorsed, Insights and Synth |
+| `screens/personaActivity.ts` | Replies and echoes for every persona's profile |
+| `DisavowContext` | `{has, add, retract}`. A disavowed person's FOLLOW reads DISAVOWED anywhere |
+
+- **On purpose:** "Confirm all" starts chosen, because the screen already shows
+  "Schedule confirmed" under it. Log pills wrap where the screen cuts them off.
+- **Third round, same day:** the chat rule (`ds/chatRuns.ts`), confirmations
+  that pick their own width, NSFW on a new post. The NSFW tick is not stored or
+  shown on the post yet: what readers see is undecided (Launch Plan, 1D).
+- **Avatar files are cut round.** For a square photo use `assets/dummies/`.
+- **Phones:** the Synthesizer's other five pages cannot be reached on a phone.
+  It is in the Launch Plan, 1E.
+- **Rooms tables** are scoped in Notion, "Rooms back end: the plan".
 
 ### Batch 1B: Rooms (NEXT, not started)
 

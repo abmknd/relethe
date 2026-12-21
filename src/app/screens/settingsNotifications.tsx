@@ -1,5 +1,4 @@
-import { toast } from 'sonner';
-import { Check, CompactItem, SaveButton, SettingsBar, SettingsBlock, SettingsList } from '../ds';
+import { Check, CompactItem, SaveButton, SettingsBar, SettingsBlock, SettingsList, toast } from '../ds';
 import { BODY_4A } from '../ds/type';
 import { NOTIFICATION_GROUPS } from './settingsNotificationsData';
 import { saveSettings, useSettings } from './settingsStore';

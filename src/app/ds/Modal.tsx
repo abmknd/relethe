@@ -6,11 +6,11 @@ import { Button, ButtonText } from './Button';
 import { Tooltip } from './Tooltip';
 import { Icon, type Glyph } from './Icon';
 import { VerifiedBadge } from './VerifiedBadge';
-import { BadgeButton } from './BadgeButton';
 import { DiscardDialog } from './DiscardDialog';
 import { PanelDropdown } from './PanelDropdown';
 import { readImage, type PickedImage } from './readImage';
 import { useDismiss } from './useDismiss';
+import { FieldCancel } from './Settings';
 import { useLeave } from './useLeave';
 import type { PostMediaSpec } from './Post';
 import {
@@ -208,17 +208,19 @@ export function ComposePost({
 }: {
   open: boolean;
   onClose: () => void;
-  onPost?: (text: string, media: PostMediaSpec | null) => void;
+  onPost?: (text: string, nsfw: boolean, media: PostMediaSpec | null) => void;
   name: string;
   handle: string;
   avatar?: AvatarName;
   avatarSrc?: string;
 }) {
   const [text, setText] = useState('');
+  const [nsfw, setNsfw] = useState(false);
   const [attached, setAttached] = useState<Attached>(null);
   /** Every way out empties the card, so it never opens on an old draft. */
   const close = () => {
     setText('');
+    setNsfw(false);
     setAttached(null);
     onClose();
   };
@@ -233,6 +235,10 @@ export function ComposePost({
           <p className={'text-[var(--text-default-heading)] ' + TITLE_4B}>{name}</p>
           <p className={'text-[var(--text-default-placeholder)] ' + BODY_5A}>{handle}</p>
         </div>
+        {/* 16 from the top and 20 from the right, where the reply's sits. */}
+        <span className="-mt-[4px] flex shrink-0 self-start">
+          <CheckTag checked={nsfw} onChange={setNsfw} label="NSFW" />
+        </span>
       </div>
 
       <div className="flex min-h-[160px] w-full flex-col items-start px-[20px]" data-node="1073:7198">
@@ -257,7 +263,7 @@ export function ComposePost({
         onEmoji={(e) => setText((t) => t + e)}
         onCancel={guard.leave}
         onPost={() => {
-          onPost?.(text, asMedia(attached));
+          onPost?.(text, nsfw, asMedia(attached));
           close();
         }}
       />
@@ -290,7 +296,7 @@ function AttachedRow({ attached, onRemove }: { attached: Attached; onRemove: () 
         )}
         <span className={'min-w-0 truncate text-[var(--text-default-heading)] ' + BODY_4A}>{name}</span>
         <span className="absolute right-[8px] top-[8px] flex">
-          <BadgeButton size="sm" label={`Remove ${name}`} glyph={Cancel01Icon} onClick={onRemove} />
+          <FieldCancel label={`Remove ${name}`} onClick={onRemove} />
         </span>
       </span>
     </div>
@@ -484,8 +490,8 @@ export function ComposeReply({
     <Modal open={open} onClose={guard.leave} label={`Reply to ${post.handle}`}>
       <DiscardDialog guard={guard} title="Discard this reply?" body="What you’ve written will be lost." />
       {/* THE TOP BAR (owner's reference, audit item 14): close on the left;
-          on the right, where the reference keeps Drafts, the NSFW tag, a
-          Blue 50 pill in Blue 600 ink led by the circular Check. */}
+          on the right, where the reference keeps Drafts, the NSFW tag, an
+          orange pill led by the circular Check. */}
       <div className="flex w-full items-center justify-between px-[20px] pt-[16px]">
         <Tooltip label="Close">
           <button
@@ -561,8 +567,8 @@ export function ComposeReply({
 }
 
 /**
- * CHECK TAG — the reply modal's NSFW toggle: a Blue 50 pill, Blue 600 label
- * in Title 6, led by a 16 circular check in `Check`'s drawing (audit item
+ * CHECK TAG — the NSFW toggle in both compose modals, top right: an ORANGE pill (Warning 50, a
+ * Warning 700 label in Title 6; owner, 2026-12-21, it was blue), led by a 16 circular check in `Check`'s drawing (audit item
  * 14). One button with `role="checkbox"`: `Check`'s circle is a radio input,
  * which a second click cannot turn off, and a toggle has to.
  */
@@ -575,8 +581,8 @@ function CheckTag({ checked, onChange, label }: { checked: boolean; onChange: (v
       onClick={() => onChange(!checked)}
       className={
         'inline-flex h-[28px] items-center gap-[6px] rounded-[var(--border-radius-round)] pl-[6px] pr-[12px] ' +
-        'bg-[var(--surface-primary-subtle)] text-[var(--text-primary-default)] transition-colors ' +
-        'hover:bg-[var(--surface-primary-subtle-hover)] ' + TITLE_6
+        'bg-[var(--surface-warning-subtle)] text-[var(--text-warning-default-hover)] transition-colors ' +
+        'hover:bg-[var(--border-warning-subtle-hover)] ' + TITLE_6
       }
     >
       <span
@@ -584,8 +590,8 @@ function CheckTag({ checked, onChange, label }: { checked: boolean; onChange: (v
         className={
           'grid size-[16px] place-items-center rounded-full p-[2px] transition-colors ' +
           (checked
-            ? 'bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]'
-            : 'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--border-primary-default)]')
+            ? 'bg-[var(--surface-warning-default)] text-[var(--text-neutral-heading)]'
+            : 'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--icons-warning-default)]')
         }
       >
         {checked && <Icon as={Tick02Icon} size={12} />}

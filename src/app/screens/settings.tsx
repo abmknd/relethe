@@ -1,9 +1,8 @@
 import { useContext, useState, type ReactNode } from 'react';
-import { toast } from 'sonner';
 import {
   AppGoContext, Button, ConfirmDialog, FieldBadgeButton, FieldChip, IllustratedCard, Label, NavItem, Panel,
   PillButton, RadioSelection, SaveButton, SettingRow, SettingsBar, SettingsBlock,
-  SettingsBanner, SettingsField, SettingsList, Sidebar, SwitchButton, TagSelection, BODY_4A,
+  SettingsBanner, SettingsField, SettingsList, Sidebar, SwitchButton, TagSelection, BODY_4A, toast,
 } from '../ds';
 import {
   SETTINGS_CARDS, SETTINGS_TABS, SETTINGS_TIPS,
@@ -84,7 +83,7 @@ const CARD_ART_CROP = { height: '228.571%', top: '-64.595%' };
 /**
  * One `signal-banner`, with the setting names in blue.
  *
- * MOVED TO THE DS as `SignalBanner` when `settings / availability` placed the
+ * MOVED TO THE DS as `BannerInfo` when `settings / availability` placed the
  * same node 1317:46939 in a main column rather than an aside. `TipPart` and
  * `BannerPart` are the same shape, so this is a rename at the call site and
  * nothing else.
@@ -653,7 +652,7 @@ export function PreferencesSettingsView() {
  *
  * Only Notifications was right from the start. All six are the 20px draws,
  * because every row is a `Nav Item` at `lg`. `tongue` is mirrored by the
- * file, the way `molecules` is on the synthesizer rail.
+ * file, the way `synthesizer-outlined` is on the synthesizer rail.
  */
 const SETTINGS_RAIL_ICON: Record<SettingsTab, typeof TongueIcon> = {
   Account: TongueIcon,

@@ -44,7 +44,7 @@ import { EditProfileModal } from './screens/editProfile';
 import { InviteProvider } from './screens/inviteModal';
 import { type SynthesizerTab } from './screens/synthesizerData';
 import { type SettingsTab } from './screens/settingsData';
-import { FEED_RAIL, MATCH_PAGES, ME, PROFILES, RAILS, type DisavowedRow } from './screens/appDemo';
+import { DISAVOWED, FEED_RAIL, MATCH_PAGES, ME, PROFILES, RAILS, type DisavowedRow } from './screens/appDemo';
 import {
   AppGoContext, ConfirmDialog, DiscardDialog, DisavowContext, useLeave, PersonLinkContext, PersonPeekContext, ReplyContext, ViewerHandleContext,
   type AppPlace, type PersonRef, type PostRecord,
@@ -183,29 +183,32 @@ export default function PrototypePage() {
         setRail(FEED_RAIL.indexOf(to === 'explore' ? 'Explore' : 'Following'));
         return;
       }
-      if (to === 'matches' || to === 'disavowed') {
+      if (to === 'matches' || to === 'disavowed' || to === 'upcoming') {
         setNav(1);
-        setRail(to === 'matches' ? 0 : RAILS[1].indexOf('Disavowed'));
+        setRail(to === 'matches' ? 0 : RAILS[1].indexOf(to === 'upcoming' ? 'Upcoming' : 'Disavowed'));
         return;
       }
-      setSettingsTab(to === 'availability' ? 'Availability' : 'Notifications');
+      setSettingsTab(to === 'availability' ? 'Availability' : to === 'privacy' ? 'Privacy' : 'Notifications');
       setMenu('Settings');
     },
     [navigate],
   );
-  /* DISAVOWED IN THIS SESSION (audit item 21): a post's or a profile's
-     menu adds the person and the reasons, and Matches, Disavowed lists them
-     first, in the page's own sentence. */
-  const [disavowed, setDisavowed] = useState<DisavowedRow[]>([]);
-  const onDisavow = useMemo(
-    () => (who: PersonRef, reasons: string[]) => {
+  /* WHO YOU DISAVOWED (audit item 21): a post's or a profile's menu adds the
+     person and the reasons, Matches, Disavowed lists them newest first in the
+     page's own sentence, and anywhere their FOLLOW stood reads DISAVOWED. */
+  const [disavowed, setDisavowed] = useState<DisavowedRow[]>(DISAVOWED);
+  const disavow = useMemo(() => {
+    const add = (who: PersonRef, reasons: string[], words = '') => {
       const p = personaFor(who);
       const name = p?.name ?? who.name ?? who.handle ?? '';
-      const parts: DisavowedRow['reason'] = [`You disavowed ${name.split(' ')[0]} because of `];
+      const parts: DisavowedRow['reason'] = [
+        `You disavowed ${name.split(' ')[0]}${reasons.length ? ' because of ' : ''}`,
+      ];
       reasons.forEach((r, i) => {
         if (i > 0) parts.push(i === reasons.length - 1 ? ' and ' : ', ');
         parts.push({ link: r.toLowerCase() });
       });
+      if (words) parts.push(reasons.length ? '. In your words: ' : ' because: ', { link: words });
       const row: DisavowedRow = {
         name,
         handle: p?.handle ?? who.handle ?? '',
@@ -215,9 +218,13 @@ export default function PrototypePage() {
         reason: parts,
       };
       setDisavowed((d) => [row, ...d.filter((x) => x.handle !== row.handle)]);
-    },
-    [],
-  );
+    };
+    return {
+      has: (handle: string) => disavowed.some((d) => d.handle === handle),
+      add,
+      retract: (handle: string) => setDisavowed((d) => d.filter((x) => x.handle !== handle)),
+    };
+  }, [disavowed]);
   /* The hover card's cast (audit item 2): anyone with a record, except you.
      MESSAGE opens Messages. */
   const peek = useMemo(
@@ -225,7 +232,11 @@ export default function PrototypePage() {
       lookup: (who: PersonRef) => {
         const p = personaFor(who);
         if (!p || p === PROFILE_MINE) return undefined;
-        return { name: p.name, handle: p.handle, avatar: p.avatar, verified: p.verified, bio: p.bio };
+        const stat = (label: string) => p.stats.find((s) => s.label === label)?.value;
+        return {
+          name: p.name, handle: p.handle, avatar: p.avatar, verified: p.verified, bio: p.bio, banner: p.banner,
+          following: stat('Following'), followers: stat('Followers'),
+        };
       },
       message: (who: PersonRef) => {
         closeOverlays();
@@ -390,7 +401,7 @@ export default function PrototypePage() {
        progress meter beside "No meetings scheduled" contradict it. */
     Upcoming: { view: <UpcomingView empty={prodEmpty} />, aside: prodEmpty ? undefined : <UpcomingAside /> },
     Disavowed: {
-      view: <DisavowedView added={disavowed} />,
+      view: <DisavowedView rows={disavowed} onRetract={disavow.retract} />,
       aside: <DisavowedAside onReview={showProfile} />,
     },
   };
@@ -483,7 +494,7 @@ export default function PrototypePage() {
                sidebar, `SynthesizerAside` already returns null for it, and
                the shell branches on whether the `aside` NODE exists rather
                than on what it paints. Same 764. */
-            aside: synthTab === 'Subscription' ? undefined : <SynthesizerAside tab={synthTab} />,
+            aside: synthTab === 'Subscription' ? undefined : <SynthesizerAside tab={synthTab} empty={prodEmpty} />,
           }
       : /* `Support` 1124:13066. The file draws no support page — the
            designer's own `What's left` note 1576:29436 lists it as
@@ -543,7 +554,7 @@ export default function PrototypePage() {
     <InviteProvider>
     <PersonLinkContext.Provider value={showProfile}>
     <PersonPeekContext.Provider value={peek}>
-    <DisavowContext.Provider value={onDisavow}>
+    <DisavowContext.Provider value={disavow}>
     <AppGoContext.Provider value={appGo}>
     <ReplyContext.Provider value={replyCtx}>
     <ViewerHandleContext.Provider value={PROFILE_MINE.handle}>
@@ -664,7 +675,9 @@ export default function PrototypePage() {
       {bare ? (
         screen.view
       ) : (
-        <main className="flex min-w-0 flex-col gap-[20px]">
+        /* A page that fills the window (`data-fill`, the Synthesizer's chat)
+           stays put while a taller aside scrolls past it. */
+        <main className="flex min-w-0 flex-col gap-[20px] has-[[data-fill]]:sticky has-[[data-fill]]:top-[84px] has-[[data-fill]]:self-start">
           {screen ? (
             screen.view
           ) : unbuilt ? (

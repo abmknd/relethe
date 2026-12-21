@@ -7,7 +7,7 @@ import {
 } from '../ds';
 import {
   Clock03Icon, FavouriteIcon, Message02Icon, MoonIcon, Notification01Icon,
-  NotificationOff01Icon, PuzzleIcon, PyramidIcon, ZapIcon,
+  NotificationOff01Icon, PuzzleIcon, RoomsOutlinedIcon, ZapIcon,
 } from '../../assets/system-icons';
 import {
   LIST_NOTE, NOTIFICATION_FILTERS, PAUSE_NOTE, QUIET_HOURS,
@@ -372,7 +372,7 @@ export function NotificationsAside({
 const FILTER_ICON: Record<NotificationFilter, typeof Notification01Icon> = {
   All: Notification01Icon,
   Matching: PuzzleIcon,
-  Rooms: PyramidIcon,
+  Rooms: RoomsOutlinedIcon,
   Reactions: FavouriteIcon,
   Messages: Message02Icon,
   Releases: ZapIcon,

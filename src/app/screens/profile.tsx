@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import {
   AppGoContext, Avatar, AvatarStack, BadgeButton, Button, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
-  PersonLinkContext, Post, PostMenu, Tag, TabBar, ToggleButton, VerifiedBadge, type PersonRef,
+  PersonLinkContext, Post, PostMenu, Reply, Tag, TabBar, ToggleButton, VerifiedBadge, type PersonRef,
   BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6,
 } from '../ds';
 import { MessageAdd01Icon } from '../../assets/system-icons';
@@ -12,6 +12,7 @@ import {
 } from './profileData';
 import { useMyProfile } from './profileStore';
 import { ME } from './appDemo';
+import { echoesOf, repliesOf } from './personaActivity';
 
 /**
  * PROFILE / OTHERS — `profile / others` 1241:55466.
@@ -369,6 +370,9 @@ export function ProfileOthersView({
 }) {
   const [tab, setTab] = useState<(typeof PROFILE_TABS)[number]>('POSTS');
   const [following, setFollowing] = useState(false);
+  const replies = repliesOf(person);
+  const echoes = echoesOf(person);
+  const shownCount = { POSTS: posts, REPLIES: replies, ECHOES: echoes }[tab].length;
 
   return (
     /* A GRID, NOT A FLEX ROW. The columns are fixed at 320 and the middle is
@@ -398,13 +402,13 @@ export function ProfileOthersView({
           following={following}
           onFollow={() => setFollowing(!following)}
         />
-          {/* `profile-nav` 1241:56529 — 64 tall: the Tab Bar is 32 at y=16, so
-              `py-16`, and it is inset by 12 rather than the usual 16. The
+          {/* `profile-nav` 1241:56529 — 60 tall: the Tab Bar is 32 in `py-14`
+              (the frame's 64 less 4, owner, 2026-12-21), and it is inset by 12 rather than the usual 16. The
               row is a BLUE 50 BAR across the card (owner's update,
               2026-12-14, measured #f2f2fd edge to edge), so the white pill
               reads on it as it does on the activity and messages tracks. */}
           <div
-            className={'flex w-full items-center bg-[var(--surface-primary-subtle)] px-[12px] py-[16px] ' + RULE}
+            className={'flex w-full items-center bg-[var(--surface-primary-subtle)] px-[12px] py-[14px] ' + RULE}
             data-node="1241:56529"
           >
             {/* 32 tall and no rounded track of its own: the bar is the row.
@@ -428,9 +432,36 @@ export function ProfileOthersView({
             </TabBar>
           </div>
           {/* Every post here is the person whose page this is, so the author is
-              NOT a link: tapping it would reload the page you are already on. */}
+              NOT a link: tapping it would reload the page you are already on.
+              On REPLIES and ECHOES the other authors are links as usual. */}
+          {tab === 'REPLIES' &&
+            replies.map(({ post, reply }, i) => (
+              <div key={reply.body} className={i < replies.length - 1 ? RULE : ''}>
+                <Reply post={post} thread divided={false} />
+                <PersonLinkContext.Provider value={null}>
+                  <Reply post={reply} divided={false} />
+                </PersonLinkContext.Provider>
+              </div>
+            ))}
+          {tab === 'ECHOES' &&
+            echoes.map((p, i) => (
+              <Post
+                key={'echo-' + p.handle + p.time}
+                post={p}
+                divided={i < echoes.length - 1}
+                onOpen={onOpenPost && (() => onOpenPost(p))}
+              />
+            ))}
+          {shownCount === 0 && (
+            <EmptyState
+              kind="empty"
+              art={NothingHere}
+              title={tab === 'POSTS' ? 'No posts yet' : tab === 'REPLIES' ? 'No replies yet' : 'No echoes yet'}
+              body={`When ${person.name.split(' ')[0]} ${tab === 'POSTS' ? 'posts' : tab === 'REPLIES' ? 'answers someone' : 'echoes a post'}, it shows here.`}
+            />
+          )}
           <PersonLinkContext.Provider value={null}>
-            {posts.map((p, i) => (
+            {tab === 'POSTS' && posts.map((p, i) => (
               <Post
                 key={p.handle + i}
                 post={p}
@@ -514,7 +545,7 @@ export function ProfileYoursView({
         name={ME.name}
         handle={ME.handle}
         avatar={ME.avatar}
-        onPost={(body, media) =>
+        onPost={(body, _nsfw, media) =>
           setDrafts((d) => [{ ...ME, time: 'now', body, media, likes: 0, replies: 0, echoes: 0 }, ...d])
         }
       />

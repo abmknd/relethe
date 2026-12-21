@@ -276,12 +276,6 @@
       "url": "https://www.figma.com/api/mcp/asset/0c0a044c-e85d-4b35-af65-084e63fb8249.svg"
     },
     {
-      "name": "more-horizontal",
-      "nodeId": "671:1815",
-      "size": 18,
-      "url": "https://www.figma.com/api/mcp/asset/2468880c-7e8d-44b3-b8ea-d7867840c5c0.svg"
-    },
-    {
       "name": "favourite",
       "nodeId": "671:214",
       "size": 16,
@@ -419,13 +413,6 @@
       "size": 16,
       "note": "Logout, in the Profile Menu dropdown. LIBRARY NAME UNRESOLVED, same reason as menu-support; its `elements` is 667:18950. Checked against logout-03 671:1582 and it is NOT that glyph.",
       "url": "https://www.figma.com/api/mcp/asset/e67b5a4d-94fd-4b02-b583-f1aa17e327b5.svg"
-    },
-    {
-      "name": "menu-synthesizer",
-      "nodeId": "1124:13078",
-      "size": 16,
-      "note": "Synthesizer, in the Profile Menu dropdown. LIBRARY NAME UNRESOLVED; `elements` is 667:22162. Figma draws it rotated 180 and flipped on X, which is a net vertical flip — applied at the call site, not baked in, per the repo rule that a mirror belongs to the usage.",
-      "url": "https://www.figma.com/api/mcp/asset/39785721-1496-423c-b83b-ca92bec19dba.svg"
     },
     {
       "name": "image-02",
@@ -694,13 +681,6 @@
       "note": "`Sidebar` Type=synthesizer 1334:39859 / Interests."
     },
     {
-      "name": "molecules",
-      "nodeId": "694:40678",
-      "size": 20,
-      "url": "https://www.figma.com/api/mcp/asset/3f668b0c-e77b-4131-b29d-09d9fc33465b.svg",
-      "note": "`Sidebar` Type=synthesizer 1334:39859 / Synthesizer, the selected row. THE FILE FLIPS IT: the layer carries `rotate(-180) scaleX(-1)`, which composes to a vertical mirror, so the same transform is applied here in the SVG and the path data stays byte-identical to the export."
-    },
-    {
       "name": "tongue",
       "nodeId": "694:64970",
       "size": 20,
@@ -932,25 +912,46 @@
       "note": "Video controls, more options. Exported by hand by the owner, 2026-12-14, on the media button's 12px glyph grid."
     },
     {
-      "name": "pyramid",
-      "nodeId": "owner export",
-      "size": 32,
-      "file": "scripts/icons/pyramid.svg",
-      "note": "Rooms. Exported by hand by the owner, 2026-12-16, to replace user-group (which read as 'people'): stacked levels, a building of spaces."
-    },
-    {
       "name": "karma-filled",
       "nodeId": "owner export",
-      "size": 20,
+      "size": 32,
       "file": "scripts/icons/karma-filled.svg",
-      "note": "Karma, filled. Exported by hand by the owner, 2026-12-16. The karma mark wherever karma is shown as a figure (Insights, read-backs), in Blue 600."
+      "note": "Karma, filled. Exported by hand by the owner, 2026-12-16, redrawn 2026-12-21. The karma mark wherever karma is shown as a figure (Insights, read-backs), in Blue 600."
     },
     {
       "name": "karma-outlined",
       "nodeId": "owner export",
-      "size": 20,
+      "size": 32,
       "file": "scripts/icons/karma-outlined.svg",
-      "note": "Karma, outlined. Exported by hand by the owner, 2026-12-16. Placed in a CompactIcon tile, e.g. the invite modal's karma banner."
+      "note": "Karma, outlined. Exported by hand by the owner, 2026-12-16, redrawn 2026-12-21. Placed in a CompactIcon tile, e.g. the invite modal's karma banner."
+    },
+    {
+      "name": "rooms-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/rooms-filled.svg",
+      "note": "Rooms, filled. Exported by hand by the owner, 2026-12-21; the pair replaces the pyramid."
+    },
+    {
+      "name": "rooms-outlined",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/rooms-outlined.svg",
+      "note": "Rooms, outlined. Exported by hand by the owner, 2026-12-21. The rail, the phone tab bar, and every Rooms field and notice."
+    },
+    {
+      "name": "synthesizer-filled",
+      "nodeId": "owner export",
+      "size": 16,
+      "file": "scripts/icons/synthesizer-filled.svg",
+      "note": "Synthesizer, filled. Exported by hand by the owner, 2026-12-21. The mark beside what the Synthesizer says in its chat."
+    },
+    {
+      "name": "synthesizer-outlined",
+      "nodeId": "owner export",
+      "size": 16,
+      "file": "scripts/icons/synthesizer-outlined.svg",
+      "note": "Synthesizer, outlined. Exported by hand by the owner, 2026-12-21. Redrawn the same day as three stroked rings: the export was one flattened fill, which scales with the glyph (1.25px at 20) instead of holding 1px. The rail, the profile menu and the plan features; the pair replaces molecules and menu-synthesizer."
     }
   ]
 }

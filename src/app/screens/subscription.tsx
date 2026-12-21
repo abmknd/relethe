@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
 import {
   BadgeText, Button, ButtonText, Icon,
-  BODY_4A, BODY_6B, TITLE_1, TITLE_2,
+  BODY_4A, BODY_6B, TITLE_1, TITLE_2, toast,
 } from '../ds';
 import { PanelBar } from './synthesizerKit';
 import { CardModal, LeavePlusDialog, type Card } from './planDialogs';

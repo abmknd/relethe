@@ -41,6 +41,10 @@ export type PersonPeekData = {
   avatar?: AvatarName;
   verified?: boolean;
   bio?: string;
+  /** The profile's banner, cropped as the profile crops it. */
+  banner?: string;
+  following?: string;
+  followers?: string;
 };
 export const PersonPeekContext = createContext<{
   lookup: (who: PersonRef) => PersonPeekData | undefined;
@@ -53,7 +57,13 @@ export const PersonPeekContext = createContext<{
  * the list `matches / disavowed` shows. Without a provider the menu still
  * asks, and the post folds away, but nothing is kept.
  */
-export const DisavowContext = createContext<((who: PersonRef, reasons: string[]) => void) | null>(null);
+export const DisavowContext = createContext<{
+  /** Is this handle disavowed? FOLLOW becomes DISAVOWED while it is. */
+  has: (handle: string) => boolean;
+  /** `words` is what was typed under "In your own words", if anything. */
+  add: (who: PersonRef, reasons: string[], words?: string) => void;
+  retract: (handle: string) => void;
+} | null>(null);
 
 /**
  * WHERE A MENU ROW OR A LINK GOES INSIDE THE APP. Pages are drawn without
@@ -61,7 +71,7 @@ export const DisavowContext = createContext<((who: PersonRef, reasons: string[])
  */
 export type AppPlace =
   | 'availability' | 'notifications' | 'messages' | 'explore' | 'synthesizer' | 'signal-log'
-  | 'matches' | 'following' | 'disavowed'
+  | 'matches' | 'upcoming' | 'following' | 'disavowed' | 'privacy'
   /** Out of the app, to the landing: a deactivated or deleted account. */
   | 'signed-out';
 export const AppGoContext = createContext<((to: AppPlace, who?: PersonRef) => void) | null>(null);

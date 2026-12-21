@@ -1,9 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
-  Button, copyText, EmailFields, EmptyState, FieldBadgeButton, FieldGroup, FieldLead, isEmail,
-  Modal, ModalForm, RecipientsDropdown, SettingsBanner, SettingsBar, SettingsField, BODY_4A,
+  BannerAnnouncement, Button, copyText, EmailFields, EmptyState, FieldBadgeButton, FieldGroup, FieldLead, isEmail,
+  Modal, ModalForm, RecipientsDropdown, SettingsBar, SettingsField, BODY_4A,
 } from '../ds';
-import { GlobalIcon, KarmaOutlinedIcon, Share05Icon, Tick02Icon } from '../../assets/system-icons';
+import { CopyIcon, GlobalIcon, KarmaOutlinedIcon, Tick02Icon } from '../../assets/system-icons';
 import { InviteSent, InviteSomeone } from '../../assets/spot-illustrations';
 import { ME } from './appDemo';
 import { InviteContext } from './useInvite';
@@ -156,11 +156,9 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
         <div className="flex justify-center">
           <InviteSomeone size={150} bleed />
         </div>
-        {/* `SettingsBanner` with the karma glyph: the same blue note
-            `settings / availability` places, one text style, the two values
-            in blue. It had a Title 2 heading over Body 3A grey, which made a
-            note into a second title under the bar's. */}
-        <SettingsBanner
+        {/* The promise stated before the form: the yellow announcement, the
+            two values in blue (owner, 2026-12-21). */}
+        <BannerAnnouncement
           glyph={KarmaOutlinedIcon}
           parts={[
             'Earn ', { link: '3 karma' }, ' when they sign up, and ', { link: '6 more' },
@@ -190,7 +188,7 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
             action={
               <FieldBadgeButton
                 tone="subtle"
-                glyph={Share05Icon}
+                glyph={CopyIcon}
                 label="Copy your invite link"
                 doneGlyph={Tick02Icon}
                 doneLabel="Link copied"

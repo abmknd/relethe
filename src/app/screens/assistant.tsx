@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Avatar, AvatarStack, Bubble, Button, Chip, ConfirmDialog, FieldBadgeButton, MessageField,
-  BREATHE_BUTTON, BREATHE_SURFACE, MessageMeta, BODY_4A, BODY_6, TITLE_4B, TITLE_5,
+  BREATHE_BUTTON, BREATHE_SURFACE, chatRun, MessageMeta, RUN, type Said, BODY_4A, BODY_6, TITLE_4B, TITLE_5,
 } from '../ds';
 import { Cancel01Icon, SentIcon } from '../../assets/system-icons';
 import { Brandmark } from '../components/landing/brand';
@@ -191,6 +191,8 @@ export function Assistant({
     );
   }
 
+  /* The chat rule: Relethe's own turns all come from one speaker. */
+  const said = turns.map((t): Said => (t.who === 'reach' ? null : { who: t.who === 'you' ? 'you' : 'relethe', time: t.time }));
   return (
     <section
       aria-label="Ask Relethe"
@@ -203,6 +205,7 @@ export function Assistant({
       {sending !== null && (
         <ConfirmDialog
           open
+          variant="compact"
           title="Send this to a person?"
           body="Someone on our team reads it and replies to your sign-in address. This is the ticket:"
           action="SEND IT"
@@ -229,9 +232,10 @@ export function Assistant({
         ref={log}
         role="log"
         aria-live="polite"
-        className="app-scroll flex min-h-0 flex-1 flex-col gap-[16px] overflow-y-auto p-[16px]"
+        className="app-scroll flex min-h-0 flex-1 flex-col overflow-y-auto p-[16px]"
       >
         {turns.map((turn, i) => {
+          const { gap, signs } = chatRun(said, i);
           if (turn.who === 'reach') {
             return (
               <button
@@ -248,7 +252,7 @@ export function Assistant({
                    the glyph slot and no trailing Check: the row opens a route
                    rather than selecting one of several. */
                 className={
-                  'flex w-full items-center gap-[8px] rounded-[8px] bg-[var(--surface-neutral-subtle)] ' +
+                  'mt-[16px] flex w-full items-center gap-[8px] rounded-[8px] bg-[var(--surface-neutral-subtle)] ' +
                   'p-[12px] text-left transition-colors hover:bg-[var(--surface-neutral-subtle-hover)]'
                 }
                 data-node="817:2126"
@@ -267,19 +271,19 @@ export function Assistant({
             <div
               key={i}
               className={
-                'flex w-full flex-col gap-[6px] ' +
+                RUN + ' ' + gap + ' ' +
                 (out ? 'pl-[36px]' : turn.who === 'them' && turn.lead ? '' : 'pr-[36px]')
               }
             >
               {turn.who === 'answer' ? (
-                <Bubble tone="in">
+                <Bubble tone="in" tail={signs}>
                   <p className={'text-[var(--text-default-heading)] ' + TITLE_4B}>{turn.answer.t}</p>
                   {turn.answer.body.map((para, j) => (
                     <Para key={j} parts={para} />
                   ))}
                 </Bubble>
               ) : turn.who === 'hand' ? (
-                <Bubble tone="in" text={turn.text}>
+                <Bubble tone="in" text={turn.text} tail={signs}>
                   <span className="flex pt-[4px]">
                     <Button
                       size="sm"
@@ -292,19 +296,21 @@ export function Assistant({
                   </span>
                 </Bubble>
               ) : (
-                <Bubble tone={out ? 'out' : 'in'} text={turn.text} />
+                <Bubble tone={out ? 'out' : 'in'} text={turn.text} tail={signs} />
               )}
-              <MessageMeta
-                side={out ? 'out' : 'in'}
-                time={turn.time}
-                mark={
-                  out ? (
-                    <Avatar name="elena-voss" person="Elena Voss" size="xs" />
-                  ) : (
-                    <ReletheMark />
-                  )
-                }
-              />
+              {signs && (
+                <MessageMeta
+                  side={out ? 'out' : 'in'}
+                  time={turn.time}
+                  mark={
+                    out ? (
+                      <Avatar name="elena-voss" person="Elena Voss" size="xs" />
+                    ) : (
+                      <ReletheMark />
+                    )
+                  }
+                />
+              )}
             </div>
           );
         })}
@@ -314,7 +320,7 @@ export function Assistant({
             to Body 5A with it. A chip ASKS rather than filling the field,
             because the question is already written. */}
         {asks.length > 0 && (
-          <div className="flex w-full flex-wrap gap-[8px]" data-node="1163:16885">
+          <div className="flex w-full flex-wrap gap-[8px] pt-[16px]" data-node="1163:16885">
             {asks.map((id) => {
               const a = byId(id);
               return a ? (

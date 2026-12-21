@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { toast } from 'sonner';
-import { Avatar, ConfirmDialog, CountNob, Icon, VerifiedBadge, BODY_4A, BODY_4B, BODY_6, BODY_6B, TITLE_3, TITLE_5 } from '../ds';
+import { Avatar, ConfirmDialog, CountNob, Icon, VerifiedBadge, BODY_4A, BODY_4B, BODY_6, BODY_6B, TITLE_3, TITLE_5, toast } from '../ds';
 import { FireIcon, PlusSignIcon, ViewIcon } from '../../assets/system-icons';
 import { BarButton, CARD, EmptyPanel, GoalRow, PanelBar, VisibilityBar } from './synthesizerKit';
 import {

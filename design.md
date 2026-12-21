@@ -685,6 +685,12 @@ computed weight disagreed with the drawn one on every 20px glyph in the sidebars
 It has been removed rather than kept for the record, because a superseded rule
 sitting under a live one is a rule someone will implement.
 
+**An outline icon must be STROKES, never a flattened fill.** A flattened outline
+scales with the glyph, so a 1px line drawn at 16 is 1.25px in a 20 rail while its
+neighbours hold 1px (the Synthesizer mark, 2026-12-21). Before importing a
+hand-exported outline, check it carries `stroke=`; if it does not, export it again
+without Outline Stroke or Flatten.
+
 **Do NOT read an instance path for a placed icon.** `get_design_context` on
 `I<frame>;<component>;<slot>` returns the COMPONENT'S DEFAULT for that slot, not
 the frame's override — both sidebars' selected rows come back as `home-03`
@@ -1054,11 +1060,24 @@ handle. Reach for the one whose height the row already implies.
 
 ### 5.15.3 Menus, banners, forms (owner's audit, 2026-12-17) — normative
 
-- **Two dropdowns.** `NavDropdown` (the Profile Menu) is the top bar's and the phone tab bar's: padded surface, Body 3A rows, 20 glyphs. `PanelDropdown` is every menu that opens from inside a page (post and profile options, a title row's dropdown button, a panel's 3-dots): no surface padding, rows edge to edge (`px-16 py-10`), Body 4A labels and 16 glyphs, one rung under the page's own text. `useDismiss` closes either on a press outside, Escape or a scroll.
+- **Two dropdowns.** `NavDropdown` (the Profile Menu) is the top bar's and the phone tab bar's: padded surface, Body 3A rows, 20 glyphs. `PanelDropdown` is every menu that opens from inside a page (post and profile options, a title row's dropdown button, a panel's 3-dots): an 8 padding round the rows, which are 2 apart with their own radius (`rounded-md px-12 py-10`), like the sidebar (owner, 2026-12-21; it was edge to edge), Body 4A labels and 16 glyphs, one rung under the page's own text. `useDismiss` closes either on a press outside, Escape or a scroll.
 - **Stat values** are Title 1 (20/24 Medium); `DATA_1` adds tabular figures.
 - **Stat strips** (`StatTiles`) are one Blue 50 well, tiles divided by 1px Blue 100 rules inset 12 from the top and bottom.
-- **Banner badge** (`BannerBadge`): the 32 compact icon (`p-8`, radius 4, 16 glyph) on Blue 200 that leads an info banner.
+- **Three banners** (`ds/Banner.tsx`, owner 2026-12-21). `BannerAnnouncement`: Yellow 100, radius 8, black text with blue figures, led by a 32 `BannerBadge` tile on Yellow 400 with an outlined Blue 600 glyph; Invite someone and Create a room. `BannerFyi`: Blue 50, fully round, led by a plain 16 info icon, no tile. `BannerInfo`: the Blue 50 note under a person in Matches.
 - **Form modals** (`ModalForm`): 24 between groups; 8 label to field, row to row and field to hint or error; 16 from the last row to the group's own action. A field's lead glyph is `--icons-neutral-placeholder` (`FieldLead`). An email row is checked when it is left, never while typed in: red ring, Body 5A error under it. Success states take `SettingsBar backLabel="Back"` and list recipients in a `RecipientsDropdown` (Blue 50, 32 tall).
+
+### 5.15.4 Confirmations, toasts, chat panels (owner, 2026-12-21) — normative
+
+- **Two confirmations** (`ConfirmDialog`). `compact` (320): words and two stacked buttons, nothing else. `complex` (480): anything more to press or fill in, even one tick box; buttons side by side. Where it asks why, the field's placeholder is "In your own words" with no title. The dialog's children pick the variant. Neither carries an illustration, except Delete for good (the Bin).
+- **The gavel** (`VerdictDialog`) follows any confirmed judgement: disavow, retract, un-endorse, revoke, report, block. One button, DONE.
+- **Toast** (`ds/toast.ts`, `ToastCard`): bottom right, white card, a typed icon, title over a subtext, a cross and a draining time bar. Call `toast()`, `undoToast()` or `karmaToast(points, reason)`; never `sonner` directly.
+- **Field cancel** (`FieldCancel`): the plain 16 cross inside a field, no disc behind it.
+- **See all** lists start 8 under the title bar, are ruled between rows, and end on 16 of padding.
+- **`FILL_WINDOW`** (`screens/fillPanel.ts`): a chat's card is exactly the window less the header and the mainframe's 20s. Its thread scrolls inside; its composer never leaves the foot. Messages and the Synthesizer.
+- **Every chat signs once per run** (`ds/chatRuns.ts`; Messages, Synth, Ask Relethe). Messages by one person within 3 minutes, with nobody else, date or notice between them, are one run: only the last has the avatar, the time and the squared corner. Three gaps, no others: 4 between bubbles in a run, 6 to the avatar row, 24 between runs.
+- **More options is `MoreHorizontalCircle01Icon`** everywhere, bare or in a badge. The thin `more-horizontal` is deleted.
+- **NSFW** sits top right in both compose modals, 16 down and 20 in.
+- **Hover card** (`PersonPeek`): banner, overlapping avatar, message badge and FOLLOW at their small size (20), name, handle, bio, counts.
 
 ### 5.16 Sidebar — normative
 
@@ -1295,7 +1314,7 @@ Consequences, all of which follow from the one decision:
   It applies where a scroll region genuinely needs to advertise itself.
 - Where a track is drawn, it gets a **reserved gutter**
   (`scrollbar-gutter: stable`, 8px thumb inset 2px, Black 100 on light / Blue
-  500 on blue) via `.app-scroll`. A track never overlays content, so a row
+  500 on blue, no arrow buttons) via `.app-scroll`. A track never overlays content, so a row
   does not reflow the moment a list gets one item longer.
 - A card's header and footer are **fixed**; only the body scrolls. Progress and
   the primary action never move between steps.

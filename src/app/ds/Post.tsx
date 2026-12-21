@@ -555,7 +555,7 @@ function RollingCount({ value }: { value: number }) {
 }
 
 function Action({
-  type, glyph, count, label, round, active = false, onClick, dark = false,
+  type, glyph, count, label, round, active = false, onClick,
 }: {
   type: ActionType;
   glyph: Parameters<typeof Icon>[0]['as'];
@@ -567,10 +567,6 @@ function Action({
   round?: boolean;
   active?: boolean;
   onClick?: () => void;
-  /** On the expanded viewer's black. Grey 50 behind a grey glyph would be a
-   *  white slab there, so the pill is white at 10% instead: the same lift,
-   *  read off a dark ground. */
-  dark?: boolean;
 }) {
   const tone = ACTION_TONE[type];
   /* Which press this is, and which way it went. 0 is "never pressed", which
@@ -590,15 +586,13 @@ function Action({
         className={
           'flex shrink-0 items-center gap-[6px] p-[6px] transition-[color,background-color] duration-[300ms] ' +
           'ease-[cubic-bezier(.37,0,.63,1)] ' +
-          (dark ? 'hover:bg-[rgb(255_255_255/0.1)] ' : tone.fill + ' ') +
+          tone.fill + ' ' +
           'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
           (round ? 'justify-center rounded-[36px] ' : 'rounded-[40px] ') +
           BODY_5B + ' ' +
           (active
             ? tone.on
-            : /* On the viewer's black the resting grey all but vanishes, so the
-                 dark bar rests on Neutral 100 and keeps the set's hover inks. */
-              (dark ? 'text-[var(--text-neutral-deep)] ' : 'text-[var(--icons-disabled-default)] ') + tone.off)
+            : 'text-[var(--icons-disabled-default)] ' + tone.off)
         }
         data-node="1054:5152"
       >
@@ -681,10 +675,8 @@ export function Post({
   const reply = onReply ?? (replyTo ? () => setReplying(true) : undefined);
   const link = `${window.location.origin}/prototype#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`;
 
-  /* ONE ACTION BAR, DRAWN TWICE: under the post, and under the media in the
-     viewer. Same state, so a like in the viewer is the like on the post. */
-  const actionBar = (dark: boolean) => (
-    <div className={'flex items-center justify-between ' + (dark ? 'w-[384px] max-w-full' : 'w-full')} data-node="1173:17273">
+  const actionBar = (
+    <div className="flex w-full items-center justify-between" data-node="1173:17273">
       <div className="flex shrink-0 items-start gap-[8px]">
         <Action
           type="like"
@@ -693,7 +685,6 @@ export function Post({
           label={liked ? 'Unlike' : 'Like'}
           active={liked}
           onClick={() => setLiked((v) => !v)}
-          dark={dark}
         />
         <Action
           type="comment"
@@ -701,7 +692,6 @@ export function Post({
           count={post.replies}
           label="Reply"
           onClick={reply}
-          dark={dark}
         />
         <Action
           type="echo"
@@ -710,7 +700,6 @@ export function Post({
           label={echoed ? 'Undo echo' : 'Echo'}
           active={echoed}
           onClick={() => setEchoed((v) => !v)}
-          dark={dark}
         />
       </div>
       <div className="flex shrink-0 items-start gap-[8px]">
@@ -726,14 +715,13 @@ export function Post({
             if (saved) undoToast('Bookmark removed.', () => setSaved(true));
           }}
           round
-          dark={dark}
         />
         {/* SHARE OPENS ITS MENU (audit item 16). */}
         <ShareMenu
           link={link}
           title={`${post.name} on Relethe`}
           trigger={(toggle) => (
-            <Action type="share" glyph={Share05Icon} label="Share" round dark={dark} onClick={toggle} />
+            <Action type="share" glyph={Share05Icon} label="Share" round onClick={toggle} />
           )}
         />
       </div>
@@ -811,14 +799,13 @@ export function Post({
           {post.media && <PostMedia media={post.media} onOpen={setViewing} />}
         </div>
 
-        {actionBar(false)}
+        {actionBar}
       </div>
       {post.media && (
         <MediaViewer
           open={viewing !== null}
           onClose={() => setViewing(null)}
           label={`${post.name}'s ${post.media.kind === 'video' ? 'video' : 'image'}`}
-          actions={actionBar(true)}
         >
           <ExpandedMedia media={post.media} at={viewing ?? 0} onClose={() => setViewing(null)} />
         </MediaViewer>
@@ -885,7 +872,10 @@ export function Reply({
   return (
     <article
       className={
-        'flex w-full items-start gap-[6px] px-[20px] py-[16px] ' +
+        'flex w-full items-start gap-[6px] px-[20px] pt-[16px] ' +
+        /* A threaded post sits close over its reply, and its line runs on to
+           4 short of the reply's avatar, the gap it left its own. */
+        (thread ? 'pb-[4px] ' : 'pb-[16px] ') +
         (divided ? 'border-b border-[var(--border-neutral-default)]' : '')
       }
       data-node="1212:16079"
@@ -901,7 +891,7 @@ export function Reply({
         {thread && (
           <span
             aria-hidden
-            className="mt-[4px] w-px flex-1 bg-[var(--border-neutral-default)]"
+            className="-mb-[16px] mt-[4px] w-px flex-1 bg-[var(--border-neutral-default)]"
             data-node="1173:17293"
           />
         )}

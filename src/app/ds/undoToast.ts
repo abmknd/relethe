@@ -1,4 +1,4 @@
-import { toast } from 'sonner';
+import { toast } from './toast';
 
 /**
  * A PRIVATE, REVERSIBLE CHOICE DOES NOT ASK FIRST: it happens, says so, and

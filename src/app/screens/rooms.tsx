@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import {
-  Button, DiscardDialog, EmailFields, EmptyState, FieldGroup, FieldLead, isEmail, Modal, ModalForm,
-  RecipientsDropdown, SettingsBanner, SettingsBar, SettingsField, useLeave, BODY_4A,
+  BannerAnnouncement, BannerFyi, Button, DiscardDialog, EmailFields, EmptyState, FieldGroup, FieldLead, isEmail, Modal, ModalForm,
+  RecipientsDropdown, SettingsBar, SettingsField, useLeave, BODY_4A,
 } from '../ds';
-import { InformationDiamondIcon, PlusSignIcon, PyramidIcon } from '../../assets/system-icons';
+import { PlusSignIcon, RoomsOutlinedIcon } from '../../assets/system-icons';
 import { ComingSoon, ReadingNook } from '../../assets/spot-illustrations';
 import { ROOM_LAUNCH, ROOM_NAME_MAX, ROOM_PAGES, roomHandle, type RoomRow } from './roomsData';
 
@@ -44,8 +44,8 @@ const MAX_EMAILS = 3;
 /**
  * CREATE A ROOM — the invite modal's grammar, for a room: `SettingsBar` with
  * the verb on the right, the reading nook (a book landing on a stool by an
- * armchair, drawn for this modal) over the form, a blue
- * `SettingsBanner` with the pyramid saying what a room is, then `FieldGroup`s.
+ * armchair, drawn for this modal) over the form, the yellow
+ * `BannerAnnouncement` saying what a room is, then `FieldGroup`s.
  * The handle is derived from the name and shown read-only, the way the
  * invite link is: the server owns it.
  */
@@ -99,8 +99,8 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
         <div className="flex justify-center">
           <ReadingNook size={190} />
         </div>
-        <SettingsBanner
-          glyph={PyramidIcon}
+        <BannerAnnouncement
+          glyph={RoomsOutlinedIcon}
           parts={[
             'A room holds up to ', { link: '111 people' },
             ', and nobody gets in without an invite. Rooms open on ', { link: ROOM_LAUNCH }, '.',
@@ -117,7 +117,7 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
         </FieldGroup>
 
         <FieldGroup label="Room handle" note="Made from the name">
-          <SettingsField lead={<FieldLead glyph={PyramidIcon} />}>
+          <SettingsField lead={<FieldLead glyph={RoomsOutlinedIcon} />}>
             <div className="flex min-w-0 flex-1 items-center py-[2px]">
               <span
                 className={
@@ -135,7 +135,7 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
           <EmailFields emails={emails} onChange={setEmails} max={MAX_EMAILS} idPrefix="room" />
           {/* The owner's note (2026-12-17), under the addresses it is about. */}
           <span className="mt-[8px] flex">
-            <SettingsBanner glyph={InformationDiamondIcon} parts={['Emails that aren’t on Relethe yet get an invite to join.']} />
+            <BannerFyi parts={['Emails that aren’t on Relethe yet get an invite to join.']} />
           </span>
         </FieldGroup>
       </ModalForm>

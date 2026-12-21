@@ -8,7 +8,7 @@ import { MessageAdd01Icon, PlusSignIcon } from '../../assets/system-icons';
 import { OptionsMenu } from './OptionsMenu';
 import { useMessage } from './personLink';
 import type { PanelRow } from './PanelDropdown';
-import { BODY_3A, BODY_4A, TITLE_2 } from './type';
+import { BODY_3A, TITLE_2 } from './type';
 
 /**
  * THE MAIN-COLUMN KIT — `invite-top-bar`, the person card, and `signal-banner`.
@@ -88,89 +88,6 @@ export function PageBar({
       ) : (
         (trailing as ReactNode)
       )}
-    </div>
-  );
-}
-
-/**
- * SIGNAL BANNER — `signal-banner` 908:23131.
- *
- * The tinted strip at the bottom of a card that says WHY the person is there.
- * `surface/primary/subtle` on a 12 radius, `px-14 py-12`, Body 4A.
- *
- *     12 + 40 + 12 = 64 for two lines, 12 + 20 + 12 = 44 for one
- *
- * which is exactly why `match-card-2` is 192 where the other two are 212. The
- * card does not fix its own height; the banner's line count sets it.
- *
- * THE MIDDLE SPAN IS A SEPARATE COLOUR AND IT IS NOT ALWAYS BLUE. An upcoming
- * call reads `text/default/highlight-blue` because the date is actionable; a
- * meeting that already happened reads `text/default/subtle`. 908:23164 is the
- * grey one, so the tone is per-signal rather than a property of the component.
- */
-export function SignalBanner({
-  pre,
-  link,
-  post,
-  parts,
-  tone = 'blue',
-}: {
-  pre?: string;
-  link?: string;
-  post?: string;
-  /**
-   * For a banner with MORE THAN ONE highlight. `signal-banner` 1085:19219 on
-   * `matches / upcoming` colours two spans — the person and the city — so
-   * pre/link/post cannot express it. A string is plain; `{ link }` is
-   * highlighted.
-   */
-  parts?: (string | { link: string })[];
-  tone?: 'blue' | 'subtle';
-}) {
-  const ink =
-    tone === 'blue'
-      ? 'text-[var(--text-default-highlight-blue)]'
-      : 'text-[var(--text-default-subtle)]';
-  if (parts) {
-    return (
-      <div
-        className="flex w-full items-center rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px]"
-        data-node="908:23131"
-      >
-        <p className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + BODY_4A}>
-          {parts.map((part, i) =>
-            typeof part === 'string' ? (
-              part
-            ) : (
-              <span key={i} className={ink}>
-                {part.link}
-              </span>
-            ),
-          )}
-        </p>
-      </div>
-    );
-  }
-  return (
-    <div
-      className={'flex w-full items-center rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px]'}
-      data-node="908:23131"
-    >
-      <p className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + BODY_4A}>
-        {pre}
-        {link && (
-          <span
-            className={
-              tone === 'blue'
-                ? 'text-[var(--text-default-highlight-blue)]'
-                : 'text-[var(--text-default-subtle)]'
-            }
-          >
-            {link}
-          </span>
-        )}
-        {post}
-      </p>
     </div>
   );
 }

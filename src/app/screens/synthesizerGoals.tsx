@@ -1,6 +1,5 @@
 import { useContext, useState } from 'react';
-import { toast } from 'sonner';
-import { AppGoContext, ConfirmDialog, Icon, BODY_4A, BODY_4B, BODY_5A, BODY_6, TITLE_2, TITLE_5, undoToast } from '../ds';
+import { AppGoContext, ConfirmDialog, Icon, BODY_4A, BODY_4B, BODY_5A, BODY_6, TITLE_2, TITLE_5, undoToast, toast } from '../ds';
 import { CircleLock02Icon, Delete02Icon, Edit02Icon, PlusSignIcon, ViewIcon } from '../../assets/system-icons';
 import {
   BarButton, CARD, DroppedOpen, EmptyPanel, GoalRow, PanelBar, RULE, RowButton, VisibilityBar,

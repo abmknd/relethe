@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import {
-  BulbIcon, Calendar03Icon, ChartRadarIcon, MoleculesIcon, SmileIcon,
+  BulbIcon, Calendar03Icon, ChartRadarIcon, SynthesizerOutlinedIcon, SmileIcon,
   UserAccountIcon, ViewIcon,
 } from '../../assets/system-icons';
 import cafeArt from '../../assets/app/cafe-illustration.webp';
@@ -28,7 +28,7 @@ export const FEATURES: Feature[] = [
   { t: 'Flash Intros', glyph: SmileIcon },
   { t: 'Declared signals from onboarding', glyph: BulbIcon },
   { t: 'Observed engagement', glyph: ViewIcon },
-  { t: 'Synthesizer deep sessions', glyph: MoleculesIcon },
+  { t: 'Synthesizer deep sessions', glyph: SynthesizerOutlinedIcon },
   { t: 'Public profile signals', glyph: UserAccountIcon },
   { t: 'Deep behavioral reading', glyph: ChartRadarIcon },
 ];

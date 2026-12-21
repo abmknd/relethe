@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { BODY_4A, Chip, ConfirmDialog, SettingsField } from '../ds';
 import { dateOf, meetings, openSlots, type When } from './upcomingStore';
 
-/** The note that goes with a change of plan. Optional, and theirs to read. */
+/** The note that goes with a change of plan. Optional, and theirs to read.
+ *  Untitled: the placeholder is the whole ask (the complex confirm's rule). */
 function Note({ first, value, onChange }: { first: string; value: string; onChange: (v: string) => void }) {
-  return <SettingsField rows={64} value={value} onChange={onChange} placeholder={`A note for ${first}, if you like`} label={`A note for ${first}`} />;
+  return <SettingsField rows={64} value={value} onChange={onChange} placeholder="In your own words" label={`A note for ${first}`} />;
 }
 
 /** PICK A TIME: RESCHEDULE on Upcoming, and the calendar in a chat. Offers
@@ -23,6 +24,7 @@ export function PickTimeDialog({ name, title, action, onConfirm, onCancel }: {
   return (
     <ConfirmDialog
       open
+      variant="complex"
       title={title}
       body={slots.length ? `Pick one of your open times. ${first} is told and can suggest another.` : 'You have no open times this week. Add one in your availability first.'}
       action={action}
@@ -31,7 +33,7 @@ export function PickTimeDialog({ name, title, action, onConfirm, onCancel }: {
       onCancel={onCancel}
     >
       {slots.length > 0 && (
-        <div className="flex flex-col gap-[12px]">
+        <div className="flex flex-col gap-[16px]">
           <div role="group" aria-label="Open times" className={'flex flex-wrap gap-[8px] ' + BODY_4A}>
             {slots.map((s) => (
               <Chip
@@ -64,6 +66,7 @@ export function CancelMeetingDialog({ name, when, onConfirm, onCancel }: {
   return (
     <ConfirmDialog
       open
+      variant="complex"
       tone="danger"
       title={`Cancel your meeting with ${first}?`}
       body={`${first} is told that ${when} is off, and the time opens up again. You stay matched.`}

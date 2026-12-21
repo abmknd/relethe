@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ButtonText, ChoiceTile, Modal, SaveButton, SettingsBar, BODY_6 } from '../ds';
+import { ButtonText, ChoiceTile, DiscardDialog, Modal, useLeave, SaveButton, SettingsBar, BODY_6 } from '../ds';
 import { GOAL_CAP, GOAL_OPTIONS } from './synthesizerGoalsData';
 
 /**
@@ -39,9 +39,11 @@ export function GoalsEditModal({
   const [picked, setPicked] = useState<string[]>(saved);
   const changed = picked.length !== saved.length || picked.some((p) => !saved.includes(p));
   const full = picked.length >= GOAL_CAP;
+  const guard = useLeave(changed, onClose);
 
   return (
-    <Modal open onClose={onClose} label="Edit goals" top="tall">
+    <Modal open onClose={guard.leave} label="Edit goals" top="tall">
+      <DiscardDialog guard={guard} />
       <SettingsBar
         title="Edit goals"
         action={
@@ -90,7 +92,7 @@ export function GoalsEditModal({
           {picked.length} selected
         </p>
         <span className="flex px-[16px] py-[8px]">
-          <ButtonText color="black" onClick={onClose}>Cancel</ButtonText>
+          <ButtonText color="black" onClick={guard.leave}>Cancel</ButtonText>
         </span>
       </div>
     </Modal>

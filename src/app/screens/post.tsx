@@ -130,9 +130,9 @@ export function PostPageView({
         onClose={() => setReplying(false)}
         post={post}
         me={{ ...ME, verified: true }}
-        onPost={(body) =>
+        onPost={(body, _nsfw, media) =>
           setMine((m) => [
-            { ...ME, verified: true, time: 'now', body, likes: 0, replies: 0, echoes: 0 },
+            { ...ME, verified: true, time: 'now', body, media, likes: 0, replies: 0, echoes: 0 },
             ...m,
           ])
         }

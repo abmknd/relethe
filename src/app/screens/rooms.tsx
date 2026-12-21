@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
-  Button, EmailFields, EmptyState, FieldGroup, FieldLead, isEmail, Modal, ModalForm,
-  RecipientsDropdown, SettingsBanner, SettingsBar, SettingsField, BODY_4A,
+  Button, DiscardDialog, EmailFields, EmptyState, FieldGroup, FieldLead, isEmail, Modal, ModalForm,
+  RecipientsDropdown, SettingsBanner, SettingsBar, SettingsField, useLeave, BODY_4A,
 } from '../ds';
 import { InformationDiamondIcon, PlusSignIcon, PyramidIcon } from '../../assets/system-icons';
 import { ComingSoon, ReadingNook } from '../../assets/spot-illustrations';
@@ -56,6 +56,7 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
 
   const handle = roomHandle(name);
   const ready = name.trim().length >= 2;
+  const guard = useLeave(Boolean(name.trim() || emails.some((e) => e.trim())), onClose);
   const invited = emails.map((e) => e.trim()).filter(isEmail);
 
   if (done) {
@@ -83,10 +84,11 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Modal open onClose={onClose} label="Create a room" top="tall">
+    <Modal open onClose={guard.leave} label="Create a room" top="tall">
+      <DiscardDialog guard={guard} title="Leave this room unmade?" body="The name and the people you’ve added will be lost." />
       <SettingsBar
         title="Create a room"
-        onBack={onClose}
+        onBack={guard.leave}
         action={
           <Button tone="fill" disabled={!ready} onClick={() => setDone({ handle, invited })}>
             CREATE

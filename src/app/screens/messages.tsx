@@ -3,13 +3,13 @@ import { toast } from 'sonner';
 import type { Ref } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import {
-  AppGoContext, Avatar, AvatarStack, BadgeButton, BadgeIcon, Bubble, ChatComposer, Chip, EmptyState, Icon, Modal,
+  AppGoContext, Avatar, AvatarStack, BadgeButton, BadgeIcon, Bubble, ChatComposer, Chip, ConfirmDialog, EmptyState, Icon, Modal, readImage, undoToast,
   MessageMeta, SettingsBar, SearchBar, TabBar, Tag,
   OptionsMenu, PersonLinkContext, ToggleButton, VerifiedBadge, type PersonRef,
   BODY_4A, BODY_5A, TITLE_2, TITLE_4B, TITLE_6,
 } from '../ds';
 import {
-  Cancel01Icon, Delete02Icon, Mail01Icon, MailOpenIcon, MessageAdd01Icon, MessageUser01Icon, MuteIcon,
+  Cancel01Icon, Delete02Icon, FileAttachmentIcon, Mail01Icon, Mic02Icon, MailOpenIcon, MessageAdd01Icon, MessageUser01Icon, MuteIcon,
   PlusSignIcon, Setting01Icon, UserGroupIcon, ViewIcon,
 } from '../../assets/system-icons';
 import { Brandmark } from '../components/landing/brand';
@@ -20,6 +20,8 @@ import {
 } from './messagesData';
 import { ME } from './appDemo';
 import { PERSONAS, personaFor } from './personas';
+import { PickTimeDialog } from './meetingDialogs';
+import { dateOf } from './upcomingStore';
 
 /**
  * MESSAGES — `messages / messages` 1128:13796, `messages / default` 1163:17419
@@ -119,8 +121,9 @@ const CONV_TABS = ['ALL', 'DIRECT', 'UNREAD'] as const;
  *     messages-nav        128    16 + 40 + 16 + 40 + 16
  */
 function ConversationsPanel({
-  conversations, active, onPick, tab, onTab, searchRef, onNewChat, onReadAll,
+  conversations, active, onPick, tab, onTab, searchRef, onNewChat, onReadAll, onRequests,
 }: {
+  onRequests?: () => void;
   /** Passed in, not read from the data module: `MessagesView`'s `empty` had
    *  never reached this column, so the empty frame drew a full inbox. */
   conversations: typeof CONVERSATIONS;
@@ -136,7 +139,10 @@ function ConversationsPanel({
   onReadAll?: () => void;
 }) {
   const go = useContext(AppGoContext);
-  const list = tab === 'UNREAD' ? conversations.filter((c) => c.unread) : conversations;
+  const [q, setQ] = useState('');
+  const list = (tab === 'UNREAD' ? conversations.filter((c) => c.unread) : conversations).filter((c) =>
+    (c.name + ' ' + c.preview).toLowerCase().includes(q.trim().toLowerCase()),
+  );
   return (
     /**
      * THE ONE LEFT COLUMN IN THE APP THAT IS BOTH STUCK AND FLOORED.
@@ -174,7 +180,7 @@ function ConversationsPanel({
               {
                 label: 'Message requests',
                 glyph: MessageUser01Icon,
-                onSelect: () => toast('No message requests. People you haven’t matched with land here.'),
+                onSelect: () => onRequests?.(),
               },
               { label: 'Message settings', glyph: Setting01Icon, onSelect: () => go?.('notifications') },
             ]}
@@ -183,7 +189,7 @@ function ConversationsPanel({
 
         {/* 128 = 16 + 40 + 16 + 40 + 16. */}
         <div className="flex w-full flex-col gap-[16px] p-[16px]" data-node="1128:15164">
-          <SearchBar inputRef={searchRef} />
+          <SearchBar inputRef={searchRef} value={q} onChange={setQ} />
           <div className="flex w-full items-center justify-between" data-node="1163:14257">
             {/* 234 x 40 — the TRACKED Tab Bar, and ALL carries the unread dot. */}
             <TabBar label="Conversation filter" track>
@@ -215,7 +221,7 @@ function ConversationsPanel({
           /* `messages / empty` 1163:18782 — one centred line 64 below the
              rule, and no illustration in this column. */
           <p className={'w-full px-[16px] pt-[64px] text-center text-[var(--text-default-placeholder)] ' + BODY_4A}>
-            No messages yet.
+            {q.trim() ? 'Nobody by that name yet.' : tab === 'UNREAD' && conversations.length > 0 ? 'You’re all caught up.' : 'No messages yet.'}
           </p>
         ) : (
           list.map((c) => (
@@ -246,7 +252,9 @@ function ReletheMark() {
 
 /** `chat-header` 1163:14596 — 62 tall: a 40 avatar at y=10 beside a two-line
  *  block, and `more-options` on the right. */
-function ChatHeader({ p, onLeave }: { p: Partner; onLeave?: () => void }) {
+function ChatHeader({ p, onLeave, onDelete }: { p: Partner; onLeave?: () => void; onDelete?: () => void }) {
+  const [deleting, setDeleting] = useState(false);
+  const first = p.name.split(' ')[0];
   const openProfile = useContext(PersonLinkContext);
   const [muted, setMuted] = useState(false);
   return (
@@ -280,7 +288,7 @@ function ChatHeader({ p, onLeave }: { p: Partner; onLeave?: () => void }) {
               glyph: MuteIcon,
               onSelect: () => {
                 setMuted((m) => !m);
-                toast(muted ? `${p.name.split(' ')[0]}’s messages notify you again.` : `Muted. ${p.name.split(' ')[0]}’s messages won’t notify you.`);
+                undoToast(muted ? `${first}’s messages notify you again.` : `Muted. ${first}’s messages won’t notify you.`, () => setMuted(muted));
               },
             },
             {
@@ -294,10 +302,21 @@ function ChatHeader({ p, onLeave }: { p: Partner; onLeave?: () => void }) {
               label: 'Delete conversation',
               glyph: Delete02Icon,
               danger: true,
-              onSelect: () => toast('Conversations can’t be deleted in the demo.'),
+              onSelect: () => setDeleting(true),
             },
           ]}
         />
+        {deleting && (
+          <ConfirmDialog
+            open
+            tone="danger"
+            title="Delete this conversation?"
+            body={`It goes from your side only. ${first} keeps their copy, and you stay matched. There’s no getting yours back.`}
+            action="DELETE"
+            onConfirm={() => onDelete?.()}
+            onCancel={() => setDeleting(false)}
+          />
+        )}
       </span>
     </div>
   );
@@ -354,7 +373,21 @@ function ChatThread({
             className={'flex w-full flex-col gap-[6px] ' + (out ? 'pl-[36px]' : '')}
             data-node={out ? '1163:16179' : '1163:16126'}
           >
-            <Bubble text={e.text} tone={out ? 'out' : 'in'} />
+            <Bubble text={e.text || undefined} tone={out ? 'out' : 'in'}>
+              {e.file?.src ? (
+                <img src={e.file.src} alt={e.file.name} className="max-h-[240px] w-full rounded-[8px] object-cover" />
+              ) : e.file ? (
+                <span className="flex items-center gap-[8px]">
+                  <Icon as={FileAttachmentIcon} size={16} />
+                  <span className="min-w-0 truncate">{e.file.name}</span>
+                </span>
+              ) : e.voice ? (
+                <span className="flex items-center gap-[8px]">
+                  <Icon as={Mic02Icon} size={16} />
+                  Voice note, {e.voice}
+                </span>
+              ) : null}
+            </Bubble>
             <MessageMeta
               side={e.kind}
               time={e.time}
@@ -483,7 +516,8 @@ function partnerFor(c: Conversation): Partner {
 
 /** The frame draws one thread, Marcus's. Every other row opens on the
  *  message its preview shows; a new conversation opens empty. */
-function threadFor(c: Conversation): ChatEntry[] {
+function threadFor(c: Conversation, cleared: string[]): ChatEntry[] {
+  if (cleared.includes(c.name)) return [];
   if (c.name === CHAT_PARTNER.name) return THREAD;
   if (c.fresh) return [];
   return [{ kind: 'date', label: 'Earlier' }, { kind: 'in', text: c.preview.replace(/\.{3}$/, '…'), time: c.time }];
@@ -516,6 +550,8 @@ export function MessagesView({
      puts its dot back (audit item 19). */
   const [readAll, setReadAll] = useState(false);
   const [unread, setUnread] = useState<string[]>([]);
+  /* Deleted threads: writing to that person again starts empty. */
+  const [cleared, setCleared] = useState<string[]>([]);
   const list = empty
     ? []
     : convs.map((c) => ({ ...c, unread: unread.includes(c.name) || (!readAll && c.unread) }));
@@ -560,17 +596,24 @@ export function MessagesView({
    */
   const newChat = () => setPicking(true);
 
-  const send = (text: string) => {
+  const add = (name: string, entry: ChatEntry, preview: string) => {
+    setSent((m) => ({ ...m, [name]: [...(m[name] ?? []), entry] }));
+    setConvs((cs) => cs.map((c) => (c.name === name ? { ...c, preview, time: 'now' } : c)));
+  };
+  const send = (text: string, extra: { file?: { name: string; src?: string }; voice?: string } = {}) => {
     if (!current) return;
     const entry: ChatEntry = {
       kind: 'out',
       text,
+      ...extra,
       time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase(),
     };
-    setSent((m) => ({ ...m, [current.name]: [...(m[current.name] ?? []), entry] }));
-    setConvs((cs) => cs.map((c) => (c.name === current.name ? { ...c, preview: `You: ${text}`, time: 'now' } : c)));
-    setDraft('');
+    add(current.name, entry, `You: ${text || extra.file?.name || 'Voice note'}`);
+    if (text) setDraft('');
   };
+  const attach = useRef<HTMLInputElement>(null);
+  const [scheduling, setScheduling] = useState(false);
+  const [requests, setRequests] = useState(false);
 
   const partner = current ? partnerFor(current) : null;
 
@@ -594,9 +637,15 @@ export function MessagesView({
         tab={tab}
         onTab={setTab}
         onNewChat={newChat}
+        onRequests={() => setRequests(true)}
         onReadAll={() => {
+          const before = { readAll, unread };
           setReadAll(true);
           setUnread([]);
+          undoToast('Everything is marked as read.', () => {
+            setReadAll(before.readAll);
+            setUnread(before.unread);
+          });
         }}
       />
 
@@ -610,17 +659,56 @@ export function MessagesView({
               key={current.name}
               p={partner}
               onLeave={() => {
-                setUnread((u) => [...u, current.name]);
+                const name = current.name;
+                setUnread((u) => [...u, name]);
                 setOpen(null);
+                undoToast('Marked as unread.', () => {
+                  setUnread((u) => u.filter((x) => x !== name));
+                  setOpen(name);
+                });
+              }}
+              onDelete={() => {
+                const name = current.name;
+                setConvs((cs) => cs.filter((c) => c.name !== name));
+                setSent(({ [name]: _gone, ...rest }) => rest);
+                setCleared((c) => [...c, name]);
+                setOpen(null);
+                toast('Conversation deleted.');
               }}
             />
-            {threadFor(current).length + (sent[current.name]?.length ?? 0) === 0 ? (
+            <input
+              ref={attach}
+              type="file"
+              hidden
+              onChange={async (e) => {
+                const input = e.currentTarget;
+                const file = input.files?.[0];
+                input.value = '';
+                if (!file) return;
+                const image = await readImage(file);
+                send('', { file: { name: file.name, src: image?.src } });
+              }}
+            />
+            {scheduling && (
+              <PickTimeDialog
+                name={partner.name}
+                title={`Meet ${partner.name.split(' ')[0]}?`}
+                action="PROPOSE THIS TIME"
+                onConfirm={(when, note) => {
+                  setScheduling(false);
+                  add(current.name, { kind: 'status', text: `You proposed ${dateOf(when)}. Waiting for ${partner.name.split(' ')[0]}.` }, 'You proposed a time.');
+                  if (note) send(note);
+                }}
+                onCancel={() => setScheduling(false)}
+              />
+            )}
+            {threadFor(current, cleared).length + (sent[current.name]?.length ?? 0) === 0 ? (
               <p className={'px-[20px] pt-[40px] text-center text-[var(--text-default-placeholder)] ' + BODY_4A}>
                 This is the start of your conversation with {partner.name.split(' ')[0]}.
               </p>
             ) : (
               <ChatThread
-                entries={[...threadFor(current), ...(sent[current.name] ?? [])]}
+                entries={[...threadFor(current, cleared), ...(sent[current.name] ?? [])]}
                 partner={partner}
                 onSuggest={current.name === CHAT_PARTNER.name ? setDraft : undefined}
               />
@@ -630,8 +718,9 @@ export function MessagesView({
               value={draft}
               onChange={setDraft}
               onSend={send}
-              onAttach={() => toast('Attachments arrive with launch.')}
-              onSchedule={() => toast(`Scheduling with ${partner.name.split(' ')[0]} opens from Upcoming.`)}
+              onAttach={() => attach.current?.click()}
+              onSchedule={() => setScheduling(true)}
+              onVoice={(voice) => send('', { voice })}
             />
           </>
         ) : (
@@ -659,6 +748,15 @@ export function MessagesView({
 
       {showThread && partner && <PartnerPanel p={partner} />}
 
+      {requests && (
+        <Modal open onClose={() => setRequests(false)} label="Message requests" top="tall">
+          <SettingsBar
+            title="Message requests"
+            action={<BadgeButton label="Close" glyph={Cancel01Icon} onClick={() => setRequests(false)} />}
+          />
+          <NoRequests />
+        </Modal>
+      )}
       {picking && (
         <NewChatModal
           onClose={() => setPicking(false)}
@@ -668,6 +766,20 @@ export function MessagesView({
           }}
         />
       )}
+    </div>
+  );
+}
+
+/** Nobody is waiting: people you have not matched with land here. */
+function NoRequests() {
+  return (
+    <div className="flex w-full justify-center">
+      <EmptyState
+        kind="empty"
+        art={PeekingCat}
+        title="No message requests"
+        body="When someone you haven’t matched with writes to you, they wait here until you let them in."
+      />
     </div>
   );
 }

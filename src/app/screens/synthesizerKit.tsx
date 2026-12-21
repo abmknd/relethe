@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CountNob, EmptyState, HOVER_GLYPH, HOVER_PRESS, Icon, RippleLabel, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_3, TITLE_5 } from '../ds';
 import {
-  ArrowDown01SharpIcon, Cancel01Icon, Delete02Icon, Edit02Icon, PlusSignIcon, ViewIcon,
+  Cancel01Icon, Delete02Icon, Edit02Icon, PlusSignIcon, ViewIcon,
 } from '../../assets/system-icons';
 import type { Goal } from './synthesizerGoalsData';
 import { PeekingCat } from '../../assets/spot-illustrations';
@@ -322,8 +322,14 @@ export function EditorField({
   );
 }
 
-export function GoalRow({ goal, n, open, onToggle, last, hint, tight }: {
+export function GoalRow({ goal, n, open, onToggle, onDelete, onSave, cap = 6, last, hint, tight }: {
   goal: Goal;
+  /** The bin. The page asks first, in its own words. */
+  onDelete: () => void;
+  /** SAVE CHANGES, with the answers as edited. */
+  onSave: (tags: string[]) => void;
+  /** How many answers the row holds. An ice breaker holds one. */
+  cap?: number;
   n: number;
   open: boolean;
   onToggle: () => void;
@@ -339,6 +345,21 @@ export function GoalRow({ goal, n, open, onToggle, last, hint, tight }: {
    */
   tight?: boolean;
 }) {
+  /* The answers being edited. CANCEL and closing the row drop them. */
+  const [tags, setTags] = useState(goal.tags);
+  const [text, setText] = useState('');
+  useEffect(() => {
+    setTags(goal.tags);
+    setText('');
+  }, [goal.tags, open]);
+  const fits = (t: string) => t !== '' && !tags.includes(t) && tags.length < cap;
+  const add = () => {
+    if (!fits(text.trim())) return;
+    setTags([...tags, text.trim()]);
+    setText('');
+  };
+  /* Words left in the field when SAVE is pressed count as an answer. */
+  const save = () => onSave(fits(text.trim()) ? [...tags, text.trim()] : tags);
   return (
     <div
       className={
@@ -361,7 +382,7 @@ export function GoalRow({ goal, n, open, onToggle, last, hint, tight }: {
             <span className={'text-[var(--surface-neutral-deep)] ' + TITLE_3}>{goal.title}</span>
             <RowButton glyph={Edit02Icon} label={`Edit ${goal.title}`} onClick={onToggle} />
           </span>
-          <RowButton glyph={Delete02Icon} label={`Delete ${goal.title}`} tone="danger" />
+          <RowButton glyph={Delete02Icon} label={`Delete ${goal.title}`} tone="danger" onClick={onDelete} />
         </div>
         {/* `pl-22` — 16 of Nob plus the 6 gap, so the tags hang under the
             title rather than under its number. */}
@@ -373,7 +394,7 @@ export function GoalRow({ goal, n, open, onToggle, last, hint, tight }: {
       </div>
       {open && (
         <div className="flex w-full flex-col items-start px-[16px]">
-          <DroppedOpen confirm="Save changes" onCancel={onToggle}>
+          <DroppedOpen confirm="Save changes" onCancel={onToggle} onConfirm={save}>
             <div className="flex w-full items-center gap-[6px]">
               <p className={'min-w-0 flex-1 text-[var(--text-default-caption)] ' + TITLE_5}>{goal.prompt}</p>
               {hint && (
@@ -383,17 +404,17 @@ export function GoalRow({ goal, n, open, onToggle, last, hint, tight }: {
               )}
             </div>
             <div className="flex w-full flex-wrap content-start items-start gap-[8px]">
-              {goal.tags.map((t) => (
-                <EditorChip key={t}>{t}</EditorChip>
+              {tags.map((t) => (
+                <EditorChip key={t} onRemove={() => setTags(tags.filter((x) => x !== t))}>{t}</EditorChip>
               ))}
             </div>
             <EditorField
               label={goal.prompt}
-              trailing={
-                <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
-                  <Icon as={ArrowDown01SharpIcon} size={16} />
-                </span>
-              }
+              value={text}
+              onChange={setText}
+              onSubmit={add}
+              placeholder={tags.length >= cap ? 'Remove one to add another' : undefined}
+              trailing={<RowButton glyph={PlusSignIcon} label="Add this answer" onClick={add} />}
             />
           </DroppedOpen>
         </div>

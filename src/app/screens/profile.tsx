@@ -8,8 +8,9 @@ import { MessageAdd01Icon } from '../../assets/system-icons';
 import { NothingHere } from '../../assets/spot-illustrations';
 import type { PostRecord } from '../ds';
 import {
-  MY_FEED, PROFILE_FEED, PROFILE_MINE, PROFILE_OTHER, type ProfileRecord,
+  MY_FEED, PROFILE_FEED, PROFILE_OTHER, type ProfileRecord,
 } from './profileData';
+import { useMyProfile } from './profileStore';
 import { ME } from './appDemo';
 
 /**
@@ -194,18 +195,22 @@ function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
   const message = go ? (who: PersonRef) => go('messages', who) : undefined;
   return (
     <div className="flex w-full flex-col" data-node={own ? '1173:17189' : '1241:55505'}>
-      <div className="relative h-[130px] w-full overflow-hidden" data-node="1241:55506">
+      <div className="relative h-[130px] w-full overflow-hidden bg-[var(--surface-primary-subtle)]" data-node="1241:55506">
         {/* The crop differs by a third of a percent between the two frames and
             it is the file's, not a rounding: `others` hangs its 472 square at
             y=-130 and `yours` at y=-132. */}
-        <img
-          src={person.banner}
-          alt=""
-          className={
-            'absolute left-0 top-0 aspect-square w-full max-w-none object-cover ' +
-            (own ? '-translate-y-[27.966%]' : '-translate-y-[27.542%]')
-          }
-        />
+        {person.banner && (
+          <img
+            src={person.banner}
+            alt=""
+            className={
+              'absolute left-0 top-0 w-full max-w-none object-cover ' +
+              (person.banner.startsWith('blob:')
+                ? 'h-full'
+                : 'aspect-square ' + (own ? '-translate-y-[27.966%]' : '-translate-y-[27.542%]'))
+            }
+          />
+        )}
       </div>
 
       {/* 156 = 40 + 100 + 16, and 160 + a rule on your own page. */}
@@ -217,7 +222,7 @@ function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
         data-node="1241:55508"
       >
         <div className="absolute left-[20px] top-[-55px]" data-node="1241:55521">
-          <Avatar name={person.avatar} person={person.name} size="xxxl" />
+          <Avatar name={person.avatar} src={person.avatarSrc} person={person.name} size="xxxl" />
         </div>
 
         <div
@@ -473,7 +478,7 @@ export function ProfileOthersView({
  * file does not draw.
  */
 export function ProfileYoursView({
-  person = PROFILE_MINE,
+  person: given,
   posts = MY_FEED,
   onOpenPost,
   onEdit,
@@ -490,6 +495,8 @@ export function ProfileYoursView({
   /* WRITE A POST opens `home / compose-post`, the same modal the feed's bar
      opens. A post written here lands at the top of this list, so the empty
      state gives way to the post the way it would in the product. */
+  const mine = useMyProfile();
+  const person = given ?? mine;
   const [composing, setComposing] = useState(false);
   const [drafts, setDrafts] = useState<PostRecord[]>([]);
   const shown = [...drafts, ...(empty ? [] : posts)];
@@ -507,8 +514,8 @@ export function ProfileYoursView({
         name={ME.name}
         handle={ME.handle}
         avatar={ME.avatar}
-        onPost={(body) =>
-          setDrafts((d) => [{ ...ME, time: 'now', body, likes: 0, replies: 0, echoes: 0 }, ...d])
+        onPost={(body, media) =>
+          setDrafts((d) => [{ ...ME, time: 'now', body, media, likes: 0, replies: 0, echoes: 0 }, ...d])
         }
       />
       <ProfileLeft person={person} />

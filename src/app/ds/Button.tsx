@@ -73,6 +73,10 @@ const BUTTON_TONE = {
    */
   'success-subtle':
     'font-medium bg-[var(--surface-success-subtle)] text-[var(--text-success-default-hover)]',
+  /** RED FILL: the action of a dialog that destroys something (DELETE,
+   *  DISCARD). `fill` on the error ramp, and only inside a `ConfirmDialog` at
+   *  `tone="danger"`: on a page a red button shouts. */
+  danger: 'font-normal bg-[var(--surface-error-default)] text-[var(--text-neutral-heading)]',
   /** Quiet grey outline — MESSAGE on a match row (910:24601). A 1px
    *  `border/neutral/subtle`, not the 1.5px blue: it sits beside a name and must
    *  not out-shout it. */

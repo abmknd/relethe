@@ -11,7 +11,7 @@ import type { AvatarName } from '../../assets/avatars';
  * rows and the footer note are transcribed rather than written.
  *
  * TWO OF THE DATES SAY "THU" AND THEY ARE A DAY APART. `oct 17, THU` and
- * `oct 18, THU` are both in the file (1094:11921 and 1094:11995). It is a slip
+ * `oct 17, thu` are both in the file (1094:11921 and 1094:11995). It is a slip
  * in the design, not a reading error, and it is kept verbatim: silently
  * correcting the copy of a frame we are being measured against is how the
  * build and the file drift apart.
@@ -30,6 +30,8 @@ export type Meeting = {
   day: string;
   /** `7:00 PM (est)` — Medium, `text/default/body`. */
   time: string;
+  /** The row and slot of WEEK it sits in. */
+  when: { day: string; time: string };
   /** The `Badge Text` inside `user-meta`, beside the name. */
   badge?: string;
   /** `signal-banner` 1085:19219 — plain strings and highlighted spans. */
@@ -42,7 +44,7 @@ export const MEETINGS: Meeting[] = [
   {
     name: 'Iris Morrow', handle: '@irismorrow', avatar: 'iris-morrow', verified: true,
     tag: { label: 'next up', tone: 'success' },
-    day: 'oct 16, wed', time: '7:00 PM (est)', badge: 'Upcoming',
+    day: 'oct 16, wed', time: '7:00 PM (est)', when: { day: 'WED', time: '7:00 PM' }, badge: 'Upcoming',
     signal: [
       'Meet ', { link: 'Iris' }, ', your next Relethe meeting; based in ', { link: 'London' },
       '. You are both interested in Simulation Theory, AGI and Alignment Policies.',
@@ -52,7 +54,7 @@ export const MEETINGS: Meeting[] = [
   {
     name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark', verified: true,
     tag: { label: 'upcoming', tone: 'warning' },
-    day: 'oct 17, THU', time: '5:00 PM (est)', badge: 'Upcoming',
+    day: 'oct 17, THU', time: '5:00 PM (est)', when: { day: 'THU', time: '5:00 PM' }, badge: 'Upcoming',
     signal: [
       'Meet ', { link: 'Theo' }, ', your upcoming Relethe meeting; based in ', { link: 'New York' },
       '. You are both interested in RPG, Running and Animal Rights.',
@@ -61,7 +63,7 @@ export const MEETINGS: Meeting[] = [
   {
     name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', verified: true,
     tag: { label: 'upcoming', tone: 'warning' },
-    day: 'oct 18, THU', time: '6:00 PM (est)', badge: 'Upcoming',
+    day: 'oct 18, THU', time: '6:00 PM (est)', when: { day: 'THU', time: '6:00 PM' }, badge: 'Upcoming',
     signal: [
       'Meet ', { link: 'Marcus' }, ', your upcoming Relethe meeting; based in ', { link: 'Tokyo' },
       '. You are both interested in Tennis, Turkish Coffee and Rembrandt.',

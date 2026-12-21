@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  BadgeText, Icon, InviteCard, PeopleCard, Post, SearchBar, Tilt, Tooltip,
+  BadgeText, EmptyState, Icon, InviteCard, PeopleCard, Post, SearchBar, Tilt, Tooltip,
   BODY_4B, BODY_5B, TITLE_2, TITLE_3,
 } from '../ds';
 import { ArrowRight01SharpIcon, PlusSignIcon } from '../../assets/system-icons';
 import { useInvite } from './useInvite';
-import { CATEGORIES, FOLLOW, FOLLOW_MORE, POSTS } from './appDemo';
+import { CATEGORIES, FOLLOW, FOLLOW_MORE } from './appDemo';
+import { explorePosts, exploreQuery } from './exploreData';
+import { NothingMatches } from './searching';
+import { Magnifier } from '../../assets/spot-illustrations';
 
 /**
  * HOME / EXPLORE — `home / explore` 1019:3421.
@@ -145,6 +148,8 @@ function RailNudge({ dir, onClick }: { dir: 1 | -1; onClick: () => void }) {
 
 export function ExploreView() {
   const [picked, setPicked] = useState<string | null>(null);
+  const query = exploreQuery.use();
+  const posts = explorePosts(picked, query);
   return (
     <main className="flex w-full min-w-0 flex-col gap-[20px]" data-node="1019:8691">
       <CategoryRail picked={picked} onPick={setPicked} />
@@ -158,15 +163,28 @@ export function ExploreView() {
             <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>Curated Timeline</span>
             {/* "Featured", not "For you" (owner, audit item 9): the curated
                 timeline is the featured one until a category is picked. */}
-            <BadgeText>{picked ?? 'Featured'}</BadgeText>
+            <BadgeText>{picked ?? (query.trim() ? 'Search' : 'Featured')}</BadgeText>
           </div>
-          {POSTS.map((post) => (
-            <Post key={'explore-' + post.handle + post.time} post={post} />
+          {posts.map((post) => (
+            <Post key={'explore-' + post.handle + post.body.slice(0, 24)} post={post} />
           ))}
+          {posts.length === 0 &&
+            (query.trim() ? (
+              <NothingMatches onClear={() => exploreQuery.set('')} />
+            ) : (
+              <EmptyState
+                kind="empty"
+                art={Magnifier}
+                title={`Nothing in ${picked} today`}
+                body="The timeline is short on purpose. Try another category, or come back tomorrow."
+                action="Back to featured"
+                onAction={() => setPicked(null)}
+              />
+            ))}
         </div>
 
         <aside className="flex w-full max-w-[320px] shrink-0 flex-col gap-[20px] max-[1000px]:max-w-none" data-node="1019:9009">
-          <SearchBar />
+          <SearchBar placeholder="Search posts and people" value={query} onChange={exploreQuery.set} />
           {/* `What's trending` 1031:4438 STOOD HERE and is gone. It was the
               one panel in the right column that reported the room rather than
               asking the reader for anything, and the column's job on every

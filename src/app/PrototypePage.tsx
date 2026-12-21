@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { exploreQuery } from './screens/exploreData';
+import { resetSettings, settingsDirty } from './screens/settingsStore';
+import { PassDialog } from './screens/PassDialog';
+import { shouldAskToPass } from './screens/passing';
 import { RoomsComingSoon, CreateRoomModal } from './screens/rooms';
 import type { RoomRow } from './screens/roomsData';
 import { useLocation, useNavigate } from 'react-router';
@@ -42,7 +46,7 @@ import { type SynthesizerTab } from './screens/synthesizerData';
 import { type SettingsTab } from './screens/settingsData';
 import { FEED_RAIL, MATCH_PAGES, ME, PROFILES, RAILS, type DisavowedRow } from './screens/appDemo';
 import {
-  AppGoContext, DisavowContext, PersonLinkContext, PersonPeekContext, ReplyContext, ViewerHandleContext,
+  AppGoContext, ConfirmDialog, DiscardDialog, DisavowContext, useLeave, PersonLinkContext, PersonPeekContext, ReplyContext, ViewerHandleContext,
   type AppPlace, type PersonRef, type PostRecord,
 } from './ds';
 
@@ -139,8 +143,8 @@ export default function PrototypePage() {
   const replyCtx = useMemo(
     () => ({
       me: { ...ME, verified: true },
-      onReplied: (post: PostRecord, body: string) => {
-        setSentReplies([{ ...ME, verified: true, time: 'now', body, likes: 0, replies: 0, echoes: 0 }]);
+      onReplied: (post: PostRecord, body: string, _nsfw: boolean, media?: PostRecord['media']) => {
+        setSentReplies([{ ...ME, verified: true, time: 'now', body, media, likes: 0, replies: 0, echoes: 0 }]);
         setMenu(null);
         setMessages(false);
         setOpenProfile(null);
@@ -163,10 +167,31 @@ export default function PrototypePage() {
         setMessages(true);
         return;
       }
+      if (to === 'signed-out') {
+        // Deactivated or deleted: the door shuts the way Logout shuts it.
+        forgetDemo();
+        navigate('/');
+        return;
+      }
+      if (to === 'synthesizer' || to === 'signal-log') {
+        setSynthTab(to === 'synthesizer' ? 'Synthesizer' : 'Signal log');
+        setMenu('Synthesizer');
+        return;
+      }
+      if (to === 'explore' || to === 'following') {
+        setNav(0);
+        setRail(FEED_RAIL.indexOf(to === 'explore' ? 'Explore' : 'Following'));
+        return;
+      }
+      if (to === 'matches' || to === 'disavowed') {
+        setNav(1);
+        setRail(to === 'matches' ? 0 : RAILS[1].indexOf('Disavowed'));
+        return;
+      }
       setSettingsTab(to === 'availability' ? 'Availability' : 'Notifications');
       setMenu('Settings');
     },
-    [],
+    [navigate],
   );
   /* DISAVOWED IN THIS SESSION (audit item 21): a post's or a profile's
      menu adds the person and the reasons, and Matches, Disavowed lists them
@@ -230,6 +255,27 @@ export default function PrototypePage() {
   // `profile / yours` rather than replacing it. A modal, so it is a boolean
   // beside the page rather than another entry in the screen table.
   const [editing, setEditing] = useState(false);
+
+  /**
+   * LEAVING A SETTINGS PAGE WITH A CHANGE NOT SAVED asks first, whichever way
+   * you leave it: the header, the bell, the menu or the settings rail.
+   * `guarded` runs the move now, or holds it until DISCARD.
+   */
+  const [held, setHeld] = useState<(() => void) | null>(null);
+  const unsaved = useLeave(true, () => {
+    resetSettings(settingsTab);
+    held?.();
+    setHeld(null);
+  });
+  const guarded = (move: () => void) => {
+    if (menu === 'Settings' && !messages && !openPost && !openProfile && settingsDirty(settingsTab)) {
+      setHeld(() => move);
+      unsaved.leave();
+    } else move();
+  };
+  const [loggingOut, setLoggingOut] = useState(false);
+  /* PASS on Suggested: asked once a visit, see `passing.ts`. */
+  const [passing, setPassing] = useState(false);
 
   /** Everything the header or the rail can close. */
   const closeOverlays = () => {
@@ -325,7 +371,7 @@ export default function PrototypePage() {
       view: prodEmpty ? (
         <SuggestionsEmpty onSynthesizer={openSynthesizer} />
       ) : profile ? (
-        <SuggestionsView profile={profile} done={done} onPass={decide} onMatch={decide} />
+        <SuggestionsView profile={profile} done={done} onPass={() => (shouldAskToPass() ? setPassing(true) : decide())} onMatch={decide} />
       ) : (
         <SuggestionsDone onMatches={goToMatches} />
       ),
@@ -510,13 +556,15 @@ export default function PrototypePage() {
          section's feed and Back returns to it. */
       nav={menu || messages || openProfile ? -1 : nav}
       rail={rail}
-      onNav={(i) => {
+      onNav={(i) => guarded(() => {
         setNav(i);
         setRail(0);
+        exploreQuery.set('');
         closeOverlays();
-      }}
+      })}
       onRail={(i) => {
         setRail(i);
+        exploreQuery.set('');
         closeOverlays();
       }}
       /**
@@ -531,30 +579,29 @@ export default function PrototypePage() {
        * is one, it is cleared here, before the navigate.
        */
       onMenu={(label) => {
-        closeOverlays();
         if (label === 'Logout') {
-          // Shuts the demo door: the next visit asks for the password and
-          // walks the KYC again (owner, 2026-12-17).
-          forgetDemo();
-          navigate('/');
+          setLoggingOut(true);
           return;
         }
-        setMenu(label);
+        guarded(() => {
+          closeOverlays();
+          setMenu(label);
+        });
       }}
       /* The bell opens the notifications page. It used to open
          `settings / notifications` 1323:51522, because that was the only
          notification surface the file drew; the rail's last row still goes
          there, which is where it belongs — one is the list, the other is what
          reaches the list at all. */
-      onBell={() => {
+      onBell={() => guarded(() => {
         closeOverlays();
         setMenu('Notifications');
-      }}
-      onChat={() => {
+      })}
+      onChat={() => guarded(() => {
         closeOverlays();
         setMessageTo(null);
         setMessages(true);
-      }}
+      })}
       aside={screen?.aside}
       dashboard={screen === SCREENS.Insights}
       /* The six `settings / *` frames place `Sidebar` Type=settings where the
@@ -562,7 +609,7 @@ export default function PrototypePage() {
          rather than leaving whichever match or feed rail was last open. */
       railSlot={
         menu === 'Settings' ? (
-          <SettingsRail tab={settingsTab} onTab={setSettingsTab} />
+          <SettingsRail tab={settingsTab} onTab={(t) => t !== settingsTab && guarded(() => setSettingsTab(t))} />
         ) : menu === 'Synthesizer' ? (
           <SynthesizerRail tab={synthTab} onTab={setSynthTab} />
         ) : menu === 'Notifications' ? (
@@ -637,6 +684,32 @@ export default function PrototypePage() {
         is mounted BESIDE the shell rather than inside the main column. It
         portals to the body anyway; placing it here keeps the shell's own
         children to the page the modal is covering. */}
+    <DiscardDialog guard={unsaved} />
+    {loggingOut && (
+      <ConfirmDialog
+        open
+        title="Log out?"
+        body="You’ll need your password to come back in."
+        action="LOG OUT"
+        onConfirm={() => {
+          // Shuts the demo door: the next visit asks for the password and
+          // walks the KYC again (owner, 2026-12-17).
+          forgetDemo();
+          navigate('/');
+        }}
+        onCancel={() => setLoggingOut(false)}
+      />
+    )}
+    {passing && profile && (
+      <PassDialog
+        name={profile.name}
+        onConfirm={() => {
+          setPassing(false);
+          decide();
+        }}
+        onCancel={() => setPassing(false)}
+      />
+    )}
     {editing && <EditProfileModal onClose={() => setEditing(false)} />}
     {creatingRoom && <CreateRoomModal onClose={() => setCreatingRoom(false)} />}
     </ViewerHandleContext.Provider>

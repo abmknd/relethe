@@ -49,6 +49,9 @@ const PLACE = {
   /** Over its trigger, right edges aligned, growing upward: the share menu
    *  under a post, where below is the next post. */
   above: 'right-0 bottom-[calc(100%+8px)] origin-bottom-right',
+  /** Over its trigger, left edges aligned: a composer's tools, at the left
+   *  end of a card that would clip a menu hung to the right edge. */
+  'above-left': 'left-0 bottom-[calc(100%+8px)] origin-bottom-left',
 } as const;
 
 export function PanelDropdown({

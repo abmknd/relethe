@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode, type Ref } from 'react';
+import { toast } from 'sonner';
 import {
   Avatar, HOVER_GLYPH, HOVER_PRESS, Icon, NavItem, Sidebar, useDismiss,
   BODY_4A, BODY_5A, BODY_5B, BODY_6, BODY_6B, TITLE_2, TITLE_3, TITLE_5,
@@ -9,8 +10,8 @@ import {
   Tick02Icon, ZapIcon,
 } from '../../assets/system-icons';
 import {
-  COHORT, FLASH_INTROS, LOG_STACKS, PROMPT, PROMPT_TOPICS, SYNTHESIZER_TABS,
-  type IntroPart, type LogTone, type SignalPart, type SynthesizerTab,
+  COHORT, PROMPT, PROMPT_TOPICS, SYNTHESIZER_TABS,
+  type FlashIntro, type IntroPart, type LogTone, type SignalPart, type SynthesizerTab,
 } from './synthesizerData';
 import { GoalsAside, GoalsView } from './synthesizerGoals';
 import { IceBreakersAside, IceBreakersView } from './synthesizerIceBreakers';
@@ -18,6 +19,9 @@ import { InterestsAside, InterestsView } from './synthesizerInterests';
 import { SignalLogAside, SignalLogView } from './synthesizerSignalLog';
 import { SubscriptionView } from './subscription';
 import { EmptyPanel } from './synthesizerKit';
+import { answer, intros, todaysLog } from './synthesizerStore';
+import { PassDialog } from './PassDialog';
+import { shouldAskToPass } from './passing';
 
 /**
  * SYNTHESIZER — `synthesizer / synthesizer` 1361:28066.
@@ -178,6 +182,13 @@ function PromptBar({ inputRef }: { inputRef?: Ref<HTMLInputElement> }) {
   const pick = useRef<HTMLDivElement>(null);
   useDismiss(picking, () => setPicking(false), pick);
   const current = PROMPT_TOPICS.find((t) => t.topic === topic) ?? PROMPT_TOPICS[0];
+  const send = () => {
+    const text = value.trim();
+    if (!text) return;
+    answer(topic, text);
+    setValue('');
+    toast('Logged. Your matches learn from it.');
+  };
   return (
     <div className="flex w-full flex-col items-center" data-node="1384:39526">
       <div className="-mb-[2px] flex w-full flex-col items-start px-[8px]" data-node="1384:39527">
@@ -340,6 +351,9 @@ function PromptBar({ inputRef }: { inputRef?: Ref<HTMLInputElement> }) {
                     ref={inputRef}
                     value={value}
                     onChange={(e) => setValue(e.currentTarget.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') send();
+                    }}
                     placeholder={PROMPT.placeholder}
                     aria-label={current.question}
                     className={
@@ -349,8 +363,12 @@ function PromptBar({ inputRef }: { inputRef?: Ref<HTMLInputElement> }) {
                   />
                 </div>
               </div>
-              <PromptBadge label="Answer by voice" glyph={Mic02Icon} />
-              <PromptBadge label="Send answer" glyph={ArrowUp02SharpIcon} />
+              <PromptBadge
+                label="Answer by voice"
+                glyph={Mic02Icon}
+                onClick={() => toast('Voice answers aren’t ready yet. Type yours for now.')}
+              />
+              <PromptBadge label="Send answer" glyph={ArrowUp02SharpIcon} onClick={send} />
             </div>
           </div>
         </div>
@@ -380,10 +398,15 @@ function PromptBar({ inputRef }: { inputRef?: Ref<HTMLInputElement> }) {
  * while the row is still empty, which is the one thing the send control must
  * not do until there is something to send.
  */
-function PromptBadge({ label, glyph }: { label: string; glyph: Parameters<typeof Icon>[0]['as'] }) {
+function PromptBadge({ label, glyph, onClick }: {
+  label: string;
+  glyph: Parameters<typeof Icon>[0]['as'];
+  onClick: () => void;
+}) {
   return (
     <button
       type="button"
+      onClick={onClick}
       aria-label={label}
       className={
         'grid shrink-0 place-items-center rounded-[var(--border-radius-round)] ' +
@@ -423,6 +446,7 @@ export function SynthesizerView({ tab, empty = false, onTab }: {
   empty?: boolean;
 }) {
   const promptRef = useRef<HTMLInputElement>(null);
+  const stacks = todaysLog.use();
   if (tab === 'Goals') return <GoalsView empty={empty} />;
   // `synthesizer / subscription` 1545:51381 — 764 wide with no aside, which
   // `SynthesizerAside` already answers by returning null for this tab.
@@ -475,13 +499,13 @@ export function SynthesizerView({ tab, empty = false, onTab }: {
             </span>
           }
         />
-        {LOG_STACKS.map((s, i) => (
+        {stacks.map((s, i) => (
           <LogStackCard
             key={s.label}
             label={s.label}
             tone={s.tone}
             lines={s.lines}
-            last={i === LOG_STACKS.length - 1}
+            last={i === stacks.length - 1}
           />
         ))}
       </div>
@@ -608,9 +632,26 @@ function ConfidenceMeter() {
   );
 }
 
+/** Who an intro is about: the person in its sentence. */
+const whoIn = (intro: FlashIntro) =>
+  intro.body.reduce<string>((name, part) => (typeof part !== 'string' && 'person' in part ? part.person : name), '');
+
 function FlashIntroPanel() {
+  const waiting = intros.use();
+  const [passing, setPassing] = useState<FlashIntro | null>(null);
+  const drop = (id: string) => intros.set((xs) => xs.filter((x) => x.id !== id));
   return (
     <div className={CARD} data-node="1391:40148">
+      {passing && (
+        <PassDialog
+          name={whoIn(passing)}
+          onConfirm={() => {
+            drop(passing.id);
+            setPassing(null);
+          }}
+          onCancel={() => setPassing(null)}
+        />
+      )}
       <PanelBar
         title="Flash Intros"
         action={
@@ -629,7 +670,12 @@ function FlashIntroPanel() {
       {/* `bar-content` 1391:40154 — `pt-16 pb-20 px-16`, a 12 gap. The bottom
           gutter is 20 and the top is 16, like every other `bar-content`. */}
       <div className="flex w-full flex-col items-start gap-[12px] px-[16px] pb-[20px] pt-[16px]">
-        {FLASH_INTROS.map((intro) => (
+        {waiting.length === 0 && (
+          <p className={'w-full text-[var(--text-default-placeholder)] ' + BODY_4A}>
+            No intros waiting. New ones land here between your weekly five.
+          </p>
+        )}
+        {waiting.map((intro) => (
           <div
             key={intro.id}
             className={
@@ -657,7 +703,8 @@ function FlashIntroPanel() {
               <span className="flex shrink-0 items-center justify-end gap-[10px]">
                 <button
                   type="button"
-                  aria-label="Dismiss introduction"
+                  aria-label={`Pass on ${whoIn(intro)}`}
+                  onClick={() => (shouldAskToPass() ? setPassing(intro) : drop(intro.id))}
                   className={
                     /* Blue 50, the same 20 (owner, audit item 23). */
                     'grid shrink-0 place-items-center rounded-[var(--border-radius-round)] transition-colors ' +
@@ -673,6 +720,10 @@ function FlashIntroPanel() {
                     14/16 Regular, not the uppercase BUTTON_2A. */}
                 <button
                   type="button"
+                  onClick={() => {
+                    drop(intro.id);
+                    toast(`Accepted. We’ll find a time for you and ${whoIn(intro).split(' ')[0]}.`);
+                  }}
                   className={
                     'shrink-0 rounded-[8px] bg-[var(--surface-primary-default)] px-[16px] py-[8px] ' +
                     'text-[var(--text-primary-on-color)] text-[14px] font-normal leading-[16px]'

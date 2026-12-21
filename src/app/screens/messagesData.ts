@@ -66,7 +66,15 @@ export const CONVERSATIONS: Conversation[] = [
 export type ChatEntry =
   | { kind: 'date'; label: string }
   | { kind: 'automated'; text: string[]; time: string }
-  | { kind: 'in' | 'out'; text: string; time: string }
+  | {
+      kind: 'in' | 'out';
+      text: string;
+      time: string;
+      /** Sent with the plus: a picture (`src`) or a file (its name alone). */
+      file?: { name: string; src?: string };
+      /** A voice note, as its length: "0:07". */
+      voice?: string;
+    }
   | { kind: 'status'; text: string };
 
 export const THREAD: ChatEntry[] = [

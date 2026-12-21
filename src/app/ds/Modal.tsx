@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
@@ -6,6 +6,13 @@ import { Button, ButtonText } from './Button';
 import { Tooltip } from './Tooltip';
 import { Icon, type Glyph } from './Icon';
 import { VerifiedBadge } from './VerifiedBadge';
+import { BadgeButton } from './BadgeButton';
+import { DiscardDialog } from './DiscardDialog';
+import { PanelDropdown } from './PanelDropdown';
+import { readImage, type PickedImage } from './readImage';
+import { useDismiss } from './useDismiss';
+import { useLeave } from './useLeave';
+import type { PostMediaSpec } from './Post';
 import {
   Camera02Icon, Cancel01Icon, Tick02Icon, FileAttachmentIcon, Image02Icon, PlusSignIcon, SmileIcon,
 } from '../../assets/system-icons';
@@ -201,16 +208,25 @@ export function ComposePost({
 }: {
   open: boolean;
   onClose: () => void;
-  onPost?: (text: string) => void;
+  onPost?: (text: string, media: PostMediaSpec | null) => void;
   name: string;
   handle: string;
   avatar?: AvatarName;
   avatarSrc?: string;
 }) {
   const [text, setText] = useState('');
+  const [attached, setAttached] = useState<Attached>(null);
+  /** Every way out empties the card, so it never opens on an old draft. */
+  const close = () => {
+    setText('');
+    setAttached(null);
+    onClose();
+  };
+  const guard = useLeave(text.trim().length > 0 || attached !== null, close);
 
   return (
-    <Modal open={open} onClose={onClose} label="Write a post">
+    <Modal open={open} onClose={guard.leave} label="Write a post">
+      <DiscardDialog guard={guard} title="Discard this post?" body="What you’ve written will be lost." />
       <div className="flex w-full items-center gap-[10px] px-[20px] pb-[16px] pt-[20px]" data-node="1073:7167">
         <Avatar name={avatar} src={avatarSrc} person={name} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
@@ -233,22 +249,63 @@ export function ComposePost({
         />
       </div>
 
+      <AttachedRow attached={attached} onRemove={() => setAttached(null)} />
       <ComposerToolbar
-        tools={[
-          { glyph: Image02Icon, label: 'Add an image' },
-          { glyph: FileAttachmentIcon, label: 'Attach a file' },
-        ]}
-        ready={text.trim().length > 0}
-        onCancel={onClose}
+        tools={['image', 'file']}
+        ready={text.trim().length > 0 || attached !== null}
+        onAttach={setAttached}
+        onEmoji={(e) => setText((t) => t + e)}
+        onCancel={guard.leave}
         onPost={() => {
-          onPost?.(text);
-          setText('');
-          onClose();
+          onPost?.(text, asMedia(attached));
+          close();
         }}
       />
     </Modal>
   );
 }
+
+/** What is riding along with a post or a reply: one picture or one file. */
+type Attached = { photo: PickedImage } | { file: { name: string; size: string } } | null;
+
+const fileSize = (bytes: number) =>
+  bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+
+const asMedia = (a: Attached): PostMediaSpec | null =>
+  !a ? null : 'photo' in a
+    ? { kind: 'photo', photos: [{ src: a.photo.src, aspect: a.photo.aspect, alt: a.photo.name }] }
+    : { kind: 'file', name: a.file.name, size: a.file.size };
+
+/** The attachment over the toolbar, with the one way to take it off. */
+function AttachedRow({ attached, onRemove }: { attached: Attached; onRemove: () => void }) {
+  if (!attached) return null;
+  const name = 'photo' in attached ? attached.photo.name : attached.file.name;
+  return (
+    <div className="flex w-full px-[20px] pb-[12px]">
+      <span className="relative flex max-w-full items-center gap-[8px] rounded-[8px] bg-[var(--surface-primary-subtle)] p-[8px] pr-[36px]">
+        {'photo' in attached ? (
+          <img src={attached.photo.src} alt="" className="size-[56px] shrink-0 rounded-[4px] object-cover" />
+        ) : (
+          <Icon as={FileAttachmentIcon} size={16} />
+        )}
+        <span className={'min-w-0 truncate text-[var(--text-default-heading)] ' + BODY_4A}>{name}</span>
+        <span className="absolute right-[8px] top-[8px] flex">
+          <BadgeButton size="sm" label={`Remove ${name}`} glyph={Cancel01Icon} onClick={onRemove} />
+        </span>
+      </span>
+    </div>
+  );
+}
+
+const EMOJI = ['😀', '😂', '🥹', '😍', '🤔', '👀', '👏', '🙌', '🔥', '✨', '❤️', '🎉'];
+
+type Tool = 'image' | 'file' | 'camera' | 'emoji';
+const TOOL: Record<Tool, { glyph: Glyph; label: string }> = {
+  image: { glyph: Image02Icon, label: 'Add an image' },
+  file: { glyph: FileAttachmentIcon, label: 'Attach a file' },
+  camera: { glyph: Camera02Icon, label: 'Take a photo' },
+  emoji: { glyph: SmileIcon, label: 'Add an emoji' },
+};
 
 /**
  * THE COMPOSER TOOLBAR — the rule and the `px-16 pt-12 pb-16` row under both
@@ -257,48 +314,114 @@ export function ComposePost({
  *
  * The glyphs are the only thing that differs. compose-post places image and
  * file-attachment; compose-reply places image, camera and smile, measured off
- * the export at 16 apart (456, 488, 520, then the plus box at 552).
+ * the export at 16 apart (456, 488, 520, then the plus box at 552). THE PLUS
+ * HOLDS THE REST: whichever tools the row does not draw.
  */
 function ComposerToolbar({
   tools,
   ready,
   onCancel,
   onPost,
+  onAttach,
+  onEmoji,
   action = 'POST',
 }: {
-  tools: { glyph: Glyph; label: string }[];
+  tools: Tool[];
   ready: boolean;
   /** Omitted where the card's own top bar closes it (the reply modal). */
   onCancel?: () => void;
   onPost: () => void;
+  onAttach: (a: Attached) => void;
+  onEmoji: (e: string) => void;
   action?: string;
 }) {
+  const [open, setOpen] = useState<null | 'more' | 'emoji'>(null);
+  const row = useRef<HTMLDivElement>(null);
+  useDismiss(open !== null, () => setOpen(null), row);
+  const inputs = {
+    image: useRef<HTMLInputElement>(null),
+    camera: useRef<HTMLInputElement>(null),
+    file: useRef<HTMLInputElement>(null),
+  };
+  const run = (t: Tool) => {
+    if (t === 'emoji') setOpen((o) => (o === 'emoji' ? null : 'emoji'));
+    else inputs[t].current?.click();
+  };
+  const picked = async (e: ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const f = input.files?.[0];
+    input.value = '';
+    if (!f) return;
+    const photo = await readImage(f);
+    onAttach(photo ? { photo } : { file: { name: f.name, size: fileSize(f.size) } });
+  };
+  const rest = (Object.keys(TOOL) as Tool[]).filter((t) => !tools.includes(t));
+  const glyph = (label: string, as: Glyph, onClick: () => void, expanded?: boolean) => (
+    <Tooltip key={label} label={label}>
+      <button
+        type="button"
+        aria-label={label}
+        aria-expanded={expanded}
+        onClick={onClick}
+        className={
+          'flex shrink-0 items-center justify-center rounded-[var(--border-radius-md)] ' +
+          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)]'
+        }
+      >
+        <Icon as={as} size={16} />
+      </button>
+    </Tooltip>
+  );
   return (
     <>
       <div className="h-px w-full bg-[var(--border-neutral-default)]" data-node="1073:7201" />
       <div className="flex w-full items-center justify-between px-[16px] pb-[16px] pt-[12px]" data-node="1073:7202">
-        <div className="flex items-center gap-[16px] text-[var(--icons-neutral-default)]">
-          {/* ONE KIND OF BUTTON, ON ONE 16 GAP (owner's correction,
-              2026-12-14). `btn-plus` 1073:7206 carried a p-8 box the other
-              tools did not, which opened a 24 gap before it against 16
-              between the rest, and gave it a glyph lift nothing else had.
-              These are transparent icon buttons, so like the post's More
-              they are the bare glyph with a tooltip: no breathe, since a
-              breathe with no surface behind it has nothing to show. */}
-          {[...tools, { glyph: PlusSignIcon, label: 'More options' }].map((t) => (
-            <Tooltip key={t.label} label={t.label}>
-              <button
-                type="button"
-                aria-label={t.label}
-                className={
-                  'flex shrink-0 items-center justify-center rounded-[var(--border-radius-md)] ' +
-                  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)]'
-                }
-              >
-                <Icon as={t.glyph} size={16} />
-              </button>
-            </Tooltip>
-          ))}
+        <input ref={inputs.image} type="file" accept="image/*" hidden onChange={picked} />
+        <input ref={inputs.camera} type="file" accept="image/*" capture="environment" hidden onChange={picked} />
+        <input ref={inputs.file} type="file" hidden onChange={picked} />
+        {/* ONE KIND OF BUTTON, ON ONE 16 GAP (owner's correction,
+            2026-12-14). `btn-plus` 1073:7206 carried a p-8 box the other
+            tools did not, which opened a 24 gap before it against 16
+            between the rest, and gave it a glyph lift nothing else had.
+            These are transparent icon buttons, so like the post's More
+            they are the bare glyph with a tooltip: no breathe, since a
+            breathe with no surface behind it has nothing to show. */}
+        <div ref={row} className="relative flex items-center gap-[16px] text-[var(--icons-neutral-default)]">
+          {tools.map((t) => glyph(TOOL[t].label, TOOL[t].glyph, () => run(t), t === 'emoji' ? open === 'emoji' : undefined))}
+          {glyph('More options', PlusSignIcon, () => setOpen((o) => (o === 'more' ? null : 'more')), open === 'more')}
+          {open === 'more' && (
+            <PanelDropdown
+              label="More options"
+              place="above-left"
+              width={200}
+              onClose={() => setOpen((o) => (o === 'more' ? null : o))}
+              rows={rest.map((t) => ({ ...TOOL[t], onSelect: () => run(t) }))}
+            />
+          )}
+          {open === 'emoji' && (
+            <div
+              role="group"
+              aria-label="Emoji"
+              className={
+                'absolute bottom-[calc(100%+8px)] left-0 z-50 grid w-max grid-cols-6 gap-[4px] rounded-[16px] p-[8px] ' +
+                'border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] ' +
+                'shadow-[0_1px_10px_0_rgba(0,0,0,0.02),1px_0_10px_0_rgba(0,0,0,0.02)] ' +
+                'origin-bottom-left motion-safe:animate-[rb-tip-in_200ms_cubic-bezier(.34,1.4,.64,1)_both]'
+              }
+            >
+              {EMOJI.map((e) => (
+                <button
+                  key={e}
+                  type="button"
+                  aria-label={e}
+                  onClick={() => onEmoji(e)}
+                  className="grid size-[32px] place-items-center rounded-[8px] text-[18px] leading-none transition-colors hover:bg-[var(--surface-primary-subtle)]"
+                >
+                  {e}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-[16px]">
           {onCancel && <ButtonText color="black" onClick={onCancel}>Cancel</ButtonText>}
@@ -340,7 +463,7 @@ export function ComposeReply({
 }: {
   open: boolean;
   onClose: () => void;
-  onPost?: (text: string, nsfw: boolean) => void;
+  onPost?: (text: string, nsfw: boolean, media: PostMediaSpec | null) => void;
   /** The post being replied to. */
   post: { name: string; handle: string; time: string; body: string; avatar?: AvatarName; avatarSrc?: string; verified?: boolean };
   /** The author of the reply. */
@@ -348,9 +471,18 @@ export function ComposeReply({
 }) {
   const [text, setText] = useState('');
   const [nsfw, setNsfw] = useState(false);
+  const [attached, setAttached] = useState<Attached>(null);
+  const close = () => {
+    setText('');
+    setNsfw(false);
+    setAttached(null);
+    onClose();
+  };
+  const guard = useLeave(text.trim().length > 0 || attached !== null, close);
 
   return (
-    <Modal open={open} onClose={onClose} label={`Reply to ${post.handle}`}>
+    <Modal open={open} onClose={guard.leave} label={`Reply to ${post.handle}`}>
+      <DiscardDialog guard={guard} title="Discard this reply?" body="What you’ve written will be lost." />
       {/* THE TOP BAR (owner's reference, audit item 14): close on the left;
           on the right, where the reference keeps Drafts, the NSFW tag, a
           Blue 50 pill in Blue 600 ink led by the circular Check. */}
@@ -358,7 +490,7 @@ export function ComposeReply({
         <Tooltip label="Close">
           <button
             type="button"
-            onClick={onClose}
+            onClick={guard.leave}
             aria-label="Close"
             className="flex size-[20px] items-center justify-center rounded-full text-[var(--icons-neutral-default)]"
           >
@@ -412,19 +544,16 @@ export function ComposeReply({
         />
       </div>
 
+      <AttachedRow attached={attached} onRemove={() => setAttached(null)} />
       <ComposerToolbar
-        tools={[
-          { glyph: Image02Icon, label: 'Add an image' },
-          { glyph: Camera02Icon, label: 'Take a photo' },
-          { glyph: SmileIcon, label: 'Add an emoji' },
-        ]}
-        ready={text.trim().length > 0}
+        tools={['image', 'camera', 'emoji']}
+        ready={text.trim().length > 0 || attached !== null}
         action="REPLY"
+        onAttach={setAttached}
+        onEmoji={(e) => setText((t) => t + e)}
         onPost={() => {
-          onPost?.(text, nsfw);
-          setText('');
-          setNsfw(false);
-          onClose();
+          onPost?.(text, nsfw, asMedia(attached));
+          close();
         }}
       />
     </Modal>

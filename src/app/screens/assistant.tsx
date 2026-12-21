@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Avatar, AvatarStack, Bubble, Button, Chip, FieldBadgeButton, MessageField,
-  BREATHE_BUTTON, BREATHE_SURFACE, MessageMeta, BODY_6, TITLE_4B, TITLE_5,
+  Avatar, AvatarStack, Bubble, Button, Chip, ConfirmDialog, FieldBadgeButton, MessageField,
+  BREATHE_BUTTON, BREATHE_SURFACE, MessageMeta, BODY_4A, BODY_6, TITLE_4B, TITLE_5,
 } from '../ds';
 import { Cancel01Icon, SentIcon } from '../../assets/system-icons';
 import { Brandmark } from '../components/landing/brand';
@@ -102,6 +102,8 @@ export function Assistant({
   const [draft, setDraft] = useState('');
   const [handed, setHanded] = useState<string[]>([]);
   const log = useRef<HTMLDivElement>(null);
+  /* What is about to be handed to a person, held until you say yes. */
+  const [sending, setSending] = useState<string | null>(null);
 
   const open = mode !== null;
 
@@ -198,6 +200,23 @@ export function Assistant({
         'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' + PANEL_SHADOW
       }
     >
+      {sending !== null && (
+        <ConfirmDialog
+          open
+          title="Send this to a person?"
+          body="Someone on our team reads it and replies to your sign-in address. This is the ticket:"
+          action="SEND IT"
+          onConfirm={() => {
+            hand(sending);
+            setSending(null);
+          }}
+          onCancel={() => setSending(null)}
+        >
+          <p className={'rounded-[8px] bg-[var(--surface-primary-subtle)] p-[12px] text-[var(--text-default-heading)] ' + BODY_4A}>
+            {sending}
+          </p>
+        </ConfirmDialog>
+      )}
       <PanelBar
         title="Relethe"
         lead={
@@ -266,7 +285,7 @@ export function Assistant({
                       size="sm"
                       tone="fill"
                       disabled={handed.includes(turn.ask)}
-                      onClick={() => hand(turn.ask)}
+                      onClick={() => setSending(turn.ask)}
                     >
                       {handed.includes(turn.ask) ? 'Sent to a person' : 'Send it to a person'}
                     </Button>

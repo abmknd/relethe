@@ -1,5 +1,7 @@
 import { useContext, useEffect, useId, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import type { AvatarName } from '../../assets/avatars';
+import { Bin } from '../../assets/spot-illustrations';
 import {
   BlockIcon, CopyIcon, Delete02Icon, Flag02Icon, HideIcon, MoreHorizontalCircle01Icon, MoreHorizontalIcon, MuteIcon,
   Tick02Icon, UserAdd02Icon, UserRemove02Icon,
@@ -12,6 +14,7 @@ import { Icon } from './Icon';
 import { PanelDropdown, type PanelRow } from './PanelDropdown';
 import { useDismiss } from './useDismiss';
 import { Tooltip } from './Tooltip';
+import { undoToast } from './undoToast';
 
 /**
  * POST MENU — what a post's `more-options` opens (owner's reference,
@@ -26,7 +29,7 @@ import { Tooltip } from './Tooltip';
  *                         Mute, Block, Report post
  *   your own post         Copy link, Delete post
  *
- * Unfollow, Block and Delete ask first, in the same `ConfirmDialog` as the
+ * Unfollow, Block, Report and Delete ask first, in the same `ConfirmDialog` as the
  * profile's Unfollow. What a choice does to the post is the post's business:
  * the menu reports it through `onOutcome`.
  *
@@ -68,7 +71,7 @@ export function PostMenu({
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [following, setFollowing] = useState(false);
-  const [asking, setAsking] = useState<null | 'unfollow' | 'block' | 'delete' | 'disavow'>(null);
+  const [asking, setAsking] = useState<null | 'unfollow' | 'block' | 'delete' | 'disavow' | 'report'>(null);
   const disavow = useContext(DisavowContext);
   const profile = subject === 'profile';
   const wrap = useRef<HTMLDivElement>(null);
@@ -85,6 +88,21 @@ export function PostMenu({
     }, 900);
     return () => window.clearTimeout(t);
   }, [copied]);
+
+  /* ON A PROFILE there is no post to fold away, so the choice says itself in
+     a toast and the row turns into its own way back. */
+  const [muted, setMuted] = useState(false);
+  const [blocked, setBlocked] = useState(false);
+  const mute = () => {
+    if (!profile) {
+      onOutcome?.('muted');
+      return;
+    }
+    setMuted(!muted);
+    undoToast(muted ? `You’ll see ${handle}’s posts again.` : `You muted ${handle}. Their posts won’t show in your feed.`, () =>
+      setMuted(muted),
+    );
+  };
 
   const copy: Row = {
     label: copied ? 'Link copied' : 'Copy link',
@@ -107,16 +125,18 @@ export function PostMenu({
           ? { label: `Unfollow ${handle}`, glyph: UserRemove02Icon, onSelect: () => setAsking('unfollow') }
           : { label: `Follow ${handle}`, glyph: UserAdd02Icon, onSelect: () => setFollowing(true) },
         ...(profile ? [] : [{ label: 'Hide post', glyph: HideIcon, onSelect: () => onOutcome?.('hidden') }]),
-        { label: `Mute ${handle}`, glyph: MuteIcon, danger: true, onSelect: () => onOutcome?.('muted') },
+        { label: `${muted ? 'Unmute' : 'Mute'} ${handle}`, glyph: MuteIcon, danger: true, onSelect: mute },
         /* DISAVOW sits with the rows that act against someone, before Block:
            the lighter of the two (owner, 2026-12-17). */
         { label: `Disavow ${handle}`, glyph: UserRemove02Icon, danger: true, onSelect: () => setAsking('disavow') },
-        { label: `Block ${handle}`, glyph: BlockIcon, danger: true, onSelect: () => setAsking('block') },
+        blocked
+          ? { label: `Unblock ${handle}`, glyph: BlockIcon, onSelect: () => setBlocked(false) }
+          : { label: `Block ${handle}`, glyph: BlockIcon, danger: true, onSelect: () => setAsking('block') },
         {
           label: profile ? 'Report profile' : 'Report post',
           glyph: Flag02Icon,
           danger: true,
-          onSelect: () => onOutcome?.('reported'),
+          onSelect: () => setAsking('report'),
         },
       ];
 
@@ -131,11 +151,27 @@ export function PostMenu({
       title: `Block ${handle}?`,
       body: `${name} won’t be able to see your posts or message you, and you won’t see theirs.`,
       action: 'BLOCK',
-      run: () => onOutcome?.('blocked'),
+      run: () => {
+        if (profile) {
+          setBlocked(true);
+          toast(`You blocked ${handle}.`);
+        } else onOutcome?.('blocked');
+      },
     },
+    report: {
+      title: profile ? `Report ${handle}?` : 'Report this post?',
+      body: `A person on our team reads it and decides what happens next. ${name} won’t be told it was you.`,
+      action: 'REPORT',
+      run: () => {
+        if (profile) toast('Thanks for reporting. We’ll review this profile.');
+        else onOutcome?.('reported');
+      },
+    },
+    /* The delete copy is the Feedback States spec's, one line for every
+       delete in the product. */
     delete: {
-      title: 'Delete post?',
-      body: 'This can’t be undone, and it will be removed from your profile and every feed it appears in.',
+      title: 'Delete this for good?',
+      body: 'Once it’s gone, it’s gone. There’s no getting it back.',
       action: 'DELETE',
       run: () => onOutcome?.('deleted'),
     },
@@ -194,6 +230,8 @@ export function PostMenu({
       {asking && asking !== 'disavow' && (
         <ConfirmDialog
           open
+          tone={asking === 'delete' ? 'danger' : 'default'}
+          art={asking === 'delete' ? <Bin size={120} /> : undefined}
           title={confirm[asking].title}
           body={confirm[asking].body}
           action={confirm[asking].action}

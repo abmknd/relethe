@@ -1,5 +1,5 @@
-import type { ReactNode, Ref } from 'react';
-import { Calendar02Icon, Mic02Icon, PlusSignIcon, SentIcon } from '../../assets/system-icons';
+import { useEffect, useState, type ReactNode, type Ref } from 'react';
+import { Calendar02Icon, Cancel01Icon, Mic02Icon, PlusSignIcon, SentIcon } from '../../assets/system-icons';
 import { BadgeButton } from './BadgeButton';
 import { Icon } from './Icon';
 import { Tooltip } from './Tooltip';
@@ -185,6 +185,7 @@ export function ChatComposer({
   onSend,
   onAttach,
   onSchedule,
+  onVoice,
   placeholder = 'Message',
   inputRef,
 }: {
@@ -193,10 +194,23 @@ export function ChatComposer({
   onSend: (text: string) => void;
   onAttach?: () => void;
   onSchedule?: () => void;
+  /** A voice note was sent, `length` as "0:07". */
+  onVoice?: (length: string) => void;
   placeholder?: string;
   inputRef?: Ref<HTMLInputElement>;
 }) {
   const ready = value.trim().length > 0;
+  /* RECORDING takes the field over: a red dot and the running time where the
+     words go, a cross to throw it away, and Send in the mic's place. The
+     prototype keeps the time only; it never opens the microphone. */
+  const [secs, setSecs] = useState<number | null>(null);
+  const recording = secs !== null;
+  useEffect(() => {
+    if (!recording) return;
+    const t = window.setInterval(() => setSecs((s) => (s === null ? s : s + 1)), 1000);
+    return () => window.clearInterval(t);
+  }, [recording]);
+  const length = `${Math.floor((secs ?? 0) / 60)}:${String((secs ?? 0) % 60).padStart(2, '0')}`;
   return (
     <form
       className={
@@ -206,7 +220,10 @@ export function ChatComposer({
       data-component="chat-composer"
       onSubmit={(e) => {
         e.preventDefault();
-        if (ready) onSend(value.trim());
+        if (recording) {
+          onVoice?.(length);
+          setSecs(null);
+        } else if (ready) onSend(value.trim());
       }}
     >
       <BadgeButton label="Add a file or photo" glyph={PlusSignIcon} onClick={onAttach} />
@@ -218,18 +235,28 @@ export function ChatComposer({
           'focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default),0_4px_16px_0_rgba(0,0,0,0.06)]'
         }
       >
-        <input
-          ref={inputRef}
-          value={value}
-          onChange={(e) => onChange(e.currentTarget.value)}
-          placeholder={placeholder}
-          aria-label="Message"
-          className={
-            'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
-            'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
-          }
-        />
-        {ready ? (
+        {recording ? (
+          <span role="status" className={'flex min-w-0 flex-1 items-center gap-[8px] text-[var(--text-default-body)] ' + BODY_4A}>
+            <span aria-hidden className="size-[8px] shrink-0 rounded-full bg-[var(--surface-error-default)] motion-safe:animate-pulse" />
+            Recording {length}
+            <span className="ml-auto flex">
+              <BadgeButton size="sm" label="Throw it away" glyph={Cancel01Icon} onClick={() => setSecs(null)} />
+            </span>
+          </span>
+        ) : (
+          <input
+            ref={inputRef}
+            value={value}
+            onChange={(e) => onChange(e.currentTarget.value)}
+            placeholder={placeholder}
+            aria-label="Message"
+            className={
+              'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
+              'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
+            }
+          />
+        )}
+        {ready || recording ? (
           <button
             type="submit"
             aria-label="Send"
@@ -245,6 +272,7 @@ export function ChatComposer({
             <button
               type="button"
               aria-label="Record a voice note"
+              onClick={onVoice && (() => setSecs(0))}
               className="grid size-[28px] shrink-0 place-items-center rounded-full text-[var(--icons-neutral-default)]"
             >
               <Icon as={Mic02Icon} size={16} />

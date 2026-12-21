@@ -596,9 +596,12 @@ export function SettingsField({
   invalid = false,
   onBlur,
   describedBy,
+  label,
   children,
 }: {
   value?: string;
+  /** Names the input where no `Label` stands over it (a dialog's field). */
+  label?: string;
   onChange?: (v: string) => void;
   /** ERROR: the ring goes `border/error/default` (Error 600), and Error 500
    *  while typed in; the message is `FieldGroup`'s `error`. */
@@ -645,6 +648,7 @@ export function SettingsField({
         >
           <textarea
             id={id}
+            aria-label={label}
             value={value}
             placeholder={placeholder}
             onChange={(e) => onChange?.(e.currentTarget.value)}
@@ -685,6 +689,7 @@ export function SettingsField({
                   placeholder={placeholder}
                   aria-invalid={invalid || undefined}
                   aria-describedby={describedBy}
+                  aria-label={label}
                   onBlur={onBlur}
                   onChange={(e) => onChange?.(e.currentTarget.value)}
                   className={
@@ -890,15 +895,19 @@ const PILL = {
 export function PillButton({
   children,
   tone = 'neutral',
+  label,
   onClick,
 }: {
   children: ReactNode;
   tone?: keyof typeof PILL;
+  /** What pressing it does, where the word shown is a state (Connected). */
+  label?: string;
   onClick?: () => void;
 }) {
   return (
     <button
       type="button"
+      aria-label={label}
       onClick={onClick}
       className={'shrink-0 whitespace-nowrap rounded-[8px] px-[12px] py-[8px] ' + BUTTON_2A + ' ' + PILL[tone]}
     >

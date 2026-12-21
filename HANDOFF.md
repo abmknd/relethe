@@ -9,7 +9,8 @@ in Notion. This file holds the rules and traps, not the schedule.
 
 **Folder:** `C:\Users\Beably\relethe` · **Branch:** `front-end-demo-pages`
 (kept fast-forwarded onto `front-end-demo-updates`) · **PRs:** #118 to #125
-are merged. The next work needs a new PR into `main`.
+are merged. Batch 1A (5a8e11f) is pushed to both branches but NOT in `main`:
+it needs a new PR, which the owner has not asked for yet.
 **Companion docs:** `design.md` (the system) · `illustration.md` (generated
 art) · `docs/backend-gaps.md` · `docs/archive/brand-migration-plan.md` (the
 phases, historical)
@@ -43,6 +44,11 @@ SCOPE (owner, 2026-12-21): the desktop prototype launched 20 Dec. The front
 end is finished in the PROTOTYPE first, Rooms included, by 5 Jan 2027. Only
 then do its screens move into the live app. Product launch: 30 Jan 2027,
 first 10 invited people.
+
+WHERE IT STOPPED (2026-12-21): batch 1A is built, tested and pushed. NEXT IS
+BATCH 1B, ROOMS (planned 24 to 27 Dec). Read HANDOFF.md section 1, "Batch 1A"
+and "Batch 1B", before starting: the first lists shared pieces to reuse, the
+second is the brief.
 
 THE FOLDER, and how to keep it (the owner is AuDHD and needs it clean):
   src/app/                 the app: routes.tsx, pages (*Page.tsx), api, auth
@@ -273,6 +279,59 @@ third-party content; never commit them.
   chevron turns and nothing shows.
 - **Contexts live in `ds/personLink.ts`**, and hooks and constants stay in
   `.ts` files, so component files export components only.
+
+---
+
+### Batch 1A (2026-12-21, commit 5a8e11f): dead buttons and pop-ups
+
+Every button on the Launch Plan's 1A list now does something, and the pop-up
+map (Rebrand Tracker, 4d) is built except the three room ones and "remove a
+payment method", which has no feature yet. **Reuse these, do not rebuild them:**
+
+| Piece | What it is for |
+|---|---|
+| `ds/ConfirmDialog` | `tone="danger"` is red, only where it cannot be undone; focus then sits on the quiet button. Takes children (a field, a list) |
+| `ds/useLeave` + `ds/DiscardDialog` | "Discard this?" on a form. `const guard = useLeave(dirty, onClose)`; give `guard.leave` to the Modal's `onClose`, Back and Cancel; render `<DiscardDialog guard={guard} />` inside |
+| `ds/undoToast` | `undoToast(message, undo)`, for anything private and reversible |
+| `ds/readImage` | A picked file to `{src, aspect, name}`, or null if not an image |
+| `screens/store.ts` | `createStore(initial)` gives `{get, set, use}`, for a value two columns share. Session only: a reload resets it |
+| `screens/meetingDialogs` | `PickTimeDialog`, `CancelMeetingDialog` |
+| `screens/searching` | `PageSearch` (the aside's search, opens Explore) and `NothingMatches` |
+| `AppGoContext` (`ds/personLink.ts`) | `go('matches')` and the other places; add a place to `AppPlace` and handle it in `PrototypePage` `appGo` |
+
+The rule for which to use: ask when it cannot be undone, reaches another
+person, or throws away typing. Otherwise a toast with UNDO. Likes and echoes
+get neither, because the button undoes itself.
+
+Leaving Settings with unsaved changes is guarded in `PrototypePage` by
+`guarded(...)`. Wrap any new way of leaving that page in it.
+
+Demo only, on purpose: voice notes keep a time and never open the microphone;
+card details keep the last four digits in the tab.
+
+Left as is: `upcomingData.ts` says both "oct 17, THU" and "oct 18, THU". That
+is the Figma file's slip, kept verbatim; the owner has been told.
+
+### Batch 1B: Rooms (NEXT, not started)
+
+The checklist is in the Launch Plan. What it does not say:
+
+- **The draft:** `C:\Users\Beably\Downloads\communities.html` (16 Dec, outside
+  the repo). Inspect, recognize, reuse: map it to ds components, never build it
+  as drawn. Its word "communities" becomes ROOMS.
+- **What exists:** `screens/rooms.tsx` (`RoomsComingSoon`, `CreateRoomModal`)
+  and `screens/roomsData.ts`. The rail is Rooms, Invites, Open-house, Events,
+  Manage, Create a room, and every row shows the coming-soon card today. The
+  draft's open/closed picker was dropped on purpose: a Room always has a door;
+  an open, live space is an Open-house.
+- **Three pop-ups come with it:** remove a member, leave a room, delete a room
+  (Tracker 4d).
+- **Group chat too:** Messages > new chat says group chats arrive with Rooms.
+- **Copy:** the spec has "Rooms (after launch, not built)". Anything it lacks
+  gets added to the spec the same day and flagged for the owner's read.
+- **Two owner decisions wait until 27 Dec** (Launch Plan, 1 and 2): whether
+  suggestions hide the person, and whether Rooms open on 30 January. Neither
+  blocks building the screens.
 
 ---
 

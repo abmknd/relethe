@@ -1,71 +1,54 @@
 import type { StepProps } from './kycData';
-import { INTRO_EXAMPLES, INTRO_MAX } from '../../constants/kyc';
-import { SegmentedToggle, StepHeader, StepSection, Textarea } from '../landing/primitives';
+import { INTRO_EXAMPLES, INTRO_MAX, INTRO_MIN } from '../../constants/kyc';
+import { BODY_4A, FieldGroup, SettingRow, SettingsField, SettingsList, SwitchButton } from '../../ds';
+import { UserAccountIcon } from '../../../assets/system-icons';
+import { Em, Step } from './kycKit';
 
 export function Step6Intro({ data, updateData }: StepProps) {
-  const remaining = INTRO_MAX - data.intro.length;
-
+  const short = INTRO_MIN - data.intro.trim().length;
   return (
-    <div>
-      <StepHeader
-        label="YOUR VOICE"
-        heading={
-          <>
-            How would you
-            <br />
-            <span className="text-[var(--color-blue-600)]">introduce yourself?</span>
-          </>
-        }
-        body="This is the first thing your match reads. Write like a person, not a profile."
-      />
+    <Step heading={<>How would you <Em>introduce yourself?</Em></>} body="It’s the first thing your match reads.">
+      <FieldGroup
+        label="Your intro"
+        htmlFor="kyc-intro"
+        note={`${data.intro.length}/${INTRO_MAX}`}
+        /* CONTINUE is shut until then, so the field says why. */
+        hint={short > 0 ? (data.intro ? `${short} more to go.` : `At least ${INTRO_MIN} characters.`) : undefined}
+      >
+        <SettingsField
+          id="kyc-intro"
+          rows={116}
+          value={data.intro}
+          onChange={(v) => updateData({ intro: v.slice(0, INTRO_MAX) })}
+          placeholder="I’m a product designer who thinks about the ethics of what we build..."
+        />
+      </FieldGroup>
 
-      <Textarea
-        value={data.intro}
-        onChange={(e) => updateData({ intro: e.target.value.slice(0, INTRO_MAX) })}
-        maxLength={INTRO_MAX}
-        aria-label="Your introduction"
-        placeholder="I'm a product designer who thinks about the ethics of what we build…"
-        className="min-h-[132px]"
-      />
-      <div className="mt-[4px] flex justify-end">
-        <span className="whitespace-nowrap text-[12px] leading-[120%] text-[var(--color-black-500)]">
-          {remaining} remaining
-        </span>
-      </div>
+      <SettingsList>
+        <SettingRow
+          glyph={UserAccountIcon}
+          tone="blue"
+          tile={40}
+          title="Make this my profile bio"
+          sub="Everyone on Relethe can read it."
+          last
+          trailing={
+            <SwitchButton
+              label="Make this my profile bio"
+              on={data.bioAsProfile}
+              onChange={(on) => updateData({ bioAsProfile: on })}
+            />
+          }
+        />
+      </SettingsList>
 
-      {/* A yes/no is a segmented toggle, not a switch. The switch we had was a
-          third control shape for a binary the system already answers. */}
-      <div className="mt-[24px] flex items-center gap-[16px] rounded-[12px] border border-[var(--color-black-100)] p-[12px]">
-        <div className="flex flex-1 flex-col gap-[4px]">
-          <span className="text-[14px] font-medium leading-[16px] text-[var(--color-black-700)]">
-            Make this my profile bio
-          </span>
-          <span className="text-[13px] leading-[18px] text-[var(--color-black-500)]">
-            Your intro also appears on your public profile
-          </span>
-        </div>
-        <div className="w-[150px] shrink-0">
-          <SegmentedToggle
-            label="Make this my profile bio"
-            options={['NO', 'YES'] as const}
-            value={data.bioAsProfile ? 'YES' : 'NO'}
-            onChange={(v) => updateData({ bioAsProfile: v === 'YES' })}
-          />
-        </div>
-      </div>
-
-      <StepSection label="SOME EXAMPLES">
-        <div className="flex flex-col gap-[8px]">
-          {INTRO_EXAMPLES.map((example) => (
-            <p
-              key={example}
-              className="rounded-[10px] border border-[var(--color-black-200)] bg-[var(--color-black-50)] px-[16px] py-[12px] text-[13px] leading-[18px] text-[var(--color-black-500)]"
-            >
-              {example}
-            </p>
-          ))}
-        </div>
-      </StepSection>
-    </div>
+      <FieldGroup label="Some examples">
+        {INTRO_EXAMPLES.map((example) => (
+          <p key={example} className={'rounded-[8px] bg-[var(--surface-neutral-subtle)] px-[14px] py-[12px] text-[var(--text-default-body)] ' + BODY_4A}>
+            {example}
+          </p>
+        ))}
+      </FieldGroup>
+    </Step>
   );
 }

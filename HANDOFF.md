@@ -169,6 +169,12 @@ Tell me you have read these and what you understand the next step to be.
 - `src/styles/surface.css`, imported by app AND rebrand.
 - Component gallery at `gallery.html`.
 
+**Superseded 2026-12-21:** sign-up was rebuilt on `ds/`: one 560 card on the
+beach bonfire (`kyc/KYCGround.tsx`), no plates, real flags from
+`src/assets/flags`, shared step parts in `kyc/kycKit.tsx`. The marketing
+footer's logo opens it at `/prototype/onboarding`. design.md 9 is current.
+Step 8 still saves only LinkedIn (docs/backend-gaps.md).
+
 ### Phase 4, part two — the app shell (current work, 2026-08-30/31)
 
 **THE SURFACE IS `src/app/screens/AppShell.tsx`** — FOR YOU / MATCHES /

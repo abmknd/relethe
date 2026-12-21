@@ -143,6 +143,7 @@ export function Chip({
   active = false,
   onClick,
   onRemove,
+  toggle = false,
 }: {
   children: ReactNode;
   type?: Type;
@@ -154,6 +155,8 @@ export function Chip({
   /** The trailing `cancel-01`. Only `tag`, `input` and `meta` carry one, and
    *  only while active — which is exactly the +16 those variants gain. */
   onRemove?: () => void;
+  /** One of a set you turn on and off, so a reader hears which are on. */
+  toggle?: boolean;
 }) {
   const skin = active
     ? { bg: ACTIVE[status], border: '', text: 'text-[var(--text-neutral-heading)]' }
@@ -173,7 +176,7 @@ export function Chip({
 
   return (
     <Tag
-      {...(onClick ? { type: 'button' as const, onClick, disabled: status === 'disabled' } : {})}
+      {...(onClick ? { type: 'button' as const, onClick, disabled: status === 'disabled', 'aria-pressed': toggle ? active : undefined } : {})}
       className={
         'inline-flex shrink-0 items-center whitespace-nowrap transition-colors ' +
         (active ? 'gap-[4px] ' : 'gap-[8px] ') +

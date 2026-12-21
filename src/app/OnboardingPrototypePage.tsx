@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router';
 import '../styles/app.css';
 import { KYCFlow } from './components/kyc/KYCFlow';
+import { KYCGround } from './components/kyc/KYCGround';
 
 /**
  * Onboarding, previewable in the real router at /prototype/onboarding — the same
@@ -25,10 +26,10 @@ export default function OnboardingPrototypePage() {
     // dvh, not vh: on mobile the browser's own chrome shrinks the visual
     // viewport, and vh keeps measuring the larger one — which is precisely how
     // a primary action ends up under the address bar.
-    <div className="app-root flex h-[100dvh] w-full items-center justify-center overflow-hidden bg-[var(--color-yellow-50)] p-[12px] sm:p-[24px]">
-      <div className="h-full max-h-[760px] w-full max-w-[1120px]">
+    <div className="app-root h-[100dvh] w-full overflow-hidden">
+      <KYCGround>
         <KYCFlow preview onComplete={enter} onClose={enter} />
-      </div>
+      </KYCGround>
     </div>
   );
 }

@@ -18,7 +18,7 @@ export interface KYCData {
     linkedin: string;
     twitter: string;
     website: string;
-    github: string;
+    substack: string;
   };
   profileImage: string;
   /** Index into ROLE_OPTIONS. */
@@ -43,7 +43,7 @@ export const emptyKYCData = (): KYCData => ({
   hobbies: new Set(),
   intro: '',
   bioAsProfile: true,
-  socials: { linkedin: '', twitter: '', website: '', github: '' },
+  socials: { linkedin: '', twitter: '', website: '', substack: '' },
   profileImage: '',
   userType: null,
   roleOther: '',

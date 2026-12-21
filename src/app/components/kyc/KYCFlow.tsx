@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { ChevronLeft } from 'lucide-react';
-import { toast } from 'sonner';
-import { Button, ICON_SIZE, iconStroke, SegmentedBar } from '../landing/primitives';
+import { Button, ButtonText, LabelNote, SettingsBar, toast } from '../../ds';
+import { SegmentedBar } from '../landing/primitives';
 import { emptyKYCData, type KYCData } from './kycData';
-import { KYC_ART } from './kycArt';
 import { Step1HowItWorks } from './Step1HowItWorks';
 import { Step2Location } from './Step2Location';
 import { Step3Objectives } from './Step3Objectives';
@@ -24,6 +22,12 @@ export const TOTAL_STEPS = 10;
 export const STEP_DONE = 11;
 export const STEP_PAUSED = 12;
 
+/** Each step's name, in the title bar. */
+const STEP_TITLE = [
+  'Getting started', 'Your location', 'Your intent', 'Your match', 'Your texture',
+  'Your voice', 'Your profile', 'Your presence', 'Your role', 'Your calendar',
+] as const;
+
 /** Steps where the answer is genuinely optional and the flow says so out loud. */
 const SKIPPABLE = new Set([7, 8]);
 
@@ -41,13 +45,18 @@ interface KYCFlowProps {
 }
 
 /**
- * The onboarding card itself, without the scrim — KYCModal wraps this, and the
- * gallery mounts it inline so all twelve screens can be reviewed without auth.
+ * THE SIGN-UP CARD, without what it stands on (`KYCGround`). The gallery
+ * mounts it bare so all twelve screens can be reviewed without auth.
  *
- * The card is a FIXED box with a scrolling body. Header and footer never move
- * between steps, so progress and CONTINUE stay exactly where the user last put
- * their cursor. One scroll region per card: no list inside it scrolls on its
- * own. (design.md, Chrome: scroll and type.)
+ *     title bar   64    `SettingsBar`: back, the step's name, "2 of 10"
+ *     progress          ten segments, one per step
+ *     body              the only thing that scrolls
+ *     footer      65    a rule, then the quiet action and CONTINUE, on the
+ *                       right as every modal has them
+ *
+ * A FIXED 560 box, the modals' width: bar and footer never move between steps,
+ * so CONTINUE stays under the cursor. (Rebuilt on the design system on the
+ * owner's word, 2026-12-21; design.md 9.)
  */
 export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep, preview = false }: KYCFlowProps) {
   const [internalStep, setInternalStep] = useState(1);
@@ -66,7 +75,7 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
     if (current === 2) return !!data.city;
     if (current === 3) return data.objectives.size > 0;
     if (current === 4) return data.meetWho.size + data.meetWhere.size > 0;
-    if (current === 6) return data.intro.length >= INTRO_MIN;
+    if (current === 6) return data.intro.trim().length >= INTRO_MIN;
     if (current === 9) {
       if (data.userType === null) return false;
       // "Something else" persists AS TYPED, so an empty field would save an
@@ -91,7 +100,7 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
       return;
     }
     if (!userId) {
-      toast.error('You must be signed in to complete onboarding.');
+      toast('Sign in to finish setting up.', { type: 'error' });
       return;
     }
     try {
@@ -150,8 +159,8 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
             location: data.city ?? '',
             timezone,
             matchingEnabled: true,
-            // Public bio mirrors the KYC intro so ProfilePage doesn't render '—'.
-            bio: data.intro,
+            // The switch on step 6. Off, whatever bio they had stays.
+            ...(data.bioAsProfile ? { bio: data.intro } : {}),
             // #78.2 — Step7 uploaded to the avatars bucket and stored the
             // public URL on data.profileImage. Persist it on users.avatar_url
             // so Settings + match cards pick it up. Empty string → leave
@@ -180,7 +189,7 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
         accessToken,
       );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Could not save your profile. Please try again.');
+      toast('Your profile didn’t save. Try again.', { type: 'error', description: err instanceof Error ? err.message : undefined });
       return;
     }
 
@@ -189,94 +198,38 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
   };
 
   const paused = current === STEP_PAUSED;
-  const art = KYC_ART[current];
 
   return (
-    // Desktop is a SPLIT: one 1120px shell, radius 16, holding the card and the
-    // plate as flush halves. One rounded rectangle, not two sitting next to each
-    // other — the outer corners are round and the meeting edge is straight.
-    //
-    // The breakpoint is a CONTAINER query, not a viewport one: the same flow
-    // renders inside a full-screen modal, a preview route and a fixed-width
-    // gallery frame, and only the space actually available to it should decide
-    // whether the plate appears. Without the plate the shell narrows to a single
-    // card rather than stretching a form across 1120px.
-    <div className="@container flex h-full w-full justify-center">
-      <div
-        className={
-          // Stacked below 1120, split at and above it. Same shell either way:
-          // one rounded rectangle, outer corners round, meeting edge straight.
-          'flex h-full w-full max-w-[600px] flex-col overflow-hidden rounded-[16px] border @[1120px]:flex-row ' +
-          (art ? '@[1120px]:max-w-[1120px] ' : '') +
-          (paused
-            ? 'border-[var(--color-blue-500)] bg-[var(--color-blue-600)]'
-            : 'border-[var(--color-black-100)] bg-[var(--color-white)]')
-        }
-      >
-        {/* The plate, stacked: a banner above the card rather than a column
-            beside it. Dropping the art entirely on mobile would strip the
-            brand from the breakpoint most people actually use. Sized as a
-            share of the shell so a short viewport gives the form its room
-            back, and ordered after the card in the DOM at desktop only. */}
-        {art ? (
-          <aside className="h-[22%] max-h-[200px] min-h-[112px] w-full shrink-0 @[1120px]:hidden">
-            <img
-              src={art.srcSm}
-              alt={art.alt}
-              className="h-full w-full object-cover"
-              // The banner crops hard from a portrait plate; anchoring top
-              // keeps faces in frame rather than centring on torsos.
-              style={{ objectPosition: 'center 30%' }}
-            />
-          </aside>
-        ) : null}
-
-        <div className="flex h-full min-h-0 w-full min-w-0 flex-1 flex-col gap-[16px] p-[16px] @[1120px]:w-1/2 @[1120px]:flex-none">
+    <div
+      className={
+        'flex h-full w-full max-w-[560px] flex-col overflow-hidden rounded-[16px] shadow-[0_8px_32px_0_rgba(0,0,0,0.24)] ' +
+        (paused ? 'bg-[var(--surface-primary-default)]' : 'bg-[var(--surface-neutral-default)]')
+      }
+    >
       {inFlow && (
-        <div className="flex flex-col gap-[8px]">
-          {/* Ten segments, one per step, not a continuous fill: the user can see
-              how much is left, which a percentage bar hides. Complete segments
-              are Blue 600 on light — yellow never lands on a light surface. */}
-          <SegmentedBar count={TOTAL_STEPS} active={current - 1} surface="light" />
-          <div className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => go(Math.max(1, current - 1))}
-              aria-label="Back"
-              className={
-                'grid size-[32px] place-items-center rounded-full border border-[var(--color-blue-600)] ' +
-                'text-[var(--color-blue-600)] transition-colors hover:text-[var(--color-blue-700)] ' +
-                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue-600)] ' +
-                (current > 1 ? '' : 'invisible')
-              }
-            >
-              <ChevronLeft size={ICON_SIZE.sm} strokeWidth={iconStroke(ICON_SIZE.sm, 24)} />
-            </button>
-            <span className="whitespace-nowrap text-[13px] font-medium leading-[120%] tracking-[1.5px] text-[var(--color-black-500)]">
-              {current} of {TOTAL_STEPS}
-            </span>
+        <>
+          <SettingsBar
+            title={STEP_TITLE[current - 1]}
+            onBack={current > 1 ? () => go(current - 1) : undefined}
+            action={<LabelNote>{current} of {TOTAL_STEPS}</LabelNote>}
+          />
+          <div className="shrink-0 px-[20px] py-[16px]">
+            <SegmentedBar count={TOTAL_STEPS} active={current - 1} surface="light" />
           </div>
-        </div>
+        </>
       )}
 
-      <div
-        className={
-          'app-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pr-[10px] ' +
-          (paused ? 'app-scroll-blue' : '')
-        }
-      >
-        {/* Keyed on the step so each screen animates in; the card around it
-            does not move. The bottom breathing room is the WRAPPER's padding,
-            not the scroller's: on the scroller it adds to scrollHeight and
-            every step that fits still shows a thumb. */}
-        <div key={current} className="step-in flex flex-1 flex-col pb-[4px]">
+      {/* Keyed on the step, so each opens at its top and animates in while the
+          card around it holds still. */}
+      <div key={current} className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain">
+        <div className="step-in flex flex-1 flex-col">
           {current === 1 && <Step1HowItWorks />}
           {current === 2 && <Step2Location data={data} updateData={updateData} />}
           {current === 3 && <Step3Objectives data={data} updateData={updateData} />}
           {current === 4 && <Step4MeetKind data={data} updateData={updateData} />}
           {current === 5 && <Step5Hobbies data={data} updateData={updateData} />}
           {current === 6 && <Step6Intro data={data} updateData={updateData} />}
-          {current === 7 && <Step7ProfileImage data={data} updateData={updateData} userId={userId} />}
+          {current === 7 && <Step7ProfileImage data={data} updateData={updateData} userId={userId} preview={preview} />}
           {current === 8 && <Step8Socials data={data} updateData={updateData} />}
           {current === 9 && <Step9Role data={data} updateData={updateData} />}
           {current === 10 && <Step10Availability data={data} updateData={updateData} />}
@@ -287,35 +240,19 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
         </div>
       </div>
 
-        {inFlow && (
-          <div className="flex flex-col gap-[8px]">
-            <Button size="lg" fullWidth onClick={goNext} disabled={!canAdvance()}>
-              {current === TOTAL_STEPS ? 'FINISH' : 'CONTINUE'}
-            </Button>
-            {/* The deferral slot. It is always present so the footer height
-                never changes between steps; only its meaning does — skip THIS
-                answer where the answer is optional, otherwise leave the flow. */}
-            {SKIPPABLE.has(current) ? (
-              <Button variant="tertiary" size="md" fullWidth onClick={() => go(current + 1)}>
-                SKIP FOR NOW
-              </Button>
-            ) : (
-              <Button variant="tertiary" size="md" fullWidth onClick={() => go(STEP_PAUSED)}>
-                FINISH LATER
-              </Button>
-            )}
-            </div>
+      {inFlow && (
+        <div className="flex w-full shrink-0 items-center justify-end gap-[16px] border-t border-[var(--border-neutral-default)] px-[20px] py-[16px]">
+          {/* Skip THIS answer where it is optional; otherwise leave the flow. */}
+          {SKIPPABLE.has(current) ? (
+            <ButtonText color="black" onClick={() => go(current + 1)}>Skip for now</ButtonText>
+          ) : (
+            <ButtonText color="black" onClick={() => go(STEP_PAUSED)}>Finish later</ButtonText>
           )}
+          <Button tone="fill" onClick={goNext} disabled={!canAdvance()}>
+            {current === TOTAL_STEPS ? 'FINISH' : 'CONTINUE'}
+          </Button>
         </div>
-
-        {/* The plate, split: the other half of the shell. Decorative either
-            way — the card carries every word that matters. */}
-        {art ? (
-          <aside className="hidden h-full w-1/2 min-w-0 @[1120px]:block">
-            <img src={art.src} alt="" aria-hidden className="h-full w-full object-cover" />
-          </aside>
-        ) : null}
-      </div>
+      )}
     </div>
   );
 }

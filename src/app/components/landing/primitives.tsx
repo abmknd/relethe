@@ -955,30 +955,6 @@ export function NumberPagination({
   );
 }
 
-/**
- * A country, as a mark. Two letters on a Blue 100 tile in Blue 600.
- *
- * NOT a flag. Emoji flags were the first attempt and they are unreliable by
- * platform — Windows has no flag glyphs at all and renders the regional
- * indicator pair as bare grey letters, which is how this arrived as "almost
- * invisible". Real flag artwork fixes legibility and breaks something worse:
- * twelve full-colour rectangles would be the only full-colour elements in a
- * system built from two hues, and 2.x exists to stop exactly that.
- *
- * So the code is the mark, drawn from the ramp, identical on every platform
- * and needing no asset, no CDN and no licence.
- */
-export function CountryMark({ code }: { code: string }) {
-  return (
-    <span
-      aria-hidden
-      className="grid h-[20px] w-[28px] shrink-0 place-items-center rounded-[4px] bg-[var(--color-blue-100)] text-[11px] font-medium leading-none tracking-[0.5px] text-[var(--color-blue-600)]"
-    >
-      {code}
-    </span>
-  );
-}
-
 /** The bare input that lives inside a FieldShell. */
 export function FieldInput({ className = '', ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return (

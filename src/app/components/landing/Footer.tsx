@@ -12,10 +12,13 @@ export default function Footer() {
         {/* THE DEMO DOOR. The logomark, and nothing that says so: the
             prototype is the owner's, for pitching, not part of the site's
             sign-up goal, so it sits where a visitor is not prompted to click
-            (owner, 2026-12-17). It was EXPLORE DEMO in the nav. */}
+            (owner, 2026-12-17). It was EXPLORE DEMO in the nav.
+            It opens on SIGN-UP every time, even in a browser that remembers
+            the password, and sign-up goes on into the prototype (owner,
+            2026-12-21). */}
         <button
           type="button"
-          onClick={() => navigate('/prototype')}
+          onClick={() => navigate('/prototype/onboarding')}
           aria-label="Relethe"
           className="order-1 flex rounded-full p-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-white)] sm:order-2"
         >

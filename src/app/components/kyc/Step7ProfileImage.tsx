@@ -1,17 +1,12 @@
 import { useState, useRef } from 'react';
-import { toast } from 'sonner';
 import type { StepProps } from './kycData';
 import { supabase } from '../../../lib/supabase';
-import { Button, StepHeader } from '../landing/primitives';
+import { Avatar, Button, Icon, readImage, toast } from '../../ds';
+import { Image02Icon, UserAccountIcon } from '../../../assets/system-icons';
+import { Em, Step } from './kycKit';
 
-/**
- * Step 7.
- *
- * Light, like the rest of the flow — and here the convention earns it twice
- * over: the photo is the first thing that becomes KNOWN about you, and known
- * reads light. (design.md 5.11, surface encodes what is known.)
- */
-export function Step7ProfileImage({ data, updateData, userId }: StepProps & { userId?: string }) {
+/** Step 7. The photo, or the place for it, and one button. */
+export function Step7ProfileImage({ data, updateData, userId, preview = false }: StepProps & { userId?: string; preview?: boolean }) {
   // `data.profileImage` is the public URL that will be persisted to
   // `users.avatar_url` in handleFinish. We keep `localPreview` for the
   // instant-feedback render between file-pick and Storage upload completing.
@@ -19,26 +14,36 @@ export function Step7ProfileImage({ data, updateData, userId }: StepProps & { us
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const preview = localPreview ?? data.profileImage ?? null;
+  const face = localPreview ?? data.profileImage ?? null;
 
   // #78.2 — upload picked image to the `avatars` Supabase Storage bucket
   // (public-read + owner-write via RLS). We mirror SettingsPage.handleAvatarFile
   // so the bucket layout is identical and a returning user editing in Settings
   // overwrites the same object.
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    /* Cleared, so picking the same picture twice still counts. */
+    input.value = '';
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      toast.error('Pick an image file.');
+      toast('That file isn’t a picture we can open.', { type: 'error' });
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image must be under 5MB.');
+      toast('That picture is over 5 MB. Try a smaller one.', { type: 'error' });
+      return;
+    }
+    /* The prototype has no account to upload to: the picture stays in this tab. */
+    if (preview) {
+      const image = await readImage(file);
+      if (image) updateData({ profileImage: image.src });
+      else toast('That file isn’t a picture we can open.', { type: 'error' });
       return;
     }
     if (!userId) {
-      toast.error('You must be signed in to upload a photo.');
+      toast('Sign in to add a photo.', { type: 'error' });
       return;
     }
 
@@ -62,7 +67,7 @@ export function Step7ProfileImage({ data, updateData, userId }: StepProps & { us
       updateData({ profileImage: url });
       setLocalPreview(null);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Upload failed');
+      toast('Your photo didn’t upload.', { type: 'error', description: err instanceof Error ? err.message : undefined });
       setLocalPreview(null);
     } finally {
       setUploading(false);
@@ -70,56 +75,20 @@ export function Step7ProfileImage({ data, updateData, userId }: StepProps & { us
   };
 
   return (
-    <div>
-      <StepHeader
-        label="YOUR PROFILE"
-        heading={
-          <>
-            Add a profile
-            <br />
-            <span className="text-[var(--color-blue-600)]">image.</span>
-          </>
-        }
-        body="Your matches see this every week. Tell us what you'd like to show."
-      />
-
-      <div className="flex flex-col items-center gap-[20px] py-[24px]">
-        <div
-          className="grid size-[140px] place-items-center overflow-hidden rounded-full"
-          // A hatch, not a grey disc: an empty avatar has to read as "nothing
-          // here yet" rather than as a photo that failed to load. Both stripes
-          // are ramp steps.
-          style={{
-            background: preview
-              ? undefined
-              : 'repeating-linear-gradient(135deg, var(--color-black-50) 0 6px, var(--color-black-100) 6px 12px)',
-          }}
-        >
-          {preview ? (
-            <img src={preview} alt="Profile preview" className="h-full w-full object-cover" />
-          ) : (
-            <span className="rounded-[6px] bg-[var(--color-white)] px-[8px] py-[5px] text-[12px] leading-none text-[var(--color-black-700)]">
-              portrait
-            </span>
-          )}
-        </div>
-
-        <Button
-          variant="secondary"
-          size="lg"
-          className="w-full max-w-[380px]"
-          disabled={uploading}
-          onClick={() => fileInputRef.current?.click()}
-        >
-          {uploading ? 'UPLOADING…' : preview ? 'CHANGE IMAGE' : 'UPLOAD IMAGE'}
+    <Step heading={<>Add a profile <Em>image.</Em></>} body="Your matches see it every week. You can add it later.">
+      <div className="flex w-full flex-col items-center gap-[24px] rounded-[8px] border border-[var(--border-neutral-default)] px-[20px] py-[48px]">
+        {face ? (
+          <Avatar src={face} person="You" size="xxxl" />
+        ) : (
+          <span className="grid size-[88px] place-items-center rounded-full bg-[var(--surface-primary-subtle)] text-[var(--icons-neutral-default)]">
+            <Icon as={UserAccountIcon} size={32} />
+          </span>
+        )}
+        <Button tone="subtle" glyph={Image02Icon} disabled={uploading} onClick={() => fileInputRef.current?.click()}>
+          {uploading ? 'UPLOADING...' : face ? 'CHANGE IMAGE' : 'UPLOAD IMAGE'}
         </Button>
-
-        <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+        <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} hidden />
       </div>
-
-      <p className="text-center text-[13px] leading-[18px] text-[var(--color-black-500)]">
-        You can always add this later in your profile settings.
-      </p>
-    </div>
+    </Step>
   );
 }

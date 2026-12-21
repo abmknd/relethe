@@ -13,7 +13,7 @@
 // rather than anything from this table.
 
 export type City = {
-  /** ISO 3166-1 alpha-2. Rendered as a CountryMark, never as a flag emoji. */
+  /** ISO 3166-1 alpha-2. Drawn from `assets/flags` in a compact icon. */
   country: string;
   name: string;
   /** Zone abbreviation as people say it: WAT, GMT, EST. */

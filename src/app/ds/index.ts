@@ -121,6 +121,7 @@ export { BLEED } from './bleed';
 export { isEmail } from './email';
 export { useHoverTip } from './useHoverTip';
 export * from './mobile-design';
+export { SocialRow } from './SocialRow';
 export { SwitchButton, SwitchToggle } from './Switch';
 export { NumberSymbol, Symbols } from './Symbols';
 export { NavButtonText, TabBar, ToggleButton, type NavButtonColor } from './TabBar';

@@ -1,71 +1,39 @@
-import { useState } from 'react';
 import type { StepProps } from './kycData';
-import { WHERE_OPTIONS, WHO_OPTIONS } from '../../constants/kyc';
-import { Accordion, SelectRow, StepHeader } from '../landing/primitives';
+import { WHERE_ANYWHERE, WHERE_OPTIONS, WHO_OPTIONS } from '../../constants/kyc';
+import { FieldGroup } from '../../ds';
+import { ChoiceRows, Choices, Em, Step } from './kycKit';
 
-/** Step 4. Two disclosures, one open at a time — the step is long enough that
- *  both open at 375 is a scroll with no shape to it. */
+const ANYWHERE = WHERE_OPTIONS.indexOf(WHERE_ANYWHERE);
+
+/** Step 4. Who, then where. */
 export function Step4MeetKind({ data, updateData }: StepProps) {
-  const [open, setOpen] = useState<'who' | 'where'>('who');
-
-  const toggled = (from: Set<number>, index: number) => {
-    const next = new Set(from);
-    if (next.has(index)) next.delete(index);
-    else next.add(index);
-    return next;
+  const toggleWho = (index: number) => {
+    const next = new Set(data.meetWho);
+    if (!next.delete(index)) next.add(index);
+    updateData({ meetWho: next });
+  };
+  /* "Anywhere" and a region cannot both be true, so picking one lets the
+     other go. */
+  const toggleWhere = (index: number) => {
+    const next = new Set(data.meetWhere);
+    if (!next.delete(index)) {
+      if (index === ANYWHERE) next.clear();
+      else next.delete(ANYWHERE);
+      next.add(index);
+    }
+    updateData({ meetWhere: next });
   };
 
   return (
-    <div>
-      <StepHeader
-        label="YOUR MATCH"
-        heading={
-          <>
-            I want to meet
-            <br />
-            people <span className="text-[var(--color-blue-600)]">who…</span>
-          </>
-        }
-        body="Select everything that resonates. The more honest you are, the better the match."
-      />
-
-      <div className="flex flex-col gap-[8px]">
-        <Accordion
-          title="Who they are"
-          count={data.meetWho.size}
-          open={open === 'who'}
-          onToggle={() => setOpen('who')}
-        >
-          {WHO_OPTIONS.map((label, index) => (
-            <SelectRow
-              key={label}
-              bare
-              selected={data.meetWho.has(index)}
-              onClick={() => updateData({ meetWho: toggled(data.meetWho, index) })}
-            >
-              {label}
-            </SelectRow>
-          ))}
-        </Accordion>
-
-        <Accordion
-          title="Where they are based"
-          count={data.meetWhere.size}
-          open={open === 'where'}
-          onToggle={() => setOpen('where')}
-        >
-          {WHERE_OPTIONS.map((label, index) => (
-            <SelectRow
-              key={label}
-              bare
-              selected={data.meetWhere.has(index)}
-              onClick={() => updateData({ meetWhere: toggled(data.meetWhere, index) })}
-            >
-              {label}
-            </SelectRow>
-          ))}
-        </Accordion>
-      </div>
-    </div>
+    <Step heading={<>I want to meet people <Em>who…</Em></>}>
+      <FieldGroup label="Who they are" note={`${data.meetWho.size} selected`}>
+        <ChoiceRows
+          rows={WHO_OPTIONS.map((label, i) => ({ label, on: data.meetWho.has(i), onToggle: () => toggleWho(i) }))}
+        />
+      </FieldGroup>
+      <FieldGroup label="Where they are based" note={`${data.meetWhere.size} selected`}>
+        <Choices options={WHERE_OPTIONS} isOn={(_, i) => data.meetWhere.has(i)} onToggle={(_, i) => toggleWhere(i)} />
+      </FieldGroup>
+    </Step>
   );
 }

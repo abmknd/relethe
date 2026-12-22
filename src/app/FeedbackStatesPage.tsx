@@ -24,7 +24,6 @@ export default function FeedbackStatesPage() {
                 <div className="flex w-full flex-col gap-[24px]">
                   <Progress label="Uploading photo" value={65} />
                   <Progress label="Importing contacts" value={null} />
-                  <Progress variant="dots" label="Creating your room" value={65} />
                 </div>
               ),
             },

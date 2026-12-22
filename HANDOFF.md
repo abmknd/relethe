@@ -8,9 +8,11 @@ place dates and status are kept: **[Relethe Launch Plan](https://app.notion.com/
 in Notion. This file holds the rules and traps, not the schedule.
 
 **Folder:** `C:\Users\Beably\relethe` · **Branch:** `front-end-demo-pages`
-(kept fast-forwarded onto `front-end-demo-updates`) · **PRs:** #118 to #125
-are merged. Batch 1A (5a8e11f) is pushed to both branches but NOT in `main`:
-it needs a new PR, which the owner has not asked for yet.
+(kept fast-forwarded onto `front-end-demo-updates`) · **PRs:** #118 to #126
+are merged. **#127** (`front-end-demo-updates` into `main`) was open on 22 Dec
+and carries sign-up and everything after it. While it is open, a push to
+`front-end-demo-updates` joins it; once merged, new work needs a new PR. Run
+`gh pr list` and `git status -sb` for the truth today.
 **Companion docs:** `design.md` (the system) · `illustration.md` (generated
 art) · `docs/backend-gaps.md` · `docs/archive/brand-migration-plan.md` (the
 phases, historical)
@@ -45,10 +47,12 @@ end is finished in the PROTOTYPE first, Rooms included, by 5 Jan 2027. Only
 then do its screens move into the live app. Product launch: 30 Jan 2027,
 first 10 invited people.
 
-WHERE IT STOPPED (2026-12-21): batch 1A and the owner's second round of 18
-items are built and tested. NEXT IS BATCH 1B, ROOMS (planned 24 to 27 Dec).
-Read HANDOFF.md section 1, "Batch 1A", "second round" and "Batch 1B", before
-starting: the first two list shared pieces to reuse, the last is the brief.
+WHERE IT STOPPED (2026-12-22): batch 1A, the owner's second and third rounds,
+the sign-up redesign and the 22 December changes are built, tested and
+committed. THIS CHAT BUILDS BATCH 1B, ROOMS (the owner may call it
+"communities"; on screen it is always ROOMS). Planned 24 to 27 Dec. Read
+HANDOFF.md section 1: "Batch 1A", "second round", "22 December" (shared pieces
+to reuse and rules the owner has repeated) and "Batch 1B" (the brief).
 
 THE FOLDER, and how to keep it (the owner is AuDHD and needs it clean):
   src/app/                 the app: routes.tsx, pages (*Page.tsx), api, auth
@@ -343,26 +347,93 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
   It is in the Launch Plan, 1E.
 - **Rooms tables** are scoped in Notion, "Rooms back end: the plan".
 
+### 22 December: what changed, and what to reuse
+
+| Piece | What to know |
+|---|---|
+| `ds/Loaders.tsx` | `DotField`: lists, pages, a card's first stage. `BrokenRing`: one row's tile while its switch saves (`CompactIcon busy`), not on a screen yet. `Progress`: uploads, not on a screen yet; the owner rejected a progress bar inside a form |
+| Two-stage success | `CreateRoomModal` in `screens/rooms.tsx`: dot field, then the mark, in one card that keeps its size. On a timer until there is a back end |
+| `ds/SeeAll.tsx` | Every "See all" has REFRESH, which plays the dot field |
+| Text selection, `surface.css` | Colours follow the surface: blue on light, white on dark, yellow on the website and sign-up (`data-select="brand"`). It works from a list of surface tokens, so a new dark or blue surface has to be added to that list |
+| `.row-glare` | The hover for rows. It replaces every background fill |
+| `ds/DownloadButton`, `ds/ThemeSwitch` | The switch changes nothing yet: there is no dark theme. Its third icon is a computer standing in for a half circle (the Figma plan's call limit was reached) |
+| Illustrations | `labyrinth` opens sign-up, `choo-paused` is the pause screen, `vortex-loop` is only on the website |
+| Support | "Tell us what happened" is gone; "Something is broken" is a complaint; a sent complaint ends on the gavel |
+| `CohortPanel` | Hidden from the Synthesizer, kept for the admin screens (1C). The word "cohort" is still in Insights, Support answers and two delete pop-ups; the owner has been told |
+
+**Rules the owner has had to repeat. Do not make them say these again:**
+
+- No background fill on hover. Use `.row-glare`, unless they ask for a fill.
+- An icon inside a field is a bare 16px glyph, never in a circle.
+- Do not reinvent a component. Look in `ds/` first: search bar, fields,
+  title bar with its back arrow (`SettingsBar`), option cards, menus.
+- Pop-up content follows the convention: 20 padding, 24 between groups.
+- Space things out. Text and pills stacked tight get sent back.
+- Update the docs and commit every round. Push only when they say so.
+- Check a PR is still open before saying a push joins it.
+
+**Known gaps:** the fix that stops an intro becoming a public bio without
+consent has not been tried with a real account. Sign-up saves only the
+LinkedIn link.
+
 ### Batch 1B: Rooms (NEXT, not started)
 
-The checklist is in the Launch Plan. What it does not say:
+**What to build** (the checklist to tick is in the Launch Plan, 1B):
 
-- **The draft:** `C:\Users\Beably\Downloads\communities.html` (16 Dec, outside
-  the repo). Inspect, recognize, reuse: map it to ds components, never build it
-  as drawn. Its word "communities" becomes ROOMS.
-- **What exists:** `screens/rooms.tsx` (`RoomsComingSoon`, `CreateRoomModal`)
-  and `screens/roomsData.ts`. The rail is Rooms, Invites, Open-house, Events,
-  Manage, Create a room, and every row shows the coming-soon card today. The
-  draft's open/closed picker was dropped on purpose: a Room always has a door;
-  an open, live space is an Open-house.
-- **Three pop-ups come with it:** remove a member, leave a room, delete a room
-  (Tracker 4d).
-- **Group chat too:** Messages > new chat says group chats arrive with Rooms.
-- **Copy:** the spec has "Rooms (after launch, not built)". Anything it lacks
-  gets added to the spec the same day and flagged for the owner's read.
-- **Two owner decisions wait until 27 Dec** (Launch Plan, 1 and 2): whether
-  suggestions hide the person, and whether Rooms open on 30 January. Neither
-  blocks building the screens.
+| Screen | What is on it | Start from |
+|---|---|---|
+| Rooms | The rooms you run and the ones you are in, and one timeline of all their posts, newest first | `Post` for posts, `DropdownButton` to switch, never tabs |
+| Inside a room | Its posts, members and options | `Post`, `SeeAll`, `OptionsMenu` |
+| Invites | Who put your name forward and why; accept or decline | `undoToast` on decline (it is private); "You're in" copy on accept |
+| Open-house | Live calls anyone can walk into while they run | New: the draft's version is a different idea, see below |
+| Events | List, details, going or not, by email invite or passcode | `Modal`, `ModalForm`, `EmailFields` |
+| Manage | Rename, members, mute, remove, delete; preferences for all rooms | `Settings.tsx` rows, `Switch`, `OptionsMenu` |
+| Pop-ups | Remove a member, leave a room, delete a room | `ConfirmDialog`; delete is `tone="danger"` with the Bin |
+| Group chats | In Messages, which says today that they arrive with Rooms | `screens/messages.tsx`, `ds/chatRuns.ts` |
+
+**The draft:** `C:\Users\Beably\Downloads\communities.html` (16 Dec, 90 KB,
+outside the repo). It is the one the Launch Plan names. The older
+`communitiess.html`, `communitiesss.html` and `lethe-communities.html` beside
+it are earlier tries. Take its structure and sample rooms, not its look: map
+every part to `ds/`. What has to change on the way in:
+
+- "Communities" becomes Rooms, and `c/name` becomes `r/name`.
+- Its "Open Spaces" are open groups of thousands of people. Ours is
+  **Open-house: a live call** with a start and an end. Do not copy the cards.
+- Its open/closed picker was dropped on purpose: a room always has a door.
+  `CreateRoomModal` is already built and approved, so keep it.
+- Timeline / All communities is a tab switch there. Use `DropdownButton`.
+- Its gear, star and other glyphs are hand drawn. Use our icons.
+- "You" is Elena, the prototype's own person, not the draft's name.
+- It says "matches came out of here" and "nothing said here reaches
+  matching". Those are product claims: ask before keeping one.
+
+**What exists:** `screens/rooms.tsx` (`RoomsComingSoon`, `CreateRoomModal`),
+`screens/roomsData.ts` (`ROOM_LAUNCH`, `ROOM_NAME_MAX`, `roomHandle`,
+`ROOM_PAGES`), and `ROOM_RAIL` in `appDemo.ts`. `PrototypePage.tsx` shows
+`RoomsComingSoon` for every row when `nav === 2`: that branch is where the
+new screens go. Put sample data in `roomsData.ts` and anything two columns
+share in a `createStore`.
+
+**The coming-soon cards:** production before 30 January still needs them, so
+keep `RoomsComingSoon`. How the prototype shows both (filled rooms by default,
+coming-soon or empty behind `?empty`) is worth one question to the owner.
+
+**Numbers:** a room holds 111 people; an event 111,111. Only the owner or a
+host invites, removes or renames, and only the owner deletes. An owner who
+leaves hands the room over first (recommended, not decided). All of it is in
+Notion, [Rooms back end: the plan](https://app.notion.com/p/43dc106a400881e09fc9c2c20502c577).
+No back end is built in this batch.
+
+**Copy:** the Feedback States spec has "Rooms (after launch, not built)" for
+every empty state. Two of them have no illustration yet: Rooms, and Open-house
+with none live. Words the spec lacks are added there the same day and flagged.
+
+**Phones:** the full phone design is 1E, but new screens must not break at 375.
+
+**Waiting on the owner by 27 Dec** (Launch Plan, decisions 1, 2 and 5): whether
+suggestions hide the person, whether Rooms open on 30 January, and whether the
+iOS app launches that day. None blocks building the screens.
 
 ---
 

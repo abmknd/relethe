@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   BannerAnnouncement, BannerFyi, Button, DiscardDialog, EmailFields, EmptyState, FieldGroup, FieldLead, isEmail, Modal, ModalForm,
-  RecipientsDropdown, SettingsBar, SettingsField, useLeave, BODY_4A,
+  Progress, RecipientsDropdown, SettingsBar, SettingsField, useLeave, BODY_4A,
 } from '../ds';
 import { PlusSignIcon, RoomsOutlinedIcon } from '../../assets/system-icons';
 import { ComingSoon, ReadingNook } from '../../assets/spot-illustrations';
@@ -48,16 +48,52 @@ const MAX_EMAILS = 3;
  * `BannerAnnouncement` saying what a room is, then `FieldGroup`s.
  * The handle is derived from the name and shown read-only, the way the
  * invite link is: the server owns it.
+ *
+ * CREATE DOES NOT CUT TO THE SUCCESS SCREEN (owner, 2026-12-22). The dotted
+ * `Progress` fills under the info banner first, with the form held still. The
+ * prototype plays it on a clock; the real request will drive `made` instead.
  */
+const MAKING_MS = 2200;
+/** How long 100% is left on screen before the success state. */
+const MADE_MS = 450;
+
 export function CreateRoomModal({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('');
   const [emails, setEmails] = useState<string[]>(['']);
   const [done, setDone] = useState<{ handle: string; invited: string[] } | null>(null);
 
+  /** 0 to 100 while the room is being made; null before. */
+  const [made, setMade] = useState<number | null>(null);
+  const making = made !== null;
+  const bar = useRef<HTMLDivElement>(null);
+
   const handle = roomHandle(name);
   const ready = name.trim().length >= 2;
   const guard = useLeave(Boolean(name.trim() || emails.some((e) => e.trim())), onClose);
   const invited = emails.map((e) => e.trim()).filter(isEmail);
+
+  useEffect(() => {
+    if (!making) return;
+    bar.current?.scrollIntoView({
+      block: 'nearest',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+    const from = performance.now();
+    const tick = setInterval(() => {
+      const t = performance.now() - from;
+      if (t >= MAKING_MS + MADE_MS) setDone({ handle, invited });
+      else {
+        // Quick off the mark, a breath in the middle, then home.
+        const u = Math.min(1, t / MAKING_MS);
+        setMade(100 * (u + 0.09 * Math.sin(2 * Math.PI * u)));
+      }
+    }, 50);
+    return () => clearInterval(tick);
+    // The form is held still while this runs, so what it read at the start holds.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [making]);
+  /* Nothing to go back to for these two seconds: the room is being made. */
+  const leave = making ? () => {} : guard.leave;
 
   if (done) {
     return (
@@ -84,13 +120,13 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Modal open onClose={guard.leave} label="Create a room" top="tall">
+    <Modal open onClose={leave} label="Create a room" top="tall">
       <DiscardDialog guard={guard} title="Leave this room unmade?" body="The name and the people you’ve added will be lost." />
       <SettingsBar
         title="Create a room"
-        onBack={guard.leave}
+        onBack={leave}
         action={
-          <Button tone="fill" disabled={!ready} onClick={() => setDone({ handle, invited })}>
+          <Button tone="fill" disabled={!ready || making} onClick={() => setMade(0)}>
             CREATE
           </Button>
         }
@@ -107,6 +143,7 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
           ]}
         />
 
+        <fieldset disabled={making} className="contents">
         <FieldGroup label="Room name" htmlFor="room-name" note={`${name.length}/${ROOM_NAME_MAX}`}>
           <SettingsField
             id="room-name"
@@ -138,6 +175,12 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
             <BannerFyi parts={['Emails that aren’t on Relethe yet get an invite to join.']} />
           </span>
         </FieldGroup>
+        </fieldset>
+        {making && (
+          <div ref={bar} className="scroll-mb-[20px] animate-[rb-fade-in_200ms_ease-out]">
+            <Progress variant="dots" label="Creating your room" value={made} />
+          </div>
+        )}
       </ModalForm>
     </Modal>
   );

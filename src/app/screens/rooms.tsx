@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  BannerAnnouncement, BannerFyi, Button, DiscardDialog, EmailFields, EmptyState, FieldGroup, FieldLead, isEmail, Modal, ModalForm,
+  BannerAnnouncement, BannerFyi, Button, DiscardDialog, DotField, EmailFields, EmptyState, FieldGroup, FieldLead, isEmail, Modal, ModalForm,
   RecipientsDropdown, SettingsBar, SettingsField, useLeave, BODY_4A,
 } from '../ds';
 import { PlusSignIcon, RoomsOutlinedIcon } from '../../assets/system-icons';
@@ -41,6 +41,19 @@ export function RoomsComingSoon({ row, onStart }: { row: RoomRow; onStart: () =>
 
 const MAX_EMAILS = 3;
 
+/** How long the first stage stands. The real request replaces the clock. */
+const MAKING_MS = 2400;
+
+/** The dot field on the success mark's own 180, so the title below it does not
+ *  move when the butterfly takes its place. */
+function MakingArt() {
+  return (
+    <div className="flex h-[180px] items-center justify-center">
+      <DotField size={72} label="Creating room" />
+    </div>
+  );
+}
+
 /**
  * CREATE A ROOM — the invite modal's grammar, for a room: `SettingsBar` with
  * the verb on the right, the reading nook (a book landing on a stool by an
@@ -48,11 +61,23 @@ const MAX_EMAILS = 3;
  * `BannerAnnouncement` saying what a room is, then `FieldGroup`s.
  * The handle is derived from the name and shown read-only, the way the
  * invite link is: the server owns it.
+ *
+ * SUCCESS HAS TWO STAGES (owner, 2026-12-22). CREATE goes straight to the
+ * feedback card, which first says the room is being made, with the dot field,
+ * and then that it is. The first stage has no way out: for those two seconds
+ * there is nothing to go back to and nothing to be done with.
  */
 export function CreateRoomModal({ onClose }: { onClose: () => void }) {
   const [name, setName] = useState('');
   const [emails, setEmails] = useState<string[]>(['']);
   const [done, setDone] = useState<{ handle: string; invited: string[] } | null>(null);
+
+  const [made, setMade] = useState(false);
+  useEffect(() => {
+    if (!done) return;
+    const ready = setTimeout(() => setMade(true), MAKING_MS);
+    return () => clearTimeout(ready);
+  }, [done]);
 
   const handle = roomHandle(name);
   const ready = name.trim().length >= 2;
@@ -61,23 +86,36 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
 
   if (done) {
     return (
-      <Modal open onClose={onClose} label="Room set up" top="tall">
-        <SettingsBar title="Create a room" onBack={onClose} backLabel="Back" />
-        <div className="flex w-full justify-center">
-          <EmptyState
-            kind="success"
-            bleed
-            title="Your room is set up"
-            body={
-              <>
-                {done.handle} launches on {ROOM_LAUNCH} and will be ready for you then.
-                {done.invited.length > 0 && ' Your invites are out, and the door opens for them the same day.'}
-              </>
-            }
-            extra={done.invited.length > 0 && <RecipientsDropdown emails={done.invited} />}
-            action="DONE"
-            onAction={onClose}
+      <Modal open onClose={made ? onClose : () => {}} label={made ? 'Room set up' : 'Creating room'} top="tall">
+        {made ? (
+          <SettingsBar title="Create a room" onBack={onClose} backLabel="Back" />
+        ) : (
+          /* Holds the bar at the height the 44 touch arrow gives it on a phone. */
+          <SettingsBar
+            title="Create a room"
+            action={<span aria-hidden className="block w-0 [@media(pointer:coarse)]:h-[44px]" />}
           />
+        )}
+        {/* The height of the finished card, so the second stage does not grow. */}
+        <div className="min-h-[450px] w-full max-sm:min-h-[514px]">
+          {made ? (
+            <EmptyState
+              kind="success"
+              bleed
+              title="Your room is set up"
+              body={
+                <>
+                  {done.handle} launches on {ROOM_LAUNCH} and will be ready for you then.
+                  {done.invited.length > 0 && ' Your invites are out, and the door opens for them the same day.'}
+                </>
+              }
+              extra={done.invited.length > 0 && <RecipientsDropdown emails={done.invited} />}
+              action="DONE"
+              onAction={onClose}
+            />
+          ) : (
+            <EmptyState kind="success" art={MakingArt} title="Creating room" body="Your room is being set up..." />
+          )}
         </div>
       </Modal>
     );

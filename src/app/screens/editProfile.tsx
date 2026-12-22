@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import {
-  Avatar, BadgeButton, Button, ConfirmDialog, DiscardDialog, FieldBadgeButton, PanelDropdown, readImage, useDismiss, useLeave, FieldGroup, Modal, ModalForm,
-  SaveButton, SettingRow, SettingsBar, SettingsField, SettingsList, BODY_4A,
-  BODY_6B, toast,
+  Avatar, BadgeButton, Button, ConfirmDialog, DiscardDialog, FieldAction, FieldBadgeButton, PanelDropdown, readImage, useDismiss, useLeave, FieldGroup, Modal, ModalForm,
+  SaveButton, SettingsBar, SettingsField, SettingsList, SocialRow, toast,
 } from '../ds';
 import {
   ArrowDown01SharpIcon, Camera02Icon, Delete02Icon, Edit02Icon, Image02Icon,
@@ -60,54 +59,6 @@ const SOCIALS = [
 
 /** The 200 the Bio label counts against. */
 const BIO_MAX = 200;
-
-/**
- * One `social-link` row — 56, which is `SettingRow`'s `p-12` around its 32
- * tile, so the row IS that component and only its copy slot is composed here.
- *
- * The slot holds a `Label caps` and the handle on ONE line, 8 apart, which is
- * the same 8 the tile keeps from the copy. `SettingRow` sets its title in
- * Title 5; both children state their own type, so neither inherits it.
- */
-function SocialRow({
-  label, glyph, value, onChange, last,
-}: {
-  label: string;
-  glyph: typeof Linkedin02Icon;
-  value: string;
-  onChange: (v: string) => void;
-  last: boolean;
-}) {
-  const id = 'social-' + label.toLowerCase();
-  return (
-    <SettingRow
-      glyph={glyph}
-      tone="blue"
-      tile={32}
-      last={last}
-      title={
-        <span className="flex min-w-0 flex-1 items-center gap-[8px]">
-          <label
-            htmlFor={id}
-            className={'shrink-0 uppercase text-[var(--text-default-caption)] ' + BODY_6B}
-          >
-            {label}
-          </label>
-          <input
-            id={id}
-            value={value}
-            onChange={(e) => onChange(e.currentTarget.value)}
-            placeholder="@handle"
-            className={
-              'min-w-0 flex-1 bg-transparent font-normal text-[var(--text-default-body)] outline-none ' +
-              'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
-            }
-          />
-        </span>
-      }
-    />
-  );
-}
 
 export function EditProfileModal({ onClose }: { onClose: () => void }) {
   const me = useMyProfile();
@@ -297,8 +248,8 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
         </FieldGroup>
 
         <FieldGroup label="Your handle" htmlFor="edit-handle">
-          {/* The pencil is `Badge Button` 1278:26474, the same control the
-              Password field on `settings / security` places. */}
+          {/* The pencil is the same `FieldAction` the Password field in
+              Settings places. */}
           <div ref={handleField}>
           <SettingsField
             id="edit-handle"
@@ -306,7 +257,7 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
             onChange={setHandle}
             placeholder="@jamiesmith"
             action={
-              <FieldBadgeButton
+              <FieldAction
                 glyph={Edit02Icon}
                 label="Edit your handle"
                 onClick={() => handleField.current?.querySelector('input')?.focus()}

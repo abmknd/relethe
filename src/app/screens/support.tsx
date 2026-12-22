@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import {
-  BadgeText, Button, Chip, CompactIcon, Hint, Icon, IllustratedCard, InfoBanner,
-  DiscardDialog, Label, Modal, SearchBar, useLeave, BODY_3A, BODY_4A, BODY_6, TITLE_3, TITLE_5,
+  BadgeText, Button, Chip, CompactIcon, Hint, Icon, IllustratedCard,
+  DiscardDialog, Label, Modal, ModalForm, SearchBar, SettingsBar, SettingsField, useLeave, VerdictDialog, BODY_3A, BODY_4A, TITLE_4B,
 } from '../ds';
-import { ArrowDown01SharpIcon, ArrowRight01SharpIcon, Cancel01Icon } from '../../assets/system-icons';
-import { PanelBar, RULE, RowButton } from './synthesizerKit';
+import { ArrowDown01SharpIcon } from '../../assets/system-icons';
+import { PanelBar, RULE } from './synthesizerKit';
 import jazzArt from '../../assets/app/jazz-in-town.webp';
 import {
-  ANSWERS, CATEGORIES, COMPLAINTS, HUMAN, TICKETS, TICKET_STATE, TRIAGE_LEDE,
-  TRIAGE_NOTE, type Category, type Complaint, type Part, type Ticket,
+  ANSWERS, COMPLAINTS, HUMAN, TICKETS, TICKET_STATE, type Complaint, type Part, type Ticket,
   type TicketState,
 } from './supportData';
 
@@ -28,14 +27,14 @@ import {
  *     the field notes   `Hint` 771:5482
  *     a ticket's state  `Badge Text` 863:3236
  *     the counts        `Nob` 1449:37012
- *     the receipts      `Info Banner` 1107:17298
+ *     the receipts      `VerdictDialog`, the gavel
  *     the person card   `card-playful-illustrated` 907:22465
  *     the search        `search-bar` 907:22405
  *     a complaint form  `Modal` 1071:18045
  *
  * THE LEFT COLUMN IS A CARD, NOT A RAIL, and this is the one page in the app
  * where that slot holds something other than a `Sidebar`. The reason is in the
- * content: complaints are not navigation. They are six focused tasks, so they
+ * content: complaints are not navigation. They are seven focused tasks, so they
  * sit in a panel and open a modal rather than swapping the middle column.
  *
  * THE CARD HAS NO RING. `Panel` 936:8393 and the notification cards are
@@ -114,15 +113,8 @@ function ChipField({
   );
 }
 
-/**
- * The one field on this page that is ever required.
- *
- * `SettingsField` 1278:26470 is the kit's field and it is single-line: the same
- * radius 8, the same 1px inset `border/neutral/default`, the same Body 4A, at
- * `px-16` over a 20 line inside `py-8` + `py-4` + `py-2`. The kit has no
- * multi-line field, so this is that box with the three stacked paddings
- * collapsed into the 14 they sum to and `rows` in place of a stated height.
- */
+/** The one field on this page that is ever required: the kit's multi-line
+ *  `SettingsField`, so it pads, rings and focuses like every other text area. */
 function LongField({
   id, ph, value, onChange,
 }: {
@@ -131,26 +123,10 @@ function LongField({
   value: string;
   onChange: (v: string) => void;
 }) {
-  return (
-    <textarea
-      id={id}
-      rows={3}
-      placeholder={ph}
-      value={value}
-      onChange={(e) => onChange(e.currentTarget.value)}
-      className={
-        'w-full resize-none rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] ' +
-        'px-[16px] py-[14px] text-[var(--text-default-body)] outline-none ' +
-        'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus:shadow-[inset_0_0_0_1px_var(--border-primary-default)] ' +
-        'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
-      }
-      data-node="1278:26470"
-    />
-  );
+  return <SettingsField id={id} rows={84} placeholder={ph} value={value} onChange={onChange} />;
 }
 
-/** What every form on the page holds, so the category rows and the complaint
- *  modal keep one shape between them rather than two that drift. */
+/** What a complaint's form holds. */
 function useForm(one?: boolean) {
   const [picked, setPicked] = useState<string[]>([]);
   const [chosen, setChosen] = useState<string[]>([]);
@@ -167,20 +143,6 @@ function useForm(one?: boolean) {
   const choose = (o: string) => setChosen((xs) => (xs[0] === o ? [] : [o]));
 
   return { picked, pick, chosen, choose, who, setWho, said, setSaid, sent, setSent };
-}
-
-/** The send row that closes every form: the note on the left, the one action
- *  on the right, disabled until the required field has something in it. The
- *  page's own rule is that a half-filled form sends nothing at all. */
-function SendRow({ note, ready, onSend }: { note: string; ready: boolean; onSend: () => void }) {
-  return (
-    <div className="flex w-full items-center gap-[12px]">
-      <span className="min-w-0 flex-1">
-        <Hint>{note}</Hint>
-      </span>
-      <Button tone="fill" disabled={!ready} onClick={onSend}>Send</Button>
-    </div>
-  );
 }
 
 // -------------------------------------------------------------- middle column
@@ -202,112 +164,27 @@ function AnswerRow({
         onClick={onToggle}
         aria-expanded={open}
         className={
-          'flex w-full items-center gap-[8px] px-[16px] py-[12px] text-left transition-colors ' +
-          'hover:bg-[var(--surface-neutral-subtle)]'
+          'row-glare flex w-full items-center gap-[8px] px-[16px] py-[12px] text-left'
         }
       >
-        {/* TITLE 3, not Body 4A. A question is the heading of the answer that
-            drops out from under it, and `how-can-we-help` is a list of
-            headings; at Body 4A it was the same size and weight as the answer
-            prose, so an open row read as one undifferentiated paragraph. */}
-        <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_3}>{a.t}</span>
+        {/* TITLE 4B, the group names of Insights' "What your patterns and
+            preferences say about you" (owner, 2026-12-21): a question is a
+            heading over its answer, at the size the product sets list
+            headings in. */}
+        <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_4B}>{a.t}</span>
         <Caret open={open} />
       </button>
       {open && (
-        <div className="flex w-full flex-col items-start gap-[8px] px-[16px] pb-[16px]">
-          {a.body.map((para, i) => (
-            <Parts key={i} parts={para} className={'w-full text-[var(--text-default-subtle)] ' + BODY_4A} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/**
- * One triage category.
- *
- * THE ROUTE COMES BEFORE ANY FIELD. Where a page fixes the thing outright it
- * is offered first, because a form that duplicates a working surface is a
- * slower way to the same place. The lede says as much: some of these are
- * faster to fix yourself, and the page says so before asking you to type.
- */
-function CategoryRow({
-  c, open, onToggle, last,
-}: {
-  c: Category;
-  open: boolean;
-  onToggle: () => void;
-  last: boolean;
-}) {
-  const f = useForm(c.pick?.one);
-  const id = 'support-' + c.id;
-
-  return (
-    <div className={'flex w-full flex-col items-start ' + (last ? '' : RULE)}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className={
-          'flex w-full items-center gap-[12px] p-[16px] text-left transition-colors ' +
-          'hover:bg-[var(--surface-neutral-subtle)]'
-        }
-      >
-        <CompactIcon glyph={c.glyph} />
-        <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
-          <span className="flex items-center gap-[8px]">
-            <span className={'min-w-0 truncate text-[var(--text-default-heading)] ' + TITLE_5}>{c.t}</span>
-            {f.sent && <BadgeText tone="success">Sent</BadgeText>}
-          </span>
-          {/* Once it is sent the receipt replaces the pitch: the second line is
-              whatever is true about the row now. */}
-          <span className={'text-[var(--text-default-subtle)] ' + BODY_6}>
-            {f.sent ? c.receipt : c.s}
-          </span>
-        </span>
-        <Caret open={open} />
-      </button>
-
-      {open && !f.sent && (
-        <div className="flex w-full flex-col items-start gap-[12px] px-[16px] pb-[16px]">
-          {c.route && (
-            <div className="flex w-full flex-col items-start gap-[8px] rounded-[var(--border-radius-md)] bg-[var(--surface-primary-subtle)] p-[12px]">
-              <p className={'w-full text-[var(--text-default-heading)] ' + BODY_4A}>{c.route.lede}</p>
-              {c.route.links.map((l) => (
-                <span
-                  key={l.t}
-                  className={
-                    'flex w-full items-center gap-[8px] rounded-[var(--border-radius-md)] ' +
-                    'bg-[var(--surface-neutral-default)] ' +
-                    'px-[12px] py-[8px]'
-                  }
-                >
-                  <span className={'shrink-0 text-[var(--text-primary-default)] ' + TITLE_5}>{l.t}</span>
-                  <span className={'min-w-0 flex-1 truncate text-[var(--text-default-subtle)] ' + BODY_6}>
-                    {l.d}
-                  </span>
-                  <span className="flex shrink-0 text-[var(--icons-primary-default)]">
-                    <Icon as={ArrowRight01SharpIcon} size={16} />
-                  </span>
-                </span>
-              ))}
-            </div>
-          )}
-
-          {c.sel && <ChipField label={c.sel.label} opts={c.sel.opts} picked={f.chosen} onPick={f.choose} />}
-          {c.pick && <ChipField label={c.pick.label} opts={c.pick.opts} picked={f.picked} onPick={f.pick} />}
-
-          <div className="flex w-full flex-col items-start gap-[8px]">
-            <Label caps htmlFor={id} type="required">In your words</Label>
-            <LongField id={id} ph={c.ph} value={f.said} onChange={f.setSaid} />
+        /* THE ANSWER IS A BLUE 50 CARD, the one Goals, Interests and
+           Ice-breakers set their content in: 4 below the question's row and
+           16 off the card's sides, so the answer is plainly a thing the
+           question opened rather than more of the list. */
+        <div className="w-full px-[16px] pb-[16px] pt-[4px]">
+          <div className="flex w-full flex-col items-start gap-[12px] rounded-[var(--border-radius-md)] bg-[var(--surface-primary-subtle)] px-[20px] py-[16px]">
+            {a.body.map((para, i) => (
+              <Parts key={i} parts={para} className={'w-full text-[var(--text-default-body)] ' + BODY_4A} />
+            ))}
           </div>
-
-          <SendRow
-            note={c.fnote ?? 'Nothing is sent until you press send.'}
-            ready={Boolean(f.said.trim())}
-            onSend={() => f.setSent(true)}
-          />
         </div>
       )}
     </div>
@@ -316,7 +193,6 @@ function CategoryRow({
 
 export function SupportView({ query }: { query: string }) {
   const [openQ, setOpenQ] = useState<string | null>(null);
-  const [openC, setOpenC] = useState<string | null>(null);
 
   const q = query.trim().toLowerCase();
   const shown = ANSWERS.filter((a) => {
@@ -326,7 +202,6 @@ export function SupportView({ query }: { query: string }) {
   });
 
   return (
-    <>
       <div className={CARD}>
         {/* The count is scoped to what is on screen, the way the notification
             buckets are: a filtered list that still says fourteen is lying
@@ -334,7 +209,7 @@ export function SupportView({ query }: { query: string }) {
         <PanelBar title="How can we help?" count={shown.length} />
         {shown.length === 0 ? (
           <p className={'w-full px-[16px] py-[32px] text-center text-[var(--text-default-subtle)] ' + BODY_4A}>
-            Nothing here matches that. Tell us what happened below, or write to a person.
+            Nothing here matches that. Write to a person instead.
           </p>
         ) : (
           shown.map((a, i) => (
@@ -348,36 +223,14 @@ export function SupportView({ query }: { query: string }) {
           ))
         )}
       </div>
-
-      <div className={CARD}>
-        <PanelBar title="Tell us what happened" />
-        <p className={'w-full px-[16px] pb-[12px] pt-[16px] text-[var(--text-default-subtle)] ' + BODY_4A}>
-          {TRIAGE_LEDE}
-        </p>
-        {CATEGORIES.map((c, i) => (
-          <CategoryRow
-            key={c.id}
-            c={c}
-            open={openC === c.id}
-            onToggle={() => setOpenC(openC === c.id ? null : c.id)}
-            last={i === CATEGORIES.length - 1}
-          />
-        ))}
-        <Parts
-          parts={TRIAGE_NOTE}
-          className={
-            'w-full border-t border-[var(--border-neutral-default)] px-[16px] pb-[20px] pt-[16px] ' +
-            'text-[var(--text-default-subtle)] ' + BODY_6
-          }
-        />
-      </div>
-    </>
   );
 }
 
 // ---------------------------------------------------------------- left column
 
-export function SupportComplaints() {
+/** `onSent` files the ticket: what you send shows up in `Your tickets`, the
+ *  same as a question the assistant hands over. */
+export function SupportComplaints({ onSent }: { onSent?: (what: string, said: string) => void }) {
   const [open, setOpen] = useState<Complaint | null>(null);
   return (
     <>
@@ -389,8 +242,7 @@ export function SupportComplaints() {
             type="button"
             onClick={() => setOpen(c)}
             className={
-              'flex w-full items-center gap-[12px] p-[12px] text-left transition-colors ' +
-              'hover:bg-[var(--surface-neutral-subtle)] ' + (i === COMPLAINTS.length - 1 ? '' : RULE)
+              'row-glare flex w-full items-center gap-[12px] p-[12px] text-left ' + (i === COMPLAINTS.length - 1 ? '' : RULE)
             }
           >
             <CompactIcon glyph={c.glyph} />
@@ -407,51 +259,55 @@ export function SupportComplaints() {
       </div>
       {/* Keyed by the complaint, so opening a second one starts a fresh form
           rather than inheriting the first one's answers. */}
-      {open && <ComplaintModal key={open.id} c={open} onClose={() => setOpen(null)} />}
+      {open && <ComplaintModal key={open.id} c={open} onSent={onSent} onClose={() => setOpen(null)} />}
     </>
   );
 }
 
 /** A complaint is a focused task and the column is 248, so each one opens in
  *  the kit's `Modal` rather than expanding in place. */
-function ComplaintModal({ c, onClose }: { c: Complaint; onClose: () => void }) {
+function ComplaintModal({ c, onSent, onClose }: { c: Complaint; onSent?: (what: string, said: string) => void; onClose: () => void }) {
   const f = useForm(c.pick?.one);
   const id = 'complaint-' + c.id;
   const title = c.full ?? c.t;
   const typed = Boolean(f.said.trim() || f.who.trim() || f.picked.length || f.chosen.length);
   const guard = useLeave(typed && !f.sent, onClose);
 
+  /* THE GAVEL (owner, 2026-12-22), what follows a yes everywhere else. The
+     receipt's first sentence is the title and the rest is the body. */
+  if (f.sent) {
+    const [first, ...rest] = c.receipt.split('. ');
+    return <VerdictDialog title={first} body={rest.join('. ')} onClose={onClose} />;
+  }
+
   return (
     <Modal open onClose={guard.leave} label={title} top="tall">
       <DiscardDialog guard={guard} title="Leave this unsent?" body="Nothing has been sent, and what you’ve written will be lost." />
-      <PanelBar title={title} action={<RowButton glyph={Cancel01Icon} label="Close" onClick={guard.leave} />} />
-      {f.sent ? (
-        <div className="flex w-full flex-col items-start gap-[16px] p-[16px]">
-          <InfoBanner title="Sent" body={c.receipt} />
-          <div className="flex w-full items-center justify-end">
-            <Button tone="fill" onClick={onClose}>Done</Button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex w-full flex-col items-start gap-[12px] p-[16px]">
+      {/* The kit's `modal-bar` with its back arrow, the bar every other
+          modal opens with. Send sits in it, where Invite puts its own. */}
+      <SettingsBar
+        title={title}
+        onBack={guard.leave}
+        action={
+          <Button
+            tone="fill"
+            disabled={!f.said.trim()}
+            onClick={() => {
+              onSent?.(c.t, f.said.trim());
+              f.setSent(true);
+            }}
+          >
+            SEND
+          </Button>
+        }
+      />
+        <ModalForm>
           <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_4A}>{c.lede}</p>
 
           {c.txt && (
             <div className="flex w-full flex-col items-start gap-[8px]">
               <Label caps htmlFor={id + '-who'}>{c.txt.label}</Label>
-              <input
-                id={id + '-who'}
-                value={f.who}
-                onChange={(e) => f.setWho(e.currentTarget.value)}
-                placeholder={c.txt.ph}
-                className={
-                  'w-full rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] ' +
-                  'px-[16px] py-[14px] text-[var(--text-default-body)] outline-none ' +
-                  'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus:shadow-[inset_0_0_0_1px_var(--border-primary-default)] ' +
-                  'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
-                }
-                data-node="1278:26470"
-              />
+              <SettingsField id={id + '-who'} value={f.who} onChange={f.setWho} placeholder={c.txt.ph} />
             </div>
           )}
 
@@ -461,11 +317,9 @@ function ComplaintModal({ c, onClose }: { c: Complaint; onClose: () => void }) {
           <div className="flex w-full flex-col items-start gap-[8px]">
             <Label caps htmlFor={id} type="required">In your words</Label>
             <LongField id={id} ph={c.ph} value={f.said} onChange={f.setSaid} />
+            <Hint>{c.note}</Hint>
           </div>
-
-          <SendRow note={c.note} ready={Boolean(f.said.trim())} onSend={() => f.setSent(true)} />
-        </div>
-      )}
+        </ModalForm>
     </Modal>
   );
 }
@@ -539,10 +393,9 @@ export function SupportAside({
             {/* `items-start`, because `Badge Text` hugs its label and a stretch
                 column would pull it to the full 288. */}
             <div className="flex w-full items-start gap-[8px]">
-              {/* TITLE 3. A ticket's subject is the heading of the three
-                  lines under it — summary, then reference and date — and at
-                  Title 5 it was SMALLER than the Body 4A summary it heads. */}
-              <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_3}>{t.t}</span>
+              {/* TITLE 4B, the same style as the questions (owner,
+                  2026-12-21). */}
+              <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_4B}>{t.t}</span>
               <BadgeText tone={TICKET_TONE[t.st]}>{TICKET_STATE[t.st]}</BadgeText>
             </div>
             <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_4A}>{t.d}</p>

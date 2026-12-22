@@ -814,6 +814,27 @@
       "note": "`synthesizer / subscription` 1545:51381, placed there as 1585:37809."
     },
     {
+      "name": "sun-03",
+      "nodeId": "671:2387",
+      "size": 16,
+      "file": "scripts/icons/sun-03.svg",
+      "note": "The theme switch's light segment (owner's reference, 2026-12-22)."
+    },
+    {
+      "name": "computer",
+      "nodeId": "644:18566",
+      "size": 16,
+      "file": "scripts/icons/computer.svg",
+      "note": "The theme switch's follow-my-device segment (2026-12-22)."
+    },
+    {
+      "name": "file-02",
+      "nodeId": "671:810",
+      "size": 16,
+      "file": "scripts/icons/file-02.svg",
+      "note": "A page with two lines of writing. Sign-up's \"Make this my profile bio\" row (owner, 2026-12-21). Figma description: document."
+    },
+    {
       "name": "user-account",
       "nodeId": "671:2333",
       "size": 16,

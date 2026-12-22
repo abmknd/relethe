@@ -78,7 +78,8 @@ export function DemoGate({ children }: { children: ReactNode }) {
       setOpen(true);
       /* THROUGH THE KYC FIRST (owner, 2026-12-17): the password opens onto
          the sign-up flow, and finishing it lands in the prototype, the way a
-         new member arrives. A browser that remembers the door skips both. */
+         new member arrives. A browser that remembers the door skips the
+         password, never the sign-up: the footer's logo leads there. */
       navigate('/prototype/onboarding');
     } else {
       setStatus('wrong');

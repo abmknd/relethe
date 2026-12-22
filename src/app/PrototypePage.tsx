@@ -110,6 +110,11 @@ export default function PrototypePage() {
    */
   const [assistant, setAssistant] = useState<'ask' | 'human' | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>(TICKETS);
+  const fileTicket = (text: string, d: string, m: string) =>
+    setTickets((xs) => [
+      { ref: Math.max(...xs.map((t) => t.ref)) + 1, t: text.length > 54 ? text.slice(0, 54) + '...' : text, st: 'open', d, m },
+      ...xs,
+    ]);
   const notifications = useNotifications();
   // `home / post` 1045:15072 opens OVER whatever is underneath, the same way a
   // menu pick does, and Back returns to it. Holding the record rather than an
@@ -630,10 +635,12 @@ export default function PrototypePage() {
             items={notifications.items}
           />
         ) : /* The one rail slot in the app that is not a `Sidebar`. Complaints
-               are six focused tasks, not six destinations, so they sit in a
+               are seven focused tasks, not seven destinations, so they sit in a
                panel and open a modal rather than swapping this column. */
           menu === 'Support' ? (
-            <SupportComplaints />
+            <SupportComplaints
+              onSent={(what, said) => fileTicket(said, 'You’ll get the reply at your sign-in address.', `${what}, just now`)}
+            />
           ) : undefined
       }
       wide={wide}
@@ -657,16 +664,7 @@ export default function PrototypePage() {
           onOpen={() => setAssistant('ask')}
           onClose={() => setAssistant(null)}
           onFileTicket={(text) =>
-            setTickets((xs) => [
-              {
-                ref: Math.max(...xs.map((t) => t.ref)) + 1,
-                t: text.length > 54 ? text.slice(0, 54) + '...' : text,
-                st: 'open',
-                d: 'Handed over by the assistant. Someone will read it and reply to your sign-in address.',
-                m: 'Ask Relethe, just now',
-              },
-              ...xs,
-            ])
+            fileTicket(text, 'Handed over by the assistant. Someone will read it and reply to your sign-in address.', 'Ask Relethe, just now')
           }
         />
         )

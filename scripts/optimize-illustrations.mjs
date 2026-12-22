@@ -76,6 +76,13 @@ const KYC_ENCODE = { width: 900, quality: 86 };
 // The browser picks between them via srcset.
 const KYC_ENCODE_SM = { width: 640, quality: 82, suffix: '-sm' };
 
+// The ground the sign-up card stands on (owner, 2026-12-21). It replaced the
+// plate beside each step; those are kept on disk and no longer placed.
+const KYC_GROUND = {
+  'kyc-ground': 'white-themes/landscape-art/beach_bonfire.png',
+};
+const KYC_GROUND_ENCODE = { width: 1672, quality: 82 };
+
 const KB = (bytes) => (bytes / 1024).toFixed(0) + ' KB';
 
 async function encode(srcAbs, outAbs, { width = 1280, quality = 94 } = {}) {
@@ -117,6 +124,10 @@ async function main() {
     [path.join(SRC, rel), path.join(OUT, 'kyc', `${slot}.webp`), KYC_ENCODE],
     [path.join(SRC, rel), path.join(OUT, 'kyc', `${slot}${KYC_ENCODE_SM.suffix}.webp`), KYC_ENCODE_SM],
   ]);
+
+  kyc.push(...Object.entries(KYC_GROUND).map(([slot, rel]) => [
+    path.join(SRC, rel), path.join(OUT, 'kyc', `${slot}.webp`), KYC_GROUND_ENCODE,
+  ]));
 
   const pairs = all
     ? (await collectAll()).map(([s, o]) => [s, o, {}])

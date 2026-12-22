@@ -22,7 +22,8 @@ import { BODY_4A } from './type';
  *
  * Row: `px-12 py-10`, 40 tall, label left, glyph right. A `danger` row takes
  * the error ink and an error tint on hover; a `checked` row carries the
- * blue tick (a choice, as a dropdown button's list is). Surface: white, the
+ * blue tick (a choice, as a dropdown button's list is), or its own coloured
+ * `dot` where the trigger shows one (owner, 2026-12-22). Surface: white, the
  * 16 radius, the Neutral 100 hairline, `dropdown-shadow-01`, grown from the
  * corner it hangs from.
  */
@@ -33,6 +34,9 @@ export type PanelRow = {
   danger?: boolean;
   /** A choice that is currently chosen: the row carries the tick. */
   checked?: boolean;
+  /** The fill class of the choice's own 4px dot. Shown where the tick would
+   *  be, so the list and its trigger mark a choice the same way. */
+  dot?: string;
   onSelect: () => void;
   /** Keep the menu open after choosing (Copy link shows its tick first). */
   stay?: boolean;
@@ -125,7 +129,11 @@ export function PanelDropdown({
                     : 'text-[var(--icons-neutral-default)]')
               }
             >
-              <Icon as={r.checked ? Tick02Icon : (r.glyph as Glyph)} size={16} />
+              {r.checked && r.dot ? (
+                <span aria-hidden className={'size-[4px] rounded-full ' + r.dot} />
+              ) : (
+                <Icon as={r.checked ? Tick02Icon : (r.glyph as Glyph)} size={16} />
+              )}
             </span>
           )}
         </button>

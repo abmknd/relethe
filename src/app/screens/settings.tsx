@@ -1,6 +1,6 @@
 import { useContext, useState, type ReactNode } from 'react';
 import {
-  AppGoContext, Button, ConfirmDialog, FieldBadgeButton, FieldChip, IllustratedCard, Label, NavItem, Panel,
+  AppGoContext, Button, ConfirmDialog, FieldAction, FieldChip, IllustratedCard, Label, NavItem, Panel,
   PillButton, RadioSelection, SaveButton, SettingRow, SettingsBar, SettingsBlock,
   SettingsBanner, SettingsField, SettingsList, Sidebar, SwitchButton, TagSelection, BODY_4A, toast,
 } from '../ds';
@@ -244,7 +244,7 @@ export function AccountSettingsView() {
           <SettingsField
             type="password"
             placeholder="********"
-            action={<FieldBadgeButton glyph={Edit02Icon} label="Change password" onClick={() => setAsking('password')} />}
+            action={<FieldAction glyph={Edit02Icon} label="Change password" onClick={() => setAsking('password')} />}
           />
         </Field>
         <Field label="Birthday">

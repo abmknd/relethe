@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { CountNob, Icon, PanelDropdown, useDismiss, BODY_4A, BODY_4B, BODY_5A, BODY_6, BODY_6B, TITLE_2, TITLE_5 } from '../ds';
+import { CountNob, DownloadButton, Icon, PanelDropdown, SearchBar, useDismiss, BODY_4A, BODY_4B, BODY_5A, BODY_6, BODY_6B, TITLE_2, TITLE_5 } from '../ds';
 import {
-  ArrowDown01SharpIcon, FireIcon, SearchIcon, ViewIcon,
+  ArrowDown01SharpIcon, FireIcon, ViewIcon,
 } from '../../assets/system-icons';
 import { CARD, EmptyPanel, PanelBar, RULE } from './synthesizerKit';
 import { Orbit } from '../../assets/spot-illustrations';
@@ -54,7 +54,7 @@ function SignalLine({ parts, tone }: { parts: SignalPart[]; tone: LogTone }) {
   return (
     <div
       className={
-        'flex w-full flex-wrap items-center gap-[4px] overflow-hidden rounded-[12px] p-[8px] ' +
+        'flex w-full flex-wrap items-center gap-[10px] overflow-hidden rounded-[8px] p-[8px] ' +
         TONE_BG[tone]
       }
     >
@@ -189,7 +189,7 @@ export function SignalLogView({ empty = false, onAction }: {
                 label="Filter the log"
                 width={200}
                 onClose={() => setPicking(false)}
-                rows={BUCKETS.map((b) => ({ label: b.label, checked: b.label === bucket.label, onSelect: () => setBucket(b) }))}
+                rows={BUCKETS.map((b) => ({ label: b.label, checked: b.label === bucket.label, dot: b.dot, onSelect: () => setBucket(b) }))}
               />
             )}
             </span>
@@ -308,28 +308,7 @@ export function SignalLogAside() {
   const query = logQuery.use();
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[16px] max-[1000px]:max-w-none">
-      {/* `Search bar` 1533:46310 — 40, not the 48 the settings field is. */}
-      <div
-        className={
-          'flex h-[40px] w-full items-center gap-[8px] rounded-[var(--border-radius-round)] ' +
-          'bg-[var(--surface-neutral-default)] px-[16px] ' +
-          'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]'
-        }
-      >
-        <span className="flex shrink-0 text-[var(--icons-neutral-default)]">
-          <Icon as={SearchIcon} size={16} />
-        </span>
-        <input
-          value={query}
-          onChange={(e) => logQuery.set(e.currentTarget.value)}
-          placeholder="Search all logs"
-          aria-label="Search all logs"
-          className={
-            'min-w-0 flex-1 bg-transparent text-[var(--text-default-body)] outline-none ' +
-            'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
-          }
-        />
-      </div>
+      <SearchBar placeholder="Search all logs" value={query} onChange={(v) => logQuery.set(v)} />
 
       {/* `where-from-card` 1537:42483 — 360: bar 52, lede 120, sources 144,
           download-footer 44. The lede's tint is the BLOCK, full width with
@@ -343,9 +322,10 @@ export function SignalLogAside() {
             'text-[var(--text-default-heading)] ' + BODY_4A
           }
         />
-        {/* `sources` 1533:49603 — 144, four 36 rows at `px-8` and no padding
-            of its own: 4 x 36 is the whole block. */}
-        <div className="flex w-full flex-col items-start px-[8px]">
+        {/* `sources` 1533:49603, four 36 rows. 12 above and below them, so
+            the list stands clear of the lede and of the download (owner,
+            2026-12-22; the frame butts them together). */}
+        <div className="flex w-full flex-col items-start px-[8px] py-[12px]">
           {WHERE_FROM.sources.map((src) => (
             <div key={src.label} className="flex h-[36px] w-full items-center gap-[8px] px-[8px]">
               <span aria-hidden className="size-[6px] shrink-0 rounded-full bg-[var(--icons-primary-default)]" />
@@ -363,16 +343,12 @@ export function SignalLogAside() {
             </div>
           ))}
         </div>
-        {/* `download-footer` 1537:42512 — 44, and its padding is UNEVEN: the
-            button sits at y=8 and the block ends 16 below it. */}
-        <div className="flex w-full items-center px-[16px] pb-[16px] pt-[8px]">
-          <button
-            type="button"
-            onClick={() => downloadText('relethe-signal-log.txt', logAsText())}
-            className={'text-[var(--text-default-highlight-blue)] ' + BODY_4A}
-          >
-            {WHERE_FROM.action}
-          </button>
+        <div className="w-full border-t border-[var(--border-neutral-default)] p-[16px]">
+          <DownloadButton
+            label={WHERE_FROM.action}
+            file="relethe-signal-log.txt"
+            onDownload={() => downloadText('relethe-signal-log.txt', logAsText())}
+          />
         </div>
       </div>
 

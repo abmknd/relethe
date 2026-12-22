@@ -65,38 +65,3 @@ export function Brandmark({ size = 32, surface = 'light' }: { size?: number; sur
     </span>
   );
 }
-
-/**
- * SVG spirograph "flower" standing in for the generated survey pinwheel.
- * Layered rotated ellipses trace an 8-fold guilloche bloom.
- *
- * The per-ring alpha here is a MATERIAL effect (overlapping ink building
- * density), not a colour substitute, which is why it survives the no-opacity
- * rule.
- */
-export function SpirographFlower({ size = 215 }: { size?: number }) {
-  const petals = 16;
-  const rings = 5;
-  const cx = 100;
-  const cy = 100;
-  return (
-    <svg width={size} height={size * (177 / 215)} viewBox="0 0 200 165" aria-hidden>
-      <g fill="none" stroke="currentColor" strokeWidth="0.5">
-        {Array.from({ length: petals }).map((_, p) =>
-          Array.from({ length: rings }).map((_, r) => (
-            <ellipse
-              key={`${p}-${r}`}
-              cx={cx}
-              cy={cy - 18}
-              rx={20 + r * 11}
-              ry={58 - r * 6}
-              opacity={0.5 - r * 0.06}
-              transform={`rotate(${(360 / petals) * p} ${cx} ${cy - 18})`}
-            />
-          )),
-        )}
-      </g>
-      <circle cx={cx} cy={cy - 18} r="1.6" fill="currentColor" />
-    </svg>
-  );
-}

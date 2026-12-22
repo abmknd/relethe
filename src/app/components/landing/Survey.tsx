@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { TitlePill, Button } from './primitives';
-import { SpirographFlower } from './brand';
+import { VortexLoop } from '../../../assets/spot-illustrations';
 import DiagnosticModal from './DiagnosticModal';
 
 export default function Survey() {
@@ -12,7 +12,7 @@ export default function Survey() {
   return (
     <section id="manifesto" className="w-full bg-[var(--color-blue-600)] px-[clamp(20px,8vw,277px)] py-[clamp(48px,8vw,64px)]">
       <div className="mx-auto flex w-full max-w-[886px] flex-col items-center gap-[24px]">
-        <span className="text-[var(--color-white)]"><SpirographFlower size={215} /></span>
+        <VortexLoop size={215} surface="blue" />
 
         <div className="flex w-full flex-col items-center gap-[32px]">
           <TitlePill surface="blue">NETWORK DIAGNOSTIC</TitlePill>

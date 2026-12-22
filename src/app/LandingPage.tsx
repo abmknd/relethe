@@ -11,7 +11,7 @@ import Footer from './components/landing/Footer';
  */
 export default function LandingPage() {
   return (
-    <div className="app-root min-h-screen w-full bg-[var(--color-blue-600)]">
+    <div data-select="brand" className="app-root min-h-screen w-full bg-[var(--color-blue-600)]">
       <Hero />
       <Story />
       <WhoIsThisFor />

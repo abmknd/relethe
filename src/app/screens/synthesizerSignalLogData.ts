@@ -96,7 +96,7 @@ export const WHERE_FROM = {
     { label: 'KYC', count: 9 },
     { label: 'Public profiles', count: 10 },
   ],
-  action: 'Download signal log',
+  action: 'Download log',
 };
 
 /** `how-connect-card` 1537:42564 — 320x828, "Your track record". */

@@ -1,8 +1,7 @@
 import type { ComponentType } from 'react';
 import {
-  Alert02Icon, CreditCardIcon, Database01Icon, Flag02Icon, Layers01Icon,
-  MoreHorizontalCircle01Icon, SecurityIcon, TelephoneIcon, UserMultipleIcon,
-  UserRemove02Icon, BulbIcon,
+  Alert02Icon, BulbIcon, Database01Icon, Flag02Icon, SecurityIcon, TelephoneIcon,
+  UserRemove02Icon,
 } from '../../assets/system-icons';
 
 /**
@@ -134,88 +133,6 @@ export const ANSWERS: Answer[] = [
   },
 ];
 
-// ------------------------------------------------------------------- triage
-
-export type Route = { lede: string; links: { t: string; d: string }[] };
-
-export type Category = {
-  id: string;
-  glyph: ComponentType<{ size?: number }>;
-  t: string;
-  s: string;
-  /**
-   * The page that fixes the thing outright. Where one exists it is shown
-   * BEFORE any field, because a form that duplicates a working surface is a
-   * slower way to the same place.
-   */
-  route?: Route;
-  /** A multi-select unless `one`. */
-  pick?: { label: string; opts: string[]; one?: boolean };
-  sel?: { label: string; opts: string[] };
-  ph: string;
-  fnote?: string;
-  receipt: string;
-};
-
-export const CATEGORIES: Category[] = [
-  {
-    id: 'c1', glyph: UserMultipleIcon, t: 'A match missed',
-    s: 'The person, the timing or the reason was off.',
-    route: {
-      lede: 'Matching reads your signals, so the fastest correction is upstream of the match itself.',
-      links: [
-        { t: 'Signal log', d: 'what it believes about you' },
-        { t: 'Synthesizer', d: 'change what it reads' },
-      ],
-    },
-    pick: { label: 'What was off', opts: ['Wrong intent', 'Wrong stage', 'Wrong field', 'Wrong timing', 'Nothing in common'] },
-    ph: 'Which meeting, and who you were expecting instead.',
-    fnote: 'This one is read against your signals rather than filed, so it changes what gets drawn for you next week.',
-    receipt: "Sent. This is read against your signals before next week's draw.",
-  },
-  {
-    id: 'c2', glyph: Layers01Icon, t: 'Your feed or a room',
-    s: 'What you are being shown is not what you came for.',
-    route: {
-      lede: 'What reaches your feed is weighted by your interests and the rooms you sit in.',
-      links: [
-        { t: 'Interests', d: 'what you want more of' },
-        { t: 'Rooms', d: 'leave or mute a room' },
-      ],
-    },
-    pick: { label: 'What felt off', opts: ['Not my field', 'Not my level', 'Too promotional', 'Repetitive', 'Wrong room'] },
-    ph: 'A post or a room that made you think this.',
-    receipt: 'Sent. Weighting is reviewed against what you flagged.',
-  },
-  {
-    id: 'c3', glyph: Alert02Icon, t: 'Something is broken',
-    s: 'A page, a button or a flow that does not work.',
-    sel: {
-      label: 'Where it happened',
-      opts: ['For you', 'Matches', 'Messages', 'Rooms', 'Profile', 'Synthesizer', 'Settings', 'Signing in', 'Somewhere else'],
-    },
-    pick: { label: 'How bad', opts: ['Blocking me', 'Annoying', 'Minor'], one: true },
-    ph: 'What you did, and what happened instead of what you expected.',
-    receipt: 'Sent. Anything blocking is looked at the same day.',
-  },
-  {
-    id: 'c4', glyph: CreditCardIcon, t: 'Billing or your plan',
-    s: 'A charge, an invoice, or what your plan covers.',
-    route: {
-      lede: 'Your invoices and what each plan includes are already on one page.',
-      links: [{ t: 'Subscription', d: 'invoices and plan' }],
-    },
-    ph: 'Which charge or invoice, and what looks wrong about it.',
-    receipt: 'Sent. Billing is answered within a day.',
-  },
-  {
-    id: 'c7', glyph: MoreHorizontalCircle01Icon, t: 'Something else',
-    s: 'None of the above fits.',
-    ph: 'Tell us in your own words.',
-    receipt: 'Sent. Someone will read it and route it.',
-  },
-];
-
 // --------------------------------------------------------------- complaints
 
 export type Complaint = {
@@ -241,7 +158,12 @@ export type Complaint = {
 };
 
 /**
- * Five that the architecture forces, plus a feature request.
+ * Five that the architecture forces, a feature request, and what is broken.
+ *
+ * "Something is broken" came from the "Tell us what happened" panel, which was
+ * retired on 2026-12-22: it was the one of its five categories nothing else on
+ * the page covered. A match that missed, a feed, a bill or anything else goes
+ * to Ask Relethe, which answers it or hands it to a person as a ticket.
  *
  * Impersonation and the data request are the two the PRODUCT creates on its
  * own: identity is revealed only after both sides accept, so an account
@@ -258,6 +180,18 @@ export const COMPLAINTS: Complaint[] = [
     ph: 'What you saw, and how long you waited.',
     note: 'Answered within a day.',
     receipt: 'Sent. A meeting that did not happen is not counted against your week.',
+  },
+  {
+    id: 'k7', glyph: Alert02Icon, t: 'Something is broken',
+    lede: 'A page, a button or a flow that does not work.',
+    sel: {
+      label: 'Where it happened',
+      opts: ['For you', 'Matches', 'Messages', 'Rooms', 'Profile', 'Synthesizer', 'Settings', 'Signing in', 'Somewhere else'],
+    },
+    pick: { label: 'How bad', opts: ['Blocking me', 'Annoying', 'Minor'], one: true },
+    ph: 'What you did, and what happened instead of what you expected.',
+    note: 'Anything blocking is looked at the same day.',
+    receipt: 'Sent. Anything blocking is looked at the same day.',
   },
   {
     id: 'k2', glyph: Flag02Icon, t: 'Report an account',
@@ -324,26 +258,17 @@ export const TICKETS: Ticket[] = [
   {
     ref: 4812, t: 'Drawn against a goal I closed', st: 'review',
     d: "Being read against your signals before this week's draw.",
-    m: 'A match missed, Dec 2',
+    m: 'Ask Relethe, Dec 2',
   },
   {
     ref: 4790, t: 'November invoice charged twice', st: 'closed',
     d: 'Refunded on Nov 28 and the duplicate line is off your invoice.',
-    m: 'Billing, Nov 26',
+    m: 'Ask Relethe, Nov 26',
   },
-];
-
-export const TRIAGE_LEDE =
-  'Pick the one that fits. Some of these are faster to fix yourself, and we will say so before asking you to type anything.';
-
-export const TRIAGE_NOTE: Part[] = [
-  'Nothing is sent until you press send, and leaving a category half filled sends nothing at all. If you cannot sign in you will not be able to reach this page, so write to ',
-  { link: 'help@relethe.com' },
-  ' from the address you signed up with.',
 ];
 
 export const HUMAN = {
   title: 'Talk to a person',
-  say: 'Skip the categories. Write to someone who can see your account and answer for it.',
+  say: 'Write to someone who can see your account and answer for it.',
   go: 'Start a message',
 };

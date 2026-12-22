@@ -60,10 +60,14 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `no-upcoming.tsx` | **nothing booked** (the Upcoming empty state; named upcoming-date until 14 Dec): an A-frame desk calendar with eight rings turns a page over the top; the readout on the new page scrambles like a departure board and locks back to 00:00:00. Nothing booked |
 | `claw-hat.tsx` | an arcade claw comes down into an upturned opera hat, closes on nothing, lifts out empty, snips twice and leaves. Nothing written yet. Replaced `pen.tsx`. Since 14 Dec the two jaws are a single gaff hook (shank, round bend, needle point) on the same housing and shaft; it swings on its knuckle where the jaws opened and shut |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
+| `vortex-loop.tsx` | **the brand in motion** (21 Dec, after the owner's kaleidoscope mandala), and the only mark that reports no state: the landing page's closing section, on blue (sign-up's first step is `labyrinth`'s since 22 Dec). Crowns of petals open out of a bright core, ring after ring, each crown scaled to the logo's outer wave (read from the file), alternating six petals and twelve. No outline: the outer crowns fray to stipple. The body turns slowly; once every 11 s it breathes out, each petal drifting apart by its own amount, and closes again. Lit from an authored height field, not marched. Never loops; still 3.0. Natural box 180x180, about 140 of 180 at rest, no inked border pixel even at the breath. Takes `surface="blue"`. Two builds before it were rejected: the six petals in front of a wire tunnel, then a chequered Escher tunnel |
+| `labyrinth.tsx` | **two people finding each other** (22 Dec, owner's concept): a round garden maze from straight above, five clipped hedges and a ring of shrubs, lit as a relief. A dot waits at the right gate and one at the left; they walk in, wind through four corridors, meet at the middle and become one dot of the same size with a small hop. Then the hedges ratchet round against each other in three clicks, sliding like pistons, the whole maze spins three turns, and it snaps back with the two at their gates. The walk is real: each corridor's bar stands on the way not walked. Whole loop 14.2 s; still 3.4. Natural box 180x180, no inked border pixel. Takes `surface="blue"`. Placed on sign-up's first step |
+| `choo-paused.tsx` | **the brake pulled** (22 Dec, owner's concept): the choo-choo's second variant. Same train (`trainSource` in `train.ts`), its own `drive()`: it runs in at 0.42, the wheels lock, it skids 0.26 s, the top lurches ahead of the wheels and swings back, the coaches shunt into the one ahead, and it stays centred in the card for good. Never loops; still 14.0. White on blue, bleeding to the card. Placed on sign-up's pause screen |
+| `profile.ts` | reads how far an SVG's art reaches at each angle, for a mark whose edge must match a file |
 | `orbit.tsx` | a bead runs a tilted ring around a turning, grooved centre. The engine at work |
 | `nothing-sent.tsx` | a wind-up carrier pigeon stands on an undelivered scroll on its pedestal; it glances at the exit edge, then lifts off with the scroll gripped in its claws, lets go, hovers while it clatters to rest, and lands back on it, claws closing round it. Ready to go, waiting on you. Replaced `envelope.tsx` as #3. Renamed from `carrier-bird.tsx` on 14 Dec The scroll is long (half length 0.150) and the pedestal drum is stretched 1.40 along it (wider, not deeper, not taller), so the roll reads like the invite form's rolled scroll. |
 | `invite-sent.tsx` | the invite modal's sent state ("On its way"): the same pigeon, pedestal and scroll as nothing-sent. It glances right, takes off with the scroll in its claws and flies off the right edge; the instant it is gone a fresh scroll drops onto the pedestal; it flies back in from the left empty-footed and lands on the new roll, claws closing. Loops every 5.2 s, the end the start. Crosses the side edges on direction. Replaced the choo-choo there Same long scroll and wide pedestal as nothing-sent. |
-| `choo-choo.tsx` | a small locomotive crosses the card right to left, piston, crosshead, main rod and coupling rod turning the wheels, puffing as it goes. On its way. Replaced `envelope-sent.tsx` as #4 **Two coaches** follow (on direction, 14 Dec): boxy bodies with three carved windows a side, an overhanging roof, wheels of radius 0.040 with a spoke cross so they turn, coupled behind the cab at x 0.300 and 0.535. The pass runs on (TAIL 0.66) until the last coach is gone; still 4.0 shows engine and both coaches. |
+| `choo-choo.tsx` | a small locomotive crosses the card right to left, piston, crosshead, main rod and coupling rod turning the wheels, puffing as it goes. On its way. Replaced `envelope-sent.tsx` as #4 **Two coaches** follow (on direction, 14 Dec): boxy bodies with three carved windows a side, an overhanging roof, wheels of radius 0.040 with a spoke cross so they turn, coupled behind the cab at x 0.300 and 0.535. The pass runs on (TAIL 0.66) until the last coach is gone; still 4.0 shows engine and both coaches. Takes `surface="blue"` (22 Dec): light and shade change places, so it is a pale solid on the blue. Its braking twin `choo-paused` has the pause screen. |
 | `reading-nook.tsx` | the create-a-room modal only (16 Dec, on direction): an overstuffed one-seater after the owner's engraved loveseat reference (rolled arms with a piped scroll, a puffed back cushion standing proud of its frame, a tufted, piped seat cushion, a plinth on bun feet) and a round stool on splayed legs with a stretcher ring. A hardcover (boards, rounded spine, a pale page block set in from the open sides) drops in through the top edge turning flat, lands on the stool, bounces twice (restitution 0.30) and rattles on its long edge, windowed to zero by 1.92 s. Never loops; still 2.4. The top edge is crossed only by the entrance, on direction |
 | `index.ts` | the barrel |
 
@@ -230,7 +234,9 @@ storytelling mistake rather than a technical one:
 | Pattern | Used by | Why |
 |---|---|---|
 | ping-pong | `broken-ball`, `broken-gear`, `gavel` | the event is reversible in kind — a collapse rebuilds, a strike lifts |
-| never loops | `empty-box`, `orbit` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed |
+| never loops | `empty-box`, `orbit`, `vortex-loop` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed |
+| **one event, and it stays** | `choo-paused` | the stop is the message, so nothing may start it again. Everything after the brake is a decaying function of one clock |
+| **a story, then a reset that is part of it** | `labyrinth` | the meeting has an end, so the maze itself takes it apart: shuffle, spin, snap. The first frame and the last are the same drawing |
 | **pass, breath, pass** | `choo-choo` | a journey has no reverse and no end state, so it repeats whole: in at one edge, out at the other, an empty card, again. The seam is an empty frame meeting an empty frame, so the pass must outlast its last puff |
 | **saturate, then loop a gesture** | `carrier-bird`, `success-flutter` (and the retired `success-monument`) | the build (or the landing) is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
 
@@ -825,6 +831,51 @@ Define it inside each call instead of trusting it to survive.
 at 230.5 px per world unit, so `PX` is 0.00434 there against the 0.00428 the
 earlier assets use. Measure it by translating something a known distance and
 counting the travel; do not inherit it.
+
+**When the edge must BE a file, read the file.** The logo looks like one petal
+turned six times and is not: a true sixfold copy matches 81% of it. Written
+into a shader as edges it locked the page for the better part of a minute while
+the compiler unrolled it. `profile.ts` measures the SVG once in JavaScript and
+the prelude's `profile(angle)` reads it back as one texture lookup.
+
+**Make one thing, not a frame with a thing in it.** The petals and the tunnel
+behind them were each fine and never belonged together. In `vortex-loop` every
+crown is the logo's wave again, so the mark is one body all the way in.
+
+**A relief seen square on is a height field, not a scene.** Write the height
+over the picture and light it from its slope (two more samples a pixel apart).
+Scale the slope down hard (0.05 here): at full height every flank came out
+dark and the petals read as holes.
+
+**Build the reset into the symmetry.** The labyrinth is its own half turn, so
+the second walker is the first one negated and they cannot arrive apart, and
+every hedge can turn by whole half turns and land exactly where it began.
+Nothing is corrected at the seam.
+
+**Blue ground needs light and shade swapped, not just white ink.** Ink marks
+shade, so white ink alone draws a negative, and a mark made of thin dark lines
+(the pen) disappears. Invert the density when `u_onblue` is set.
+
+**A tunnel is graded by the logarithm of its depth.** Rings evenly spaced in
+depth crowd into mush by the middle of the frame. In log depth every ring is
+the last one scaled, squares stay square, a steady turn is a true spiral, and a
+ray's walk down the wall is a walk along one number, so blocks can stand out of
+it with no distance field. Step finely (0.014): at 0.030 the blocks' long edges
+came out saw-toothed.
+
+**Keep relief away from an edge that means something.** Blocks standing at the
+mouth were sliced open by it and hid the logo under grey. They start flat there
+and grow with depth.
+
+**Full density is not solid.** `Bayer8` in the prelude tops out above 1, so one
+dot in sixteen stays empty at density 1. Every shaded mark was tuned with that
+and it suits them; do not fix it. A mark that needs true black writes the ink
+itself above 0.985.
+
+**On Blue 600 the ink is white, and light is ink.** `surface="blue"` hands the
+shader white and Blue 200 and sets `u_onblue`. Turn the tones over (lit parts
+fill, depth empties) and leave the contour drawn, or the mark reads as a
+photographic negative.
 
 ---
 

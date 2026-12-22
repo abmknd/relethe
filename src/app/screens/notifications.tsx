@@ -115,7 +115,7 @@ function NotificationRow({
       onClick={onOpen}
       className={
         'flex w-full items-start gap-[12px] bg-[var(--surface-neutral-default)] p-[16px] text-left ' +
-        'transition-colors hover:bg-[var(--surface-neutral-subtle)] ' + (last ? '' : RULE)
+        'row-glare ' + (last ? '' : RULE)
       }
     >
       <Lead lead={record.lead} />
@@ -137,25 +137,14 @@ function NotificationRow({
             }
           />
         </span>
-        {/* THE META LINE IS BODY 4A — 14/20, the same size as the message
-            above it, a step back only in ink. It was Body 6 (12/16 Light),
-            which was the prototype's 11.5px rounded to the nearest step on
-            the scale; at that size the day, the time and the source read as
-            footnotes on a row whose whole second line they are. Three facts
-            set in `text/default/placeholder` are already quiet enough. */}
-        <span className="flex w-full items-center gap-[6px]">
-          <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>
-            {record.day}
-          </span>
-          <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />
-          <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>
-            {record.when}
-          </span>
-          {/* The source closes the line, same size and ink as the day and the
-              time. It is the third fact about the row and nothing more. */}
-          <span className={'ml-auto shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>
-            {record.from}
-          </span>
+        {/* THE META LINE IS THE SETTING ROW'S SUB-LINE: Body 6 in
+            `text/default/subtle`, as "Match updates still arrive." sets it in
+            the Pause card beside this list (owner, 2026-12-21). */}
+        <span className={'flex w-full items-center gap-[6px] text-[var(--text-default-subtle)] ' + BODY_6}>
+          <span className="shrink-0">{record.day}</span>
+          <span aria-hidden className="size-[3px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />
+          <span className="shrink-0">{record.when}</span>
+          <span className="ml-auto shrink-0">{record.from}</span>
         </span>
       </span>
     </button>

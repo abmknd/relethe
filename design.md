@@ -427,16 +427,8 @@ more than one width — a modal, a preview route and a gallery frame are three
 different widths for the same component, and a viewport query gets all three
 wrong.
 
-| Space | Onboarding shell |
-|---|---|
-| ≥ 1120 | split: card left, plate right, two flush halves |
-| < 1120 | stacked: plate as a banner above the card |
-
-**A side-by-side layout stacks; it does not drop its other half.** Hiding the
-plate on mobile would strip the brand from the breakpoint most people use. The
-banner is a share of the shell (`22%`, floor 112, ceiling 200) so a short
-viewport gives the form its room back, and it anchors `center 30%` because a
-hard crop from a portrait plate should keep faces, not torsos.
+Sign-up is one card at every width, so it has no breakpoint: 560 at most, the
+window less a 16 gutter below that, 720 tall at most (9).
 
 ### Page padding
 
@@ -448,9 +440,7 @@ card padding   16 everywhere
 ### Images
 
 A surface that shows art at two very different sizes ships **two sources** and
-lets `srcset` choose. The onboarding plates are 900px for the 560px column and
-640px for the banner: 480KB against 200KB a step, and mobile is where that
-matters most.
+lets `srcset` choose.
 
 The rhythm is owned by `StepHeader` and `StepSection` (5.13) rather than
 re-applied per screen, so it is a property of the system and not eleven
@@ -901,6 +891,10 @@ inherits it rather than inventing a second time notation.
 
 ### 5.13 Step scaffolding
 
+**Sign-up no longer uses these (2026-12-21).** Its steps are built on `ds/`
+like every other screen; see [9](#9-onboarding--the-kyc-flow). What is listed
+here stays for the gallery and the marketing pages.
+
 The onboarding card's reusable parts. All are light-only by construction: there
 is no `surface` prop to flip, so a step *cannot* accidentally be built on blue.
 
@@ -918,25 +912,13 @@ is no `surface` prop to flip, so a step *cannot* accidentally be built on blue.
 | **FieldShell** / **FieldInput** | A field that carries more than its input — a mark, a fixed label, a hint. The border and focus ring belong to the shell so the composite lights up as one control. |
 | **Textarea** | White fill, Black 200 border, radius 8, Body 3. |
 | **Accordion** | A disclosure with a count, where the count answers "did I do this one?". |
-| **CountryMark** | A country as two letters on a Blue 100 tile in Blue 600. See below. |
 
-**CountryMark, and why it is not a flag.** Emoji flags were the first attempt
-and they are unreliable by platform: Windows ships no flag glyphs at all and
-renders the regional-indicator pair as bare grey letters, which is how the
-cohort list arrived as "almost invisible". Real flag artwork fixes legibility
-and breaks something worse — twelve full-colour rectangles would be the only
-full-colour elements in a system built from two hues, and [2](#2-color) exists
-to prevent exactly that. So the ISO code IS the mark, drawn from the ramp:
-identical on every platform, and needing no asset, no CDN and no licence.
-
-```
-28 x 20 · radius 4 · Blue 100 fill · Blue 600 text
-Archivo Medium 11 / 0.5px tracking, uppercase
-aria-hidden — the city name beside it already says where this is
-```
-
-This also retires the flag-emoji exemption in [7](#chrome-scroll-and-type):
-there is now **no emoji anywhere in the system**, data or otherwise.
+**A country is its flag (owner, 2026-12-21).** It was a two-letter code. The
+flag sits in a `CompactIcon` at the icon's own 16, drawn from
+`src/assets/flags`, never typed as an emoji: Windows has no flag emoji and
+shows bare letters. The colours are the countries', so that folder is the one
+place a hex is written outside the tokens. A new city from a new country needs
+its flag added there.
 
 ### 5.14 Review-surface components
 
@@ -1069,9 +1051,20 @@ handle. Reach for the one whose height the row already implies.
 ### 5.15.4 Confirmations, toasts, chat panels (owner, 2026-12-21) — normative
 
 - **Two confirmations** (`ConfirmDialog`). `compact` (320): words and two stacked buttons, nothing else. `complex` (480): anything more to press or fill in, even one tick box; buttons side by side. Where it asks why, the field's placeholder is "In your own words" with no title. The dialog's children pick the variant. Neither carries an illustration, except Delete for good (the Bin).
-- **The gavel** (`VerdictDialog`) follows any confirmed judgement: disavow, retract, un-endorse, revoke, report, block. One button, DONE.
+- **The gavel** (`VerdictDialog`) follows any confirmed judgement: disavow, retract, un-endorse, revoke, report, block, and a complaint sent from Support. One button, DONE.
 - **Toast** (`ds/toast.ts`, `ToastCard`): bottom right, white card, a typed icon, title over a subtext, a cross and a draining time bar. Call `toast()`, `undoToast()` or `karmaToast(points, reason)`; never `sonner` directly.
-- **Field cancel** (`FieldCancel`): the plain 16 cross inside a field, no disc behind it.
+- **Inside an input, an icon is bare** (`FieldAction`, and `FieldCancel` for the cross): the plain 16 glyph for add, edit, copy, send or clear. No circle, ring or tile, ever: the field is already the container. `BadgeButton` and `CompactIcon` never go in one (owner, 2026-12-21).
+- **The toast's tick** is `Check` at `Shape=circle`, as in Privacy settings, in Green 600 with a white tick (owner, 2026-12-22).
+- **A choice list marks the choice the way its trigger does.** Where the trigger carries a coloured 4px dot, the picked row of its `PanelDropdown` carries the same dot (`dot`) instead of the tick: Synth's mode, the Signal log's filter.
+- **`ThemeSwitch`** (owner, 2026-12-22): light, dark, same as device. Three 32 x 28 segments in a Blue 100 track, 100 x 32 on every screen, a sliding white thumb. It changes nothing yet: there is no dark theme (section 7).
+- **`DownloadButton`** (owner, 2026-12-22): any file the page hands over. A leaning sheet, a badge that goes arrow, ring, tick, and the file's name under the label.
+- **Words and pills in one line** (Goals' insight, Today's log, the Signal log): 10 between every run and pill, 8 of padding, radius 8.
+- **Support is three things**: answers (middle), complaints (left, each a modal, answered by the gavel and filed under Your tickets) and Ask Relethe. The "Tell us what happened" panel was retired on 2026-12-22 because those three already did its job.
+- **REFRESH closes every See all bar** (owner, 2026-12-22): `RefreshButton`, SAVE's shape in Blue 50 with Blue 600 ink, after "Go to page" where there is one. It returns to the top and `DotField` stands in for the list while it loads; the rows are hidden, not unmounted, so the modal keeps its height.
+- **Three loaders, by what is being waited for** (`Loaders.tsx`, owner, 2026-12-22). `DotField`: a page, a list, search results, and the first stage of a two-stage success card. `Progress`: a task that moves toward done, with its percent, or travelling when the size is unknown (`value={null}`). `BrokenRing`: one row's own tile while its switch saves (`CompactIcon busy`), in the tile's own ink. The other two are Blue 600. Still under reduced motion. `DownloadButton` keeps its own ring.
+- **A success that takes a moment has two stages, in one card** (Create a room, owner, 2026-12-22). The button goes straight to the feedback card: `DotField` where the mark will be, a title and a line, no button and no way out. Then the mark, the title and DONE take its place, and the card keeps its size. No progress bar inside a form.
+- **Selected text** (owner, 2026-12-22) is never the browser's blue. In the app: Blue 500 with white text on light surfaces; white with Blue 600 text on Blue 400 and up; white with black text on dark greys and photos. On the website and in sign-up (`data-select="brand"`): Yellow 500, blue text stays blue and every other ink turns black. The surface's own class sets it (`surface.css`), so a new screen does nothing; a new surface TOKEN must be added to the list there.
+- **Your cohort is not shown to people** (owner, 2026-12-22). `CohortPanel` is kept, unplaced, for the admin screens.
 - **See all** lists start 8 under the title bar, are ruled between rows, and end on 16 of padding.
 - **`FILL_WINDOW`** (`screens/fillPanel.ts`): a chat's card is exactly the window less the header and the mainframe's 20s. Its thread scrolls inside; its composer never leaves the foot. Messages and the Synthesizer.
 - **Every chat signs once per run** (`ds/chatRuns.ts`; Messages, Synth, Ask Relethe). Messages by one person within 3 minutes, with nobody else, date or notice between them, are one run: only the last has the avatar, the time and the squared corner. Three gaps, no others: 4 between bubbles in a run, 6 to the avatar row, 24 between runs.
@@ -1279,7 +1272,7 @@ Blue 50, Blue 100 and White sitting on it. The old dark/light dual-token model
 (`theme.css` light-default vs `colors_and_type.css` dark-default, with opposite
 defaults) is retired rather than ported.
 
-The nav theme toggle is removed. If theming returns it must be specified as a
+The nav's theme control (`ThemeSwitch`) is drawn and does nothing yet. If theming returns it must be specified as a
 full surface matrix, not a per-component override, since every fill in this
 system is chosen by the surface beneath it.
 
@@ -1319,9 +1312,8 @@ Consequences, all of which follow from the one decision:
 - A card's header and footer are **fixed**; only the body scrolls. Progress and
   the primary action never move between steps.
 - **No emoji in the type system, with no exceptions.** The objectives list loses
-  its icons. City flags were briefly exempted as "data, not decoration" — that
-  exemption is retired, because a flag emoji is not data on a platform that
-  cannot draw one. Countries render as **CountryMark** ([5.13](#513-step-scaffolding)).
+  its emoji. Country flags are drawn artwork, not emoji
+  ([5.13](#513-step-scaffolding)).
 - **No italic display face exists**, so former italic quotes become Body 5A in a
   well — same role, different signal.
 
@@ -1354,79 +1346,54 @@ face for code or spec display (see 1, "No third face").
 
 ## 9. Onboarding — the KYC flow
 
-Twelve screens. Ten steps, plus Done and Paused. The card is a fixed box:
-`min(720px, 90vh)` tall, `560px` wide (`375` mobile), radius 16, padding 16,
-gap 16, with a fixed header, a scrolling body and a fixed footer.
-
-| # | Step | What the screen is |
-|---|---|---|
-| 1 | Getting started | Three rows in one bordered list. Nothing else. |
-| 2 | Your location | The city list, each row carrying a DaylightBand. See below. |
-| 3 | Your intent | Eight rows, numeric index, capped at three. |
-| 4 | Your match | Two accordions: who they are, where they are based. |
-| 5 | Your texture | Chip cloud plus a free-text field that adds to it. |
-| 6 | Your voice | Textarea + counter, a YES/NO segmented toggle, examples in wells. |
-| 7 | Your profile | Hatched empty avatar, secondary upload button. Skippable. |
-| 8 | Your presence | Four FieldShells with text marks. Skippable. |
-| 9 | Your role | Role families as chips, then the meet-list under "Open to anyone". |
-| 10 | Your calendar | Day chips, three window rows, and the week drawn on a band. |
-| 11 | Done | Light. Everything is now known. |
-| 12 | Paused | **Blue.** Nothing is known yet. |
-
-**The footer never changes height.** A primary (CONTINUE / FINISH) with a
-tertiary under it. The tertiary is the deferral slot and its meaning depends on
-the step: SKIP FOR NOW where the answer is optional (7, 8), FINISH LATER
-everywhere else, which routes to Paused.
-
-### Desktop is two columns
-
-Per the `Implement Design Specifications` frame in the Figma file: the card sits
-left, and a full-height illustration plate sits right, equal width, 16px gap.
+Twelve screens. Ten steps, plus Done and Paused. **Rebuilt on `ds/` on
+2026-12-21**: the first version came before the design system and drew its own
+fields, pills, rows and icons.
 
 ```
-card    max 600   fixed header / scrolling body / fixed footer
-plate   max 600   radius 16, 1px Black 100 border, image object-cover
-gap     16
+ground      beach_bonfire, edge to edge, object-cover     KYCGround
+card        560 wide at most · 720 tall at most · radius 16 · the modal shadow
+title bar   64    SettingsBar: back, the step's name, "2 of 10"
+progress    py-16 px-20, ten segments
+body        px-20 pb-20, groups 24 apart, the only thing that scrolls
+footer      a rule, then the quiet action and CONTINUE, on the right
 ```
 
-**The breakpoint is a CONTAINER query, not a viewport one** — `@[1160px]`. The
-same flow renders inside a full-screen modal and inside a fixed-width gallery
-frame, and only the space actually available to it should decide whether the
-plate appears. Below that the plate drops entirely and the card centres in
-whatever is left; a squeezed plate beside a squeezed card is worse than no
-plate.
+**One card, no picture beside it.** Each step had its own plate; the owner
+took them out. The plates stay on disk in `src/assets/kyc`.
 
-### The plates
+**A step says little.** One heading in the display face at 30/110, with Blue
+600 on the word it turns on, then at most ONE line of Body 4A. Rows take a
+one-line sub or none.
 
-White-ground portraits from `white-themes/portrait-art` — blue stipple on white,
-so a plate sits flush beside a White card with no seam. The marketing set's
-blue-ground plates would cut the composition in half and are not reused here.
-
-Encoded by `scripts/optimize-illustrations.mjs --kyc` at **900px q86** (the
-masters are 1103px wide; the column renders at ~600). Below roughly q84 the
-dither bleeds — that is the floor, not a default.
-
-The pairing is by MEANING, not sequence: each plate answers the question its
-step is asking.
-
-| Step | Plate | Why |
+| # | Step | Built from |
 |---|---|---|
-| 1 Getting started | `sunset_on_fire_escape` | two people, a drink, golden hour — the promise |
-| 2 Your location | `hilltop_observatory` | looking out across distance |
-| 3 Your intent | `men_at_chess_square` | a deliberate move |
-| 4 Your match | `graduation_reunion` | a cohort of peers |
-| 5 Your texture | `books_blooms_zooms` | the eclectic pile of things a person likes |
-| 6 Your voice | `pottery_studio_workshop` | shaping something by hand |
-| 7 Your profile | `ballet_dancers_leap` | being seen |
-| 8 Your presence | `street_food_vendors` | out in the world, findable |
-| 9 Your role | `harvesting_grape_clusters` | work and craft |
-| 10 Your calendar | `movie_night_under_stars` | a standing evening plan |
-| 11 Done | `marathon_high_five` | arrival |
-| 12 Paused | **none** | the one blue screen; the bareness is the point |
+| 1 | Getting started | `Labyrinth` at 180, then a `SettingsList` of three `SettingRow`s, tile 40 |
+| 2 | Your location | `SettingsField` search; city rows with a flag in a `CompactIcon`, a DaylightBand and a circle `Check` |
+| 3 | Your intent | `ChoiceTile`, two across, capped at three (as Edit goals) |
+| 4 | Your match | ruled rows with a square `Check`, then region chips |
+| 5 | Your texture | chips, and a field that adds to them |
+| 6 | Your voice | `SettingsField` with a counter, a `SwitchButton` row, two examples |
+| 7 | Your profile | `Avatar` at 88 and one button. Skippable. |
+| 8 | Your presence | `SocialRow`s, the same as Edit Profile. Skippable. |
+| 9 | Your role | role chips, the "Open to anyone" switch, then the meet-list |
+| 10 | Your calendar | day chips, three window rows, the week on a band |
+| 11 | Done | `EmptyState` with the Orbit illustration |
+| 12 | Paused | **Blue.** Nothing is known yet. Choo-paused, in white, runs in from the card's edge, brakes hard in the middle and stays. |
 
-`alt` text describes the SCENE, not the step. The plate is atmosphere, and a
-screen reader already reading "Your location · Who could you meet tonight?" does
-not need the heading recited back to it as an image label.
+**Pills:** `Chip` at `md`, dashed until picked and Blue 600 once it is. Pass
+`toggle` so a reader hears which are on.
+
+**The quiet action's meaning depends on the step:** Skip for now where the
+answer is optional (7, 8), Finish later everywhere else, which goes to Paused.
+
+**Hover on a row** is the palest grey (`surface/neutral/subtle`), eased over
+200ms. Blue 50 across a whole row reads as picked. The search field stands 12
+clear of the city list.
+
+**The city list keeps 16 under its hour axis**, so the axis reads as a header
+and not as the first row. The picked row stays white, because a band's empty
+hours disappear on Blue 50.
 
 ### Step 2 is a redesign, not a restyle
 
@@ -1468,7 +1435,8 @@ machinist — and an incomplete list does not read as "we missed one", it reads 
 - Cormorant Garamond, Inter, `#7FFF00`, and every alpha-derived colour across
   all twelve screens.
 - Emoji from the objectives list.
-- The 26px switch on Step 6: a binary the segmented toggle already answers.
+- The plates beside each step, the numbered list on step 3, the accordions on
+  step 4 and the YES/NO toggle on step 6 (2026-12-21).
 
 ### Open
 
@@ -1482,6 +1450,3 @@ machinist — and an incomplete list does not read as "we missed one", it reads 
   contrast guideline. It is what the reference specifies and it is applied as
   specified; whether the ring should step to Black 300 is a real decision, not a
   detail.
-- **Heading size.** The reference draws step headings at 34px, which is not a
-  named style. Snapped to **Heading 4 (32)** rather than registering a new size
-  for a 2px difference.

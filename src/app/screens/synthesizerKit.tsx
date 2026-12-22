@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { CountNob, EmptyState, HOVER_GLYPH, HOVER_PRESS, Icon, RippleLabel, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_3, TITLE_5 } from '../ds';
+import { CountNob, EmptyState, FieldAction, HOVER_GLYPH, HOVER_PRESS, Icon, RippleLabel, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_3, TITLE_5 } from '../ds';
 import {
   Cancel01Icon, Delete02Icon, Edit02Icon, PlusSignIcon, ViewIcon,
 } from '../../assets/system-icons';
@@ -414,7 +414,7 @@ export function GoalRow({ goal, n, open, onToggle, onDelete, onSave, cap = 6, la
               onChange={setText}
               onSubmit={add}
               placeholder={tags.length >= cap ? 'Remove one to add another' : undefined}
-              trailing={<RowButton glyph={PlusSignIcon} label="Add this answer" onClick={add} />}
+              trailing={<FieldAction glyph={PlusSignIcon} label="Add this answer" onClick={add} />}
             />
           </DroppedOpen>
         </div>

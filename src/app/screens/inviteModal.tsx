@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import {
-  BannerAnnouncement, Button, copyText, EmailFields, EmptyState, FieldBadgeButton, FieldGroup, FieldLead, isEmail,
+  BannerAnnouncement, Button, copyText, EmailFields, EmptyState, FieldAction, FieldGroup, FieldLead, isEmail,
   Modal, ModalForm, RecipientsDropdown, SettingsBar, SettingsField, BODY_4A,
 } from '../ds';
 import { CopyIcon, GlobalIcon, KarmaOutlinedIcon, Tick02Icon } from '../../assets/system-icons';
@@ -186,8 +186,7 @@ export function InviteModal({ onClose }: { onClose: () => void }) {
           <SettingsField
             lead={<FieldLead glyph={GlobalIcon} />}
             action={
-              <FieldBadgeButton
-                tone="subtle"
+              <FieldAction
                 glyph={CopyIcon}
                 label="Copy your invite link"
                 doneGlyph={Tick02Icon}

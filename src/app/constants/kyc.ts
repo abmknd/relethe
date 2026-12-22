@@ -67,33 +67,30 @@ export const AVAILABILITY_DAYS = [
 // alignment plan; finer calendar sync comes later. startHour/endHour are the
 // slot bounds the matcher consumes.
 export const AVAILABILITY_WINDOWS = [
-  { key: 'morning', label: 'Morning', hint: '9am – 12pm', startHour: 9, endHour: 12 },
-  { key: 'afternoon', label: 'Afternoon', hint: '12pm – 5pm', startHour: 12, endHour: 17 },
-  { key: 'evening', label: 'Evening', hint: '5pm – 9pm', startHour: 17, endHour: 21 },
+  { key: 'morning', label: 'Morning', hint: '9am to 12pm', startHour: 9, endHour: 12 },
+  { key: 'afternoon', label: 'Afternoon', hint: '12pm to 5pm', startHour: 12, endHour: 17 },
+  { key: 'evening', label: 'Evening', hint: '5pm to 9pm', startHour: 17, endHour: 21 },
 ] as const;
 
 export const HOW_IT_WORKS = [
   {
     title: 'One match, every week',
-    desc: 'Relethe finds one person worth talking to and makes the introduction. Not a hundred maybes — one considered yes.',
+    desc: 'One person worth talking to, introduced by us.',
   },
   {
     title: 'Context before you meet',
-    desc: 'Their feed gives you a sense of who they are. Not a LinkedIn bio — real thoughts, real perspective.',
+    desc: 'Their posts show you how they think.',
   },
   {
     title: 'Always in control',
-    desc: 'Pause anytime. Skip a week. No guilt, no consequences. This is yours to use on your terms.',
+    desc: 'Pause or skip a week whenever you like.',
   },
 ] as const;
 
-/** Shown under the intro field. Formerly italic Cormorant; the brand has no
- *  italic display face, so they are Body 5A quotes in a well — same role,
- *  different signal. */
+/** Shown under the intro field. */
 export const INTRO_EXAMPLES = [
-  "An early-stage founder who can't stop thinking about the problem I'm building for. Looking for people who are obsessed with something.",
   'Researcher by training, creative by habit. I like conversations that go somewhere I didn’t expect.',
-  'I work at the intersection of design and systems thinking. Happiest in rooms where someone disagrees with me.',
+  'I work between design and systems thinking. Happiest in rooms where someone disagrees with me.',
 ] as const;
 
 export const INTRO_MAX = 300;
@@ -101,8 +98,8 @@ export const INTRO_MAX = 300;
 export const INTRO_MIN = 60;
 
 export const SOCIAL_FIELDS = [
-  { key: 'linkedin', label: 'LINKEDIN', placeholder: 'linkedin.com/in/yourname', mark: 'in' },
-  { key: 'twitter', label: 'TWITTER', placeholder: '@yourhandle', mark: 'X' },
-  { key: 'website', label: 'WEBSITE', placeholder: 'yourname.com', mark: '@' },
-  { key: 'github', label: 'GITHUB', placeholder: 'github.com/yourname', mark: '{ }' },
+  { key: 'linkedin', label: 'LinkedIn', placeholder: 'linkedin.com/in/yourname' },
+  { key: 'twitter', label: 'Twitter', placeholder: '@yourhandle' },
+  { key: 'website', label: 'Website', placeholder: 'yourname.com' },
+  { key: 'substack', label: 'Substack', placeholder: 'yourname.substack.com' },
 ] as const;

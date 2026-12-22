@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { Profile } from './profile';
 
 /**
  * SPOT ILLUSTRATION — the WebGL host every animated asset renders through.
@@ -75,7 +76,8 @@ export type SpotProps = {
   className?: string;
   /**
    * BLEED: on a modal, let the modal clip, not the canvas. The canvas takes
-   * the full width of the nearest dialog and overflows its own block evenly
+   * the full width of the nearest dialog, or of the nearest element marked
+   * `data-bleed` (sign-up's card, which is a page), and overflows its own block evenly
    * on both sides, so whatever travels sideways (a bird flying off, a train
    * passing, confetti across the width) runs to the dialog's clipped edge.
    * The subject's scale is unchanged: only the visible x range widens, and
@@ -83,6 +85,13 @@ export type SpotProps = {
    * prelude). Off a modal this does nothing: the natural width stands.
    */
   bleed?: boolean;
+  /**
+   * THE GROUND it stands on. On Blue 600 the ink turns white, with Blue 200
+   * for the lift. An asset whose shading should turn over with it (a solid
+   * that must fill where it is lit) reads `u_onblue`; only the brand mark
+   * does, because only it is placed on blue.
+   */
+  surface?: 'light' | 'blue';
 };
 
 /** Each canvas's WEBGL_lose_context, kept outside the context so a parked
@@ -94,8 +103,10 @@ export function SpotIllustration({
   size = 180,
   width,
   still,
+  field,
   className,
   bleed = false,
+  surface = 'light',
 }: SpotProps & {
   /** The fragment shader. Each asset module owns its own. */
   source: string;
@@ -107,6 +118,9 @@ export function SpotIllustration({
   width: number;
   /** The frame to freeze on when motion is reduced. */
   still: number;
+  /** An outer edge read from a file, for the prelude's `profile()`. Keep the
+   *  function stable: a new one rebuilds the canvas. */
+  field?: () => Profile;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [bleedW, setBleedW] = useState<number | null>(null);
@@ -114,7 +128,7 @@ export function SpotIllustration({
   /* Measure the dialog this sits in, and follow it if it resizes. */
   useLayoutEffect(() => {
     if (!bleed || !ref.current) return;
-    const root = ref.current.closest('[role="dialog"]') as HTMLElement | null;
+    const root = ref.current.closest('[data-bleed], [role="dialog"]') as HTMLElement | null;
     if (!root) return;
     const read = () => setBleedW(Math.round(root.clientWidth));
     read();
@@ -140,12 +154,13 @@ export function SpotIllustration({
       const n = parseInt(m[1], 16);
       return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255] as const;
     };
-    const ink = hex(css.getPropertyValue('--color-blue-600'), '#0000f2');
+    const onBlue = surface === 'blue';
+    const ink = hex(css.getPropertyValue(onBlue ? '--color-white' : '--color-blue-600'), onBlue ? '#ffffff' : '#0000f2');
     /* The duotone's lift. Blue 500 rather than a tint of 600, so the two tones
        are both real ramp steps and the lighter one stays saturated — a washed
        tint is exactly the flatness this is meant to fix. */
-    const ink2 = hex(css.getPropertyValue('--color-blue-500'), '#3333f5');
-    const field = hex(css.getPropertyValue('--surface-neutral-default'), '#ffffff');
+    const ink2 = hex(css.getPropertyValue(onBlue ? '--color-blue-200' : '--color-blue-500'), onBlue ? '#ccccfc' : '#3333f5');
+    const paper = hex(css.getPropertyValue('--surface-neutral-default'), '#ffffff');
 
     let raf = 0;
     let visible = false;
@@ -210,7 +225,17 @@ export function SpotIllustration({
       gl.uniform2f(gl.getUniformLocation(prog, 'u_res'), pxW, pxH);
       gl.uniform3f(gl.getUniformLocation(prog, 'u_ink'), ink[0], ink[1], ink[2]);
       gl.uniform3f(gl.getUniformLocation(prog, 'u_ink2'), ink2[0], ink2[1], ink2[2]);
-      gl.uniform3f(gl.getUniformLocation(prog, 'u_field'), field[0], field[1], field[2]);
+      gl.uniform3f(gl.getUniformLocation(prog, 'u_field'), paper[0], paper[1], paper[2]);
+      if (field) {
+        const { size: n, data } = field();
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, n, 1, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, data);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        for (const f of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR);
+      }
+      gl.uniform1f(gl.getUniformLocation(prog, 'u_onblue'), onBlue ? 1 : 0);
       return true;
     };
 
@@ -316,7 +341,7 @@ export function SpotIllustration({
         gl = null;
       }
     };
-  }, [source, size, width, still, bleedW]);
+  }, [source, size, width, still, bleedW, surface, field]);
 
   return (
     <canvas

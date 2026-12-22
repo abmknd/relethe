@@ -45,6 +45,7 @@ export { PostMenu, type PostOutcome } from './PostMenu';
 export { DropdownButton } from './Dropdown';
 export { PanelDropdown, type PanelRow } from './PanelDropdown';
 export { SeeAllModal } from './SeeAll';
+export { BrokenRing, DotField, Progress } from './Loaders';
 export { OptionsMenu } from './OptionsMenu';
 export { ShareMenu } from './ShareMenu';
 export { copyText } from './copyText';
@@ -104,7 +105,7 @@ export {
 export { VerifiedBadge } from './VerifiedBadge';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';
 export {
-  EmailFields, FieldBadgeButton, FieldCancel, FieldChip, FieldGroup, FieldLead, ModalForm, RecipientsDropdown, PillButton, RadioSelection, SaveButton, SettingRow,
+  EmailFields, FieldAction, FieldBadgeButton, FieldCancel, FieldChip, FieldGroup, FieldLead, ModalForm, RecipientsDropdown, PillButton, RadioSelection, SaveButton, SettingRow,
   SettingsBanner, SettingsBar, SettingsBlock, SettingsField, SettingsList,
   TagSelection,
 } from './Settings';
@@ -121,7 +122,10 @@ export { BLEED } from './bleed';
 export { isEmail } from './email';
 export { useHoverTip } from './useHoverTip';
 export * from './mobile-design';
+export { SocialRow } from './SocialRow';
+export { DownloadButton } from './DownloadButton';
 export { SwitchButton, SwitchToggle } from './Switch';
+export { ThemeSwitch, type Theme } from './ThemeSwitch';
 export { NumberSymbol, Symbols } from './Symbols';
 export { NavButtonText, TabBar, ToggleButton, type NavButtonColor } from './TabBar';
 export { BadgeText, Tag } from './Tag';

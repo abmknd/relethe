@@ -90,10 +90,14 @@ export function CreateRoomModal({ onClose }: { onClose: () => void }) {
         {made ? (
           <SettingsBar title="Create a room" onBack={onClose} backLabel="Back" />
         ) : (
-          <SettingsBar title="Create a room" />
+          /* Holds the bar at the height the 44 touch arrow gives it on a phone. */
+          <SettingsBar
+            title="Create a room"
+            action={<span aria-hidden className="block w-0 [@media(pointer:coarse)]:h-[44px]" />}
+          />
         )}
         {/* The height of the finished card, so the second stage does not grow. */}
-        <div className="flex min-h-[450px] w-full items-start justify-center">
+        <div className="min-h-[450px] w-full max-sm:min-h-[514px]">
           {made ? (
             <EmptyState
               kind="success"

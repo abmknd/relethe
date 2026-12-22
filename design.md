@@ -1053,7 +1053,7 @@ handle. Reach for the one whose height the row already implies.
 - **Two confirmations** (`ConfirmDialog`). `compact` (320): words and two stacked buttons, nothing else. `complex` (480): anything more to press or fill in, even one tick box; buttons side by side. Where it asks why, the field's placeholder is "In your own words" with no title. The dialog's children pick the variant. Neither carries an illustration, except Delete for good (the Bin).
 - **The gavel** (`VerdictDialog`) follows any confirmed judgement: disavow, retract, un-endorse, revoke, report, block. One button, DONE.
 - **Toast** (`ds/toast.ts`, `ToastCard`): bottom right, white card, a typed icon, title over a subtext, a cross and a draining time bar. Call `toast()`, `undoToast()` or `karmaToast(points, reason)`; never `sonner` directly.
-- **Field cancel** (`FieldCancel`): the plain 16 cross inside a field, no disc behind it.
+- **Inside an input, an icon is bare** (`FieldAction`, and `FieldCancel` for the cross): the plain 16 glyph for add, edit, copy, send or clear. No circle, ring or tile, ever: the field is already the container. `BadgeButton` and `CompactIcon` never go in one (owner, 2026-12-21).
 - **See all** lists start 8 under the title bar, are ruled between rows, and end on 16 of padding.
 - **`FILL_WINDOW`** (`screens/fillPanel.ts`): a chat's card is exactly the window less the header and the mainframe's 20s. Its thread scrolls inside; its composer never leaves the foot. Messages and the Synthesizer.
 - **Every chat signs once per run** (`ds/chatRuns.ts`; Messages, Synth, Ask Relethe). Messages by one person within 3 minutes, with nobody else, date or notice between them, are one run: only the last has the avatar, the time and the squared corner. Three gaps, no others: 4 between bubbles in a run, 6 to the avatar row, 24 between runs.
@@ -1357,7 +1357,7 @@ one-line sub or none.
 
 | # | Step | Built from |
 |---|---|---|
-| 1 | Getting started | `SettingsList` of three `SettingRow`s, tile 40 |
+| 1 | Getting started | `VortexLoop` at 180, then a `SettingsList` of three `SettingRow`s, tile 40 |
 | 2 | Your location | `SettingsField` search; city rows with a flag in a `CompactIcon`, a DaylightBand and a circle `Check` |
 | 3 | Your intent | `ChoiceTile`, two across, capped at three (as Edit goals) |
 | 4 | Your match | ruled rows with a square `Check`, then region chips |
@@ -1375,6 +1375,10 @@ one-line sub or none.
 
 **The quiet action's meaning depends on the step:** Skip for now where the
 answer is optional (7, 8), Finish later everywhere else, which goes to Paused.
+
+**Hover on a row** is the palest grey (`surface/neutral/subtle`), eased over
+200ms. Blue 50 across a whole row reads as picked. The search field stands 12
+clear of the city list.
 
 **The city list keeps 16 under its hour axis**, so the axis reads as a header
 and not as the first row. The picked row stays white, because a band's empty

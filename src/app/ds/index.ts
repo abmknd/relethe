@@ -104,7 +104,7 @@ export {
 export { VerifiedBadge } from './VerifiedBadge';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';
 export {
-  EmailFields, FieldBadgeButton, FieldCancel, FieldChip, FieldGroup, FieldLead, ModalForm, RecipientsDropdown, PillButton, RadioSelection, SaveButton, SettingRow,
+  EmailFields, FieldAction, FieldBadgeButton, FieldCancel, FieldChip, FieldGroup, FieldLead, ModalForm, RecipientsDropdown, PillButton, RadioSelection, SaveButton, SettingRow,
   SettingsBanner, SettingsBar, SettingsBlock, SettingsField, SettingsList,
   TagSelection,
 } from './Settings';

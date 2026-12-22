@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BadgeButton, Chip, CountNob, Icon, Label, BODY_5A, BODY_6, TITLE_3, toast } from '../ds';
+import { Chip, CountNob, FieldAction, Icon, Label, BODY_5A, BODY_6, TITLE_3, toast } from '../ds';
 import { ArrowDown01SharpIcon, PlusSignIcon, ViewIcon } from '../../assets/system-icons';
 import {
   BarButton, CARD, DroppedOpen, EditorChip, EditorField, PanelBar, RULE, VisibilityBar,
@@ -125,9 +125,8 @@ function TopicEditor({ topic, onClose }: { topic: Topic; onClose: () => void }) 
         </div>
 
         {/* The file names this glyph `add-01`. It draws the same symmetric
-            cross `plus-sign` 671:1966 draws, which is what the library has, so
-            that is what is placed — at 12 rather than the Badge Button's usual
-            16, which is the one thing this instance changes. */}
+            cross `plus-sign` 671:1966 draws, which is what the library has.
+            It stands bare at 16, as every control inside a field does. */}
         <EditorField
           label={`Add to ${topic.label}`}
           placeholder="Add yours..."
@@ -135,7 +134,7 @@ function TopicEditor({ topic, onClose }: { topic: Topic; onClose: () => void }) 
           onChange={setText}
           onSubmit={add}
           trailing={
-            <BadgeButton label={`Add to ${topic.label}`} glyph={PlusSignIcon} glyphSize={12} onClick={add} />
+            <FieldAction label={`Add to ${topic.label}`} glyph={PlusSignIcon} onClick={add} />
           }
         />
 

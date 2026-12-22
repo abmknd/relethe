@@ -1,6 +1,6 @@
 import '../styles/app.css';
 import { EmptyState } from './ds';
-import { NothingSent, ChooChoo, Gavel, Bin, ClawHat, Handset, InProgress, InviteSent, InviteSomeone, NothingHere, PremiumActivated, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
+import { VortexLoop, NothingSent, ChooChoo, Gavel, Bin, ClawHat, Handset, InProgress, InviteSent, InviteSomeone, NothingHere, PremiumActivated, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -57,6 +57,27 @@ export default function FeedbackStatesPage() {
           </h2>
           <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
             Bring in someone you'd vouch for. You earn karma when they take their first meeting.
+          </p>
+        </div>
+
+        {/* The brand in motion, on both grounds it is placed on. */}
+        <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
+          <VortexLoop size={180} />
+          <h2 className="type-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            Meet people worth meeting.
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            The brand mark in motion. First step of sign-up.
+          </p>
+        </div>
+
+        <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-primary-default)] px-[32px] py-[56px] text-center">
+          <VortexLoop size={180} surface="blue" />
+          <h2 className="type-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-neutral-heading)]">
+            How healthy is your network?
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-neutral-heading)]">
+            The same mark on blue. Closing section of the website.
           </p>
         </div>
 

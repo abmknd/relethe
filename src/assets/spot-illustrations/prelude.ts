@@ -48,6 +48,7 @@ uniform vec3  u_ink;    /* the deep — Blue 600 */
 uniform vec3  u_ink2;   /* the lift — Blue 500, for the duotone */
 uniform vec3  u_field;
 uniform vec2  u_temporal;
+uniform float u_onblue; /* 1 on a Blue 600 ground, where the ink is white */
 
 /* HALF THE VISIBLE WIDTH, in world units at a given camera distance, for a
    given zoom. A bleeding canvas (SpotIllustration bleed, on a modal) is wider
@@ -64,6 +65,14 @@ const float PI = 3.14159265;
    a piece thrown toward the camera projects larger and drops off the bottom —
    so the z-scatter came down with it. */
 const float FLOORY = -0.235;
+
+/* AN OUTER EDGE FROM A FILE, for an asset that passes 'field' (profile.ts):
+   how far the art reaches from its centre at angle a, in parts of its width. */
+uniform sampler2D u_profile;
+float profile(float a){
+  vec4 c = texture2D(u_profile, vec2(a / (2.0 * PI), 0.5));
+  return (c.r * 65280.0 + c.a * 255.0) / 65535.0;
+}
 
 /* ── dither ──────────────────────────────────────────────────────────────── */
 

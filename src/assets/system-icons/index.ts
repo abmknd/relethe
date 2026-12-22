@@ -117,6 +117,7 @@ export { TelegramIcon } from './telegram';
 export { Camera02Icon } from './camera-02';
 export { SmileIcon } from './smile';
 export { ChartRadarIcon } from './chart-radar';
+export { File02Icon } from './file-02';
 export { UserAccountIcon } from './user-account';
 export { InformationDiamondIcon } from './information-diamond';
 export { WifiLocationIcon } from './wifi-location';

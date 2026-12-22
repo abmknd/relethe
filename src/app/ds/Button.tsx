@@ -97,6 +97,11 @@ const BUTTON_TONE = {
    */
   'on-color':
     'font-medium bg-[var(--surface-neutral-default)] text-[var(--text-primary-default)]',
+  /** `on-color`'s quiet partner on Blue 600: no fill, a 1.5px white stroke and
+   *  white ink, so the second choice beside it is plainly a button and plainly
+   *  the lesser one (sign-up's pause screen, owner 2026-12-21). */
+  'outline-white':
+    'font-medium shadow-[inset_0_0_0_1.5px_var(--text-neutral-heading)] text-[var(--text-neutral-heading)]',
 } as const;
 
 /**

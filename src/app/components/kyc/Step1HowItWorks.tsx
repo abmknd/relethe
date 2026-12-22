@@ -1,15 +1,16 @@
 import { HOW_IT_WORKS } from '../../constants/kyc';
 import { SettingRow, SettingsList } from '../../ds';
 import { PuzzleIcon, Timer01Icon, UserAccountIcon } from '../../../assets/system-icons';
+import { VortexLoop } from '../../../assets/spot-illustrations';
 import { Em, Step } from './kycKit';
 
 /** Matches' own puzzle, a person, and the timer Settings pauses with. */
 const GLYPHS = [PuzzleIcon, UserAccountIcon, Timer01Icon];
 
-/** Step 1. Three rows in one list, and nothing else. */
+/** Step 1. The brand in motion, then three rows in one list. */
 export function Step1HowItWorks() {
   return (
-    <Step heading={<>Meet people <Em>worth meeting.</Em></>}>
+    <Step art={<VortexLoop size={180} />} heading={<>Meet people <Em>worth meeting.</Em></>}>
       <SettingsList>
         {HOW_IT_WORKS.map((row, i) => (
           <SettingRow

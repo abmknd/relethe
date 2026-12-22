@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import {
-  Avatar, BadgeButton, Button, ConfirmDialog, DiscardDialog, FieldBadgeButton, PanelDropdown, readImage, useDismiss, useLeave, FieldGroup, Modal, ModalForm,
+  Avatar, BadgeButton, Button, ConfirmDialog, DiscardDialog, FieldAction, FieldBadgeButton, PanelDropdown, readImage, useDismiss, useLeave, FieldGroup, Modal, ModalForm,
   SaveButton, SettingsBar, SettingsField, SettingsList, SocialRow, toast,
 } from '../ds';
 import {
@@ -248,8 +248,8 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
         </FieldGroup>
 
         <FieldGroup label="Your handle" htmlFor="edit-handle">
-          {/* The pencil is `Badge Button` 1278:26474, the same control the
-              Password field on `settings / security` places. */}
+          {/* The pencil is the same `FieldAction` the Password field in
+              Settings places. */}
           <div ref={handleField}>
           <SettingsField
             id="edit-handle"
@@ -257,7 +257,7 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
             onChange={setHandle}
             placeholder="@jamiesmith"
             action={
-              <FieldBadgeButton
+              <FieldAction
                 glyph={Edit02Icon}
                 label="Edit your handle"
                 onClick={() => handleField.current?.querySelector('input')?.focus()}

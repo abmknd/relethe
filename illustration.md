@@ -60,6 +60,8 @@ import { EmptyBox } from '../../assets/spot-illustrations';
 | `no-upcoming.tsx` | **nothing booked** (the Upcoming empty state; named upcoming-date until 14 Dec): an A-frame desk calendar with eight rings turns a page over the top; the readout on the new page scrambles like a departure board and locks back to 00:00:00. Nothing booked |
 | `claw-hat.tsx` | an arcade claw comes down into an upturned opera hat, closes on nothing, lifts out empty, snips twice and leaves. Nothing written yet. Replaced `pen.tsx`. Since 14 Dec the two jaws are a single gaff hook (shank, round bend, needle point) on the same housing and shaft; it swings on its knuckle where the jaws opened and shut |
 | `peeking-cat.tsx` | a cat rises from behind a bolster cushion, looks, blinks once, ducks |
+| `vortex-loop.tsx` | **the brand in motion** (21 Dec, after the owner's kaleidoscope mandala), and the only mark that reports no state: first step of sign-up, and the landing page's closing section on blue. Crowns of petals open out of a bright core, ring after ring, each crown scaled to the logo's outer wave (read from the file), alternating six petals and twelve. No outline: the outer crowns fray to stipple. The body turns slowly; once every 11 s it breathes out, each petal drifting apart by its own amount, and closes again. Lit from an authored height field, not marched. Never loops; still 3.0. Natural box 180x180, about 140 of 180 at rest, no inked border pixel even at the breath. Takes `surface="blue"`. Two builds before it were rejected: the six petals in front of a wire tunnel, then a chequered Escher tunnel |
+| `profile.ts` | reads how far an SVG's art reaches at each angle, for a mark whose edge must match a file |
 | `orbit.tsx` | a bead runs a tilted ring around a turning, grooved centre. The engine at work |
 | `nothing-sent.tsx` | a wind-up carrier pigeon stands on an undelivered scroll on its pedestal; it glances at the exit edge, then lifts off with the scroll gripped in its claws, lets go, hovers while it clatters to rest, and lands back on it, claws closing round it. Ready to go, waiting on you. Replaced `envelope.tsx` as #3. Renamed from `carrier-bird.tsx` on 14 Dec The scroll is long (half length 0.150) and the pedestal drum is stretched 1.40 along it (wider, not deeper, not taller), so the roll reads like the invite form's rolled scroll. |
 | `invite-sent.tsx` | the invite modal's sent state ("On its way"): the same pigeon, pedestal and scroll as nothing-sent. It glances right, takes off with the scroll in its claws and flies off the right edge; the instant it is gone a fresh scroll drops onto the pedestal; it flies back in from the left empty-footed and lands on the new roll, claws closing. Loops every 5.2 s, the end the start. Crosses the side edges on direction. Replaced the choo-choo there Same long scroll and wide pedestal as nothing-sent. |
@@ -230,7 +232,7 @@ storytelling mistake rather than a technical one:
 | Pattern | Used by | Why |
 |---|---|---|
 | ping-pong | `broken-ball`, `broken-gear`, `gavel` | the event is reversible in kind — a collapse rebuilds, a strike lifts |
-| never loops | `empty-box`, `orbit` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed |
+| never loops | `empty-box`, `orbit`, `vortex-loop` | the lid opens once and stays; the turn carries on underneath. The orbit has no event at all, so nothing is ever replayed |
 | **pass, breath, pass** | `choo-choo` | a journey has no reverse and no end state, so it repeats whole: in at one edge, out at the other, an empty card, again. The seam is an empty frame meeting an empty frame, so the pass must outlast its last puff |
 | **saturate, then loop a gesture** | `carrier-bird`, `success-flutter` (and the retired `success-monument`) | the build (or the landing) is a one-time arrival, so its clock saturates at `min(gT, BUILT)` and the dance runs forever on a second clock |
 
@@ -825,6 +827,42 @@ Define it inside each call instead of trusting it to survive.
 at 230.5 px per world unit, so `PX` is 0.00434 there against the 0.00428 the
 earlier assets use. Measure it by translating something a known distance and
 counting the travel; do not inherit it.
+
+**When the edge must BE a file, read the file.** The logo looks like one petal
+turned six times and is not: a true sixfold copy matches 81% of it. Written
+into a shader as edges it locked the page for the better part of a minute while
+the compiler unrolled it. `profile.ts` measures the SVG once in JavaScript and
+the prelude's `profile(angle)` reads it back as one texture lookup.
+
+**Make one thing, not a frame with a thing in it.** The petals and the tunnel
+behind them were each fine and never belonged together. In `vortex-loop` every
+crown is the logo's wave again, so the mark is one body all the way in.
+
+**A relief seen square on is a height field, not a scene.** Write the height
+over the picture and light it from its slope (two more samples a pixel apart).
+Scale the slope down hard (0.05 here): at full height every flank came out
+dark and the petals read as holes.
+
+**A tunnel is graded by the logarithm of its depth.** Rings evenly spaced in
+depth crowd into mush by the middle of the frame. In log depth every ring is
+the last one scaled, squares stay square, a steady turn is a true spiral, and a
+ray's walk down the wall is a walk along one number, so blocks can stand out of
+it with no distance field. Step finely (0.014): at 0.030 the blocks' long edges
+came out saw-toothed.
+
+**Keep relief away from an edge that means something.** Blocks standing at the
+mouth were sliced open by it and hid the logo under grey. They start flat there
+and grow with depth.
+
+**Full density is not solid.** `Bayer8` in the prelude tops out above 1, so one
+dot in sixteen stays empty at density 1. Every shaded mark was tuned with that
+and it suits them; do not fix it. A mark that needs true black writes the ink
+itself above 0.985.
+
+**On Blue 600 the ink is white, and light is ink.** `surface="blue"` hands the
+shader white and Blue 200 and sets `u_onblue`. Turn the tones over (lit parts
+fill, depth empties) and leave the contour drawn, or the mark reads as a
+photographic negative.
 
 ---
 

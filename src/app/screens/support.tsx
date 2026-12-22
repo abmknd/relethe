@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import {
   BadgeText, Button, Chip, CompactIcon, Hint, Icon, IllustratedCard, InfoBanner,
-  DiscardDialog, Label, Modal, SearchBar, useLeave, BODY_3A, BODY_4A, BODY_6, TITLE_3, TITLE_5,
+  DiscardDialog, Label, Modal, ModalForm, SearchBar, SettingsBar, SettingsField, useLeave, BODY_3A, BODY_4A, BODY_6, TITLE_4B, TITLE_5,
 } from '../ds';
-import { ArrowDown01SharpIcon, ArrowRight01SharpIcon, Cancel01Icon } from '../../assets/system-icons';
-import { PanelBar, RULE, RowButton } from './synthesizerKit';
+import { ArrowDown01SharpIcon, ArrowRight01SharpIcon } from '../../assets/system-icons';
+import { PanelBar, RULE } from './synthesizerKit';
 import jazzArt from '../../assets/app/jazz-in-town.webp';
 import {
   ANSWERS, CATEGORIES, COMPLAINTS, HUMAN, TICKETS, TICKET_STATE, TRIAGE_LEDE,
@@ -114,15 +114,8 @@ function ChipField({
   );
 }
 
-/**
- * The one field on this page that is ever required.
- *
- * `SettingsField` 1278:26470 is the kit's field and it is single-line: the same
- * radius 8, the same 1px inset `border/neutral/default`, the same Body 4A, at
- * `px-16` over a 20 line inside `py-8` + `py-4` + `py-2`. The kit has no
- * multi-line field, so this is that box with the three stacked paddings
- * collapsed into the 14 they sum to and `rows` in place of a stated height.
- */
+/** The one field on this page that is ever required: the kit's multi-line
+ *  `SettingsField`, so it pads, rings and focuses like every other text area. */
 function LongField({
   id, ph, value, onChange,
 }: {
@@ -131,22 +124,7 @@ function LongField({
   value: string;
   onChange: (v: string) => void;
 }) {
-  return (
-    <textarea
-      id={id}
-      rows={3}
-      placeholder={ph}
-      value={value}
-      onChange={(e) => onChange(e.currentTarget.value)}
-      className={
-        'w-full resize-none rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] ' +
-        'px-[16px] py-[14px] text-[var(--text-default-body)] outline-none ' +
-        'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus:shadow-[inset_0_0_0_1px_var(--border-primary-default)] ' +
-        'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
-      }
-      data-node="1278:26470"
-    />
-  );
+  return <SettingsField id={id} rows={84} placeholder={ph} value={value} onChange={onChange} />;
 }
 
 /** What every form on the page holds, so the category rows and the complaint
@@ -202,22 +180,27 @@ function AnswerRow({
         onClick={onToggle}
         aria-expanded={open}
         className={
-          'flex w-full items-center gap-[8px] px-[16px] py-[12px] text-left transition-colors ' +
-          'hover:bg-[var(--surface-neutral-subtle)]'
+          'row-glare flex w-full items-center gap-[8px] px-[16px] py-[12px] text-left'
         }
       >
-        {/* TITLE 3, not Body 4A. A question is the heading of the answer that
-            drops out from under it, and `how-can-we-help` is a list of
-            headings; at Body 4A it was the same size and weight as the answer
-            prose, so an open row read as one undifferentiated paragraph. */}
-        <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_3}>{a.t}</span>
+        {/* TITLE 4B, the group names of Insights' "What your patterns and
+            preferences say about you" (owner, 2026-12-21): a question is a
+            heading over its answer, at the size the product sets list
+            headings in. */}
+        <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_4B}>{a.t}</span>
         <Caret open={open} />
       </button>
       {open && (
-        <div className="flex w-full flex-col items-start gap-[8px] px-[16px] pb-[16px]">
-          {a.body.map((para, i) => (
-            <Parts key={i} parts={para} className={'w-full text-[var(--text-default-subtle)] ' + BODY_4A} />
-          ))}
+        /* THE ANSWER IS A BLUE 50 CARD, the one Goals, Interests and
+           Ice-breakers set their content in: 4 below the question's row and
+           16 off the card's sides, so the answer is plainly a thing the
+           question opened rather than more of the list. */
+        <div className="w-full px-[16px] pb-[16px] pt-[4px]">
+          <div className="flex w-full flex-col items-start gap-[12px] rounded-[var(--border-radius-md)] bg-[var(--surface-primary-subtle)] px-[20px] py-[16px]">
+            {a.body.map((para, i) => (
+              <Parts key={i} parts={para} className={'w-full text-[var(--text-default-body)] ' + BODY_4A} />
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -250,8 +233,7 @@ function CategoryRow({
         onClick={onToggle}
         aria-expanded={open}
         className={
-          'flex w-full items-center gap-[12px] p-[16px] text-left transition-colors ' +
-          'hover:bg-[var(--surface-neutral-subtle)]'
+          'row-glare flex w-full items-center gap-[12px] p-[16px] text-left'
         }
       >
         <CompactIcon glyph={c.glyph} />
@@ -389,8 +371,7 @@ export function SupportComplaints() {
             type="button"
             onClick={() => setOpen(c)}
             className={
-              'flex w-full items-center gap-[12px] p-[12px] text-left transition-colors ' +
-              'hover:bg-[var(--surface-neutral-subtle)] ' + (i === COMPLAINTS.length - 1 ? '' : RULE)
+              'row-glare flex w-full items-center gap-[12px] p-[12px] text-left ' + (i === COMPLAINTS.length - 1 ? '' : RULE)
             }
           >
             <CompactIcon glyph={c.glyph} />
@@ -424,34 +405,33 @@ function ComplaintModal({ c, onClose }: { c: Complaint; onClose: () => void }) {
   return (
     <Modal open onClose={guard.leave} label={title} top="tall">
       <DiscardDialog guard={guard} title="Leave this unsent?" body="Nothing has been sent, and what you’ve written will be lost." />
-      <PanelBar title={title} action={<RowButton glyph={Cancel01Icon} label="Close" onClick={guard.leave} />} />
+      {/* The kit's `modal-bar` with its back arrow, the bar every other
+          modal opens with; on the receipt it says Back in words. Send moves
+          up into it, where Invite puts its own. */}
       {f.sent ? (
-        <div className="flex w-full flex-col items-start gap-[16px] p-[16px]">
+        <SettingsBar title={title} onBack={onClose} backLabel="Back" />
+      ) : (
+        <SettingsBar
+          title={title}
+          onBack={guard.leave}
+          action={<Button tone="fill" disabled={!f.said.trim()} onClick={() => f.setSent(true)}>SEND</Button>}
+        />
+      )}
+      {f.sent ? (
+        <ModalForm>
           <InfoBanner title="Sent" body={c.receipt} />
           <div className="flex w-full items-center justify-end">
-            <Button tone="fill" onClick={onClose}>Done</Button>
+            <Button tone="fill" onClick={onClose}>DONE</Button>
           </div>
-        </div>
+        </ModalForm>
       ) : (
-        <div className="flex w-full flex-col items-start gap-[12px] p-[16px]">
+        <ModalForm>
           <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_4A}>{c.lede}</p>
 
           {c.txt && (
             <div className="flex w-full flex-col items-start gap-[8px]">
               <Label caps htmlFor={id + '-who'}>{c.txt.label}</Label>
-              <input
-                id={id + '-who'}
-                value={f.who}
-                onChange={(e) => f.setWho(e.currentTarget.value)}
-                placeholder={c.txt.ph}
-                className={
-                  'w-full rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] ' +
-                  'px-[16px] py-[14px] text-[var(--text-default-body)] outline-none ' +
-                  'shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus:shadow-[inset_0_0_0_1px_var(--border-primary-default)] ' +
-                  'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
-                }
-                data-node="1278:26470"
-              />
+              <SettingsField id={id + '-who'} value={f.who} onChange={f.setWho} placeholder={c.txt.ph} />
             </div>
           )}
 
@@ -461,10 +441,9 @@ function ComplaintModal({ c, onClose }: { c: Complaint; onClose: () => void }) {
           <div className="flex w-full flex-col items-start gap-[8px]">
             <Label caps htmlFor={id} type="required">In your words</Label>
             <LongField id={id} ph={c.ph} value={f.said} onChange={f.setSaid} />
+            <Hint>{c.note}</Hint>
           </div>
-
-          <SendRow note={c.note} ready={Boolean(f.said.trim())} onSend={() => f.setSent(true)} />
-        </div>
+        </ModalForm>
       )}
     </Modal>
   );
@@ -539,10 +518,9 @@ export function SupportAside({
             {/* `items-start`, because `Badge Text` hugs its label and a stretch
                 column would pull it to the full 288. */}
             <div className="flex w-full items-start gap-[8px]">
-              {/* TITLE 3. A ticket's subject is the heading of the three
-                  lines under it — summary, then reference and date — and at
-                  Title 5 it was SMALLER than the Body 4A summary it heads. */}
-              <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_3}>{t.t}</span>
+              {/* TITLE 4B, the same style as the questions (owner,
+                  2026-12-21). */}
+              <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_4B}>{t.t}</span>
               <BadgeText tone={TICKET_TONE[t.st]}>{TICKET_STATE[t.st]}</BadgeText>
             </div>
             <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_4A}>{t.d}</p>

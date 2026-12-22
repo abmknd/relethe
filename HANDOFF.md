@@ -119,7 +119,7 @@ exports in src/assets/system-icons: move them to scripts/icons/ and import.
 
 FOUR NOTION PAGES ARE NORMATIVE: `Relethe Launch Plan` (dates, status,
 next), `Feedback States: Copy & Illustration
-Spec` (copy and which of the 22 marks goes where), `Relethe Changelog` (log
+Spec` (copy and which of the 23 marks goes where), `Relethe Changelog` (log
 every change the same session), `Roadmap to Sanity` (the owner's life plan;
 it repeats only the launch date).
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { StepProps } from './kycData';
 import { HOBBIES } from '../../constants/kyc';
-import { BadgeButton, FieldGroup, SettingsField } from '../../ds';
+import { FieldAction, FieldGroup, SettingsField } from '../../ds';
 import { PlusSignIcon } from '../../../assets/system-icons';
 import { Choices, Em, Step } from './kycKit';
 
@@ -46,7 +46,7 @@ export function Step5Hobbies({ data, updateData }: StepProps) {
             value={custom}
             onChange={setCustom}
             placeholder="Add yours..."
-            action={<BadgeButton label="Add this interest" glyph={PlusSignIcon} glyphSize={12} onClick={add} />}
+            action={<FieldAction label="Add this interest" glyph={PlusSignIcon} onClick={add} />}
           />
         </form>
       </FieldGroup>

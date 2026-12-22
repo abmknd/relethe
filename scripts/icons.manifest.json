@@ -814,6 +814,13 @@
       "note": "`synthesizer / subscription` 1545:51381, placed there as 1585:37809."
     },
     {
+      "name": "file-02",
+      "nodeId": "671:810",
+      "size": 16,
+      "file": "scripts/icons/file-02.svg",
+      "note": "A page with two lines of writing. Sign-up's \"Make this my profile bio\" row (owner, 2026-12-21). Figma description: document."
+    },
+    {
       "name": "user-account",
       "nodeId": "671:2333",
       "size": 16,

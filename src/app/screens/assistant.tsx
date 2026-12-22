@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Avatar, AvatarStack, Bubble, Button, Chip, ConfirmDialog, FieldBadgeButton, MessageField,
+  Avatar, AvatarStack, Bubble, Button, Chip, ConfirmDialog, FieldAction, MessageField,
   BREATHE_BUTTON, BREATHE_SURFACE, chatRun, MessageMeta, RUN, type Said, BODY_4A, BODY_6, TITLE_4B, TITLE_5,
 } from '../ds';
 import { Cancel01Icon, SentIcon } from '../../assets/system-icons';
@@ -345,7 +345,7 @@ export function Assistant({
           placeholder="Ask about matching, signals or billing"
           label="Ask a question"
           trailing={
-            <FieldBadgeButton
+            <FieldAction
               label="Send"
               glyph={SentIcon}
               onClick={() => {

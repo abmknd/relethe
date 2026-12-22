@@ -281,3 +281,37 @@
 [data-sonner-toast][data-expanded="true"] .toast-time { animation-play-state: paused; }
 [data-sonner-toast][data-expanded="false"][data-front="false"] [data-toast-body] { opacity: 0; }
 [data-sonner-toast][data-expanded="false"][data-front="false"] .toast-time { visibility: hidden; }
+
+/* ROW GLARE — the hover on a list row whose card sits on the grey mainframe
+   (Support, Notifications, sign-up's lists). A fill cannot be the hover there:
+   the grey a row would turn is the page's own colour, so the row reads as
+   cut out of the card (owner, 2026-12-21: no fill on hover unless asked).
+   Instead a soft band of Blue 50 light sweeps once across the row, left to
+   right, and is gone. Nothing stays tinted, so a row under the pointer still
+   looks like the rest of the card. Reduced motion: no sweep at all. */
+.row-glare { position: relative; overflow: hidden; isolation: isolate; }
+.row-glare::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--surface-primary-subtle) 90%, transparent) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  opacity: 0;
+}
+.row-glare:hover::after {
+  animation: rb-glare 900ms cubic-bezier(0.33, 0, 0.2, 1) both;
+}
+@keyframes rb-glare {
+  0%   { transform: translateX(-100%); opacity: 1; }
+  100% { transform: translateX(100%);  opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row-glare:hover::after { animation: none; }
+}

@@ -46,6 +46,7 @@ export { PremiumActivated, PREMIUM_ACTIVATED_SOURCE } from './premium-activated'
 export { NothingHere, NOTHING_HERE_SOURCE } from './nothing-here';
 export { InviteSomeone, INVITE_SOMEONE_SOURCE } from './invite-someone';
 export { PeekingCat, CAT_SOURCE } from './peeking-cat';
+export { VortexLoop, VORTEX_LOOP_SOURCE } from './vortex-loop';
 export { Orbit, ORBIT_SOURCE } from './orbit';
 export { NothingSent, NOTHING_SENT_SOURCE } from './nothing-sent';
 export { InviteSent, INVITE_SENT_SOURCE } from './invite-sent';

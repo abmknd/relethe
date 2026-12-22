@@ -1,7 +1,7 @@
 import type { StepProps } from './kycData';
 import { INTRO_EXAMPLES, INTRO_MAX, INTRO_MIN } from '../../constants/kyc';
 import { BODY_4A, FieldGroup, SettingRow, SettingsField, SettingsList, SwitchButton } from '../../ds';
-import { UserAccountIcon } from '../../../assets/system-icons';
+import { File02Icon } from '../../../assets/system-icons';
 import { Em, Step } from './kycKit';
 
 export function Step6Intro({ data, updateData }: StepProps) {
@@ -26,7 +26,7 @@ export function Step6Intro({ data, updateData }: StepProps) {
 
       <SettingsList>
         <SettingRow
-          glyph={UserAccountIcon}
+          glyph={File02Icon}
           tone="blue"
           tile={40}
           title="Make this my profile bio"

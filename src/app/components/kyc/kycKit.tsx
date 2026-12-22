@@ -9,9 +9,10 @@ import { BODY_4A, BODY_5A, Check, Chip, SettingsList } from '../../ds';
  * ONE line in Body 4A. Under it, `FieldGroup`s 24 apart, exactly as a form
  * modal stacks them.
  */
-export function Step({ heading, body, children }: { heading: ReactNode; body?: string; children: ReactNode }) {
+export function Step({ heading, body, art, children }: { heading: ReactNode; body?: string; art?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex w-full flex-col gap-[24px] px-[20px] pb-[20px] pt-[4px]">
+      {art && <div className="flex w-full justify-center">{art}</div>}
       <div className="flex flex-col gap-[8px]">
         <h2 className="type-display text-[30px] font-normal leading-[110%] text-[var(--text-default-heading)]">{heading}</h2>
         {body && <p className={'text-[var(--text-default-caption)] ' + BODY_4A}>{body}</p>}
@@ -46,6 +47,10 @@ export function Choices<T extends string>({
   );
 }
 
+/** A row under the pointer: the palest grey, eased in. It was Blue 50 across
+ *  the whole row, which reads as picked (owner, 2026-12-21). */
+const ROW_HOVER = ' row-glare ';
+
 /** Pick from whole phrases: ruled 44 rows with a square Check, in the
  *  settings list's own box. */
 export function ChoiceRows({
@@ -59,7 +64,7 @@ export function ChoiceRows({
         <label
           key={r.label}
           className={
-            'flex w-full cursor-pointer items-center gap-[12px] p-[12px] transition-colors hover:bg-[var(--surface-primary-subtle)] ' +
+            'flex w-full cursor-pointer items-center gap-[12px] p-[12px] ' + ROW_HOVER +
             (i === rows.length - 1 ? '' : 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]')
           }
         >

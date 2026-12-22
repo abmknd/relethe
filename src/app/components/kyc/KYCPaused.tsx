@@ -1,5 +1,5 @@
-import { BODY_3A, Button, ButtonText, CompactIcon } from '../../ds';
-import { PauseIcon } from '../../../assets/system-icons';
+import { BODY_3A, Button } from '../../ds';
+import { NothingHere } from '../../../assets/spot-illustrations';
 
 /**
  * The one blue screen in sign-up.
@@ -11,8 +11,10 @@ import { PauseIcon } from '../../../assets/system-icons';
 export function KYCPaused({ onCompleteNow, onMaybeLater }: { onCompleteNow: () => void; onMaybeLater: () => void }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-[32px] py-[56px] text-center">
-      <CompactIcon glyph={PauseIcon} tile={48} tone="surface" />
-      <h2 className="type-display mt-[24px] text-[30px] leading-[110%] text-[var(--text-neutral-heading)]">
+      {/* NOTHING HERE, the pen over a blank sheet, in its blue variant: the
+          profile is unwritten, not broken. */}
+      <NothingHere size={160} surface="blue" />
+      <h2 className="type-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-neutral-heading)]">
         Matching is on pause.
       </h2>
       <p className={'mt-[12px] max-w-[42ch] text-[var(--text-neutral-heading)] ' + BODY_3A}>
@@ -20,7 +22,7 @@ export function KYCPaused({ onCompleteNow, onMaybeLater }: { onCompleteNow: () =
       </p>
       <div className="mt-[24px] flex items-center gap-[16px]">
         <Button tone="on-color" onClick={onCompleteNow}>COMPLETE NOW</Button>
-        <ButtonText color="white" onClick={onMaybeLater}>Maybe later</ButtonText>
+        <Button tone="outline-white" onClick={onMaybeLater}>MAYBE LATER</Button>
       </div>
     </div>
   );

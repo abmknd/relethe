@@ -623,6 +623,11 @@ export function SettingsField({
    *     — its first baseline sits 9 below the box edge, not 14.
    *   - the area takes a stated height. 132 total in the file, which is this
    *     116 inside the `py-8`.
+   *   - THE TEXT STARTS 16 IN ON EVERY SIDE (owner, 2026-12-21). At the file's
+   *     `py-8` the placeholder sat 8 below the top edge and 16 in from the
+   *     left, and read as jammed against the ring. The box keeps its height:
+   *     `rows` is still the area inside an 8 inset, and the area itself gives
+   *     up the 16 the extra padding takes.
    *
    * A prop rather than a second component, because everything that makes a
    * settings field a settings field is shared, and a `SettingsTextArea` would
@@ -636,7 +641,7 @@ export function SettingsField({
     return (
       <div className="flex w-full items-start" data-node="1280:24544">
         <div
-          className="flex min-w-0 flex-1 rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] px-[16px] py-[8px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]"
+          className="flex min-w-0 flex-1 rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] p-[16px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] focus-within:shadow-[inset_0_0_0_1px_var(--border-primary-default)]"
           data-node="1278:26470"
         >
           <textarea
@@ -645,7 +650,7 @@ export function SettingsField({
             value={value}
             placeholder={placeholder}
             onChange={(e) => onChange?.(e.currentTarget.value)}
-            style={{ height: rows }}
+            style={{ height: rows - 16 }}
             className={
               'min-w-0 flex-1 resize-none bg-transparent text-[var(--text-default-body)] outline-none ' +
               'placeholder:text-[var(--text-default-placeholder)] ' + BODY_4A
@@ -706,30 +711,51 @@ export function SettingsField({
 }
 
 /**
- * FIELD CANCEL — the plain 16 cross that clears or removes what a field holds
- * (owner, 2026-12-21). No circle and no ring: inside a field the field is
- * already the container. Every ✕ inside an input is this; `FieldBadgeButton`
- * is for a field's ACTION (edit, copy), never its cancel.
+ * FIELD ACTION — the control at the end of an input: add, edit, copy, send. A
+ * bare 16 glyph (owner, 2026-12-21, and it was not the first time of asking).
+ * NO CIRCLE, NO RING, NO TILE: inside a field the field is already the
+ * container. `BadgeButton` and `CompactIcon` never go in one.
  */
-export function FieldCancel({ label, onClick }: { label: string; onClick?: () => void }) {
+export function FieldAction({
+  glyph, label, onClick, done = false, doneGlyph, doneLabel,
+}: {
+  glyph: Glyph;
+  label: string;
+  onClick?: () => void;
+  /** The moment after it worked: Copy turns into a blue tick. */
+  done?: boolean;
+  doneGlyph?: Glyph;
+  doneLabel?: string;
+}) {
+  const said = done && doneLabel ? doneLabel : label;
   return (
-    <Tooltip label={label}>
+    <Tooltip label={said}>
       <button
         type="button"
-        aria-label={label}
+        aria-label={said}
         onClick={onClick}
-        className="flex size-[16px] shrink-0 items-center justify-center text-[var(--icons-neutral-default)] transition-colors hover:text-[var(--icons-primary-default)]"
+        className={
+          /* The glyph is 16; the target reaches 8 past it on every side. */
+          'relative flex size-[16px] shrink-0 items-center justify-center transition-colors ' +
+          'before:absolute before:-inset-[8px] before:content-[""] hover:text-[var(--icons-primary-default)] ' +
+          (done ? 'text-[var(--icons-primary-default)]' : 'text-[var(--icons-neutral-default)]')
+        }
       >
-        <Icon as={Cancel01Icon} size={16} />
+        <Icon as={done && doneGlyph ? doneGlyph : glyph} size={16} />
       </button>
     </Tooltip>
   );
 }
 
+/** The cross that clears or removes what a field holds. */
+export function FieldCancel({ label, onClick }: { label: string; onClick?: () => void }) {
+  return <FieldAction glyph={Cancel01Icon} label={label} onClick={onClick} />;
+}
+
 /**
  * `Badge Button` at `Size=sm` — `p-4` round around a 12px glyph, so 20 — which
- * is what the Password field on `settings / security` places (1278:26474) and
- * what the camera on the Edit Profile avatar is.
+ * is what the camera on the Edit Profile avatar is. NOT for inside a field,
+ * whatever its name says: that is `FieldAction`.
  *
  * IT IS NO LONGER A SECOND DRAWING. `BadgeButton` carries the size axis now,
  * and this is the name the settings surfaces already call it by: the two

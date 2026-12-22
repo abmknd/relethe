@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ButtonText } from './Button';
 import { Modal } from './Modal';
-import { SettingsBar } from './Settings';
+import { RefreshButton, SettingsBar } from './Settings';
 
 /**
  * SEE ALL OPENS A MODAL (owner, audit item 12), never a page jump.
@@ -12,6 +12,10 @@ import { SettingsBar } from './Settings';
  * own (Endorsements has Endorsed), the right of the bar carries the same
  * `Button Text` the "See all" was, reading "Go to page". The body is only
  * the list: none of that page's side panels or menus.
+ *
+ * REFRESH sits last on every one of these bars (owner, 2026-12-22). It goes
+ * back to the top and dims the list while it loads; the rows stay mounted, so
+ * a FOLLOW just pressed is not forgotten.
  */
 export function SeeAllModal({
   title,
@@ -25,22 +29,37 @@ export function SeeAllModal({
   onGoToPage?: () => void;
   children: ReactNode;
 }) {
+  const list = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!busy) return;
+    const done = setTimeout(() => setBusy(false), 700);
+    return () => clearTimeout(done);
+  }, [busy]);
+  const refresh = () => {
+    if (busy) return;
+    list.current?.scrollTo({ top: 0 });
+    setBusy(true);
+  };
   return (
     <Modal open onClose={onClose} label={title} top="tall">
       <SettingsBar
         title={title}
         onBack={onClose}
         action={
-          onGoToPage ? (
-            <ButtonText
-              onClick={() => {
-                onClose();
-                onGoToPage();
-              }}
-            >
-              Go to page
-            </ButtonText>
-          ) : undefined
+          <div className="flex shrink-0 items-center gap-[16px]">
+            {onGoToPage && (
+              <ButtonText
+                onClick={() => {
+                  onClose();
+                  onGoToPage();
+                }}
+              >
+                Go to page
+              </ButtonText>
+            )}
+            <RefreshButton onClick={refresh} busy={busy} />
+          </div>
         }
       />
       {/* 8 under the bar, a hairline between rows, and 16 the list never
@@ -49,7 +68,10 @@ export function SeeAllModal({
           carries its own rule. */}
       <div className="w-full pb-[16px]">
         <div
+          ref={list}
+          aria-busy={busy}
           className={
+            'transition-opacity duration-200 ' + (busy ? 'opacity-40 ' : '') +
             'app-scroll flex max-h-[min(600px,calc(100vh-200px))] w-full flex-col overflow-y-auto pt-[8px] ' +
             '[&>*+*:not(article)]:border-t [&>*]:border-[var(--border-neutral-default)]'
           }

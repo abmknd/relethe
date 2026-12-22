@@ -118,6 +118,26 @@ export function SaveButton({ onClick, disabled = true }: { onClick?: () => void;
 }
 
 /**
+ * REFRESH, on every See all bar (owner, 2026-12-22): SAVE's shape in Blue 50
+ * with Blue 600 ink. While the list is being fetched again it is inert.
+ */
+export function RefreshButton({ onClick, busy = false }: { onClick: () => void; busy?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-disabled={busy}
+      className={
+        'shrink-0 rounded-[var(--border-radius-round)] bg-[var(--surface-primary-subtle)] px-[16px] py-[8px] ' +
+        'text-[var(--text-primary-default)] ' + BUTTON_2A
+      }
+    >
+      Refresh
+    </button>
+  );
+}
+
+/**
  * `input` 1328:32814 — `p-16` with a rule below, holding a Label over one list.
  *
  *     16 + 16 (label) + gap + list + 16 + 1 = the frame's height

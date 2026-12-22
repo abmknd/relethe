@@ -315,3 +315,73 @@
 @media (prefers-reduced-motion: reduce) {
   .row-glare:hover::after { animation: none; }
 }
+
+/* SELECTED TEXT, never the browser's blue (owner, 2026-12-22).
+
+   Two inherited properties say what a selection looks like, and the surface a
+   text stands on sets them, so a new screen gets the right one for free:
+
+     in the app   light surface        Blue 500, white text
+                  Blue 400 and up      white, Blue 600 text
+                  dark grey, a photo   white, black text
+     website and  everywhere           Yellow 500: blue text stays blue,
+     sign-up                           every other ink turns black
+     (data-select="brand")
+
+   The surfaces are matched by the class word that paints them. `~=` is a whole
+   word, so a hover: or a /20 scrim never counts as a surface. */
+:root {
+  --select-fill: var(--color-blue-500);
+  --select-ink: var(--color-white);
+  --select-on-dark: var(--color-neutral-900);
+}
+::selection { background-color: var(--select-fill); color: var(--select-ink); }
+/* A picture caught in a selection keeps its colours. */
+:is(img, video, canvas, svg)::selection { background-color: transparent; }
+
+/* Light surfaces put it back, for a white card inside a blue one. */
+:is(
+  [class~='bg-[var(--surface-neutral-default)]'], [class~='bg-[var(--surface-neutral-subtle)]'],
+  [class~='bg-[var(--surface-neutral-subtle-hover)]'], [class~='bg-[var(--surface-page-beta)]'],
+  [class~='bg-[var(--surface-primary-subtle)]'], [class~='bg-[var(--surface-primary-subtle-hover)]'],
+  [class~='bg-[var(--surface-secondary-subtle)]'], [class~='bg-[var(--surface-success-subtle)]'],
+  [class~='bg-[var(--surface-warning-subtle)]'], [class~='bg-[var(--surface-error-subtle)]'],
+  [class~='bg-[var(--color-white)]']
+):not([data-select='brand'], [data-select='brand'] *) {
+  --select-fill: var(--color-blue-500);
+  --select-ink: var(--color-white);
+  --select-on-dark: var(--color-neutral-900);
+}
+/* Blue 400 and up. */
+:is(
+  [class~='bg-[var(--surface-primary-default)]'], [class~='bg-[var(--surface-primary-default-focus)]'],
+  [class~='bg-[var(--icons-primary-default)]'], [class~='bg-[var(--data-primary)]'],
+  [class~='bg-[var(--color-blue-500)]'], [class~='bg-[var(--color-blue-600)]'], [class~='bg-[var(--color-blue-700)]']
+):not([data-select='brand'], [data-select='brand'] *) {
+  --select-fill: var(--color-white);
+  --select-ink: var(--color-blue-600);
+  --select-on-dark: var(--color-blue-600);
+}
+/* Dark greys. */
+:is([class~='bg-[var(--surface-neutral-deep)]'], [class~='bg-[var(--surface-neutral-deep)]/90']):not([data-select='brand'], [data-select='brand'] *) {
+  --select-fill: var(--color-white);
+  --select-ink: var(--color-neutral-900);
+  --select-on-dark: var(--color-neutral-900);
+}
+/* White text is always on something dark, a photo included. */
+[class~='text-[var(--text-neutral-heading)]']:not([data-select='brand'], [data-select='brand'] *) {
+  --select-fill: var(--color-white);
+  --select-ink: var(--select-on-dark);
+}
+
+[data-select='brand'] {
+  --select-fill: var(--color-yellow-500);
+  --select-ink: var(--color-neutral-900);
+}
+[data-select='brand'] [class*='text-[var(--'] { --select-ink: var(--color-neutral-900); }
+[data-select='brand'] :is(
+  [class~='text-[var(--color-blue-200)]'], [class~='text-[var(--color-blue-300)]'],
+  [class~='text-[var(--color-blue-400)]'], [class~='text-[var(--color-blue-600)]'],
+  [class~='text-[var(--text-default-highlight-blue)]'], [class~='text-[var(--text-primary-default)]'],
+  [class~='text-[var(--text-primary-subtle)]']
+) { --select-ink: var(--color-blue-600); }

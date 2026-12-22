@@ -1060,6 +1060,9 @@ handle. Reach for the one whose height the row already implies.
 - **`DownloadButton`** (owner, 2026-12-22): any file the page hands over. A leaning sheet, a badge that goes arrow, ring, tick, and the file's name under the label.
 - **Words and pills in one line** (Goals' insight, Today's log, the Signal log): 10 between every run and pill, 8 of padding, radius 8.
 - **Support is three things**: answers (middle), complaints (left, each a modal, answered by the gavel and filed under Your tickets) and Ask Relethe. The "Tell us what happened" panel was retired on 2026-12-22 because those three already did its job.
+- **REFRESH closes every See all bar** (owner, 2026-12-22): `RefreshButton`, SAVE's shape in Blue 50 with Blue 600 ink, after "Go to page" where there is one. It returns to the top and dims the list while it loads; rows stay mounted.
+- **Selected text** (owner, 2026-12-22) is never the browser's blue. In the app: Blue 500 with white text on light surfaces; white with Blue 600 text on Blue 400 and up; white with black text on dark greys and photos. On the website and in sign-up (`data-select="brand"`): Yellow 500, blue text stays blue and every other ink turns black. The surface's own class sets it (`surface.css`), so a new screen does nothing; a new surface TOKEN must be added to the list there.
+- **Your cohort is not shown to people** (owner, 2026-12-22). `CohortPanel` is kept, unplaced, for the admin screens.
 - **See all** lists start 8 under the title bar, are ruled between rows, and end on 16 of padding.
 - **`FILL_WINDOW`** (`screens/fillPanel.ts`): a chat's card is exactly the window less the header and the mainframe's 20s. Its thread scrolls inside; its composer never leaves the foot. Messages and the Synthesizer.
 - **Every chat signs once per run** (`ds/chatRuns.ts`; Messages, Synth, Ask Relethe). Messages by one person within 3 minutes, with nobody else, date or notice between them, are one run: only the last has the avatar, the time and the squared corner. Three gaps, no others: 4 between bubbles in a run, 6 to the avatar row, 24 between runs.
@@ -1363,7 +1366,7 @@ one-line sub or none.
 
 | # | Step | Built from |
 |---|---|---|
-| 1 | Getting started | `VortexLoop` at 180, then a `SettingsList` of three `SettingRow`s, tile 40 |
+| 1 | Getting started | `Labyrinth` at 180, then a `SettingsList` of three `SettingRow`s, tile 40 |
 | 2 | Your location | `SettingsField` search; city rows with a flag in a `CompactIcon`, a DaylightBand and a circle `Check` |
 | 3 | Your intent | `ChoiceTile`, two across, capped at three (as Edit goals) |
 | 4 | Your match | ruled rows with a square `Check`, then region chips |
@@ -1374,7 +1377,7 @@ one-line sub or none.
 | 9 | Your role | role chips, the "Open to anyone" switch, then the meet-list |
 | 10 | Your calendar | day chips, three window rows, the week on a band |
 | 11 | Done | `EmptyState` with the Orbit illustration |
-| 12 | Paused | **Blue.** Nothing is known yet. The choo-choo, in white, crosses the whole card. |
+| 12 | Paused | **Blue.** Nothing is known yet. Choo-paused, in white, runs in from the card's edge, brakes hard in the middle and stays. |
 
 **Pills:** `Chip` at `md`, dashed until picked and Blue 600 once it is. Pass
 `toggle` so a reader hears which are on.

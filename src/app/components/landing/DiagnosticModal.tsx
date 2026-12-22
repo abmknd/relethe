@@ -166,6 +166,7 @@ export default function DiagnosticModal({ isOpen, onClose, onEmailSubmitted, onC
 
   return (
     <div
+      data-select="brand"
       className="app-root fixed inset-0 z-50 overflow-y-auto bg-[var(--color-blue-600)]"
       role="dialog"
       aria-modal="true"

@@ -1,6 +1,6 @@
 import '../styles/app.css';
 import { EmptyState } from './ds';
-import { Labyrinth, VortexLoop, NothingSent, ChooChoo, Gavel, Bin, ClawHat, Handset, InProgress, InviteSent, InviteSomeone, NothingHere, PremiumActivated, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
+import { Labyrinth, VortexLoop, NothingSent, ChooChoo, ChooPaused, Gavel, Bin, ClawHat, Handset, InProgress, InviteSent, InviteSomeone, NothingHere, PremiumActivated, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -26,7 +26,7 @@ export default function FeedbackStatesPage() {
           </p>
         </div>
 
-        {/* labyrinth: two people finding each other. Not placed yet. */}
+        {/* labyrinth: two people finding each other. First step of sign-up. */}
         <div className="grid gap-[24px] sm:grid-cols-2">
           <div className="flex justify-center rounded-[16px] bg-[var(--surface-neutral-default)] py-[56px]">
             <Labyrinth size={260} />
@@ -34,6 +34,17 @@ export default function FeedbackStatesPage() {
           <div className="flex justify-center rounded-[16px] bg-[var(--surface-primary-default)] py-[56px]">
             <Labyrinth size={260} surface="blue" />
           </div>
+        </div>
+
+        {/* CHOO-PAUSED. Runs once, brakes hard and stays. Reload to see it again. */}
+        <div data-bleed className="flex flex-col items-center overflow-hidden rounded-[16px] bg-[var(--surface-primary-default)] px-[32px] py-[56px] text-center">
+          <ChooPaused size={180} surface="blue" bleed />
+          <h2 className="type-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-neutral-heading)]">
+            Matching is on pause.
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-neutral-heading)]">
+            To start getting matches, your profile needs to be complete.
+          </p>
         </div>
 
         {/* invite-sent: the invite modal's sent state. Live in the modal. */}
@@ -77,7 +88,7 @@ export default function FeedbackStatesPage() {
             Meet people worth meeting.
           </h2>
           <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
-            The brand mark in motion. First step of sign-up.
+            The brand mark in motion. The website places it on blue.
           </p>
         </div>
 

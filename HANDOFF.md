@@ -216,8 +216,9 @@ one bit. Not images. The owner declared the set done on 14 Dec.
 | yes | nothing-sent (was carrier-bird) | Invited, Notifications |
 | yes | invite-someone | atop the Invite modal's form |
 | yes | invite-sent | the Invite modal's "On its way" state |
-| yes | choo-choo | Sign-up, paused (white on blue, bleeds to the card) |
-| waiting | labyrinth, upcoming-date, in-progress, bin, coming-soon, magnifier, gavel, claw-hat, premium-activated | screens that do not exist yet (see the spec) |
+| yes | choo-paused | Sign-up, paused (white on blue, bleeds to the card) |
+| yes | labyrinth | Sign-up, step 1 |
+| waiting | choo-choo, upcoming-date, in-progress, bin, coming-soon, magnifier, gavel, claw-hat, premium-activated | screens that do not exist yet (see the spec) |
 
 Production empty states are behind `/prototype?empty`, so the pitch build
 stays populated. A page holds about sixteen live WebGL contexts, so

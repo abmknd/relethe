@@ -30,7 +30,7 @@ import { shouldAskToPass } from './passing';
  *     Sidebar        248   Type=synthesizer
  *     main           432   the chat with Synth, as tall as the window
  *                          (`synthChat.tsx`)
- *     right-sidebar  320   Your cohort, Flash Intros, Today's log, 16 apart
+ *     right-sidebar  320   Flash Intros, Today's log, 16 apart
  *
  * The prompt bar that stood over Today's log is gone: its question is the
  * chat's QUESTIONNAIRE mode, and the log moved to the right column.
@@ -239,7 +239,11 @@ const DELTA = {
   warning: 'bg-[var(--surface-warning-subtle)] text-[var(--text-warning-default-hover)]',
 } as const;
 
-function CohortPanel() {
+/**
+ * YOUR COHORT IS NOT PLACED (owner, 2026-12-22). Reading a cohort is the admin
+ * side's work, so the panel waits here, exported, for the admin screens.
+ */
+export function CohortPanel() {
   return (
     <div className={CARD} data-node="1399:41914">
       <PanelBar
@@ -478,7 +482,6 @@ export function SynthesizerAside({ tab, empty = false }: { tab: SynthesizerTab; 
       className="flex w-full max-w-[320px] flex-col gap-[16px] max-[1000px]:max-w-none"
       data-node="1361:28126"
     >
-      <CohortPanel />
       <FlashIntroPanel />
       {/* Nothing is logged before the first session. */}
       {!empty && <TodaysLogPanel />}

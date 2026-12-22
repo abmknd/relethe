@@ -10,6 +10,7 @@ import ground from '../../../assets/kyc/kyc-ground.webp';
 export function KYCGround({ children }: { children: ReactNode }) {
   return (
     <div
+      data-select="brand"
       className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[var(--surface-neutral-default)]"
       // The notch and the home indicator are not padding the browser gives you.
       style={{

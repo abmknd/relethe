@@ -51,5 +51,6 @@ export { Orbit, ORBIT_SOURCE } from './orbit';
 export { NothingSent, NOTHING_SENT_SOURCE } from './nothing-sent';
 export { InviteSent, INVITE_SENT_SOURCE } from './invite-sent';
 export { ChooChoo, CHOO_CHOO_SOURCE } from './choo-choo';
+export { ChooPaused, CHOO_PAUSED_SOURCE } from './choo-paused';
 export { ReadingNook, READING_NOOK_SOURCE } from './reading-nook';
 export { Labyrinth, LABYRINTH_SOURCE } from './labyrinth';

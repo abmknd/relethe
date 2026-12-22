@@ -814,6 +814,20 @@
       "note": "`synthesizer / subscription` 1545:51381, placed there as 1585:37809."
     },
     {
+      "name": "sun-03",
+      "nodeId": "671:2387",
+      "size": 16,
+      "file": "scripts/icons/sun-03.svg",
+      "note": "The theme switch's light segment (owner's reference, 2026-12-22)."
+    },
+    {
+      "name": "computer",
+      "nodeId": "644:18566",
+      "size": 16,
+      "file": "scripts/icons/computer.svg",
+      "note": "The theme switch's follow-my-device segment (2026-12-22)."
+    },
+    {
       "name": "file-02",
       "nodeId": "671:810",
       "size": 16,

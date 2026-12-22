@@ -1051,9 +1051,15 @@ handle. Reach for the one whose height the row already implies.
 ### 5.15.4 Confirmations, toasts, chat panels (owner, 2026-12-21) — normative
 
 - **Two confirmations** (`ConfirmDialog`). `compact` (320): words and two stacked buttons, nothing else. `complex` (480): anything more to press or fill in, even one tick box; buttons side by side. Where it asks why, the field's placeholder is "In your own words" with no title. The dialog's children pick the variant. Neither carries an illustration, except Delete for good (the Bin).
-- **The gavel** (`VerdictDialog`) follows any confirmed judgement: disavow, retract, un-endorse, revoke, report, block. One button, DONE.
+- **The gavel** (`VerdictDialog`) follows any confirmed judgement: disavow, retract, un-endorse, revoke, report, block, and a complaint sent from Support. One button, DONE.
 - **Toast** (`ds/toast.ts`, `ToastCard`): bottom right, white card, a typed icon, title over a subtext, a cross and a draining time bar. Call `toast()`, `undoToast()` or `karmaToast(points, reason)`; never `sonner` directly.
 - **Inside an input, an icon is bare** (`FieldAction`, and `FieldCancel` for the cross): the plain 16 glyph for add, edit, copy, send or clear. No circle, ring or tile, ever: the field is already the container. `BadgeButton` and `CompactIcon` never go in one (owner, 2026-12-21).
+- **The toast's tick** is `Check` at `Shape=circle`, as in Privacy settings, in Green 600 with a white tick (owner, 2026-12-22).
+- **A choice list marks the choice the way its trigger does.** Where the trigger carries a coloured 4px dot, the picked row of its `PanelDropdown` carries the same dot (`dot`) instead of the tick: Synth's mode, the Signal log's filter.
+- **`ThemeSwitch`** (owner, 2026-12-22): light, dark, same as device. Three 32 x 28 segments in a Blue 100 track, 100 x 32 on every screen, a sliding white thumb. It changes nothing yet: there is no dark theme (section 7).
+- **`DownloadButton`** (owner, 2026-12-22): any file the page hands over. A leaning sheet, a badge that goes arrow, ring, tick, and the file's name under the label.
+- **Words and pills in one line** (Goals' insight, Today's log, the Signal log): 10 between every run and pill, 8 of padding, radius 8.
+- **Support is three things**: answers (middle), complaints (left, each a modal, answered by the gavel and filed under Your tickets) and Ask Relethe. The "Tell us what happened" panel was retired on 2026-12-22 because those three already did its job.
 - **See all** lists start 8 under the title bar, are ruled between rows, and end on 16 of padding.
 - **`FILL_WINDOW`** (`screens/fillPanel.ts`): a chat's card is exactly the window less the header and the mainframe's 20s. Its thread scrolls inside; its composer never leaves the foot. Messages and the Synthesizer.
 - **Every chat signs once per run** (`ds/chatRuns.ts`; Messages, Synth, Ask Relethe). Messages by one person within 3 minutes, with nobody else, date or notice between them, are one run: only the last has the avatar, the time and the squared corner. Three gaps, no others: 4 between bubbles in a run, 6 to the avatar row, 24 between runs.
@@ -1261,7 +1267,7 @@ Blue 50, Blue 100 and White sitting on it. The old dark/light dual-token model
 (`theme.css` light-default vs `colors_and_type.css` dark-default, with opposite
 defaults) is retired rather than ported.
 
-The nav theme toggle is removed. If theming returns it must be specified as a
+The nav's theme control (`ThemeSwitch`) is drawn and does nothing yet. If theming returns it must be specified as a
 full surface matrix, not a per-component override, since every fill in this
 system is chosen by the surface beneath it.
 
@@ -1368,7 +1374,7 @@ one-line sub or none.
 | 9 | Your role | role chips, the "Open to anyone" switch, then the meet-list |
 | 10 | Your calendar | day chips, three window rows, the week on a band |
 | 11 | Done | `EmptyState` with the Orbit illustration |
-| 12 | Paused | **Blue.** Nothing is known yet. |
+| 12 | Paused | **Blue.** Nothing is known yet. The choo-choo, in white, crosses the whole card. |
 
 **Pills:** `Chip` at `md`, dashed until picked and Blue 600 once it is. Pass
 `toggle` so a reader hears which are on.

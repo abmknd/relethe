@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  Avatar, AvatarStack, Bubble, Button, Chip, ConfirmDialog, FieldAction, MessageField,
+  Avatar, AvatarStack, Bubble, Button, Chip, ConfirmDialog, FieldCancel, MessageField,
   BREATHE_BUTTON, BREATHE_SURFACE, chatRun, MessageMeta, RUN, type Said, BODY_4A, BODY_6, TITLE_4B, TITLE_5,
 } from '../ds';
-import { Cancel01Icon, SentIcon } from '../../assets/system-icons';
-import { Brandmark } from '../components/landing/brand';
-import { PanelBar, RowButton } from './synthesizerKit';
+import { Brandmark, Logoword } from '../components/landing/brand';
+import { RULE } from './synthesizerKit';
 import {
   FIRST_ASKS, HANDOFF, HANDOFF_SAY, HANDOFF_SENT, HUMAN_LEDE, MISS, MISS_ASKS,
   OPENER, REACH, REACH_SUB, REACH_TITLE, byId, match, related,
@@ -43,6 +42,9 @@ import type { Answer, Part } from './supportData';
  */
 
 const PANEL_SHADOW = 'shadow-[0_8px_32px_0_rgba(0,0,0,0.24)]';
+/** The disc at rest: a tight contact shadow and a wide faint one, so it lifts
+ *  off the page without a dark halo (owner, 2026-12-22). */
+const DISC_SHADOW = 'shadow-[0_1px_2px_0_rgba(0,0,0,0.06),0_4px_12px_0_rgba(0,0,0,0.08)]';
 
 /** The 20 mark slot `meta-data` 1163:16040 states, holding the brand. */
 function ReletheMark() {
@@ -181,7 +183,7 @@ export function Assistant({
         }
       >
         {/* The disc breathes; the mark holds still. */}
-        <span aria-hidden className={BREATHE_SURFACE + ' bg-[var(--surface-primary-default)] ' + PANEL_SHADOW} />
+        <span aria-hidden className={BREATHE_SURFACE + ' bg-[var(--surface-primary-default)] ' + DISC_SHADOW} />
         {/* `surface="blue"` is the WHITE mark. The default is the blue one,
             which on a Blue 600 disc is invisible. */}
         <span className="relative flex">
@@ -220,13 +222,12 @@ export function Assistant({
           </p>
         </ConfirmDialog>
       )}
-      <PanelBar
-        title="Relethe"
-        lead={
-          <Brandmark size={24} />
-        }
-        action={<RowButton glyph={Cancel01Icon} label="Close" onClick={onClose} />}
-      />
+      {/* `PanelBar`'s 52, with the full wordmark from the logo files as its
+          title and the bare 16 cross. */}
+      <div className={'flex h-[52px] w-full shrink-0 items-center justify-between px-[16px] ' + RULE}>
+        <Logoword height={24} surface="light" />
+        <FieldCancel label="Close" onClick={onClose} />
+      </div>
 
       <div
         ref={log}
@@ -248,20 +249,17 @@ export function Assistant({
                   ]);
                   setAsks([]);
                 }}
-                /* `Compact Item` 817:2126's geometry with the avatar stack in
-                   the glyph slot and no trailing Check: the row opens a route
-                   rather than selecting one of several. */
+                /* The title, the faces, then their names, one under the other
+                   (owner, 2026-12-22). Hover is the sweep, never a fill. */
                 className={
-                  'mt-[16px] flex w-full items-center gap-[8px] rounded-[8px] bg-[var(--surface-neutral-subtle)] ' +
-                  'p-[12px] text-left transition-colors hover:bg-[var(--surface-neutral-subtle-hover)]'
+                  'row-glare mt-[16px] flex w-full flex-col items-start gap-[8px] rounded-[8px] ' +
+                  'bg-[var(--surface-neutral-subtle)] p-[12px] text-left'
                 }
                 data-node="817:2126"
               >
+                <span className={'text-[var(--text-default-heading)] ' + TITLE_5}>{REACH_TITLE}</span>
                 <AvatarStack people={REACH} size="sm" />
-                <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
-                  <span className={'text-[var(--text-default-heading)] ' + TITLE_5}>{REACH_TITLE}</span>
-                  <span className={'text-[var(--text-default-subtle)] ' + BODY_6}>{REACH_SUB}</span>
-                </span>
+                <span className={'text-[var(--text-default-subtle)] ' + BODY_6}>{REACH_SUB}</span>
               </button>
             );
           }
@@ -344,18 +342,6 @@ export function Assistant({
           }}
           placeholder="Ask about matching, signals or billing"
           label="Ask a question"
-          trailing={
-            <FieldAction
-              label="Send"
-              glyph={SentIcon}
-              onClick={() => {
-                if (draft.trim()) {
-                  say(draft.trim());
-                  setDraft('');
-                }
-              }}
-            />
-          }
         />
       </div>
     </section>

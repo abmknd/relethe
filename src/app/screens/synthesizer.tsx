@@ -83,7 +83,9 @@ function LogTag({ tone, children }: { tone: LogTone; children: string }) {
 /**
  * `signal-banner` 1385:39941 — one line of a stack.
  *
- * `flex-wrap gap-4 p-8` on a radius 12, in the stack's tone. The text runs and
+ * `flex-wrap gap-10 p-8` on a radius 8, in the stack's tone: the numbers of
+ * the Goals sidebar's insight (owner, 2026-12-22; the frame's 4 ran the words
+ * into the pills). The text runs and
  * the pills are SIBLINGS in a wrapping row rather than one paragraph with
  * inline spans, which is what lets a pill keep its box when the line breaks
  * around it.
@@ -92,7 +94,7 @@ function SignalLine({ parts, tone }: { parts: SignalPart[]; tone: LogTone }) {
   return (
     <div
       className={
-        'flex w-full flex-wrap items-center gap-[4px] overflow-hidden rounded-[12px] p-[8px] ' +
+        'flex w-full flex-wrap items-center gap-[10px] overflow-hidden rounded-[8px] p-[8px] ' +
         TONE_BG[tone]
       }
       data-node="1385:39941"

@@ -201,6 +201,7 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
 
   return (
     <div
+      data-bleed
       className={
         'flex h-full w-full max-w-[560px] flex-col overflow-hidden rounded-[16px] shadow-[0_8px_32px_0_rgba(0,0,0,0.24)] ' +
         (paused ? 'bg-[var(--surface-primary-default)]' : 'bg-[var(--surface-neutral-default)]')

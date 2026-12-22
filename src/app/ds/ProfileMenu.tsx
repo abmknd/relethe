@@ -3,7 +3,7 @@ import type { AvatarName } from '../../assets/avatars';
 import { BadgeIcon } from './BadgeIcon';
 import { Avatar } from './Avatar';
 import { Icon, type Glyph } from './Icon';
-import { SwitchButton } from './Switch';
+import { ThemeSwitch, type Theme } from './ThemeSwitch';
 import {
   MenuLogoutIcon, MenuSupportIcon, Setting01Icon, SynthesizerOutlinedIcon,
 } from '../../assets/system-icons';
@@ -30,7 +30,7 @@ import { BODY_3A } from './type';
  *     Support         page NOT DRAWN — the designer's `What's left` note lists it
  *     Logout
  *     ──────────
- *     Theme           + Switch Button
+ *     Theme           + `ThemeSwitch`: light, dark, follow the device
  *
  * TWO THINGS IN THE FRAME ARE FIGMA SLIPS AND ARE NOT REPRODUCED. The divider
  * is a raw `#e8e8eb` where every other rule in the file is
@@ -39,7 +39,7 @@ import { BODY_3A } from './type';
  * layer pasted in from elsewhere rather than a decision, so this uses the
  * tokens. Flagged rather than silently matched.
  *
- * THE THEME TOGGLE IS DRAWN AND HAS NOTHING BEHIND IT. There is no dark theme
+ * THE THEME SWITCH IS DRAWN AND HAS NOTHING BEHIND IT. There is no dark theme
  * in `tokens.css`. It renders because the frame draws it; it is inert, and
  * `onTheme` exists so the day it does something there is a place to put it.
  */
@@ -106,11 +106,11 @@ export function ProfileMenu({
   avatarSrc?: string;
   items?: ProfileMenuItem[];
   onSelect?: (label: string) => void;
-  onTheme?: (dark: boolean) => void;
+  onTheme?: (theme: Theme) => void;
   footer?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(false);
+  const [theme, setTheme] = useState<Theme>('light');
   const wrap = useRef<HTMLDivElement>(null);
   const id = useId();
 
@@ -205,15 +205,13 @@ export function ProfileMenu({
 
           <div className="h-px w-full bg-[var(--border-neutral-default)]" />
 
-          <div className="flex h-[40px] w-full items-center justify-between px-[20px] py-[10px]">
+          <div className="flex w-full items-center justify-between py-[8px] pl-[20px] pr-[16px]">
             <span className={'text-[var(--text-default-heading)] ' + BODY_3A}>Theme</span>
-            <SwitchButton
-              on={dark}
-              size="sm"
-              label="Dark theme"
-              onChange={(v) => {
-                setDark(v);
-                onTheme?.(v);
+            <ThemeSwitch
+              value={theme}
+              onChange={(t) => {
+                setTheme(t);
+                onTheme?.(t);
               }}
             />
           </div>

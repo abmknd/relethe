@@ -189,6 +189,7 @@ void main(){
   gX0 = X0 + extra;
   gX1 = X1 - extra - TAIL;        /* run on until the last coach has gone */
   gPass = (gX0 - gX1) / V;
+  if(extra > 0.0) gT += 1.2;      /* a wide card should not open empty */
   gTau = mod(gT, gPass + GAP);
   gTx  = gX0 - V * min(gTau, gPass);
   gTh  = (gX0 - gTx) / R;          /* rolling left turns the wheels anticlockwise */
@@ -219,6 +220,9 @@ void main(){
     float face = (1.0 - step(R - 0.010, length(w.xy))) * step(0.006, w.z) * (1.0 - step(0.0108, w.z));
     dens = mix(dens, 0.5 * dens, face);
   }
+  /* On blue the ink is white: light and shade change places, so the engine is
+     a pale solid with its mechanism cut into it in blue. */
+  if(u_onblue > 0.5) dens = clamp(1.12 - dens, 0.10, 1.0);
   gl_FragColor = inkFrom(dens);
 }
 `;

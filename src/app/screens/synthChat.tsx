@@ -5,8 +5,8 @@ import {
   BODY_4A, BODY_5A, TITLE_3, TITLE_4B, TITLE_6, type Glyph,
 } from '../ds';
 import {
-  ArrowDown01SharpIcon, ArrowUp02SharpIcon, BulbIcon, Calendar02Icon, FileAttachmentIcon, Mic02Icon, PlusSignIcon,
-  SynthesizerFilledIcon, Tick02Icon,
+  ArrowDown01SharpIcon, ArrowUp02SharpIcon, BlockIcon, BulbIcon, Calendar02Icon, FileAttachmentIcon, InstagramIcon, Linkedin02Icon, Mic02Icon, PlusSignIcon,
+  SynthesizerFilledIcon, Tick02Icon, XTwitterIcon,
 } from '../../assets/system-icons';
 import danielPhoto from '../../assets/dummies/daniel-hartmann.png';
 import { PeekingCat } from '../../assets/spot-illustrations';
@@ -327,22 +327,62 @@ function Thread({ onChoice }: { onChoice: (id: string, i: 0 | 1) => void }) {
 
 // ---------------------------------------------------------------- composer
 
-/** The strip over the card: how many questions the session holds, and which
- *  way you are answering them. */
-function ModeStrip({ mode, onMode, at }: { mode: Mode; onMode: (m: Mode) => void; at: number }) {
+/** What Synth can read while you talk, in the reference's three tints. */
+const CONNECTED: { label: string; glyph: Glyph; fill: string }[] = [
+  { label: 'LinkedIn', glyph: Linkedin02Icon, fill: 'bg-[var(--surface-secondary-on-color-hover)]' },
+  { label: 'X', glyph: XTwitterIcon, fill: 'bg-[var(--surface-success-on-color-hover)]' },
+  { label: 'Instagram', glyph: InstagramIcon, fill: 'bg-[var(--surface-warning-on-color-hover)]' },
+];
+
+/** One 16 disc around a 12 glyph drawn at 0.8. */
+function AppDisc({ glyph, fill }: { glyph: Glyph; fill: string }) {
+  return (
+    <span className={'grid size-[16px] shrink-0 place-items-center rounded-full text-[var(--icons-neutral-default)] ' + fill}>
+      <Icon as={glyph} size={12} weight={0.8} />
+    </span>
+  );
+}
+
+/** Conversational shows what is connected (owner's two references,
+ *  2026-12-22): the discs overlap by 2, later over earlier. */
+function ConnectedApps({ none }: { none: boolean }) {
+  return (
+    <span className={'flex items-center gap-[6px] text-[var(--text-default-subtle)] ' + BODY_5A}>
+      {none ? (
+        <AppDisc glyph={BlockIcon} fill="bg-[var(--surface-primary-subtle-hover)]" />
+      ) : (
+        <span className="flex items-center" role="img" aria-label={CONNECTED.map((a) => a.label).join(', ')}>
+          {CONNECTED.map((a, i) => (
+            <span key={a.label} className={'relative flex ' + (i ? '-ml-[2px]' : '')}>
+              <AppDisc glyph={a.glyph} fill={a.fill} />
+            </span>
+          ))}
+        </span>
+      )}
+      {none ? 'No connected apps' : 'Connected apps'}
+    </span>
+  );
+}
+
+const MODE_DOT: Record<Mode, string> = {
+  Conversational: 'bg-[var(--icons-success-default-hover)]',
+  Questionnaire: 'bg-[var(--icons-primary-default)]',
+};
+
+/** The strip over the card: what Synth can read, or how far through the
+ *  questions you are, and which way you are answering. */
+function ModeStrip({ mode, onMode, at, none }: { mode: Mode; onMode: (m: Mode) => void; at: number; none: boolean }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   useDismiss(open, () => setOpen(false), wrap);
   return (
     <div className="-mb-px w-full shrink-0 px-[8px]">
       <div className="flex h-[36px] w-full items-center justify-between rounded-t-[16px] bg-[var(--surface-neutral-subtle)] px-[12px]">
-        <button
-          type="button"
-          onClick={() => onMode('Questionnaire')}
-          className={'flex items-center gap-[6px] text-[var(--text-default-subtle)] ' + BODY_5A}
-        >
-          {QUESTIONS.length} questions
-          {mode === 'Questionnaire' && (
+        {mode === 'Conversational' ? (
+          <ConnectedApps none={none} />
+        ) : (
+          <span className={'flex items-center gap-[6px] text-[var(--text-default-subtle)] ' + BODY_5A}>
+            {QUESTIONS.length} questions
             <span className="flex items-center gap-[3px]" role="img" aria-label={`${Math.min(at + 1, QUESTIONS.length)} of ${QUESTIONS.length}`}>
               {QUESTIONS.map((q, i) => (
                 <span
@@ -351,8 +391,8 @@ function ModeStrip({ mode, onMode, at }: { mode: Mode; onMode: (m: Mode) => void
                 />
               ))}
             </span>
-          )}
-        </button>
+          </span>
+        )}
         <div ref={wrap} className="relative flex">
           <button
             type="button"
@@ -361,7 +401,7 @@ function ModeStrip({ mode, onMode, at }: { mode: Mode; onMode: (m: Mode) => void
             onClick={() => setOpen((o) => !o)}
             className={'flex items-center gap-[6px] text-[var(--text-default-heading)] ' + BODY_5A}
           >
-            <span aria-hidden className="size-[4px] rounded-full bg-[var(--icons-success-default-hover)]" />
+            <span aria-hidden className={'size-[4px] rounded-full ' + MODE_DOT[mode]} />
             {mode}
             <span className={'flex text-[var(--icons-neutral-default)] transition-transform duration-200 ' + (open ? 'rotate-180' : '')}>
               <Icon as={ArrowDown01SharpIcon} size={16} />
@@ -373,7 +413,7 @@ function ModeStrip({ mode, onMode, at }: { mode: Mode; onMode: (m: Mode) => void
               place="above"
               width={200}
               onClose={() => setOpen(false)}
-              rows={(['Conversational', 'Questionnaire'] as const).map((m) => ({ label: m, checked: m === mode, onSelect: () => onMode(m) }))}
+              rows={(['Conversational', 'Questionnaire'] as const).map((m) => ({ label: m, checked: m === mode, dot: MODE_DOT[m], onSelect: () => onMode(m) }))}
             />
           )}
         </div>
@@ -593,7 +633,7 @@ export function SynthChat({ empty = false, onTab }: {
         <Thread onChoice={onChoice} />
       )}
       <div className="flex max-h-[65%] w-full shrink-0 flex-col px-[16px] pb-[16px]">
-        <ModeStrip mode={mode} onMode={setMode} at={at} />
+        <ModeStrip mode={mode} onMode={setMode} at={at} none={empty} />
         {mode === 'Conversational' ? (
           <TalkBox
             onSay={(text, file) => {

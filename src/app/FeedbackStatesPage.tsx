@@ -1,6 +1,6 @@
 import '../styles/app.css';
 import { EmptyState } from './ds';
-import { VortexLoop, NothingSent, ChooChoo, Gavel, Bin, ClawHat, Handset, InProgress, InviteSent, InviteSomeone, NothingHere, PremiumActivated, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
+import { Labyrinth, VortexLoop, NothingSent, ChooChoo, Gavel, Bin, ClawHat, Handset, InProgress, InviteSent, InviteSomeone, NothingHere, PremiumActivated, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -24,6 +24,16 @@ export default function FeedbackStatesPage() {
           <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
             The karma lands when they sign up, and you can watch for it under Invited.
           </p>
+        </div>
+
+        {/* labyrinth: two people finding each other. Not placed yet. */}
+        <div className="grid gap-[24px] sm:grid-cols-2">
+          <div className="flex justify-center rounded-[16px] bg-[var(--surface-neutral-default)] py-[56px]">
+            <Labyrinth size={260} />
+          </div>
+          <div className="flex justify-center rounded-[16px] bg-[var(--surface-primary-default)] py-[56px]">
+            <Labyrinth size={260} surface="blue" />
+          </div>
         </div>
 
         {/* invite-sent: the invite modal's sent state. Live in the modal. */}

@@ -76,7 +76,8 @@ export type SpotProps = {
   className?: string;
   /**
    * BLEED: on a modal, let the modal clip, not the canvas. The canvas takes
-   * the full width of the nearest dialog and overflows its own block evenly
+   * the full width of the nearest dialog, or of the nearest element marked
+   * `data-bleed` (sign-up's card, which is a page), and overflows its own block evenly
    * on both sides, so whatever travels sideways (a bird flying off, a train
    * passing, confetti across the width) runs to the dialog's clipped edge.
    * The subject's scale is unchanged: only the visible x range widens, and
@@ -127,7 +128,7 @@ export function SpotIllustration({
   /* Measure the dialog this sits in, and follow it if it resizes. */
   useLayoutEffect(() => {
     if (!bleed || !ref.current) return;
-    const root = ref.current.closest('[role="dialog"]') as HTMLElement | null;
+    const root = ref.current.closest('[data-bleed], [role="dialog"]') as HTMLElement | null;
     if (!root) return;
     const read = () => setBleedW(Math.round(root.clientWidth));
     read();

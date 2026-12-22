@@ -26,7 +26,7 @@ import { BODY_4A, BODY_5A, BUTTON_2A, TITLE_5 } from './type';
 export type ToastType = 'success' | 'info' | 'warning' | 'error' | 'loading' | 'karma';
 
 const INK: Record<ToastType, { mark: string; bar: string; glyph?: Glyph }> = {
-  success: { mark: 'text-[var(--icons-success-default-hover)]', bar: 'bg-[var(--surface-success-default-hover)]', glyph: Tick02Icon },
+  success: { mark: '', bar: 'bg-[var(--surface-success-default)]' },
   info: { mark: 'text-[var(--icons-primary-default)]', bar: 'bg-[var(--surface-primary-default)]', glyph: InformationDiamondIcon },
   warning: { mark: 'text-[var(--icons-warning-default)]', bar: 'bg-[var(--surface-warning-default)]', glyph: Alert02Icon },
   error: { mark: 'text-[var(--icons-error-default)]', bar: 'bg-[var(--surface-error-default)]', glyph: Alert02Icon },
@@ -65,6 +65,12 @@ export function ToastCard({
             <KarmaMark size={20} />
           ) : type === 'loading' ? (
             <span aria-hidden className="size-[16px] rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin" />
+          ) : type === 'success' ? (
+            /* `Check` at Shape=circle, picked, as Privacy settings has it:
+               16 around a 12 tick, in Green 600 (owner, 2026-12-22). */
+            <span aria-hidden className="grid size-[16px] place-items-center rounded-full bg-[var(--surface-success-default)] text-[var(--text-neutral-heading)]">
+              <Icon as={Tick02Icon} size={12} />
+            </span>
           ) : (
             ink.glyph && <Icon as={ink.glyph} size={16} />
           )}

@@ -45,6 +45,7 @@ export { PostMenu, type PostOutcome } from './PostMenu';
 export { DropdownButton } from './Dropdown';
 export { PanelDropdown, type PanelRow } from './PanelDropdown';
 export { SeeAllModal } from './SeeAll';
+export { BrokenRing, DotField, Progress } from './Loaders';
 export { OptionsMenu } from './OptionsMenu';
 export { ShareMenu } from './ShareMenu';
 export { copyText } from './copyText';

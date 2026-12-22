@@ -1,3 +1,4 @@
+import { BrokenRing } from './Loaders';
 import type { ReactNode } from 'react';
 import { Check } from './Check';
 import { Icon, type Glyph } from './Icon';
@@ -77,6 +78,7 @@ export function CompactIcon({
   glyph,
   tile = 40,
   tone = 'primary',
+  busy = false,
 }: {
   glyph: Glyph;
   /** 32 is `p-8` on a radius 4; 40 is `p-12` on a radius 8; 48 is `p-16`. */
@@ -84,6 +86,8 @@ export function CompactIcon({
   /** Blue 50, or `surface/neutral/subtle-hover` — the grey one every settings
    *  row and every system notification draws. */
   tone?: keyof typeof COMPACT_FILL;
+  /** The row is saving: the broken ring stands where the glyph was. */
+  busy?: boolean;
 }) {
   return (
     <span
@@ -94,7 +98,7 @@ export function CompactIcon({
       }
       data-node="817:2103"
     >
-      <Icon as={glyph} size={16} />
+      {busy ? <BrokenRing /> : <Icon as={glyph} size={16} />}
     </span>
   );
 }

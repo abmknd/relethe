@@ -1,5 +1,6 @@
 import '../styles/app.css';
-import { EmptyState } from './ds';
+import { BODY_5A, CompactIcon, DotField, EmptyState, Progress } from './ds';
+import { Notification01Icon } from '../assets/system-icons';
 import { Labyrinth, VortexLoop, NothingSent, ChooChoo, ChooPaused, Gavel, Bin, ClawHat, Handset, InProgress, InviteSent, InviteSomeone, NothingHere, PremiumActivated, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
 
 /**
@@ -13,6 +14,28 @@ export default function FeedbackStatesPage() {
   return (
     <div className="app-root min-h-screen bg-[var(--surface-page-beta)] p-[24px]">
       <div className="mx-auto flex max-w-[1080px] flex-col gap-[24px]">
+        {/* THE THREE LOADERS (ds/Loaders.tsx), each where it belongs. */}
+        <div className="grid gap-[24px] sm:grid-cols-3">
+          {[
+            { what: 'Pages, lists and search results', art: <DotField /> },
+            {
+              what: 'Uploads and imports, size known or not',
+              art: (
+                <div className="flex w-full flex-col gap-[24px]">
+                  <Progress label="Uploading photo" value={65} />
+                  <Progress label="Importing contacts" value={null} />
+                </div>
+              ),
+            },
+            { what: 'A row whose switch is saving', art: <CompactIcon glyph={Notification01Icon} busy /> },
+          ].map((l) => (
+            <div key={l.what} className="flex flex-col items-center gap-[24px] rounded-[16px] bg-[var(--surface-neutral-default)] p-[24px]">
+              <div className="flex min-h-[104px] w-full items-center justify-center">{l.art}</div>
+              <p className={'text-center text-[var(--text-default-caption)] ' + BODY_5A}>{l.what}</p>
+            </div>
+          ))}
+        </div>
+
         {/* NEW — the choo-choo, #4 in the copy spec's build order, which
             replaced the departing envelope. The spec has no copy row for it,
             so the card borrows the Invite modal's own sent-state text. */}

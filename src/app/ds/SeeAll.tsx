@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ButtonText } from './Button';
+import { DotField } from './Loaders';
 import { Modal } from './Modal';
 import { RefreshButton, SettingsBar } from './Settings';
 
@@ -14,8 +15,9 @@ import { RefreshButton, SettingsBar } from './Settings';
  * the list: none of that page's side panels or menus.
  *
  * REFRESH sits last on every one of these bars (owner, 2026-12-22). It goes
- * back to the top and dims the list while it loads; the rows stay mounted, so
- * a FOLLOW just pressed is not forgotten.
+ * back to the top and the dot field stands in for the list while it loads. The
+ * rows are hidden, not unmounted, so the modal keeps its height and a FOLLOW
+ * just pressed is not forgotten.
  */
 export function SeeAllModal({
   title,
@@ -33,7 +35,7 @@ export function SeeAllModal({
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!busy) return;
-    const done = setTimeout(() => setBusy(false), 700);
+    const done = setTimeout(() => setBusy(false), 1600);
     return () => clearTimeout(done);
   }, [busy]);
   const refresh = () => {
@@ -66,12 +68,17 @@ export function SeeAllModal({
           scrolls into, so its last row is cut by white and not by the card's
           corner (owner, 2026-12-21). A `PersonCard` is an `article` and
           carries its own rule. */}
-      <div className="w-full pb-[16px]">
+      <div className="relative w-full pb-[16px]">
+        {busy && (
+          <div className="absolute inset-0 z-[1] flex animate-[rb-fade-in_160ms_ease-out] items-center justify-center">
+            <DotField label={`Refreshing ${title}`} />
+          </div>
+        )}
         <div
           ref={list}
           aria-busy={busy}
           className={
-            'transition-opacity duration-200 ' + (busy ? 'opacity-40 ' : '') +
+            (busy ? 'invisible ' : 'animate-[rb-fade-in_200ms_ease-out] ') +
             'app-scroll flex max-h-[min(600px,calc(100vh-200px))] w-full flex-col overflow-y-auto pt-[8px] ' +
             '[&>*+*:not(article)]:border-t [&>*]:border-[var(--border-neutral-default)]'
           }

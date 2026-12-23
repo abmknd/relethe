@@ -44,7 +44,7 @@ export type NavTab = (typeof NAV)[number];
 export const FEED_RAIL = ['For you', 'Following', 'Insights', 'Explore', 'Bookmarks', 'Activity'] as const;
 export const MATCH_RAIL = ['Matches', 'Suggested', 'Upcoming', 'Endorsed', 'Invited', 'Disavowed'] as const;
 export const ROOM_RAIL = [
-  'Rooms', 'Invites', 'Open-house', 'Events', 'Manage', 'Create a room',
+  'Rooms', 'Invites', 'Open-house', 'Salons', 'Manage', 'Create a room',
 ] as const;
 
 /** The three rails, indexed by NAV. `RAILS[nav]` is this tab's sidebar. */

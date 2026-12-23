@@ -1,21 +1,21 @@
 import {
-  AvatarStack, BadgeText, Button, ButtonText, DropdownButton, EmptyState, Icon, ListHead, OptionsMenu, PageBar, Panel, PillBar, BannerInfo, SearchBar,
-  SeatField, SettingRow, StretchRow, SwitchButton, BODY_4A, TITLE_3,
-  InfoBanner, type Glyph,
+  BadgeText, BannerInfo, Button, ButtonPair, ButtonText, EmptyState, IllustratedCard, InfoBanner, ModeDropdown, OptionsMenu, OverviewPanel, PageBar, Panel,
+  PillBar, SearchBar, SeatField, SettingRow, StretchRow, SwitchButton, TipLines, BODY_4A, TITLE_3, type Glyph,
 } from '../ds';
 import {
-  Calendar03Icon, CalendarFavorite02Icon, Delete02Icon, MailOpenIcon, MenuLogoutIcon, Message01Icon, MessageMultiple02Icon, MuteIcon, Notification01Icon,
-  PlusSignIcon, RoomsOutlinedIcon, Setting03Icon, UserAdd02Icon,
+  Calendar03Icon, Delete02Icon, MailOpenIcon, MenuLogoutIcon, Message01Icon, MessageMultiple02Icon, Notification01Icon,
+  PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon, Setting03Icon, UserAdd02Icon,
 } from '../../assets/system-icons';
 import { NothingSent } from '../../assets/spot-illustrations';
+import studioArt from '../../assets/app/architectural-studio.webp';
 import { NothingMatches } from './searching';
 import { ME, OWN_MAX, ROOM_MAX, type Room, type RoomPrefs } from './roomsSeed';
 import {
-  eventsOf, firstOf, heirsOf, leftIn, markRead, namesOf, ownedCount, owns, peopleOf, placesLeft, roomBy, roomModal, roomQuery, rooms, roomTabs, roleIn,
-  runs, setPref, shownPosts, sizeOf, startCreate, useRoomsGo,
+  eventsOf, firstOf, heirsOf, isBlocked, leftIn, namesOf, num, onNow, originOf, ownedCount, owns, peopleOf, roomBy, roomModal, roomQuery, rooms, roomTabs, roleIn,
+  runs, saidByMe, seatsLeft, setPref, shownPosts, toCome, sizeOf, startCreate, useRoomsGo,
 } from './roomsStore';
-import { Band, EventItem, HouseItem, InviteItem, Quiet, RoleBadge, RoomArt, RoomPostItem, SentRow } from './roomsKit';
-import { ROOM_CARD, RULED, roomLine, crowdOf } from './roomsShared';
+import { InviteItem, Quiet, RoleBadge, RoomFoot, RoomMeta, RoomPostItem, SalonTag, SentRow } from './roomsKit';
+import { ROOM_CARD, RULED } from './roomsShared';
 
 const has = (q: string, ...words: string[]) => words.some((w) => w.toLowerCase().includes(q));
 
@@ -25,24 +25,9 @@ const has = (q: string, ...words: string[]) => words.some((w) => w.toLowerCase()
 function RoomRowItem({ r }: { r: Room }) {
   const go = useRoomsGo();
   return (
-    <StretchRow className="p-[20px]">
-      <ListHead
-        art={<RoomArt room={r} />}
-        title={r.name}
-        onOpen={() => go({ at: 'room', id: r.id })}
-        tags={
-          <>
-            <RoleBadge role={roleIn(r)} />
-            {r.muted && (
-              <span className="flex shrink-0 text-[var(--icons-neutral-placeholder)]">
-                <Icon as={MuteIcon} size={16} label="Muted" />
-              </span>
-            )}
-          </>
-        }
-        line={roomLine(r)}
-        trailing={r.m.length > 1 ? <span className="flex max-[480px]:hidden"><AvatarStack size="sm" people={crowdOf(r)} /></span> : undefined}
-      />
+    <StretchRow className="flex-col gap-[12px] p-[20px]">
+      <RoomMeta r={r} onOpen={() => go({ at: 'room', id: r.id })} tags={<><RoleBadge role={roleIn(r)} /><SalonTag room={r} /></>} />
+      <RoomFoot r={r} note={originOf(r)} />
     </StretchRow>
   );
 }
@@ -69,7 +54,7 @@ export function RoomsHomeView() {
     <PageBar
       title="Rooms"
       trailing={
-        <DropdownButton
+        <ModeDropdown
           label="Which rooms"
           value={tab}
           items={[
@@ -88,28 +73,16 @@ export function RoomsHomeView() {
   const nothing = <NothingMatches onClear={() => roomQuery.set('')} />;
 
   if (tab === 'timeline') {
-    const posts = shownPosts(s).filter((p) => !p.pin && (!q || has(q, p.body, p.n, p.room, roomBy(s, p.room)?.name ?? '')));
-    /* Everything down to the last unread post is New. */
-    const cut = q ? 0 : posts.reduce((n, p, i) => (p.fresh ? i + 1 : n), 0);
-    const fresh = posts.slice(0, cut);
-    const rest = posts.slice(cut);
+    const posts = shownPosts(s).filter((p) => !isBlocked(s, p.n) && (!q || has(q, p.body, p.n, p.room, roomBy(s, p.room)?.name ?? '')));
     return (
       <div className={ROOM_CARD}>
         {bar}
         {posts.length === 0 && (q ? nothing : <Quiet>Nothing said in your rooms yet.</Quiet>)}
-        {fresh.length > 0 && <Band>New</Band>}
-        {fresh.map((p) => <RoomPostItem key={p.id} p={p} timeline />)}
-        {cut > 0 && rest.length > 0 && <Band>Earlier</Band>}
-        {rest.map((p) => <RoomPostItem key={p.id} p={p} timeline />)}
+        {posts.map((p) => <RoomPostItem key={p.id} p={p} timeline />)}
         {posts.length > 0 && !q && (
           <div className="flex flex-col items-center gap-[8px] px-[20px] py-[32px] text-center">
             <p className={'text-[var(--text-default-heading)] ' + TITLE_3}>You’re all caught up</p>
             <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>That’s everything from your rooms this week.</p>
-            {cut > 0 && (
-              <span className="mt-[8px] flex">
-                <ButtonText onClick={() => markRead()}>Mark all as read</ButtonText>
-              </span>
-            )}
           </div>
         )}
       </div>
@@ -146,28 +119,70 @@ export function RoomsHomeView() {
   );
 }
 
-export function RoomsHomeAside({ search = true }: { search?: boolean }) {
+const roomCount = (n: number) => `${num(n)} ${n === 1 ? 'room' : 'rooms'}`;
+/** What a count is made of: the first few names, then how many more. */
+const listed = (title: string, names: string[]) => (
+  <TipLines title={title} lines={names.length === 0 ? ['None right now'] : [...names.slice(0, 4), ...(names.length > 4 ? [`and ${names.length - 4} more`] : [])]} />
+);
+
+function RoomsOverview() {
   const s = rooms.use();
-  const q = roomQuery.use();
   const go = useRoomsGo();
-  const next = eventsOf(s).find((e) => !e.past && !e.off && e.mine);
+  const events = eventsOf(s);
+  const waiting = s.invites.filter((v) => !v.expired);
+  const now = events.filter(onNow);
+  const soon = events.filter(toCome);
+  const admin = s.rooms.filter((r) => roleIn(r) === 'admin').length;
+  const plus = (n: number) => (n > 0 ? `+${num(n)}` : '0');
+  const salons = () => {
+    roomTabs.set((t) => ({ ...t, events: 'upcoming' }));
+    go({ at: 'row', row: 'Salons' });
+  };
+  return (
+    <OverviewPanel
+      title="Overview"
+      count={roomCount(s.rooms.length)}
+      lead={[
+        'You’re in ', { strong: roomCount(s.rooms.length) }, ' in total. You are owner of ', { strong: roomCount(ownedCount(s)) },
+        ' and admin of ', { strong: `${roomCount(admin)}.` },
+      ]}
+      rows={[
+        {
+          label: 'Pending invites', dot: 'warning', tone: 'warning', count: plus(waiting.length), tip: listed('Pending invites', waiting.map((v) => v.room.name)),
+          onOpen: () => {
+            roomTabs.set((t) => ({ ...t, invites: 'received' }));
+            go({ at: 'row', row: 'Invites' });
+          },
+        },
+        { label: 'Ongoing salons', dot: 'secondary', tone: 'success', count: plus(now.length), tip: listed('Ongoing salons', now.map((e) => e.name)), onOpen: salons },
+        { label: 'Upcoming salons', dot: 'warning', tone: 'warning', count: plus(soon.length), tip: listed('Upcoming salons', soon.map((e) => e.name)), onOpen: salons },
+        {
+          label: 'Open-house', dot: 'secondary', tone: 'success', count: plus(s.houses.length), tip: listed('Open-house', s.houses.map((h) => h.title)),
+          onOpen: () => go({ at: 'row', row: 'Open-house' }),
+        },
+        { label: 'Discourses', dot: 'neutral', tone: 'neutral', count: plus(saidByMe(s)), tip: 'Your total contributions' },
+      ]}
+    />
+  );
+}
+
+export function RoomsHomeAside({ search = true }: { search?: boolean }) {
+  const any = rooms.use().rooms.length > 0;
+  const q = roomQuery.use();
   return (
     <>
-      {search && s.rooms.length > 0 && <SearchBar placeholder="Search your rooms" value={q} onChange={roomQuery.set} />}
-      {s.invites.length > 0 && (
-        <Panel title="Invites" pad={0} onAction={() => go({ at: 'row', row: 'Invites' })}>
-          {s.invites.slice(0, 2).map((v) => <InviteItem key={v.room.id} v={v} panel />)}
-        </Panel>
-      )}
-      {s.houses.length > 0 && (
-        <Panel title="Open-house" pad={0} onAction={() => go({ at: 'row', row: 'Open-house' })}>
-          {s.houses.slice(0, 2).map((h) => <HouseItem key={h.id} h={h} panel />)}
-        </Panel>
-      )}
-      {next && (
-        <Panel title="Next event" pad={0} onAction={() => go({ at: 'row', row: 'Events' })}>
-          <EventItem e={next} panel />
-        </Panel>
+      {search && any && <SearchBar placeholder="Search your rooms" value={q} onChange={roomQuery.set} />}
+      <RoomsOverview />
+      {any && (
+        <IllustratedCard
+          variant="light"
+          art={studioArt}
+          artCrop={{ height: '100%', top: '0' }}
+          title="Create a room"
+          body="Start one around something you keep wanting to talk about, and put the first names forward."
+          action="CREATE"
+          onAction={() => startCreate()}
+        />
       )}
     </>
   );
@@ -186,7 +201,7 @@ export function RoomInvitesView() {
       <PageBar
         title="Invites"
         trailing={
-          <DropdownButton
+          <ModeDropdown
             label="Which invites"
             value={tab}
             items={[{ key: 'received', label: 'Received' }, { key: 'sent', label: 'Sent' }]}
@@ -227,13 +242,12 @@ export function RoomInvitesAside() {
   const mine = rooms.use().rooms.filter(runs);
   return (
     <>
-      <Panel title="Places left" action={null} pad={0}>
+      <Panel title="Seats left" action={null} pad={0}>
         {mine.map((r) => (
           <div key={r.id} className={'flex w-full flex-col gap-[12px] p-[16px] ' + RULED}>
-            <ListHead
-              art={<RoomArt room={r} />}
-              title={r.name}
-              line={`${leftIn(r)} of ${ROOM_MAX}`}
+            <RoomMeta
+              r={r}
+              detail={`${leftIn(r)} of ${ROOM_MAX}`}
               trailing={
                 leftIn(r) > 0
                   ? <Button tone="subtle" onClick={() => roomModal.set({ k: 'invite', room: r.id })}>INVITE</Button>
@@ -245,7 +259,7 @@ export function RoomInvitesAside() {
         ))}
       </Panel>
       <InfoBanner
-        title="An invite holds no place"
+        title="An invite holds no seat"
         body="Invite as many people as you like. If the room fills before someone accepts, their invite expires."
       />
     </>
@@ -261,19 +275,18 @@ function ManageItem({ r }: { r: Room }) {
   const waiting = s.sent.filter((x) => x.room === r.id && x.state === 'waiting').length;
   return (
     <div className={'flex w-full flex-col gap-[12px] p-[20px] ' + RULED}>
-      <ListHead
-        art={<RoomArt room={r} />}
-        title={r.name}
+      <RoomMeta
+        r={r}
         onOpen={() => go({ at: 'room', id: r.id })}
         tags={<RoleBadge role={roleIn(r)} />}
-        line={`${sizeOf(r)}, ${placesLeft(r).toLowerCase()}${waiting ? `, ${waiting} invited` : ''}`}
+        detail={`${sizeOf(r)}, ${seatsLeft(r).toLowerCase()}${waiting ? `, ${waiting} invited` : ''}`}
         trailing={
           <OptionsMenu
             label={`Options for ${r.name}`}
             rows={[
               { label: 'Open room', glyph: RoomsOutlinedIcon, onSelect: () => go({ at: 'room', id: r.id }) },
               { label: 'Room settings', glyph: Setting03Icon, onSelect: () => go({ at: 'room', id: r.id, sub: 'settings' }) },
-              { label: 'Create an event', glyph: CalendarFavorite02Icon, onSelect: () => roomModal.set({ k: 'event', room: r.id }) },
+              { label: 'Create a salon', glyph: SalonOutlinedIcon, onSelect: () => roomModal.set({ k: 'event', room: r.id }) },
               { label: 'Leave room', glyph: MenuLogoutIcon, danger: true, onSelect: () => roomModal.set({ k: 'leave', room: r.id }) },
               ...(mine ? [{ label: 'Delete room', glyph: Delete02Icon, danger: true, onSelect: () => roomModal.set({ k: 'delete', room: r.id }) }] : []),
             ]}
@@ -284,17 +297,19 @@ function ManageItem({ r }: { r: Room }) {
       <BannerInfo
         parts={
           !mine
-            ? [{ link: peopleOf(r)[0]?.n ?? ME }, ' owns it. You invite, remove and create events.']
+            ? [{ link: peopleOf(r)[0]?.n ?? ME }, ' owns it. You invite, remove and create salons.']
             : heirs.length > 0
               ? [{ link: namesOf(heirs) }, ' can take over if you leave.']
               : ['Nobody can take over yet. If you leave, the room is deleted.']
         }
       />
-      <div className="flex flex-wrap items-center gap-[8px]">
-        <Button tone="subtle" onClick={() => go({ at: 'room', id: r.id, sub: 'people' })}>PEOPLE</Button>
-        {leftIn(r) > 0 && <Button tone="subtle" onClick={() => roomModal.set({ k: 'invite', room: r.id })}>INVITE</Button>}
-        <Button tone="subtle" onClick={() => roomModal.set({ k: 'edit', room: r.id })}>EDIT</Button>
-      </div>
+      <ButtonPair
+        quiet={[
+          { label: 'MEMBERS', onClick: () => go({ at: 'room', id: r.id, sub: 'people' }) },
+          { label: 'EDIT', onClick: () => roomModal.set({ k: 'edit', room: r.id }) },
+        ]}
+        main={leftIn(r) > 0 ? { label: 'INVITE', onClick: () => roomModal.set({ k: 'invite', room: r.id }) } : null}
+      />
     </div>
   );
 }
@@ -324,7 +339,7 @@ const PREFS: { key: keyof RoomPrefs; glyph: Glyph; title: string; sub: string }[
   { key: 'dms', glyph: Message01Icon, title: 'Direct messages', sub: 'From anyone you share a room with.' },
   { key: 'posts', glyph: Notification01Icon, title: 'New posts', sub: 'In rooms you haven’t muted.' },
   { key: 'replies', glyph: MessageMultiple02Icon, title: 'Replies', sub: 'When someone answers you.' },
-  { key: 'reminders', glyph: Calendar03Icon, title: 'Event reminders', sub: 'An hour before it starts.' },
+  { key: 'reminders', glyph: Calendar03Icon, title: 'Salon reminders', sub: 'An hour before it starts.' },
 ];
 
 export function RoomsManageAside() {
@@ -341,7 +356,7 @@ export function RoomsManageAside() {
             }))}
           />
           <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>
-            {owned} of {OWN_MAX}. Leaving or deleting one frees its place.
+            {owned} of {OWN_MAX}. Leaving or deleting one frees its spot.
           </p>
         </div>
       </Panel>

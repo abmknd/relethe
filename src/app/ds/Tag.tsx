@@ -27,6 +27,10 @@ const TAG_TONE = {
    *  `text/warning/default`. Two tags side by side on one screen is how the
    *  file says which meeting is next. */
   warning: 'bg-[var(--surface-warning-subtle)] text-[var(--text-warning-default)]',
+  /** SALON, always `live`: a room has a salon going on now (owner, 2026-12-23). */
+  salon: 'bg-[var(--surface-secondary-subtle-hover)] text-[var(--text-primary-default)]',
+  /** LIVE on a tinted card, where the subtle one would sink into it. */
+  'success-solid': 'bg-[var(--surface-success-default-hover)] text-[var(--text-neutral-heading)]',
 } as const;
 
 /**

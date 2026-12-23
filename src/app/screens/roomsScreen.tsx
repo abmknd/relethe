@@ -16,9 +16,9 @@ export function roomsScreenFor(p: RoomPlace): { view: ReactNode; aside?: ReactNo
 }
 
 /** The shell drops the right column under 1000. Where it holds something you
- *  use and can't reach another way (a call's chat, the passcode field, the
+ *  use and can't reach another way (a call's chat, the
  *  switches for all your rooms), it goes under the page instead. */
-const worksThere = (p: RoomPlace) => p.at === 'live' || (p.at === 'row' && (p.row === 'Events' || p.row === 'Manage'));
+const worksThere = (p: RoomPlace) => p.at === 'live' || (p.at === 'row' && p.row === 'Manage');
 
 function pageOf(p: RoomPlace): { view: ReactNode; aside?: ReactNode } {
   switch (p.at) {
@@ -40,7 +40,7 @@ function pageOf(p: RoomPlace): { view: ReactNode; aside?: ReactNode } {
       return { view: <RoomInvitesView />, aside: <RoomInvitesAside /> };
     case 'Open-house':
       return { view: <OpenHouseView />, aside: <OpenHouseAside /> };
-    case 'Events':
+    case 'Salons':
       return { view: <RoomEventsView />, aside: <RoomEventsAside /> };
     case 'Manage':
       return { view: <RoomsManageView />, aside: <RoomsManageAside /> };

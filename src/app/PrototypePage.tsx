@@ -5,7 +5,7 @@ import { PassDialog } from './screens/PassDialog';
 import { shouldAskToPass } from './screens/passing';
 import { RoomModals } from './screens/roomsModals';
 import { roomsScreenFor } from './screens/roomsScreen';
-import { roomPlace, roomQuery, rooms, RoomsGoContext, rowOf, startCreate, type RoomPlace } from './screens/roomsStore';
+import { roomPlace, roomQuery, rooms, RoomsGoContext, rowOf, setBlocked, startCreate, type RoomPlace } from './screens/roomsStore';
 import { RoomsComingSoon, CreateRoomModal } from './screens/rooms';
 import type { RoomRow } from './screens/roomsData';
 import { useLocation, useNavigate } from 'react-router';
@@ -49,7 +49,7 @@ import { type SynthesizerTab } from './screens/synthesizerData';
 import { type SettingsTab } from './screens/settingsData';
 import { DISAVOWED, FEED_RAIL, MATCH_PAGES, ME, PROFILES, RAILS, ROOM_RAIL, type DisavowedRow } from './screens/appDemo';
 import {
-  AppGoContext, ConfirmDialog, DiscardDialog, DisavowContext, useLeave, PersonLinkContext, PersonPeekContext, ReplyContext, ViewerHandleContext,
+  AppGoContext, BlockContext, ConfirmDialog, DiscardDialog, DisavowContext, useLeave, PersonLinkContext, PersonPeekContext, ReplyContext, ViewerHandleContext,
   type AppPlace, type PersonRef, type PostRecord,
 } from './ds';
 
@@ -233,6 +233,9 @@ export default function PrototypePage() {
       retract: (handle: string) => setDisavowed((d) => d.filter((x) => x.handle !== handle)),
     };
   }, [disavowed]);
+  /* WHO YOU BLOCKED, from any menu. Rooms read the same list. */
+  const blockedList = rooms.use().blocked;
+  const block = useMemo(() => ({ has: (handle: string) => blockedList.includes(handle), set: setBlocked }), [blockedList]);
   /* The hover card's cast (audit item 2): anyone with a record, except you.
      MESSAGE opens Messages. */
   const peek = useMemo(
@@ -580,6 +583,7 @@ export default function PrototypePage() {
     <PersonLinkContext.Provider value={showProfile}>
     <PersonPeekContext.Provider value={peek}>
     <DisavowContext.Provider value={disavow}>
+    <BlockContext.Provider value={block}>
     <AppGoContext.Provider value={appGo}>
     <ReplyContext.Provider value={replyCtx}>
     <RoomsGoContext.Provider value={goRoom}>
@@ -758,6 +762,7 @@ export default function PrototypePage() {
     </RoomsGoContext.Provider>
     </ReplyContext.Provider>
     </AppGoContext.Provider>
+    </BlockContext.Provider>
     </DisavowContext.Provider>
     </PersonPeekContext.Provider>
     </PersonLinkContext.Provider>

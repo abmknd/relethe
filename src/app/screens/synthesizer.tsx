@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
-  Avatar, Collapse, Icon, NavItem, Sidebar, toast,
+  Avatar, Collapse, Icon, NavItem, OverviewPanel, Sidebar, toast,
   BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_5,
 } from '../ds';
 import {
@@ -232,72 +232,24 @@ function TodaysLogPanel() {
 
 // ------------------------------------------------------------ right column
 
-/** The cohort delta: a tinted pill with the number in the tone's own ink
- *  (owner, 2026-12-21; it was a solid chip with a black number). */
-const DELTA = {
-  success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-deep)]',
-  warning: 'bg-[var(--surface-warning-subtle)] text-[var(--text-warning-default-hover)]',
-} as const;
-
 /**
  * YOUR COHORT IS NOT PLACED (owner, 2026-12-22). Reading a cohort is the admin
  * side's work, so the panel waits here, exported, for the admin screens.
+ *
+ * The badge follows the sign; the dot follows the bucket. `Ethical
+ * bio-hacking` is the one row where they differ.
  */
 export function CohortPanel() {
   return (
-    <div className={CARD} data-node="1399:41914">
-      <PanelBar
-        title="Your cohort"
-        action={
-          <span
-            className={
-              'shrink-0 rounded-[var(--border-radius-round)] bg-[var(--surface-success-subtle)] ' +
-              'px-[6px] py-[2px] text-[var(--text-success-default)] ' + BODY_5A
-            }
-          >
-            {COHORT.total}
-          </span>
-        }
-      />
-      <div className="flex w-full flex-col items-start justify-center">
-        <div className="flex w-full flex-col items-start px-[16px] py-[12px]">
-          <p
-            className={
-              'w-full rounded-[8px] bg-[var(--surface-success-subtle)] p-[8px] ' +
-              'text-[var(--text-default-subtle)] ' + BODY_4A
-            }
-            data-node="1443:22366"
-          >
-            <span className="text-[var(--text-default-heading)]">{COHORT.lead}</span>
-            {COHORT.rest}
-          </p>
-        </div>
-        {/* `compact-items-container` 1399:42111 — `px-8 pb-8`, no top padding:
-            the `info` block above already pays 12. */}
-        <div className="flex w-full flex-col items-start overflow-hidden px-[8px] pb-[8px]">
-          {COHORT.signals.map((s) => (
-            <div key={s.label} className="flex w-full items-center gap-[8px] rounded-[8px] p-[8px]">
-              {/* 6px, not the 4px the log headers use. */}
-              <span aria-hidden className={'size-[6px] shrink-0 rounded-full ' + TONE_DOT[s.dot]} />
-              <span className={'min-w-0 flex-1 text-[var(--text-default-body)] ' + BODY_5A}>
-                {s.label}
-              </span>
-              <span
-                className={
-                  'shrink-0 rounded-[var(--border-radius-md)] px-[8px] py-[4px] ' +
-                  BODY_5A + ' ' +
-                  /* The PILL follows the sign; the DOT follows the bucket.
-                     `Ethical bio-hacking` is the one row where they differ. */
-                  DELTA[s.delta.startsWith('-') ? 'warning' : 'success']
-                }
-              >
-                {s.delta}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+    <OverviewPanel
+      title="Your cohort"
+      count={COHORT.total}
+      tone="success"
+      lead={[{ strong: COHORT.lead }, COHORT.rest]}
+      rows={COHORT.signals.map((s) => ({
+        label: s.label, dot: s.dot, count: s.delta, tone: s.delta.startsWith('-') ? 'warning' : 'success',
+      }))}
+    />
   );
 }
 

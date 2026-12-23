@@ -1197,13 +1197,19 @@ Added 2026-12-16 on the owner's direction.
 `ds/Rooms.tsx`. Everything else on those pages is an existing component.
 
 - **`RoomMark`**: a person is round, a room is square. 40 at radius 8 in a list, 88 at radius 12 on the room's own card with a 4 white ring over the banner. Without a picture it carries the name's initials, "The" left out.
-- **`SeatField`**: a room's 111 places as three rows of 37 dots, one dot a person. `row` is 4 dots under a name; `banner` is 8 dots on Blue 50, which a room wears until it has a banner. Taken is Blue 600.
-- **`DateTile`**: the month over the day, 48 wide on Neutral 50, before an event's name.
-- **`ListHead`** in a **`StretchRow`**: `UserHeader`'s measurements for things that are not a person with a handle. The title is the row's one button and covers it; other controls sit above. Hover is `.row-glare`.
+- **`SeatField`**: a room's 111 seats as three rows of 37 dots, one dot a member, shown only to its owner and admins. `row` is 4 dots under a name; `banner` is 8 dots on Blue 50, which a room wears until it has a banner. Taken is Blue 600.
+- **`DateTile`**: the month over the day, 48 wide on Neutral 50, before a salon's name.
+- **`UserMeta`** (`ds/UserMeta.tsx`): a 40 picture beside a name (with its badge, tag or time) over one line of Body 4A. `big` sets the name in Title 3 (Upcoming, the Rooms page); `small` in Title 4B (For You, a room's posts, member lists). `UserHeader` is this for a person. In a **`StretchRow`** the name is the row's one button and covers it. Hover is `.row-glare`.
+- **`ButtonPair`** (`ds/Button.tsx`): the two answers in a panel's list row. 24 tall, 12 apart: Grey 50 with a 1 outline and dark ink on the left, Blue 50 with Blue 600 ink on the right. Only there: navs, modals, KYC, empty states, right-column banners, Suggested and the website keep the 32 `Button`.
+- **`HoverCard`** (`ds/HoverCard.tsx`): the surface and timing under `PersonPeek` and `RoomPeek`. A room's card has its banner, square picture, invite badge (owner and admins), LEAVE ROOM, description, and members, discourses and salons.
+- **`OverviewPanel`** (`ds/Overview.tsx`): a right-column panel of counts: a round total, one tinted sentence, then dot, name and tinted number per row. The Rooms page and `CohortPanel`.
+- **`ModeDropdown`** (`ds/Dropdown.tsx`): a 4 dot, the choice in dark ink and a chevron; the list marks the choice with the same dot, not a tick. Synth and every Rooms title row. Insights keeps `DropdownButton`.
+- **`CheckTag`, `TagPicker`, `PostTagRow`** (`ds/CheckTag.tsx`): a 28 pill with a round 16 check, in one colour. NSFW is Warning. A room post's tags (`ds/postTags.ts`): Discourse blue, Salon Yellow 100 with Blue 600, Offer green, Ask neutral, Tea orange, Admin red.
+- **`Tag tone="salon"`**: Yellow 100, Blue 600 ink and dot, always live. A room has a salon going on.
 - **`ComposerRow`**: your face and an open line, opening the compose modal.
-- **`Post` in a place** (`extras`): a room hides like and echo counts, says Owner or Admin after the time, and adds its own menu rows. A pinned post sits on Yellow 100 with a white Pinned badge. The feed passes none of it.
+- **`Post` in a room** (`extras.room`): like, comment and thumbs down on the left (like and thumbs down undo each other); on the right a Blue 50 count of its tags, which is not a button, then save. No echo, share or like count. The tags sit between the words and the actions. `extras.head` replaces the author row: the Timeline leads with the room's picture and handle over the poster's name. A pinned post sits on Yellow 100 with a white Pinned badge. The feed passes none of it.
 - **Two ways out of a dialog** (`ConfirmDialog` `actions`, `note`): when there are two actions rather than one and CANCEL, the buttons stack, the title carries the cross, and one line may close the card under a rule. An owner leaving a room is the case.
-- **Under 1000** the right column goes. What only lives there (a call's chat, the passcode field, the switches for all rooms) moves under the page.
+- **Under 1000** the right column goes. What only lives there (a call's chat, the switches for all rooms) moves under the page.
 - **`SwitchButton` on touch** keeps its drawn size and reaches 44 with an invisible margin. The app-wide touch rule had been growing it into a circle.
 
 ## 5.11 Match card, and the surface convention

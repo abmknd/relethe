@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
 import { Button, ButtonText } from './Button';
+import { CheckTag, PostTagRow, TagPicker } from './CheckTag';
+import type { PostTag } from './postTags';
 import { Tooltip } from './Tooltip';
 import { Icon, type Glyph } from './Icon';
 import { VerifiedBadge } from './VerifiedBadge';
@@ -14,9 +16,9 @@ import { FieldCancel } from './Settings';
 import { useLeave } from './useLeave';
 import type { PostMediaSpec } from './Post';
 import {
-  Camera02Icon, Cancel01Icon, Tick02Icon, FileAttachmentIcon, Image02Icon, PlusSignIcon, SmileIcon,
+  Camera02Icon, Cancel01Icon, FileAttachmentIcon, Image02Icon, PlusSignIcon, SmileIcon,
 } from '../../assets/system-icons';
-import { BODY_3A, BODY_4A, BODY_5A, TITLE_4B, TITLE_6 } from './type';
+import { BODY_3A, BODY_4A, BODY_5A, TITLE_4B } from './type';
 
 /**
  * MODALS — `modal-overlay` + `modal-card`.
@@ -205,10 +207,13 @@ export function ComposePost({
   handle,
   avatar,
   avatarSrc,
+  tags: offered,
 }: {
   open: boolean;
   onClose: () => void;
-  onPost?: (text: string, nsfw: boolean, media: PostMediaSpec | null) => void;
+  onPost?: (text: string, nsfw: boolean, media: PostMediaSpec | null, tags: PostTag[]) => void;
+  /** In a room: the tags on offer. ADD TAGS then stands where NSFW does. */
+  tags?: PostTag[];
   name: string;
   handle: string;
   avatar?: AvatarName;
@@ -217,10 +222,12 @@ export function ComposePost({
   const [text, setText] = useState('');
   const [nsfw, setNsfw] = useState(false);
   const [attached, setAttached] = useState<Attached>(null);
+  const [tags, setTags] = useState<PostTag[]>(['discourse']);
   /** Every way out empties the card, so it never opens on an old draft. */
   const close = () => {
     setText('');
     setNsfw(false);
+    setTags(['discourse']);
     setAttached(null);
     onClose();
   };
@@ -237,7 +244,9 @@ export function ComposePost({
         </div>
         {/* 16 from the top and 20 from the right, where the reply's sits. */}
         <span className="-mt-[4px] flex shrink-0 self-start">
-          <CheckTag checked={nsfw} onChange={setNsfw} label="NSFW" />
+          {offered
+            ? <TagPicker offered={offered} value={tags} onChange={setTags} />
+            : <CheckTag checked={nsfw} onChange={setNsfw} label="NSFW" />}
         </span>
       </div>
 
@@ -255,6 +264,7 @@ export function ComposePost({
         />
       </div>
 
+      {offered && tags.length > 0 && <div className="w-full px-[20px] pb-[16px]"><PostTagRow tags={tags} /></div>}
       <AttachedRow attached={attached} onRemove={() => setAttached(null)} />
       <ComposerToolbar
         tools={['image', 'file']}
@@ -263,7 +273,7 @@ export function ComposePost({
         onEmoji={(e) => setText((t) => t + e)}
         onCancel={guard.leave}
         onPost={() => {
-          onPost?.(text, nsfw, asMedia(attached));
+          onPost?.(text, nsfw, asMedia(attached), offered ? tags : []);
           close();
         }}
       />
@@ -563,40 +573,5 @@ export function ComposeReply({
         }}
       />
     </Modal>
-  );
-}
-
-/**
- * CHECK TAG — the NSFW toggle in both compose modals, top right: an ORANGE pill (Warning 50, a
- * Warning 700 label in Title 6; owner, 2026-12-21, it was blue), led by a 16 circular check in `Check`'s drawing (audit item
- * 14). One button with `role="checkbox"`: `Check`'s circle is a radio input,
- * which a second click cannot turn off, and a toggle has to.
- */
-function CheckTag({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
-  return (
-    <button
-      type="button"
-      role="checkbox"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-      className={
-        'inline-flex h-[28px] items-center gap-[6px] rounded-[var(--border-radius-round)] pl-[6px] pr-[12px] ' +
-        'bg-[var(--surface-warning-subtle)] text-[var(--text-warning-default-hover)] transition-colors ' +
-        'hover:bg-[var(--border-warning-subtle-hover)] ' + TITLE_6
-      }
-    >
-      <span
-        aria-hidden
-        className={
-          'grid size-[16px] place-items-center rounded-full p-[2px] transition-colors ' +
-          (checked
-            ? 'bg-[var(--surface-warning-default)] text-[var(--text-neutral-heading)]'
-            : 'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--icons-warning-default)]')
-        }
-      >
-        {checked && <Icon as={Tick02Icon} size={12} />}
-      </span>
-      {label}
-    </button>
   );
 }

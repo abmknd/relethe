@@ -1,20 +1,19 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import {
   Avatar, BadgeButton, BannerAnnouncement, Button, ButtonText, Check, Chip, ConfirmDialog, DiscardDialog, EmailFields, FieldBadgeButton, FieldGroup, isEmail,
-  ListHead, Modal, ModalForm, readImage, RoomMark, SaveButton, SeatField, SettingsBar, SettingsField, toast, useLeave, VerdictDialog, BODY_4A, TITLE_3,
+  Modal, ModalForm, readImage, RoomMark, SaveButton, SeatField, SettingsBar, SettingsField, toast, useLeave, UserMeta, VerdictDialog, BODY_4A, TITLE_3,
 } from '../ds';
 import { Camera02Icon, Delete02Icon, Image02Icon, RoomsOutlinedIcon, VolleyballIcon } from '../../assets/system-icons';
 import { Bin } from '../../assets/spot-illustrations';
 import { CreateRoomModal } from './rooms';
 import { ROOM_NAME_MAX } from './roomsData';
-import { ABOUT_MAX, EVENT_MAX, HOUSE_TITLE_MAX, OWNS_MOST, personOf, picOf, ROOM_MAX, type Room, type RoomEvent } from './roomsSeed';
+import { ABOUT_MAX, HOUSE_TITLE_MAX, ME, OWNS_MOST, personOf, picOf, ROOM_MAX, type Room, type RoomEvent } from './roomsSeed';
 import {
   addCo, adminsOf, cancelEvent, createRoom, deleteRoom, demote, editRoom, endHouse, eventsOf, firstOf, handleTaken, heirsOf, kick, leaveLive, leaveRoom, leftIn,
-  num, openHouse, owns, revokeInvite, roomBy, roomModal, rooms, runs, saveEvent, sendInvites, sizeOf, useRoomsGo, validCap,
+  num, openHouse, owns, revokeInvite, roomBy, roomModal, rooms, runs, saveEvent, sendInvites, sizeOf, useRoomsGo,
   type EventForm, type RoomModalSpec,
 } from './roomsStore';
 import { RoomArt } from './roomsKit';
-import { EVENT_LIMIT } from './roomsShared';
 
 /** EVERY POP-UP ON THE ROOMS PAGES, mounted once. `roomModal` says which. */
 
@@ -22,7 +21,7 @@ const MAX_EMAILS = 3;
 const shut = () => roomModal.set(null);
 const typedOf = (emails: string[]) => emails.map((e) => e.trim()).filter(Boolean);
 
-/** A set you pick one from: a room, or how people get in. */
+/** A set you pick one from, such as a room. */
 function PickOne<K extends string>({ items, value, onPick, label }: { items: [K, string][]; value: K | ''; onPick: (k: K) => void; label: string }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-[8px]">
@@ -66,7 +65,7 @@ function InviteToRoom({ start }: { start: string }) {
       <ModalForm>
         <BannerAnnouncement
           glyph={RoomsOutlinedIcon}
-          parts={[{ link: `${n} ${n === 1 ? 'place' : 'places'}` }, ` left in ${r.name}. An invite holds no place, so it expires if the room fills first.`]}
+          parts={[{ link: `${n} ${n === 1 ? 'seat' : 'seats'}` }, ` left in ${r.name}. An invite holds no seat, so it expires if the room fills first.`]}
         />
         {open.length > 1 && (
           <FieldGroup label="Room">
@@ -83,7 +82,7 @@ function InviteToRoom({ start }: { start: string }) {
 
 // ---------------------------------------------------------------- edit room
 /** `profile / setting`'s cover and photo, for a room: the banner band, the
- *  square picture over its edge, then the two lines people read. */
+ *  square picture over its edge, then the name and description. */
 function EditRoom({ r }: { r: Room }) {
   const [name, setName] = useState(r.name);
   const [about, setAbout] = useState(r.about);
@@ -149,12 +148,13 @@ function EditRoom({ r }: { r: Room }) {
         >
           <SettingsField id="edit-room-name" value={name} onChange={(v) => setName(v.slice(0, ROOM_NAME_MAX))} />
         </FieldGroup>
-        <FieldGroup label="Short description" htmlFor="edit-room-about" note={`${about.length}/${ABOUT_MAX}`}>
+        <FieldGroup label="Description" htmlFor="edit-room-about" note={`${about.length}/${ABOUT_MAX}`}>
           <SettingsField
             id="edit-room-about"
+            rows={96}
             value={about}
             onChange={(v) => setAbout(v.slice(0, ABOUT_MAX))}
-            placeholder="One line people read before they accept"
+            placeholder="What people read before they accept"
           />
         </FieldGroup>
       </ModalForm>
@@ -162,46 +162,66 @@ function EditRoom({ r }: { r: Room }) {
   );
 }
 
-// -------------------------------------------------------------------- event
+// -------------------------------------------------------------------- salon
+/** Everyone in the room, each ticked until the host unticks them. */
+function InviteList({ r, keep, out, onChange }: { r: Room; keep: string[]; out: string[]; onChange: (out: string[]) => void }) {
+  const [open, setOpen] = useState(out.length > 0);
+  const list = r.m.map((x) => x.n).filter((n) => !keep.includes(n));
+  const off = list.filter((n) => out.includes(n)).length;
+  return (
+    <FieldGroup label="Who’s invited" note={off ? `${off} taken off the list` : 'Everyone in the room'}>
+      {list.length === 0 && <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>Just you so far. Whoever joins the room is invited too.</p>}
+      {list.length > 0 && !open && (
+        <div className="flex w-full items-center justify-between gap-[12px]">
+          <span className={'text-[var(--text-default-subtle)] ' + BODY_4A}>{`All ${sizeOf(r)} can join.`}</span>
+          <ButtonText onClick={() => setOpen(true)}>Take someone off</ButtonText>
+        </div>
+      )}
+      {list.length > 0 && open && (
+        <div role="group" aria-label="Who’s invited" className="app-scroll flex max-h-[280px] w-full flex-col gap-[8px] overflow-y-auto">
+          {list.map((n) => (
+            <PickPerson
+              key={n}
+              n={n}
+              many
+              on={!out.includes(n)}
+              onPick={() => onChange(out.includes(n) ? out.filter((x) => x !== n) : [...out, n])}
+            />
+          ))}
+        </div>
+      )}
+    </FieldGroup>
+  );
+}
+
 function EventModal({ start, e }: { start: string; e?: RoomEvent }) {
   const s = rooms.use();
   const go = useRoomsGo();
   const mine = s.rooms.filter(runs);
   const [room, setRoom] = useState(start);
-  const [emails, setEmails] = useState(['']);
   const [dirty, setDirty] = useState(false);
-  const [cap, setCap] = useState(num(e?.cap ?? EVENT_MAX));
   const [f, setF] = useState<EventForm>({
-    name: e?.name ?? '', about: e?.about ?? '', date: e?.date ?? '', start: e?.start ?? '19:00', end: e?.end ?? '20:00',
-    where: e?.where ?? 'Online', cap: e?.cap ?? EVENT_MAX, how: e?.how ?? 'email', code: e?.code ?? '',
+    name: e?.name ?? '', about: e?.about ?? '', date: e?.date ?? '', start: e?.start ?? '19:00', end: e?.end ?? '20:00', where: e?.where ?? 'Online', out: e?.out ?? [],
   });
   const put = (v: Partial<EventForm>) => {
     setF({ ...f, ...v });
     setDirty(true);
   };
-  const guard = useLeave(dirty || typedOf(emails).length > 0, shut);
-  const typed = f.how === 'email' && !e ? typedOf(emails) : [];
-  const least = Math.max(1, e?.going ?? 1);
-  const places = validCap(cap, least);
+  const guard = useLeave(dirty, shut);
+  const r = roomBy(s, room);
   const late = Boolean(f.start && f.end && f.end <= f.start);
-  const code = (f.code ?? '').trim();
-  const ready =
-    f.name.trim().length >= 2 && Boolean(f.date && f.start && f.end) && !late && places !== null && Boolean(f.where.trim()) &&
-    typed.every(isEmail) && (f.how === 'email' || /^[a-z0-9]{4,16}$/i.test(code));
+  const ready = f.name.trim().length >= 2 && Boolean(f.date && f.start && f.end) && !late && Boolean(f.where.trim());
   const save = () => {
-    if (places === null) return;
-    const id = saveEvent(room, {
-      ...f, name: f.name.trim(), about: f.about.trim(), where: f.where.trim(), cap: places, code: f.how === 'passcode' ? code.toUpperCase() : undefined,
-    }, e?.id);
+    const id = saveEvent(room, { ...f, name: f.name.trim(), about: f.about.trim(), where: f.where.trim() }, e?.id);
     shut();
     go({ at: 'event', id });
-    toast(e ? 'Event updated' : 'Event created', {
+    toast(e ? 'Salon updated' : 'Salon created', {
       description: e
         ? 'Everyone who’s going has been told.'
-        : f.how === 'passcode' ? 'Share the passcode with whoever you want there.' : typed.length ? 'Your invites are out.' : undefined,
+        : r && r.m.length > 1 ? `${f.out.length ? 'Everyone you kept on the list' : `Everyone in ${r.name}`} has been invited.` : undefined,
     });
   };
-  const title = e ? 'Edit event' : 'Create an event';
+  const title = e ? 'Edit salon' : 'Create a salon';
   return (
     <Modal open onClose={guard.leave} label={title} top="tall">
       <DiscardDialog guard={guard} />
@@ -211,16 +231,24 @@ function EventModal({ start, e }: { start: string; e?: RoomEvent }) {
         action={<Button tone="fill" disabled={!ready || Boolean(e && !dirty)} onClick={save}>{e ? 'SAVE' : 'CREATE'}</Button>}
       />
       <ModalForm>
-        {!e && (
-          <FieldGroup label="Organized by">
-            <PickOne label="Organized by" items={mine.map((x) => [x.id, x.name])} value={room} onPick={setRoom} />
+        {!e && mine.length > 1 && (
+          <FieldGroup label="Room">
+            <PickOne
+              label="Room"
+              items={mine.map((x) => [x.id, x.name])}
+              value={room}
+              onPick={(k) => {
+                setRoom(k);
+                put({ out: [] });
+              }}
+            />
           </FieldGroup>
         )}
-        <FieldGroup label="Event name" htmlFor="event-name">
+        <FieldGroup label="Salon topic" htmlFor="event-name">
           <SettingsField id="event-name" value={f.name} placeholder="Teardown night, pricing pages" onChange={(v) => put({ name: v.slice(0, 80) })} />
         </FieldGroup>
         <FieldGroup label="What happens" note="Optional" htmlFor="event-about">
-          <SettingsField id="event-about" rows={96} value={f.about} placeholder="What people should bring or expect" onChange={(v) => put({ about: v.slice(0, 400) })} />
+          <SettingsField id="event-about" rows={96} value={f.about} placeholder="What members should bring or expect" onChange={(v) => put({ about: v.slice(0, 400) })} />
         </FieldGroup>
         <FieldGroup label="Date" htmlFor="event-date">
           <SettingsField id="event-date" type="date" value={f.date} onChange={(date) => put({ date })} />
@@ -236,39 +264,7 @@ function EventModal({ start, e }: { start: string; e?: RoomEvent }) {
         <FieldGroup label="Where" htmlFor="event-where">
           <SettingsField id="event-where" value={f.where} placeholder="Online, or an address" onChange={(where) => put({ where })} />
         </FieldGroup>
-        <FieldGroup
-          label="Places"
-          htmlFor="event-cap"
-          note={`Up to ${EVENT_LIMIT}`}
-          error={places === null ? `Between ${num(least)} and ${EVENT_LIMIT}.` : undefined}
-          errorId="event-cap-error"
-        >
-          <SettingsField
-            id="event-cap"
-            value={cap}
-            invalid={places === null}
-            describedBy={places === null ? 'event-cap-error' : undefined}
-            onChange={(v) => {
-              setCap(v);
-              setDirty(true);
-            }}
-          />
-        </FieldGroup>
-        <FieldGroup label="How people get in">
-          <div className="flex flex-col gap-[12px]">
-            <PickOne
-              label="How people get in"
-              items={[['email', 'Email invite'], ['passcode', 'Passcode']]}
-              value={f.how}
-              onPick={(how) => put({ how })}
-            />
-            {f.how === 'passcode' ? (
-              <SettingsField label="Passcode" value={f.code} placeholder="At least 4 letters or numbers" onChange={(v) => put({ code: v.slice(0, 16) })} />
-            ) : (
-              !e && <EmailFields emails={emails} onChange={setEmails} max={MAX_EMAILS} idPrefix="event" />
-            )}
-          </div>
-        </FieldGroup>
+        {r && <InviteList key={room} r={r} keep={e ? [e.by, ...e.co] : [ME]} out={f.out} onChange={(out) => put({ out })} />}
       </ModalForm>
     </Modal>
   );
@@ -302,7 +298,7 @@ function StartHouse() {
       <ModalForm>
         <BannerAnnouncement
           glyph={VolleyballIcon}
-          parts={['A live call with audio, video and chat. ', { link: 'Anyone can walk in' }, ' while it runs, and it ends when you end it.']}
+          parts={['A live call with audio, video and chat. ', { link: 'Anyone can join in' }, ' while it runs, and it ends when you end it.']}
         />
         <FieldGroup label="What’s it about" htmlFor="house-title" note={`${title.length}/${HOUSE_TITLE_MAX}`}>
           <SettingsField
@@ -318,21 +314,33 @@ function StartHouse() {
 }
 
 // ------------------------------------------------------------------ leaving
-/** One person in a list you choose one from. */
-function PickPerson({ n, line, on, disabled, onPick }: { n: string; line: string; on: boolean; disabled?: boolean; onPick: () => void }) {
+/** One person in a list you choose from: one of them, or `many`. */
+function PickPerson({ n, line, on, many = false, disabled, onPick }: {
+  n: string;
+  line?: string;
+  on: boolean;
+  many?: boolean;
+  disabled?: boolean;
+  onPick: () => void;
+}) {
+  const p = personOf(n);
   return (
     <label
       className={
-        'flex w-full items-center gap-[8px] rounded-[8px] p-[12px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
+        'flex w-full shrink-0 rounded-[8px] p-[12px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
         (disabled ? 'cursor-not-allowed' : 'row-glare cursor-pointer')
       }
     >
-      <Avatar name={personOf(n).avatar} person={n} size="lg" />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className={'truncate ' + TITLE_3 + (disabled ? ' text-[var(--text-default-placeholder)]' : ' text-[var(--text-default-heading)]')}>{n}</span>
-        <span className={'text-[var(--text-default-subtle)] ' + BODY_4A}>{line}</span>
-      </span>
-      <Check shape="circle" checked={on} disabled={disabled} name="pick-person" value={n} onChange={onPick} />
+      <UserMeta
+        art={<Avatar name={p.avatar} person={n} size="lg" />}
+        name={disabled ? <span className={'truncate text-[var(--text-default-placeholder)] ' + TITLE_3}>{n}</span> : n}
+        detail={line ?? p.handle}
+        trailing={
+          <span className="flex self-center">
+            <Check shape={many ? 'square' : 'circle'} checked={on} disabled={disabled} name={many ? undefined : 'pick-person'} value={n} onChange={onPick} />
+          </span>
+        }
+      />
     </label>
   );
 }
@@ -376,7 +384,7 @@ function OwnerExit({ r }: { r: Room }) {
                 n={n}
                 on={heir === n}
                 disabled={full}
-                line={full ? 'Already owns 11 rooms, the most there is' : personOf(n).line}
+                line={full ? 'Already owns 11 rooms, the most there is' : undefined}
                 onPick={() => setHeir(n)}
               />
             );
@@ -409,7 +417,7 @@ function OwnerExit({ r }: { r: Room }) {
               home();
               deleteRoom(r.id);
               toast(`You left, and ${r.name} was deleted`, {
-                description: r.m.length > 1 ? 'Its people, and anyone going to its events, have been told.' : undefined,
+                description: r.m.length > 1 ? 'Its members have been told, and its salons are off.' : undefined,
               });
             }}
           >
@@ -431,21 +439,21 @@ function OwnerExit({ r }: { r: Room }) {
       }
     >
       <div className="rounded-[8px] bg-[var(--surface-neutral-subtle)] p-[12px]">
-        <ListHead art={<RoomArt room={r} />} title={r.name} line={sizeOf(r) + (events ? `, ${events} upcoming ${events === 1 ? 'event' : 'events'}` : '')} />
+        <UserMeta art={<RoomArt room={r} />} name={r.name} detail={sizeOf(r) + (events ? `, ${events} upcoming ${events === 1 ? 'salon' : 'salons'}` : '')} />
       </div>
     </ConfirmDialog>
   );
 }
 
-function CoCreator({ e }: { e: RoomEvent }) {
+function CoHost({ e }: { e: RoomEvent }) {
   const r = roomBy(rooms.use(), e.room);
   const [who, setWho] = useState('');
-  const list = (r?.m ?? []).map((x) => x.n).filter((n) => n !== e.by && !e.co.includes(n));
+  const list = (r?.m ?? []).map((x) => x.n).filter((n) => n !== e.by && !e.co.includes(n) && !e.out.includes(n));
   return (
     <ConfirmDialog
       open
-      title="Add a co-creator"
-      body="They can edit or cancel this event. It doesn’t make them an admin of the room."
+      title="Add a co-host"
+      body="They can edit or cancel this salon. It doesn’t make them an admin of the room."
       action="ADD"
       disabled={!who}
       onCancel={shut}
@@ -454,8 +462,8 @@ function CoCreator({ e }: { e: RoomEvent }) {
         addCo(e.id, who);
       }}
     >
-      <div role="radiogroup" aria-label="People in the room" className="app-scroll flex max-h-[280px] flex-col gap-[8px] overflow-y-auto">
-        {list.map((n) => <PickPerson key={n} n={n} line={personOf(n).line} on={who === n} onPick={() => setWho(n)} />)}
+      <div role="radiogroup" aria-label="Members of the room" className="app-scroll flex max-h-[280px] flex-col gap-[8px] overflow-y-auto">
+        {list.map((n) => <PickPerson key={n} n={n} on={who === n} onPick={() => setWho(n)} />)}
       </div>
     </ConfirmDialog>
   );
@@ -537,19 +545,19 @@ export function RoomModals() {
         />
       );
     }
-    if (m.k === 'cancelEvent' || m.k === 'coCreator') {
+    if (m.k === 'cancelEvent' || m.k === 'coHost') {
       const e = eventsOf(s).find((y) => y.id === m.id);
       if (!e) return null;
-      if (m.k === 'coCreator') return <CoCreator e={e} />;
+      if (m.k === 'coHost') return <CoHost e={e} />;
       return (
         <Ask
           title={`Cancel ${e.name}?`}
           body={`${num(e.going)} ${e.going === 1 ? 'person' : 'people'} will be told it’s off.`}
-          action="CANCEL EVENT"
+          action="CANCEL SALON"
           cancel="KEEP IT"
           run={() => {
             cancelEvent(e.id);
-            toast('Event cancelled', { description: 'Everyone who was going has been told.' });
+            toast('Salon cancelled', { description: 'Everyone who was going has been told.' });
           }}
         />
       );
@@ -586,7 +594,7 @@ export function RoomModals() {
       return (
         <Ask
           title={`Leave ${r.name}?`}
-          body="You lose access to what was said in it. Your one-to-one messages stay, and so do the events you’re going to."
+          body="You lose access to what was said in it, and you’re off the list for its salons. Your one-to-one messages stay."
           action="LEAVE ROOM"
           run={() => {
             go({ at: 'row', row: 'Rooms' });
@@ -604,8 +612,8 @@ export function RoomModals() {
         art={<Bin size={150} />}
         title="Delete this for good?"
         body={
-          `${r.name}${n ? ` and its ${n} upcoming ${n === 1 ? 'event' : 'events'}` : ''} will be gone` +
-          `${many ? ` for all ${r.m.length} people, and they’ll be told` : ''}. There’s no getting it back.`
+          `${r.name}${n ? ` and its ${n} upcoming ${n === 1 ? 'salon' : 'salons'}` : ''} will be gone` +
+          `${many ? ` for all ${r.m.length} members, and they’ll be told` : ''}. There’s no getting it back.`
         }
         action="DELETE"
         run={() => {

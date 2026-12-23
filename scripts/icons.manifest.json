@@ -973,6 +973,27 @@
       "size": 16,
       "file": "scripts/icons/synthesizer-outlined.svg",
       "note": "Synthesizer, outlined. Exported by hand by the owner, 2026-12-21. Redrawn the same day as three stroked rings: the export was one flattened fill, which scales with the glyph (1.25px at 20) instead of holding 1px. The rail, the profile menu and the plan features; the pair replaces molecules and menu-synthesizer."
+    },
+    {
+      "name": "salon-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/salon-filled.svg",
+      "note": "Salons, filled. Exported by hand by the owner, 2026-12-23."
+    },
+    {
+      "name": "salon-outlined",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/salon-outlined.svg",
+      "note": "Salons (the product term is events), outlined. Exported by hand by the owner, 2026-12-23. The rail row, the salon tile and every salon menu row."
+    },
+    {
+      "name": "thumbs-down",
+      "nodeId": "671:210",
+      "size": 16,
+      "file": "scripts/icons/thumbs-down.svg",
+      "note": "STAND-IN. The library has its own at 671:210, but the Figma plan was out of calls on 2026-12-23. This is Lucide (ISC) scaled to the 16 grid. Replace the file with the export and rerun."
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { MoreHorizontalCircle01Icon, PlusSignIcon } from '../../assets/system-icons';
+import { BadgeButton } from './BadgeButton';
 import { Icon } from './Icon';
 import { PanelDropdown, type PanelRow } from './PanelDropdown';
 import { Tooltip } from './Tooltip';
@@ -15,13 +16,22 @@ import { useDismiss } from './useDismiss';
  * A row with no glyph of its own shows `plus-sign`: the owner draws the
  * missing icons, and the list of them lives in the Rebrand Tracker (4e).
  */
-export function OptionsMenu({ label, rows }: { label: string; rows: PanelRow[] }) {
+export function OptionsMenu({ label, rows, badge = false }: {
+  label: string;
+  rows: PanelRow[];
+  /** The 32 outline Badge Button, first in a card's row of actions, as on a
+   *  profile. */
+  badge?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const id = useId();
   useDismiss(open, () => setOpen(false), wrap);
   return (
     <div ref={wrap} className="relative flex shrink-0">
+      {badge ? (
+        <BadgeButton label={label} glyph={MoreHorizontalCircle01Icon} tone="outline" onClick={() => setOpen((o) => !o)} />
+      ) : (
       <Tooltip label="More">
         <button
           type="button"
@@ -35,6 +45,7 @@ export function OptionsMenu({ label, rows }: { label: string; rows: PanelRow[] }
           <Icon as={MoreHorizontalCircle01Icon} size={16} />
         </button>
       </Tooltip>
+      )}
       {open && (
         <PanelDropdown
           id={id}

@@ -1,38 +1,43 @@
 import { createContext, useContext } from 'react';
 import { toast, undoToast } from '../ds';
-import type { PostMediaSpec } from '../ds';
+import type { PostMediaSpec, PostTag } from '../ds';
 import { createStore } from './store';
 import {
-  EVENT_MAX, JOIN_MAX, ME, OWN_MAX, OWNS_MOST, personOf, ROOM_MAX, seedRooms,
+  JOIN_MAX, ME, OWN_MAX, OWNS_MOST, personOf, ROOM_MAX, seedRooms,
   type House, type Role, type Room, type RoomEvent, type RoomMember, type RoomPost, type RoomsState,
 } from './roomsSeed';
 
 /**
  * ROOMS, THE STATE AND THE RULES. Both columns, the pop-ups and the rail read
- * one store, so accepting an invite, leaving a room or cancelling an event
+ * one store, so accepting an invite, leaving a room or cancelling a salon
  * shows everywhere at once. No back end: a reload starts over.
  *
  * WHO MAY DO WHAT (Notion, Rooms: System Architecture): owner and admins
- * invite, remove members, edit the room, pin and create events; only the owner
- * makes or removes admins, hands the room over and deletes it. An event is
- * edited and cancelled by its creator and co-creators alone. A waiting invite
- * holds no place. Going to an event adds nobody to its room.
+ * invite, remove members, edit the room, pin and create salons; only the owner
+ * makes or removes admins, hands the room over and deletes it. A waiting
+ * invite holds no seat.
+ *
+ * SALONS are what members read; the code says events, the product term
+ * (owner, 2026-12-23). A salon belongs to its room and everyone in the room is
+ * invited, unless the host took them off the list. They still see that it is on
+ * and can open it, but not join. Host and co-hosts alone edit or cancel it.
  */
 
 // ------------------------------------------------------------ review scenes
 /** `?rooms=` opens a state that takes a while to reach by hand. For looking at
  *  the prototype; nothing in the product links to it. */
-export type Scene = 'new' | 'full' | 'handed' | 'failed' | 'lost' | 'ended';
+export type Scene = 'new' | 'full' | 'handed' | 'failed' | 'lost' | 'ended' | 'blocked';
 const scene = (typeof window === 'undefined'
   ? null
   : new URLSearchParams(window.location.search).get('rooms')) as Scene | null;
 
 function start(): RoomsState {
   const s = seedRooms();
-  if (scene === 'new') return { ...s, rooms: [], invites: [], sent: [], posts: [], events: [], houses: [] };
+  if (scene === 'new') return { ...s, rooms: [], invites: [], sent: [], posts: [], events: [], houses: [], contributed: 0 };
+  if (scene === 'blocked') s.blocked = [personOf('Marcus Webb').handle];
   if (scene === 'full') {
     const room: Room = {
-      id: 'long-arguments', name: 'Long Arguments', about: 'One question, a month at a time.', since: 'January',
+      id: 'long-arguments', name: 'Long Arguments', about: 'One question, a month at a time.', date: '2026-01-12', said: 5120, held: 31,
       m: [{ n: 'Theo Lark', role: 'owner' }, ...s.rooms[2].m.filter((x) => x.n !== ME && x.n !== 'Theo Lark').map((x) => ({ n: x.n, role: 'member' as const }))],
     };
     for (let i = 1; room.m.length < ROOM_MAX - 1; i++) room.m.push({ n: `Member ${i}`, role: 'member' });
@@ -63,7 +68,7 @@ let uid = 10;
 // ------------------------------------------------------------- where you are
 /** A rail row, or something opened inside one. */
 export type RoomPlace =
-  | { at: 'row'; row: 'Rooms' | 'Invites' | 'Open-house' | 'Events' | 'Manage' }
+  | { at: 'row'; row: 'Rooms' | 'Invites' | 'Open-house' | 'Salons' | 'Manage' }
   | { at: 'room'; id: string; sub?: 'people' | 'settings' }
   /** `timeline`: opened from the timeline, so Back returns there. */
   | { at: 'post'; id: string; timeline?: boolean }
@@ -83,7 +88,7 @@ export const roomTabs = createStore<{
 }>({ home: 'all', invites: 'received', events: 'upcoming' });
 /** The rail row a place belongs to. */
 export const rowOf = (p: RoomPlace) =>
-  p.at === 'row' ? p.row : p.at === 'event' ? 'Events' : p.at === 'live' ? 'Open-house' : 'Rooms';
+  p.at === 'row' ? p.row : p.at === 'event' ? 'Salons' : p.at === 'live' ? (live.get()?.h.salon ? 'Salons' : 'Open-house') : 'Rooms';
 
 export type RoomModalSpec =
   | { k: 'create'; from?: string[] }
@@ -97,7 +102,7 @@ export type RoomModalSpec =
   | { k: 'kick'; room: string; n: string }
   | { k: 'revoke'; id: number }
   | { k: 'cancelEvent'; id: string }
-  | { k: 'coCreator'; id: string }
+  | { k: 'coHost'; id: string }
   | { k: 'endHouse' };
 export const roomModal = createStore<RoomModalSpec | null>(null);
 
@@ -115,10 +120,10 @@ const RANK = { owner: 0, admin: 1, member: 2 } as const;
 export const peopleOf = (r: Room) =>
   [...r.m].sort((a, b) => RANK[a.role] - RANK[b.role] || (a.at ?? 0) - (b.at ?? 0));
 export const leftIn = (r: Room) => Math.max(0, ROOM_MAX - r.m.length);
-export const sizeOf = (r: Room) => `${r.m.length} ${r.m.length === 1 ? 'person' : 'people'}`;
-export const placesLeft = (r: Room) => {
+export const sizeOf = (r: Room) => `${r.m.length} ${r.m.length === 1 ? 'member' : 'members'}`;
+export const seatsLeft = (r: Room) => {
   const n = leftIn(r);
-  return n === 0 ? 'No places left' : `${n} ${n === 1 ? 'place' : 'places'} left`;
+  return n === 0 ? 'No seats left' : `${n} ${n === 1 ? 'seat' : 'seats'} left`;
 };
 export const ownedCount = (s: RoomsState) => s.rooms.filter(owns).length;
 export const roomBy = (s: RoomsState, id: string | null) => s.rooms.find((r) => r.id === id);
@@ -129,20 +134,31 @@ export const namesOf = (list: string[]) =>
   list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
 
 export const shownPosts = (s: RoomsState) =>
-  s.posts.filter((p) => !s.gone.includes(p.id) && !s.quiet.includes(personOf(p.n).handle));
+  s.posts.filter((p) => !s.gone.includes(p.id));
+export const isBlocked = (s: RoomsState, n: string) => s.blocked.includes(personOf(n).handle);
+/** Folded to a placeholder: theirs, and you haven't asked to see it. */
+export const folded = (s: RoomsState, x: { id: string; n: string }) => isBlocked(s, x.n) && !s.shown.includes(x.id);
 
-/** Events from your rooms, the ones a passcode let you into, and the ones you
- *  said yes to before leaving. */
+/** Your rooms' salons, the ones going on first. */
 export const eventsOf = (s: RoomsState) =>
   s.events
-    .filter((e) => e.passed || (e.room !== null && s.rooms.some((r) => r.id === e.room)))
-    .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+    .filter((e) => s.rooms.some((r) => r.id === e.room))
+    .sort((a, b) => Number(b.now ?? false) - Number(a.now ?? false) || (a.date + a.start).localeCompare(b.date + b.start));
+export const onNow = (e: RoomEvent) => Boolean(e.now && !e.off && !e.past);
+export const toCome = (e: RoomEvent) => !e.now && !e.off && !e.past;
+export const invitedTo = (e: RoomEvent) => !e.out.includes(ME);
 export const runsEvent = (e: RoomEvent) => e.by === ME || e.co.includes(ME);
-export const seesGuests = (s: RoomsState, e: RoomEvent) => {
-  const r = roomBy(s, e.room);
-  return runsEvent(e) || Boolean(r && runs(r));
+export const orgOf = (s: RoomsState, e: RoomEvent) => roomBy(s, e.room)?.name ?? '';
+/** Today, tomorrow, or the day; then when it starts. */
+export const whenOf = (e: RoomEvent) => {
+  const days = Math.round((noon(e.date).getTime() - noon(isoToday()).getTime()) / 86400000);
+  const day = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : noon(e.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return `${day}, ${clock(e.start)}`;
 };
-export const orgOf = (s: RoomsState, e: RoomEvent) => roomBy(s, e.room)?.name ?? e.org ?? '';
+export const isoToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 const noon = (d: string) => new Date(d + 'T12:00:00');
 export const monthOf = (d: string) => noon(d).toLocaleDateString('en-US', { month: 'short' });
 export const dayNumber = (d: string) => noon(d).getDate();
@@ -152,27 +168,39 @@ export const clock = (t: string) => {
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 };
 export const num = (n: number) => n.toLocaleString('en-US');
+/** 1640 -> 1.6k. */
+export const short = (n: number) => (n < 1000 ? String(n) : `${(Math.floor(n / 100) / 10).toFixed(1).replace(/\.0$/, '')}k`);
+export const sinceOf = (r: Room) => noon(r.date).toLocaleDateString('en-US', { month: 'long' }) + ', ' + noon(r.date).getFullYear();
+/** What the note under a room says: how you came to be in it. */
+export const originOf = (r: Room) =>
+  owns(r) || !r.by
+    ? `Created on ${noon(r.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`
+    : `You were invited by ${r.by}`;
 
 // --------------------------------------------------------------------- posts
-export function addPost(room: string, body: string, media: PostMediaSpec | null) {
-  patch((s) => ({ posts: [{ id: `w${++uid}`, room, n: ME, t: 'now', body: body.trim(), answers: [], media }, ...s.posts] }));
+export function addPost(room: string, body: string, media: PostMediaSpec | null, tags: PostTag[]) {
+  patch((s) => ({ posts: [{ id: `w${++uid}`, room, n: ME, t: 'now', body: body.trim(), tags, answers: [], media }, ...s.posts] }));
 }
 export function addAnswer(id: string, body: string, media?: PostMediaSpec | null) {
   patchPost(id, (p) => ({ answers: [{ id: `${id}-${++uid}`, n: ME, t: 'now', body: body.trim(), media }, ...p.answers] }));
 }
 export const dropAnswer = (id: string, answer: string) =>
   patchPost(id, (p) => ({ answers: p.answers.filter((a) => a.id !== answer) }));
-export const markPost = (id: string, what: 'liked' | 'echoed' | 'bookmarked', on: boolean) =>
+export const markPost = (id: string, what: 'liked' | 'disliked' | 'echoed' | 'bookmarked', on: boolean) =>
   patchPost(id, () => ({ [what]: on }));
 export const removePost = (id: string) => patch((s) => ({ posts: s.posts.filter((p) => p.id !== id) }));
 export function hidePost(id: string, say: string) {
   patch((s) => ({ gone: [...s.gone, id] }));
   if (say) undoToast(say, () => patch((s) => ({ gone: s.gone.filter((x) => x !== id) })));
 }
-export function quietPerson(handle: string, say: string) {
-  patch((s) => ({ quiet: [...s.quiet, handle] }));
-  undoToast(say, () => patch((s) => ({ quiet: s.quiet.filter((x) => x !== handle) })));
-}
+/** Blocking is yours alone: they stay in the room, and so do you. */
+export const setBlocked = (handle: string, on: boolean) =>
+  patch((s) => ({ blocked: on ? [...new Set([...s.blocked, handle])] : s.blocked.filter((x) => x !== handle), shown: [] }));
+/** One post or comment of theirs. It unblocks nobody. */
+export const showAnyway = (id: string) => patch((s) => ({ shown: [...s.shown, id] }));
+/** What you have said in rooms, all told. */
+export const saidByMe = (s: RoomsState) =>
+  s.contributed + s.posts.reduce((n, p) => n + Number(p.n === ME) + p.answers.filter((a) => a.n === ME).length, 0);
 /** One pinned post a room. */
 export function pinPost(p: RoomPost) {
   const on = !p.pin;
@@ -201,7 +229,7 @@ export function acceptInvite(id: string): boolean {
   }
   patch(() => ({
     invites: s.invites.filter((x) => x !== v),
-    rooms: [...s.rooms, { ...v.room, m: [...v.room.m, { n: ME, role: 'member' }] }],
+    rooms: [...s.rooms, { ...v.room, by: v.by, m: [...v.room.m, { n: ME, role: 'member' }] }],
   }));
   toast('You’re in', { description: 'The door’s open. Say hello to the people already inside.' });
   return true;
@@ -235,7 +263,7 @@ export function startCreate(from?: string[]) {
 }
 export function createRoom(id: string, name: string, invited: string[]) {
   patch((s) => ({
-    rooms: [{ id, name, about: '', since: 'today', made: true, m: [{ n: ME, role: 'owner' }] }, ...s.rooms],
+    rooms: [{ id, name, about: '', date: isoToday(), said: 0, held: 0, made: true, m: [{ n: ME, role: 'owner' }] }, ...s.rooms],
   }));
   addSent(id, invited);
 }
@@ -249,13 +277,13 @@ export function appoint(id: string, n: string) {
   patchRoom(id, (r) => ({
     m: r.m.map((x) => (x.n === n ? { ...x, role: 'admin', at: Math.max(0, ...r.m.map((y) => y.at ?? 0)) + 1 } : x)),
   }));
-  toast(`${n} is an admin`, { description: 'They can invite and remove people, edit the room and create events.' });
+  toast(`${n} is an admin`, { description: 'They can invite and remove members, edit the room and create salons.' });
 }
 export function demote(id: string, n: string) {
   patchRoom(id, (r) => ({ m: r.m.map((x) => (x.n === n ? { n, role: 'member' } : x)) }));
   toast(`${n} is a member now`);
 }
-/** Out of the room, and out of running its events: those go to the owner. */
+/** Out of the room, and out of running its salons: those go to the owner. */
 export function kick(id: string, n: string) {
   patchRoom(id, (r) => ({ m: r.m.filter((x) => x.n !== n) }));
   patch((s) => {
@@ -267,8 +295,8 @@ export function kick(id: string, n: string) {
   });
   toast(`${n} was removed`);
 }
-/** Leaving ends membership, and only that: events you said yes to stay yours
- *  to attend, and the ones you ran pass to the owner. */
+/** Leaving takes you out of the room's salons too, and the ones you hosted
+ *  pass to the owner. */
 export function leaveRoom(id: string, heir?: string) {
   patch((s) => {
     const r = roomBy(s, id);
@@ -282,7 +310,7 @@ export function leaveRoom(id: string, heir?: string) {
       events: s.events.map((e) => {
         if (e.room !== id) return e;
         const by = e.by === ME ? owner : e.by;
-        return { ...e, by, co: e.co.filter((n) => n !== ME && n !== by), org: r.name, passed: e.passed || e.mine };
+        return { ...e, by, co: e.co.filter((n) => n !== ME && n !== by) };
       }),
     };
   });
@@ -297,10 +325,15 @@ export const deleteRoom = (id: string) =>
 export const setPref = (k: keyof RoomsState['prefs'], on: boolean) => patch((s) => ({ prefs: { ...s.prefs, [k]: on } }));
 
 // ------------------------------------------------------------------- events
-export type EventForm = Pick<RoomEvent, 'name' | 'about' | 'date' | 'start' | 'end' | 'where' | 'cap' | 'how' | 'code'>;
+export type EventForm = Pick<RoomEvent, 'name' | 'about' | 'date' | 'start' | 'end' | 'where' | 'out'>;
 export function saveEvent(room: string, v: EventForm, id?: string): string {
   if (id) {
-    patchEvent(id, () => v);
+    /* Anyone taken off the list is out of what they had said yes to. */
+    patchEvent(id, (e) => ({
+      ...v,
+      list: e.list.filter((n) => !v.out.includes(n)),
+      going: e.going - e.list.filter((n) => v.out.includes(n)).length,
+    }));
     return id;
   }
   const made = `n${++uid}`;
@@ -316,28 +349,14 @@ export function toggleGoing(e: RoomEvent) {
 }
 export function addCo(id: string, n: string) {
   patchEvent(id, (e) => ({ co: [...e.co, n] }));
-  toast(`${n} can edit this event now`);
+  toast(`${n} is a co-host now`);
 }
 export function dropCo(e: RoomEvent, n: string) {
   patchEvent(e.id, (x) => ({ co: x.co.filter((c) => c !== n) }));
-  undoToast(`${n} is no longer a co-creator`, () => patchEvent(e.id, () => ({ co: e.co })));
+  undoToast(`${n} is no longer a co-host`, () => patchEvent(e.id, () => ({ co: e.co })));
 }
-/** The id of the event a passcode opens, or nothing. */
-export function findByPasscode(typed: string): string | null {
-  const code = typed.trim().toUpperCase();
-  const s = rooms.get();
-  const e = [...s.events, s.hidden].find((x) => x.how === 'passcode' && x.code?.toUpperCase() === code && !x.off && !x.past);
-  if (!e) return null;
-  patch((v) => ({ events: [...v.events.filter((x) => x.id !== e.id), { ...e, passed: true }] }));
-  return e.id;
-}
-export const validCap = (typed: string, atLeast: number) => {
-  const cap = Number(typed.replace(/,/g, ''));
-  return Number.isInteger(cap) && cap >= Math.max(1, atLeast) && cap <= EVENT_MAX ? cap : null;
-};
-
 // --------------------------------------------------------------- open-house
-/** The call you are in. `h` is a copy: the list keeps its own while you walk. */
+/** The call you are in. `h` is a copy: the list keeps its own while you're in. */
 export type Live = { id: string; phase: 'joining' | 'in' | 'lost' | 'failed' | 'ended'; mic: boolean; cam: boolean; h: House };
 export const live = createStore<Live | null>(null);
 let timers: number[] = [];
@@ -361,14 +380,22 @@ const arrive = (n: string, line?: string) =>
   }));
 
 const GUESTS: [string, string][] = [
-  ['Maya Frost', 'Walking in. Hi.'],
+  ['Maya Frost', 'Joining in. Hi.'],
   ['Theo Lark', 'Is this the one about being stuck?'],
   ['Iris Morrow', 'Listening in for a bit.'],
 ];
 
+/** A salon under way is the same call an Open-house is, for one room. */
+function salonCall(id: string): House | undefined {
+  const s = rooms.get();
+  const e = s.events.find((x) => x.id === id);
+  if (!e || !onNow(e) || !invitedTo(e)) return undefined;
+  return { id, salon: orgOf(s, e), host: e.by, title: e.name, why: '', people: e.going, on: e.list.slice(0, 4), chat: [] };
+}
+
 let failNext = scene === 'failed';
 export function walkIn(id: string) {
-  const h = rooms.get().houses.find((x) => x.id === id);
+  const h = rooms.get().houses.find((x) => x.id === id) ?? salonCall(id);
   if (live.get()?.id === id && live.get()?.phase === 'in') return;
   leaveLive(id);
   if (!h) return;
@@ -399,7 +426,7 @@ export function walkIn(id: string) {
   }, 1400);
 }
 /** Out of whatever call you are in. Your own ends with you. `keep`: the one
- *  you are about to walk (back) into. */
+ *  you are about to join (or rejoin). */
 export function leaveLive(keep?: string) {
   stop();
   const l = live.get();

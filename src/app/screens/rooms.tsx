@@ -56,7 +56,7 @@ function MakingArt() {
 }
 
 export type LiveCreate = {
-  /** Who walked into the Open-house this room comes out of. */
+  /** Who joined the Open-house this room comes out of. */
   from?: string[];
   taken: (id: string) => boolean;
   onMade: (id: string, name: string, invited: string[]) => void;
@@ -161,7 +161,7 @@ export function CreateRoomModal({ onClose, live }: { onClose: () => void; live?:
         <BannerAnnouncement
           glyph={RoomsOutlinedIcon}
           parts={[
-            'A room holds up to ', { link: '111 people' },
+            'A room holds up to ', { link: '111 members' },
             ...(live ? [', and nobody gets in without an invite.'] : [', and nobody gets in without an invite. Rooms open on ', { link: ROOM_LAUNCH }, '.']),
           ]}
         />
@@ -196,7 +196,7 @@ export function CreateRoomModal({ onClose, live }: { onClose: () => void; live?:
         </FieldGroup>
 
         {live?.from ? (
-        <FieldGroup label="First members" note="Everyone who walked in">
+        <FieldGroup label="First members" note="Everyone who joined in">
           <ul className="flex flex-col gap-[8px]">
             {live.from.map((n) => (
               <li key={n} className={'flex items-center gap-[8px] text-[var(--text-default-body)] ' + BODY_4A}>

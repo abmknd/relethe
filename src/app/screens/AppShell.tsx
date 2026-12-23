@@ -13,12 +13,12 @@ import studioArt from '../../assets/app/architectural-studio.webp';
 import { Handset, Orbit } from '../../assets/spot-illustrations';
 import {
   Bookmark01Icon,
-  Calendar03Icon, CalendarFavorite02Icon, ChartRelationshipIcon, CheckmarkBadge02Icon,
+  Calendar03Icon, ChartRelationshipIcon, CheckmarkBadge02Icon,
   Clock03Icon, GlobalIcon, Home01Icon, Linkedin02Icon, MailOpenIcon,
   Message01Icon, MessageAdd01Icon,
   Notification01Icon, PlusSignCircleIcon, PlusSignIcon, PuzzleIcon,
   SearchingIcon, SentIcon, Setting03Icon, SubstackIcon, UserAdd02Icon,
-  UserCheck02Icon, RoomsOutlinedIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
+  UserCheck02Icon, RoomsOutlinedIcon, SalonOutlinedIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
 } from '../../assets/system-icons';
 import {
   FAVES, FAVES_MORE, FEED_RAIL, FOLLOW, FOLLOW_MORE, MATCHES, ME, NAV, POSTS, RAILS,
@@ -166,7 +166,7 @@ const RAIL_ICON: Record<string, typeof Home01Icon> = {
   Rooms: RoomsOutlinedIcon,
   Invites: MailOpenIcon,
   'Open-house': VolleyballIcon,
-  Events: CalendarFavorite02Icon,
+  Salons: SalonOutlinedIcon,
   Manage: Setting03Icon,
   'Create a room': PlusSignCircleIcon,
 };

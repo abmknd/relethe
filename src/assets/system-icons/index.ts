@@ -140,3 +140,6 @@ export { RoomsFilledIcon } from './rooms-filled';
 export { RoomsOutlinedIcon } from './rooms-outlined';
 export { SynthesizerFilledIcon } from './synthesizer-filled';
 export { SynthesizerOutlinedIcon } from './synthesizer-outlined';
+export { SalonFilledIcon } from './salon-filled';
+export { SalonOutlinedIcon } from './salon-outlined';
+export { ThumbsDownIcon } from './thumbs-down';

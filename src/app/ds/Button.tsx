@@ -83,6 +83,11 @@ const BUTTON_TONE = {
   neutral:
     'font-normal shadow-[inset_0_0_0_1px_var(--border-neutral-subtle)] ' +
     'text-[var(--text-default-body)]',
+  /** The quiet half of a `ButtonPair`: Grey 50 inside a 1px outline, heading
+   *  ink (owner's snippet of Upcoming, 2026-12-23). */
+  quiet:
+    'font-medium bg-[var(--surface-neutral-subtle)] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
+    'text-[var(--text-default-heading)]',
   /**
    * SWITCH TO BASIC on `synthesizer / subscription` 1545:51381 — white behind
    * `text/primary/default`, and NO RING.
@@ -143,6 +148,8 @@ const BUTTON_DISABLED_ON_COLOR =
 const BUTTON_SIZE = {
   md: 'px-[12px] py-[8px] text-[14px] uppercase leading-[16px] tracking-[0px]',
   sm: 'px-[12px] py-[2px] text-[13px] uppercase leading-[16px] tracking-[0px]',
+  /** 24 tall: a row's own buttons, inside a panel. See `ButtonPair`. */
+  row: 'px-[12px] py-[4px] text-[13px] uppercase leading-[16px] tracking-[0px]',
   xs: 'px-[6px] py-[2px] text-[13px] uppercase leading-[16px] tracking-[0px]',
 } as const;
 
@@ -331,3 +338,26 @@ export function ButtonTextCap({
   );
 }
 
+
+/**
+ * BUTTON PAIR: the two answers a list row in a panel offers (owner,
+ * 2026-12-23), 24 tall and 12 apart. The quiet one on the left is Grey 50 with
+ * an outline; the one you are meant to press is on the right, Blue 50 behind
+ * Blue 600.
+ *
+ * ONLY FOR ROWS IN A PANEL. Navs, modals, KYC, empty states, right-column
+ * banners, Suggested and the website keep the 32 `Button`.
+ */
+export function ButtonPair({ quiet, main }: {
+  quiet: { label: string; onClick?: () => void }[] | { label: string; onClick?: () => void };
+  main: { label: string; onClick?: () => void } | null;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-[12px]" data-component="button-pair">
+      {(Array.isArray(quiet) ? quiet : [quiet]).map((b) => (
+        <Button key={b.label} size="row" tone="quiet" onClick={b.onClick}>{b.label}</Button>
+      ))}
+      {main && <Button size="row" tone="subtle" onClick={main.onClick}>{main.label}</Button>}
+    </div>
+  );
+}

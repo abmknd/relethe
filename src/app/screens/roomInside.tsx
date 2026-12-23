@@ -1,21 +1,21 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  AvatarStack, BadgeText, Button, ButtonText, CompactIcon, ComposePost, ComposeReply, copyText, EmptyState, Icon, InfoBanner, ListHead, OptionsMenu, Panel, Reply,
-  ReplyContext, SearchBar, SeatField, SettingRow, SettingsBar, StretchRow, SwitchButton, toast,
-  type Glyph, type PanelRow, type PostExtras, BODY_3A, BODY_4A, BODY_5A, TITLE_1, TITLE_2, TITLE_4B,
+  AvatarStack, BadgeText, Button, ButtonText, CompactIcon, ComposePost, ComposeReply, copyText, EmptyState, Icon, InfoBanner, OptionsMenu, Panel, PanelCount, Reply,
+  ReplyContext, SearchBar, SeatField, SectionLabel, SeeAllModal, SettingRow, SettingsBar, StretchRow, SwitchButton, toast,
+  type Glyph, type PanelRow, type PostExtras, type PostTag, BODY_3A, BODY_4A, BODY_5A, POST_TAGS, TITLE_1, TITLE_2, TITLE_4B,
 } from '../ds';
 import {
-  ArrowRight01SharpIcon, CalendarFavorite02Icon, CopyIcon, Delete02Icon, Edit02Icon, Image02Icon, MenuLogoutIcon, MuteIcon, Notification01Icon,
-  Setting03Icon, Tick02Icon, UserAccountIcon, UserAdd02Icon, UserCheck02Icon, UserRemove02Icon, VolumeHighIcon,
+  ArrowRight01SharpIcon, CopyIcon, Delete02Icon, Edit02Icon, Image02Icon, MenuLogoutIcon, MuteIcon, Notification01Icon,
+  SalonOutlinedIcon, Setting03Icon, Tick02Icon, UserAccountIcon, UserAdd02Icon, UserCheck02Icon, UserRemove02Icon, VolumeHighIcon,
 } from '../../assets/system-icons';
 import { ME as VIEWER } from './appDemo';
 import { NothingMatches } from './searching';
 import { ME, personOf, picOf, ROOM_MAX, type Role, type Room, type RoomAnswer, type RoomPost } from './roomsSeed';
 import {
-  addAnswer, addPost, adminsOf, dropAnswer, appoint, eventsOf, firstOf, heirsOf, leftIn, markRead, mayRemove, muteRoom, namesOf, owns, peopleOf, placesLeft, roleIn, roomBy, roomModal, roomQuery,
-  rooms, runs, settleRoom, shownPosts, useRoomsGo,
+  addAnswer, addPost, adminsOf, dropAnswer, appoint, eventsOf, firstOf, folded, heirsOf, isBlocked, leftIn, markRead, mayRemove, muteRoom, namesOf, onNow, owns, peopleOf, roleIn, roomBy, roomModal, roomQuery,
+  rooms, runs, settleRoom, shownPosts, sinceOf, toCome, useRoomsGo,
 } from './roomsStore';
-import { Band, Composer, EventItem, HouseItem, MessageBadge, PersonHead, Quiet, RoleBadge, RoomArt, RoomPostItem, Seats, SentRow } from './roomsKit';
+import { Band, Composer, Hidden, MemberRow, MessageBadge, PersonHead, Quiet, RoleBadge, RoomArt, RoomMeta, RoomPostItem, SalonCard, SalonTag, Seats, SentRow } from './roomsKit';
 import { ROOM_CARD, RULED, facesOf, recordOf, shownRole } from './roomsShared';
 
 /** INSIDE A ROOM: its card, its posts, everyone in it, its settings, and one
@@ -40,17 +40,16 @@ function RoomGone() {
 
 /**
  * THE ROOM CARD. A profile card's parts, the banner and the picture over the
- * seam, with a room's own: the picture is square, and the people are the way
- * in. With no banner yet the banner is the room itself, 111 places filling up.
+ * seam, with a room's own: the picture is square, and the faces are the way
+ * to everyone. With no banner yet, whoever runs it sees its 111 seats filling up.
  */
 function RoomHero({ r }: { r: Room }) {
   const go = useRoomsGo();
   const n = r.m.length;
   const banner = picOf(r.bn);
-  const dot = <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />;
-  const everyone = () => go({ at: 'room', id: r.id, sub: 'people' });
+  const [seeing, setSeeing] = useState(false);
   const rows: PanelRow[] = [
-    ...(runs(r) ? [{ label: 'Create an event', glyph: CalendarFavorite02Icon, onSelect: () => roomModal.set({ k: 'event', room: r.id }) }] : []),
+    ...(runs(r) ? [{ label: 'Create a salon', glyph: SalonOutlinedIcon, onSelect: () => roomModal.set({ k: 'event', room: r.id }) }] : []),
     { label: 'Room settings', glyph: Setting03Icon, onSelect: () => go({ at: 'room', id: r.id, sub: 'settings' }) },
     { label: r.muted ? 'Unmute room' : 'Mute room', glyph: r.muted ? VolumeHighIcon : MuteIcon, onSelect: () => muteRoom(r) },
     { label: 'Copy handle', glyph: CopyIcon, onSelect: () => void copyText(`r/${r.id}`).then((ok) => toast(ok ? 'Handle copied' : 'Couldn’t copy it', ok ? {} : { type: 'error' })) },
@@ -61,7 +60,7 @@ function RoomHero({ r }: { r: Room }) {
       <div className="h-[160px] w-full overflow-hidden bg-[var(--surface-primary-subtle)] max-[740px]:h-[112px]">
         {banner ? (
           <img src={banner} alt="" className="size-full object-cover" />
-        ) : (
+        ) : runs(r) && (
           <div className="size-full p-[24px] max-[740px]:p-[16px]">
             <SeatField size="banner" taken={n} total={ROOM_MAX} />
           </div>
@@ -69,31 +68,38 @@ function RoomHero({ r }: { r: Room }) {
       </div>
       <div className="flex w-full flex-col gap-[20px] px-[20px] pb-[20px]">
         <div className="flex w-full flex-wrap items-start gap-x-[16px] gap-y-[12px]">
-          <span className="relative -mt-[44px] flex"><RoomArt room={r} size={88} /></span>
+          <span className="relative -mt-[24px] flex"><RoomArt room={r} size={88} /></span>
           <div className="flex min-w-[180px] flex-1 flex-col gap-[4px] pt-[16px]">
             <div className="flex flex-wrap items-center gap-x-[8px] gap-y-[4px]">
               <h1 className={'min-w-0 text-[var(--text-default-heading)] ' + TITLE_1}>{r.name}</h1>
               <RoleBadge role={roleIn(r)} />
+              <SalonTag room={r} />
             </div>
-            <p className={'text-[var(--text-default-caption)] ' + BODY_3A}>{r.about || 'No description yet.'}</p>
+            <p className={'text-[var(--text-default-placeholder)] ' + BODY_4A}>r/{r.id}</p>
           </div>
           <div className="flex shrink-0 items-center gap-[8px] pt-[16px] max-[740px]:pt-0">
+            <OptionsMenu badge label="Room options" rows={rows} />
             {runs(r) && <Button tone="subtle" onClick={() => roomModal.set({ k: 'edit', room: r.id })}>EDIT ROOM</Button>}
             {runs(r) && (leftIn(r) > 0
               ? <Button tone="fill" onClick={() => roomModal.set({ k: 'invite', room: r.id })}>INVITE</Button>
               : <BadgeText>Full</BadgeText>)}
-            <OptionsMenu label="Room options" rows={rows} />
           </div>
         </div>
-        <div className="flex w-full flex-wrap items-center gap-x-[16px] gap-y-[12px]">
-          <span className="flex items-center gap-[8px]">
-            <AvatarStack people={facesOf(peopleOf(r).map((x) => x.n))} more={Math.max(0, n - 3)} />
-            <ButtonText trail={ArrowRight01SharpIcon} onClick={everyone}>{n === 1 ? 'Just you so far' : `See all ${n} people`}</ButtonText>
-          </span>
-          <span className={'flex flex-wrap items-center gap-x-[6px] gap-y-[4px] text-[var(--text-default-placeholder)] ' + BODY_4A}>
-            r/{r.id} {dot} Since {r.since} {dot} {placesLeft(r)}
-          </span>
+        <div className="flex w-full flex-col gap-[12px]">
+          {r.about && <p className={'text-[var(--text-default-body)] ' + BODY_3A}>{r.about}</p>}
+          <div className="flex w-full flex-wrap items-center justify-between gap-x-[16px] gap-y-[8px]">
+            <span className="flex items-center gap-[8px]">
+              <AvatarStack people={facesOf(peopleOf(r).map((x) => x.n))} more={Math.max(0, n - 3)} />
+              {n > 1 && <ButtonText trail={ArrowRight01SharpIcon} onClick={() => setSeeing(true)}>See all</ButtonText>}
+            </span>
+            <span className={'text-[var(--text-default-placeholder)] ' + BODY_4A}>Since {sinceOf(r)}</span>
+          </div>
         </div>
+        {seeing && (
+          <SeeAllModal title="Members" onClose={() => setSeeing(false)} onGoToPage={() => go({ at: 'room', id: r.id, sub: 'people' })}>
+            {peopleOf(r).map((x) => <MemberRow key={x.n} x={x} />)}
+          </SeeAllModal>
+        )}
       </div>
     </section>
   );
@@ -106,8 +112,8 @@ function Starter({ r }: { r: Room }) {
   const edit = () => roomModal.set({ k: 'edit', room: r.id });
   const steps: { title: string; sub: string; glyph: Glyph; done: boolean; run: () => void }[] = [
     { title: 'Give it a face', sub: 'A picture and a banner. Until then, the banner counts your seats.', glyph: Image02Icon, done: Boolean(r.pic || r.bn), run: edit },
-    { title: 'Say what it’s for', sub: 'One short line. It’s what people read before they accept.', glyph: Edit02Icon, done: Boolean(r.about), run: edit },
-    { title: 'Put the first names forward', sub: 'A room starts with the second person.', glyph: UserAdd02Icon, done: r.m.length > 1 || invited, run: () => roomModal.set({ k: 'invite', room: r.id }) },
+    { title: 'Say what it’s for', sub: 'A line or two. It’s what people read before they accept.', glyph: Edit02Icon, done: Boolean(r.about), run: edit },
+    { title: 'Put the first names forward', sub: 'A room starts with its second member.', glyph: UserAdd02Icon, done: r.m.length > 1 || invited, run: () => roomModal.set({ k: 'invite', room: r.id }) },
   ];
   const ready = steps.every((x) => x.done);
   return (
@@ -147,7 +153,7 @@ function Handed({ r, by }: { r: Room; by: string }) {
       <div className="flex flex-col gap-[8px]">
         <h2 className={'text-[var(--text-default-heading)] ' + TITLE_2}>{who} left, and this room is yours now</h2>
         <p className={'text-[var(--text-default-caption)] ' + BODY_4A}>
-          You can make admins and delete the room, and {who}’s events here are yours to run. If you ever leave, hand it to an admin first, or
+          You can make admins and delete the room, and {who}’s salons here are yours to run. If you ever leave, hand it to an admin first, or
           the room goes with you.
         </p>
       </div>
@@ -161,50 +167,62 @@ function Handed({ r, by }: { r: Room; by: string }) {
   );
 }
 
+/** The room's salons: what is on, what is coming, or the way to make one
+ *  (owner's reference, 2026-12-23). */
+function SalonPanel({ r }: { r: Room }) {
+  const all = eventsOf(rooms.use()).filter((e) => e.room === r.id);
+  const now = all.filter(onNow);
+  const soon = all.filter(toCome);
+  const n = now.length + soon.length;
+  const plan = () => roomModal.set({ k: 'event', room: r.id });
+  const part = (label: string, list: typeof all) => list.length > 0 && (
+    <div className={'flex flex-col gap-[12px] px-[16px] pb-[16px] pt-[12px] ' + RULED}>
+      <SectionLabel>{label}</SectionLabel>
+      {list.map((e) => <SalonCard key={e.id} e={e} />)}
+    </div>
+  );
+  const block = 'm-[16px] flex flex-col items-center gap-[4px] rounded-[12px] bg-[var(--surface-primary-subtle)] px-[16px] py-[16px] text-center';
+  const count = <PanelCount>{n === 0 ? 'No salons' : `${n} ${n === 1 ? 'salon' : 'salons'}`}</PanelCount>;
+  return (
+    <Panel
+      title="Upcoming salons"
+      pad={0}
+      action={n > 0 && runs(r) ? <span className="flex items-center gap-[12px]">{count}<ButtonText onClick={plan}>New</ButtonText></span> : count}
+    >
+      {part('ONGOING', now)}
+      {part('UPCOMING', soon)}
+      {n === 0 && (runs(r) ? (
+        <div className={block}>
+          <p className={'text-[var(--text-default-heading)] ' + TITLE_2}>Create a salon</p>
+          <p className={'text-[var(--text-default-subtle)] ' + BODY_3A}>Pick a topic and a time. Everyone in the room is invited.</p>
+          <span className="mt-[12px] flex"><Button tone="fill" onClick={plan}>CREATE</Button></span>
+        </div>
+      ) : (
+        <div className={block}>
+          <p className={'text-[var(--text-default-heading)] ' + TITLE_2}>Nothing to see yet.</p>
+          <p className={'text-[var(--text-default-subtle)] ' + BODY_3A}>We’ll notify you when there’s an upcoming salon.</p>
+        </div>
+      ))}
+    </Panel>
+  );
+}
+
 function RoomAside({ r }: { r: Room }) {
-  const s = rooms.use();
   const go = useRoomsGo();
   const q = roomQuery.use();
-  const everyone = () => go({ at: 'room', id: r.id, sub: 'people' });
-  const events = eventsOf(s).filter((e) => e.room === r.id && !e.past && !e.off);
-  const houses = s.houses.filter((h) => h.host !== ME && r.m.some((x) => x.n === h.host));
-  const rest = r.m.length - 4;
-  const plan = () => roomModal.set({ k: 'event', room: r.id });
+  const all = peopleOf(r);
   return (
     <>
       <SearchBar placeholder="Search this room" value={q} onChange={roomQuery.set} />
-      {houses.length > 0 && (
-        <Panel title="Live now" pad={0} onAction={() => go({ at: 'row', row: 'Open-house' })}>
-          {houses.map((h) => <HouseItem key={h.id} h={h} panel short />)}
-        </Panel>
-      )}
-      <Panel title="People" pad={0} onAction={everyone}>
+      <SalonPanel r={r} />
+      <Panel
+        title="Members"
+        pad={0}
+        seeAll={all.map((x) => <MemberRow key={x.n} x={x} />)}
+        page={() => go({ at: 'room', id: r.id, sub: 'people' })}
+      >
         <div className="flex flex-col gap-[12px] border-b border-[var(--border-neutral-default)] p-[16px]"><Seats room={r} /></div>
-        <div className="flex flex-col py-[8px]">
-          {peopleOf(r).slice(0, 4).map((x) => (
-            <div key={x.n} className="px-[16px] py-[8px]">
-              <PersonHead
-                n={x.n}
-                tags={x.role === 'member' ? undefined : <RoleBadge role={x.role} />}
-                trailing={x.n === ME ? undefined : <MessageBadge n={x.n} />}
-              />
-            </div>
-          ))}
-          {rest > 0 && (
-            <div className="px-[16px] py-[8px]">
-              <Button tone="subtle" block onClick={everyone}>{`${rest} MORE`}</Button>
-            </div>
-          )}
-        </div>
-      </Panel>
-      <Panel title="Coming up" pad={0} action={events.length > 0 && runs(r) ? <ButtonText onClick={plan}>New event</ButtonText> : null}>
-        {events.map((e) => <EventItem key={e.id} e={e} panel />)}
-        {events.length === 0 && (
-          <div className="flex flex-col items-start gap-[12px] p-[16px]">
-            <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>Nothing planned yet.</p>
-            {runs(r) && <Button tone="subtle" onClick={plan}>CREATE AN EVENT</Button>}
-          </div>
-        )}
+        <div className="flex flex-col py-[8px]">{all.slice(0, 5).map((x) => <MemberRow key={x.n} x={x} />)}</div>
       </Panel>
     </>
   );
@@ -233,7 +251,7 @@ export function RoomPage({ id }: { id: string }) {
           <div className={ROOM_CARD}>
             <div className={RULED}>
               <Composer onClick={() => setWriting(true)}>
-                {others === 0 ? 'Leave the first note' : `Say something to ${others} ${others === 1 ? 'person' : 'people'}`}
+                Say something...
               </Composer>
             </div>
             {posts.map((p, i) => <RoomPostItem key={p.id} p={p} divided={i < posts.length - 1} />)}
@@ -253,9 +271,11 @@ export function RoomPage({ id }: { id: string }) {
         name={VIEWER.name}
         handle={`To ${r.name}`}
         avatar={VIEWER.avatar}
-        onPost={(body, _nsfw, media) => {
+        /* ADMIN is a notice to everyone, so only whoever runs the room has it. */
+        tags={(Object.keys(POST_TAGS) as PostTag[]).filter((k) => k !== 'admin' || runs(r))}
+        onPost={(body, _nsfw, media, tags) => {
           roomQuery.set('');
-          addPost(id, body, media);
+          addPost(id, body, media, tags);
         }}
       />
     </main>
@@ -263,19 +283,18 @@ export function RoomPage({ id }: { id: string }) {
 }
 
 // -------------------------------------------------------------------- people
-/** EVERYONE IN IT. Reached from the faces on the room's card, the People
- *  panel, Manage and the leave dialog. */
+/** EVERYONE IN IT. Reached from the See all lists' Go to page, Manage and the leave dialog. */
 function PeopleView({ r }: { r: Room }) {
   const s = rooms.use();
   const go = useRoomsGo();
   const [find, setFind] = useState('');
   const q = find.trim().toLowerCase();
-  const list = peopleOf(r).filter((x) => !q || (x.n + ' ' + personOf(x.n).line + ' ' + x.role).toLowerCase().includes(q));
+  const list = peopleOf(r).filter((x) => !q || (x.n + ' ' + personOf(x.n).handle + ' ' + x.role).toLowerCase().includes(q));
   const waiting = runs(r) ? s.sent.filter((x) => x.room === r.id && x.state === 'waiting') : [];
   return (
     <div className={ROOM_CARD}>
       <SettingsBar
-        title={`Everyone in ${r.name}`}
+        title={`Members of ${r.name}`}
         onBack={() => go({ at: 'room', id: r.id })}
         action={runs(r) && leftIn(r) > 0
           ? <Button tone="fill" onClick={() => roomModal.set({ k: 'invite', room: r.id })}>INVITE</Button>
@@ -283,7 +302,7 @@ function PeopleView({ r }: { r: Room }) {
       />
       <div className="flex flex-col gap-[12px] border-b border-[var(--border-neutral-default)] p-[20px]">
         <Seats room={r} />
-        {r.m.length > 12 && <SearchBar placeholder="Name, work or city" value={find} onChange={setFind} />}
+        {r.m.length > 12 && <SearchBar placeholder="Name or handle" value={find} onChange={setFind} />}
       </div>
       {list.map((x) => {
         const rows: PanelRow[] = [];
@@ -315,7 +334,7 @@ function PeopleView({ r }: { r: Room }) {
           </div>
         );
       })}
-      {list.length === 0 && <Quiet>Nobody here by that name, work or city.</Quiet>}
+      {list.length === 0 && <Quiet>No member by that name or handle.</Quiet>}
       {waiting.length > 0 && (
         <div className="border-t border-[var(--border-neutral-default)]">
           <Band>Invited, not in yet</Band>
@@ -335,7 +354,7 @@ function RoomSettingsView({ r }: { r: Room }) {
     <div className={ROOM_CARD}>
       <SettingsBar title="Room settings" onBack={() => go({ at: 'room', id: r.id })} />
       <div className="border-b border-[var(--border-neutral-default)] p-[20px]">
-        <ListHead art={<RoomArt room={r} />} title={r.name} tags={<RoleBadge role={roleIn(r)} />} line={`r/${r.id}`} />
+        <RoomMeta r={r} tags={<><RoleBadge role={roleIn(r)} /><SalonTag room={r} /></>} />
       </div>
       <div className="overflow-hidden px-[8px] pb-[8px]">
         {runs(r) && (
@@ -351,7 +370,7 @@ function RoomSettingsView({ r }: { r: Room }) {
             glyph={UserCheck02Icon}
             title="Who can take over"
             sub={heirs.length ? `${namesOf(heirs)} can, if you leave.` : 'Nobody yet. Make someone an admin.'}
-            trailing={press('PEOPLE', () => go({ at: 'room', id: r.id, sub: 'people' }))}
+            trailing={press('MEMBERS', () => go({ at: 'room', id: r.id, sub: 'people' }))}
           />
         )}
         <SettingRow
@@ -371,7 +390,7 @@ function RoomSettingsView({ r }: { r: Room }) {
           <SettingRow
             glyph={Delete02Icon}
             title="Delete room"
-            sub="Its events go too, and everyone is told."
+            sub="Its salons go too, and everyone is told."
             last
             trailing={press('DELETE', () => roomModal.set({ k: 'delete', room: r.id }))}
           />
@@ -389,8 +408,8 @@ export function RoomSubView({ id, sub }: { id: string; sub: 'people' | 'settings
 
 const POWERS: [Role, string][] = [
   ['owner', 'Everything an admin can, plus making admins, handing the room over and deleting it.'],
-  ['admin', 'Invite and remove members, edit the room, pin a post and create events.'],
-  ['member', 'Post, reply, message anyone here, and come to events.'],
+  ['admin', 'Invite and remove members, edit the room, pin a post and create salons.'],
+  ['member', 'Post, reply, message anyone here, and join its salons.'],
 ];
 
 export function RoomSubAside({ id }: { id: string }) {
@@ -416,8 +435,8 @@ export function RoomSubAside({ id }: { id: string }) {
 }
 
 // ------------------------------------------------------------------ one post
-const answerExtras = (post: RoomPost, a: RoomAnswer, role?: Role): PostExtras => ({
-  counts: false,
+const answerExtras = (post: RoomPost, a: RoomAnswer, still: boolean, role?: Role): PostExtras => ({
+  room: { still },
   status: role && <RoleBadge role={role} />,
   link: `${window.location.origin}/prototype#room-post-${post.id}`,
   onOutcome: (o) => {
@@ -443,14 +462,23 @@ export function RoomPostView({ id, timeline }: { id: string; timeline?: boolean 
   const me = { ...VIEWER, verified: true };
   return page(
     <>
-      <RoomPostItem p={p} open onReply={() => setReplying(true)} />
-      <div className={RULED}>
-        <Composer onClick={() => setReplying(true)}>Reply to {personOf(p.n).handle}</Composer>
-      </div>
+      <RoomPostItem p={p} open timeline={timeline} onReply={() => setReplying(true)} />
+      {!isBlocked(s, p.n) && (
+        <div className={RULED}>
+          <Composer onClick={() => setReplying(true)}>Reply to {personOf(p.n).handle}</Composer>
+        </div>
+      )}
       {/* A reply to a reply lands on the same post: rooms have one level. */}
       <ReplyContext.Provider value={{ me, onReplied: (_post, body, _nsfw, media) => addAnswer(id, body, media) }}>
-        {p.answers.map((a, i) => (
-          <Reply key={a.id} post={recordOf(a)} divided={i < p.answers.length - 1} extras={answerExtras(p, a, shownRole(room, a.n))} />
+        {p.answers.map((a, i) => folded(s, a) ? (
+          <Hidden key={a.id} id={a.id} what="comment" divided={i < p.answers.length - 1} />
+        ) : (
+          <Reply
+            key={a.id}
+            post={recordOf(a)}
+            divided={i < p.answers.length - 1}
+            extras={answerExtras(p, a, isBlocked(s, a.n), shownRole(room, a.n))}
+          />
         ))}
       </ReplyContext.Provider>
       <ComposeReply

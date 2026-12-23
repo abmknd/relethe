@@ -169,7 +169,7 @@ export function PersonCard({
         verified={person.verified}
         /* Title 3, not Title 4B. A card's name is 16/20 where a 320-column
            list row's is 14/20 — see the axis on `UserHeader`. */
-        size="lg"
+        size="big"
         status={
           person.status && (
             <BadgeText tone={person.status.tone}>{person.status.label}</BadgeText>

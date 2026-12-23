@@ -3,7 +3,7 @@ import type { AvatarName } from '../../assets/avatars';
 import { SentIcon } from '../../assets/system-icons';
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
-import { BODY_4A, BODY_6B, TITLE_1, TITLE_3, TITLE_4B } from './type';
+import { BODY_6B, TITLE_1, TITLE_4B } from './type';
 
 /**
  * THE PIECES ROOMS BROUGHT WITH IT (owner's draft, 2026-12-23; design.md
@@ -19,16 +19,17 @@ const initialsOf = (name: string) =>
     .map((w) => [...w][0].toUpperCase())
     .join('');
 
-/** ROOM MARK: a person is round, a room is square. 40 in a list; 88 on the
- *  room's own card, with a white ring where it sits over the banner. */
-export function RoomMark({ name, src, size = 40 }: { name: string; src?: string; size?: 40 | 88 }) {
+/** ROOM MARK: a person is round, a room is square. 40 in a list; 64 on
+ *  its hover card and 88 on its own card, with a white ring where it sits over
+ *  the banner. */
+export function RoomMark({ name, src, size = 40 }: { name: string; src?: string; size?: 40 | 64 | 88 }) {
   return (
     <span
       aria-hidden
       style={{ width: size, height: size }}
       className={
         'grid shrink-0 place-items-center overflow-hidden bg-[var(--surface-neutral-subtle-hover)] text-[var(--text-default-caption)] ' +
-        (size === 88
+        (size > 40
           ? 'rounded-[12px] shadow-[0_0_0_4px_var(--surface-neutral-default)] ' + TITLE_1
           : 'rounded-[8px] ' + TITLE_4B)
       }
@@ -39,8 +40,8 @@ export function RoomMark({ name, src, size = 40 }: { name: string; src?: string;
 }
 
 /**
- * SEAT FIELD: a room's 111 places as three rows of 37 dots, one dot, one
- * person. `row` is the 4 dot meter under a room's name; `banner` is the 8 dot
+ * SEAT FIELD: a room's 111 seats as three rows of 37 dots, one dot, one
+ * member. `row` is the 4 dot meter under a room's name; `banner` is the 8 dot
  * field a room wears until it has a banner of its own.
  */
 export function SeatField({ taken, total = 111, size = 'row' }: { taken: number; total?: number; size?: 'row' | 'banner' }) {
@@ -48,7 +49,7 @@ export function SeatField({ taken, total = 111, size = 'row' }: { taken: number;
   return (
     <div
       role="img"
-      aria-label={`${taken} of ${total} places taken`}
+      aria-label={`${taken} of ${total} seats taken`}
       className={
         'grid w-full grid-cols-[repeat(37,minmax(0,1fr))] place-items-center ' + (big ? 'h-full' : 'gap-y-[4px]')
       }
@@ -68,7 +69,7 @@ export function SeatField({ taken, total = 111, size = 'row' }: { taken: number;
   );
 }
 
-/** DATE TILE: the month over the day, before an event's name. */
+/** DATE TILE: the month over the day, before a salon's name. */
 export function DateTile({ month, day }: { month: string; day: number }) {
   return (
     <span
@@ -81,60 +82,8 @@ export function DateTile({ month, day }: { month: string; day: number }) {
   );
 }
 
-/**
- * LIST HEAD: `UserHeader`'s measurements for things that are not a person with
- * a handle: a 40 picture, 6, then Title 3 over Body 4A. The title is a button
- * when it opens something; inside a `StretchRow` it covers the whole row.
- */
-export function ListHead({
-  art,
-  title,
-  tags,
-  line,
-  trailing,
-  onOpen,
-  openLabel,
-}: {
-  art: ReactNode;
-  title: ReactNode;
-  tags?: ReactNode;
-  line?: ReactNode;
-  trailing?: ReactNode;
-  onOpen?: () => void;
-  openLabel?: string;
-}) {
-  const name = 'min-w-0 truncate text-left text-[var(--text-default-heading)] ' + TITLE_3;
-  return (
-    <div className="flex w-full items-start justify-between gap-[12px]">
-      <div className="flex min-w-0 flex-1 items-center gap-[6px]">
-        {art}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex w-full items-center gap-[6px]">
-            {onOpen ? (
-              <button
-                type="button"
-                aria-label={openLabel}
-                onClick={onOpen}
-                className={name + ' focus-visible:outline-none focus-visible:underline'}
-                data-part="open"
-              >
-                {title}
-              </button>
-            ) : (
-              <span className={name}>{title}</span>
-            )}
-            {tags}
-          </div>
-          {line && <p className={'w-full truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{line}</p>}
-        </div>
-      </div>
-      {trailing && <div className="relative z-[1] flex shrink-0 items-center gap-[8px]">{trailing}</div>}
-    </div>
-  );
-}
-
 /** STRETCH ROW: a list row that opens something. The one button in it (a
- *  `ListHead` title) covers the row; whatever else can be pressed sits above
+ *  `UserMeta` name) covers the row; whatever else can be pressed sits above
  *  it. Hover is the sweep, never a fill. */
 export function StretchRow({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (

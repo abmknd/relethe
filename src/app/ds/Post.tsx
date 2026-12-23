@@ -13,12 +13,15 @@ import { PostMenu, type PostOutcome } from './PostMenu';
 import { undoToast } from './undoToast';
 import { ButtonText } from './Button';
 import { Tooltip } from './Tooltip';
+import { UserMeta } from './UserMeta';
 import { VerifiedBadge } from './VerifiedBadge';
+import { PostTagRow } from './CheckTag';
+import type { PostTag } from './postTags';
 import {
   Bookmark02Icon, FavouriteIcon, FileAttachmentIcon, MessageMultiple02Icon,
-  MoreHorizontalCircle01Icon, Share05Icon, WifiLocationIcon,
+  MoreHorizontalCircle01Icon, Share05Icon, Tag01Icon, ThumbsDownIcon, WifiLocationIcon,
 } from '../../assets/system-icons';
-import { BODY_3A, BODY_4A, BODY_5B, TITLE_3, TITLE_4B, TITLE_6 } from './type';
+import { BODY_3A, BODY_4A, BODY_5B, TITLE_4B, TITLE_6, USER_META_NAME, type UserMetaSize } from './type';
 
 /**
  * THE POST FAMILY — Figma `Post`, as placed in `home / feed` 750:184.
@@ -103,6 +106,8 @@ export type PostRecord = {
   liked?: boolean;
   echoed?: boolean;
   bookmarked?: boolean;
+  /** Thumbs down, which only a room's posts have. */
+  disliked?: boolean;
 };
 
 // `VerifiedBadge` lives in `./VerifiedBadge` — it is a three-paint mark and
@@ -122,7 +127,7 @@ export type PostRecord = {
  */
 export function UserHeader({
   name, handle, time, avatar, avatarSrc, verified,
-  trailing, onMore, onProfile: onProfileProp, size = 'md', status, place,
+  trailing, onMore, onProfile: onProfileProp, size = 'small', status,
 }: Pick<PostRecord, 'name' | 'handle' | 'avatar' | 'avatarSrc' | 'verified'> & {
   time?: string;
   /**
@@ -154,31 +159,28 @@ export function UserHeader({
    * `follow-profile`, where the row's own note is a Badge Text one level up.
    */
   status?: ReactNode;
-  /** After the handle, a 4 dot between: the room a post was said in. */
-  place?: ReactNode;
   /**
    * THE NAME HAS A SIZE AXIS AND THE DEFAULT WAS WRONG ON EVERY CARD.
    *
-   *     md   Title 4B, 14/20   a `follow-profile` row (I1208:32706;1180:11846)
-   *     lg   Title 3,  16/20   a card (I1211:52376;1211:47471, I1211:48908;1211:47869)
+   *     small   Title 4B, 14/20   a `follow-profile` row (I1208:32706;1180:11846)
+   *     big     Title 3,  16/20   a card (I1211:52376;1211:47471, I1211:48908;1211:47869)
    *
    * The handle stays 14/20 in both, the avatar stays 40 in both, and the block
    * is 40 tall either way — which is exactly why measuring the frame never
    * caught it. Only `get_design_context` on the header says which.
    *
-   * `md` is the default because the narrow 320 column places far more of them;
-   * the 424 cards pass `lg`.
+   * `small` is the default because the narrow 320 column places far more of
+   * them; the 424 cards pass `big`. The two are `UserMeta`'s.
    */
-  size?: 'md' | 'lg';
+  size?: UserMetaSize;
   onMore?: () => void;
 }) {
   const onProfile = usePersonLink({ avatar, handle, name }, onProfileProp);
+  const who = { avatar, handle, name };
   return (
-    <div className="flex w-full items-start justify-between" data-node="1183:5401">
-      <div className="flex min-w-0 flex-1 items-center gap-[6px]">
-        {/* `avatar-rack` is self-stretch + items-center. At 40 the avatar fills
-            the row, so the rack is the avatar; it earns a wrapper only once a
-            frame stacks something under it. */}
+    <UserMeta
+      size={size}
+      art={
         <span
           className={onProfile ? 'flex shrink-0 cursor-pointer' : 'flex shrink-0'}
           onClick={onProfile}
@@ -186,84 +188,46 @@ export function UserHeader({
           tabIndex={onProfile ? -1 : undefined}
           aria-hidden={onProfile ? true : undefined}
         >
-          <PersonPeek who={{ avatar, handle, name }}>
+          <PersonPeek who={who}>
             <Avatar name={avatar} src={avatarSrc} person={name} size="lg" />
           </PersonPeek>
         </span>
-        <div className="flex min-w-0 flex-1 items-start gap-[6px]">
-          {/* `flex-1` HERE IS WHAT PUT THE BADGE ON THE WRONG SIDE OF THE ROW.
-              `user-meta` is [user-id] [Badge Text] at a 6 gap, and `user-id`
-              carried `flex-1` so it could truncate a long name without pushing
-              the trailing control off the row. With nothing beside it that is
-              invisible; with a Badge Text beside it the name block grew to the
-              full width and shoved the pill to the far right, where it read as
-              part of the trailing `message-add-01` rather than as part of the
-              person. `matches / upcoming` 1085:19187 draws UPCOMING right after
-              the verified mark.
-
-              So the name block only fills when it is alone. `min-w-0` without
-              `flex-1` still shrinks and still truncates — a flex child's
-              default `shrink` is 1 — it just stops growing past its text. */}
-          <div className={'flex min-w-0 flex-col ' + (status ? '' : 'flex-1')}>
-            <div className="flex w-full items-center gap-[6px]">
-              <div
-                className={
-                  'flex min-w-0 items-center justify-center gap-[6px] ' +
-                  (onProfile ? 'cursor-pointer hover:underline' : '')
-                }
-                onClick={onProfile}
-                role={onProfile ? 'link' : undefined}
-                tabIndex={onProfile ? 0 : undefined}
-                onKeyDown={onProfile ? (e) => { if (e.key === 'Enter') onProfile(); } : undefined}
-              >
-                <PersonPeek who={{ avatar, handle, name }}>
-                  <p
-                    className={
-                      'truncate text-[var(--text-default-heading)] ' +
-                      (size === 'lg' ? TITLE_3 : TITLE_4B)
-                    }
-                  >
-                    {name}
-                  </p>
-                </PersonPeek>
-                {verified && <VerifiedBadge label={`${name} is verified`} />}
-              </div>
-              {time && (
-                <>
-                  <span
-                    aria-hidden
-                    className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]"
-                  />
-                  <p className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>{time}</p>
-                </>
-              )}
-            </div>
-            <div className="flex w-full items-center overflow-hidden">
-              <p className={'truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{handle}</p>
-              {place && (
-                <>
-                  <span aria-hidden className="mx-[6px] size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />
-                  {place}
-                </>
-              )}
-            </div>
-          </div>
-          {status}
-        </div>
-      </div>
-      {trailing === undefined ? (
-        <button
-          type="button"
-          aria-label="More"
-          onClick={onMore}
-          className="flex shrink-0 items-center justify-center text-[var(--icons-neutral-default)]"
+      }
+      name={
+        <div
+          className={
+            'flex min-w-0 items-center justify-center gap-[6px] ' +
+            (onProfile ? 'cursor-pointer hover:underline' : '')
+          }
+          onClick={onProfile}
+          role={onProfile ? 'link' : undefined}
+          tabIndex={onProfile ? 0 : undefined}
+          onKeyDown={onProfile ? (e) => { if (e.key === 'Enter') onProfile(); } : undefined}
         >
-          <Icon as={MoreHorizontalCircle01Icon} size={16} />
-        </button>
-      ) : (
-        trailing
-      )}
-    </div>
+          <PersonPeek who={who}>
+            <p className={'truncate text-[var(--text-default-heading)] ' + USER_META_NAME[size]}>{name}</p>
+          </PersonPeek>
+          {verified && <VerifiedBadge label={`${name} is verified`} />}
+        </div>
+      }
+      time={time}
+      tags={status}
+      detail={handle}
+      trailing={
+        trailing === undefined ? (
+          <button
+            type="button"
+            aria-label="More"
+            onClick={onMore}
+            className="flex shrink-0 items-center justify-center text-[var(--icons-neutral-default)]"
+          >
+            <Icon as={MoreHorizontalCircle01Icon} size={16} />
+          </button>
+        ) : (
+          trailing
+        )
+      }
+    />
   );
 }
 
@@ -493,6 +457,12 @@ const ACTION_TONE = {
     off: 'hover:text-[var(--icons-secondary-default-hover)]',
     fill: 'hover:bg-[var(--surface-secondary-subtle)]',
   },
+  /** A room's third action, where the feed has echo. */
+  dislike: {
+    on: 'text-[var(--icons-warning-default)]',
+    off: 'hover:text-[var(--icons-warning-default)]',
+    fill: 'hover:bg-[var(--surface-warning-subtle)]',
+  },
   /** `action-share` is NOT an Action Icon. It has no Status axis in the file,
    *  so it stays `icons/disabled/default` and only the cursor reacts. */
   share: { on: '', off: '', fill: 'hover:bg-[var(--surface-neutral-subtle)]' },
@@ -534,12 +504,20 @@ export type ActionType = keyof typeof ACTION_TONE;
  * `Reply` with these: the feed passes none of them.
  */
 export type PostExtras = {
-  /** `false` hides the like and echo counts. The buttons and Reply's stay. */
-  counts?: boolean;
+  /**
+   * A ROOM'S ACTIONS (owner, 2026-12-23): like, comment and thumbs down; then
+   * how many tags the post carries, which is not a button, and save. No echo,
+   * no share, and a menu of Hide and Report. `tags` is left out of a comment.
+   */
+  room?: {
+    tags?: PostTag[];
+    /** Someone you blocked, shown because you asked: there is nothing to press. */
+    still?: boolean;
+  };
+  /** Its own header, for a post that a place introduces rather than a person. */
+  head?: (trailing: ReactNode) => ReactNode;
   /** Beside the name: Owner, Admin. */
   status?: ReactNode;
-  /** Beside the handle: r/the-tuesday-room, in a timeline of several rooms. */
-  place?: ReactNode;
   /** Before the menu: Pinned. */
   mark?: ReactNode;
   /** Menu rows after Copy link. */
@@ -549,7 +527,7 @@ export type PostExtras = {
    *  leaves its one-line notice to the place. */
   onOutcome?: (o: PostOutcome) => void;
   /** Keeps a press after the post leaves the screen. */
-  onToggle?: (what: 'liked' | 'echoed' | 'bookmarked', on: boolean) => void;
+  onToggle?: (what: 'liked' | 'disliked' | 'echoed' | 'bookmarked', on: boolean) => void;
 };
 
 function RollingCount({ value }: { value: number }) {
@@ -604,7 +582,7 @@ function Action({
   /* Which press this is, and which way it went. 0 is "never pressed", which
      is what keeps a post that loads liked from bursting on arrival. */
   const [press, setPress] = useState<{ n: number; on: boolean }>({ n: 0, on: false });
-  const toggles = type === 'like' || type === 'echo' || type === 'bookmark';
+  const toggles = type === 'like' || type === 'echo' || type === 'bookmark' || type === 'dislike';
   return (
     <Tooltip label={label}>
       <button
@@ -643,8 +621,9 @@ function Action({
             <Icon as={glyph} size={16} />
           </span>
           {/* Every toggle that turns ON throws the burst: like, repost and
-              bookmark (owner, 2026-12-17; it was the like's alone). */}
-          {press.n > 0 && press.on && <Burst key={'burst' + press.n} />}
+              bookmark (owner, 2026-12-17; it was the like's alone). A thumbs
+              down is not a celebration. */}
+          {press.n > 0 && press.on && type !== 'dislike' && <Burst key={'burst' + press.n} />}
         </span>
         {/* THE COUNT TAKES THE BUTTON'S INK, so on hover it turns with the glyph
             (owner's direction, 2026-12-14). At rest that ink is the disabled
@@ -657,6 +636,79 @@ function Action({
         )}
       </button>
     </Tooltip>
+  );
+}
+
+/** The bar under anything said in a room. */
+function RoomBar({ post, extras, onReply }: { post: PostRecord; extras: PostExtras; onReply?: () => void }) {
+  const [liked, setLiked] = useState(post.liked ?? false);
+  const [disliked, setDisliked] = useState(post.disliked ?? false);
+  const [saved, setSaved] = useState(post.bookmarked ?? false);
+  const tags = extras.room?.tags;
+  const like = (on: boolean) => {
+    setLiked(on);
+    extras.onToggle?.('liked', on);
+  };
+  const dislike = (on: boolean) => {
+    setDisliked(on);
+    extras.onToggle?.('disliked', on);
+  };
+  const save = (on: boolean) => {
+    setSaved(on);
+    extras.onToggle?.('bookmarked', on);
+  };
+  return (
+    <div className="flex w-full items-center justify-between">
+      <div className="flex shrink-0 items-start gap-[8px]">
+        {/* You can't think both, so each press takes the other off. */}
+        <Action
+          type="like"
+          glyph={FavouriteIcon}
+          label={liked ? 'Unlike' : 'Like'}
+          active={liked}
+          onClick={() => {
+            if (disliked) dislike(false);
+            like(!liked);
+          }}
+        />
+        <Action type="comment" glyph={MessageMultiple02Icon} count={post.replies} label="Comment" onClick={onReply} />
+        <Action
+          type="dislike"
+          glyph={ThumbsDownIcon}
+          label={disliked ? 'Undo thumbs down' : 'Thumbs down'}
+          active={disliked}
+          onClick={() => {
+            if (liked) like(false);
+            dislike(!disliked);
+          }}
+        />
+      </div>
+      <div className="flex shrink-0 items-center gap-[8px]">
+        {tags && (
+          <span
+            role="img"
+            aria-label={`${tags.length} ${tags.length === 1 ? 'tag' : 'tags'}`}
+            className={
+              'flex items-center gap-[6px] rounded-[40px] bg-[var(--surface-primary-subtle)] p-[6px] pr-[8px] text-[var(--icons-primary-default)] ' + BODY_5B
+            }
+          >
+            <Icon as={Tag01Icon} size={16} />
+            {tags.length}
+          </span>
+        )}
+        <Action
+          type="bookmark"
+          glyph={Bookmark02Icon}
+          label={saved ? 'Remove bookmark' : 'Save'}
+          active={saved}
+          onClick={() => {
+            save(!saved);
+            if (saved) undoToast('Bookmark removed.', () => save(true));
+          }}
+          round
+        />
+      </div>
+    </div>
   );
 }
 
@@ -709,13 +761,15 @@ export function Post({
   const reply = onReply ?? (replyTo ? () => setReplying(true) : undefined);
   const link = extras.link ?? `${window.location.origin}/prototype#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`;
 
-  const actionBar = (
+  const actionBar = extras.room ? (
+    !extras.room.still && <RoomBar post={post} extras={extras} onReply={reply} />
+  ) : (
     <div className="flex w-full items-center justify-between" data-node="1173:17273">
       <div className="flex shrink-0 items-start gap-[8px]">
         <Action
           type="like"
           glyph={FavouriteIcon}
-          count={extras.counts === false ? undefined : post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
+          count={post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
           label={liked ? 'Unlike' : 'Like'}
           active={liked}
           onClick={() => {
@@ -733,7 +787,7 @@ export function Post({
         <Action
           type="echo"
           glyph={WifiLocationIcon}
-          count={extras.counts === false ? undefined : post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
+          count={post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
           label={echoed ? 'Undo echo' : 'Echo'}
           active={echoed}
           onClick={() => {
@@ -800,6 +854,22 @@ export function Post({
     );
   }
 
+  const menu = (
+    <div className="flex shrink-0 items-center gap-[8px]">
+      {extras.mark}
+      <PostMenu
+        name={post.name}
+        handle={post.handle}
+        avatar={post.avatar}
+        own={viewer !== undefined && viewer === post.handle}
+        link={link}
+        extra={extras.rows}
+        room={Boolean(extras.room)}
+        onOutcome={extras.onOutcome ?? setOutcome}
+      />
+    </div>
+  );
+
   return (
     <article
       className={
@@ -811,31 +881,19 @@ export function Post({
       <div className="flex w-full flex-col items-start gap-[8px]">
         <div className="flex w-full flex-col items-start gap-[12px]">
           <div className="flex w-full flex-col items-start gap-[12px]">
-            <UserHeader
-              name={post.name}
-              handle={post.handle}
-              time={post.time}
-              avatar={post.avatar}
-              avatarSrc={post.avatarSrc}
-              verified={post.verified}
-              onProfile={onProfile}
-              status={extras.status}
-              place={extras.place}
-              trailing={
-                <div className="flex shrink-0 items-center gap-[8px]">
-                {extras.mark}
-                <PostMenu
-                  name={post.name}
-                  handle={post.handle}
-                  avatar={post.avatar}
-                  own={viewer !== undefined && viewer === post.handle}
-                  link={link}
-                  extra={extras.rows}
-                  onOutcome={extras.onOutcome ?? setOutcome}
-                />
-                </div>
-              }
-            />
+            {extras.head ? extras.head(menu) : (
+              <UserHeader
+                name={post.name}
+                handle={post.handle}
+                time={post.time}
+                avatar={post.avatar}
+                avatarSrc={post.avatarSrc}
+                verified={post.verified}
+                onProfile={onProfile}
+                status={extras.status}
+                trailing={menu}
+              />
+            )}
             {post.body && <div
               className={'flex w-full items-center justify-center ' + (onOpen ? 'cursor-pointer' : '')}
               onClick={onOpen}
@@ -847,6 +905,7 @@ export function Post({
             </div>}
           </div>
           {post.media && <PostMedia media={post.media} onOpen={setViewing} />}
+          {extras.room?.tags && <PostTagRow tags={extras.room.tags} />}
         </div>
 
         {actionBar}
@@ -982,6 +1041,7 @@ export function Reply({
               avatar={post.avatar}
               own={viewer !== undefined && viewer === post.handle}
               link={link}
+              room={Boolean(extras.room)}
               onOutcome={(o) => {
                 setOutcome(o);
                 extras.onOutcome?.(o);
@@ -994,12 +1054,15 @@ export function Reply({
         {/* MEDIA, for the post a reply answers (Activity > Replies). */}
         {post.media && <PostMedia media={post.media} onOpen={setViewing} />}
 
+        {extras.room ? (
+          !extras.room.still && <RoomBar post={post} extras={extras} onReply={replyTo ? () => setReplying(true) : undefined} />
+        ) : (
         <div className="flex w-full items-center justify-between" data-node="1173:17305">
           <div className="flex shrink-0 items-start gap-[8px]">
             <Action
               type="like"
               glyph={FavouriteIcon}
-              count={extras.counts === false ? undefined : post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
+              count={post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
               label={liked ? 'Unlike' : 'Like'}
               active={liked}
               onClick={() => {
@@ -1017,7 +1080,7 @@ export function Reply({
             <Action
               type="echo"
               glyph={WifiLocationIcon}
-              count={extras.counts === false ? undefined : post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
+              count={post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
               label={echoed ? 'Undo echo' : 'Echo'}
               active={echoed}
               onClick={() => {
@@ -1049,6 +1112,7 @@ export function Reply({
             />
           </div>
         </div>
+        )}
       </div>
       {post.media && (
         <MediaViewer

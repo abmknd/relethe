@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import { NoUpcoming } from '../../assets/spot-illustrations';
 import {
-  AppGoContext, AvatarStack, BadgeButton, BadgeText, Button, ButtonTextCap, EmptyState, InfoBanner,
+  AppGoContext, AvatarStack, BadgeButton, BadgeText, ButtonPair, ButtonTextCap, EmptyState, InfoBanner,
   OptionsMenu, PageBar, Panel, BannerInfo, Tag, karmaToast, undoToast, useMessage, UserHeader, toast,
 } from '../ds';
 import {
@@ -96,7 +96,7 @@ function MeetingMatch({ meeting }: { meeting: Meeting }) {
         handle={meeting.handle}
         avatar={meeting.avatar}
         verified={meeting.verified}
-        size="lg"
+        size="big"
         status={meeting.badge && <BadgeText tone="primary">{meeting.badge}</BadgeText>}
         trailing={
           <BadgeButton label={`Message ${meeting.name}`} glyph={MessageAdd01Icon} tone="subtle" onClick={message} />
@@ -122,10 +122,10 @@ function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean 
       <MeetInfo meeting={meeting} onMove={() => setAsking('move')} onDrop={() => setAsking('drop')} />
       <MeetingMatch meeting={meeting} />
       {meeting.actions && (
-        <div className="flex items-center gap-[12px]" data-node="1094:12139">
-          <Button tone="subtle-dark" onClick={() => setAsking('move')}>RESCHEDULE</Button>
-          <Button tone="fill" onClick={() => toast(`Your call with ${first} opens at ${meeting.when.time}.`, { type: 'info' })}>JOIN CALL</Button>
-        </div>
+        <ButtonPair
+          quiet={{ label: 'RESCHEDULE', onClick: () => setAsking('move') }}
+          main={{ label: 'JOIN CALL', onClick: () => toast(`Your call with ${first} opens at ${meeting.when.time}.`, { type: 'info' }) }}
+        />
       )}
       {asking === 'move' && (
         <PickTimeDialog

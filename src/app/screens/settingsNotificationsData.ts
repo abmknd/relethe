@@ -109,8 +109,8 @@ export const NOTIFICATION_GROUPS: NotificationGroup[] = [
         sub: 'Notify me when there’s a new announcement.',
       },
       {
-        glyph: MessageUser01Icon as Glyph, title: 'Event updates', on: true,
-        sub: 'Notify me when event details change.',
+        glyph: MessageUser01Icon as Glyph, title: 'Salon updates', on: true,
+        sub: 'Notify me when a salon’s details change.',
       },
     ],
   },

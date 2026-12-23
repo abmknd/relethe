@@ -1,24 +1,23 @@
-import { useId, useState } from 'react';
 import {
-  BadgeText, Button, CompactIcon, copyText, DateTile, DropdownButton, EmptyState, FieldGroup, InfoBanner, OptionsMenu, PageBar, Panel, SettingsBar,
-  SettingsField, Tag, toast, type Glyph, type PanelRow, BODY_3A, BODY_4A, BODY_5A, TITLE_1,
+  BadgeText, BannerInfo, Button, CompactIcon, copyText, DateTile, EmptyState, InfoBanner, ModeDropdown, OptionsMenu, PageBar, SettingsBar, Tag, toast,
+  type Glyph, type PanelRow, BODY_3A, BODY_4A, TITLE_1,
 } from '../ds';
 import {
-  Cancel01Icon, Clock03Icon, CopyIcon, Edit02Icon, Location09Icon, LockedIcon, Mail01Icon, Tick02Icon, UserAdd02Icon, UserMultipleIcon, Video02Icon,
+  Cancel01Icon, Clock03Icon, CopyIcon, Edit02Icon, Location09Icon, SalonOutlinedIcon, Tick02Icon, UserAdd02Icon, UserMultipleIcon, Video02Icon,
 } from '../../assets/system-icons';
 import { NoUpcoming } from '../../assets/spot-illustrations';
 import { ME } from './roomsSeed';
 import {
-  clock, dayNumber, dayOf, dropCo, eventsOf, findByPasscode, monthOf, num, orgOf, roomBy, roomModal, rooms, roomTabs, runs, runsEvent, seesGuests,
-  toggleGoing, useRoomsGo,
+  clock, dayNumber, dayOf, dropCo, eventsOf, firstOf, invitedTo, live, monthOf, num, onNow, orgOf, roomBy, roomModal, rooms, roomTabs, runs, runsEvent,
+  toggleGoing, useRoomsGo, walkIn,
 } from './roomsStore';
-import { Band, EventItem, PersonHead } from './roomsKit';
-import { ROOM_CARD, RULED, EVENT_LIMIT } from './roomsShared';
+import { Band, EventItem, PersonHead, SalonState } from './roomsKit';
+import { ROOM_CARD, RULED } from './roomsShared';
 
-/** EVENTS: what your rooms have planned, one event on its own page, and the
- *  passcode field that finds one you were given. */
+/** SALONS: what your rooms have on and coming, and one salon on its own page.
+ *  The code says event, the product term. */
 
-/** Opens the event form on the first room you run, if you run one. */
+/** Opens the form on the first room you run, if you run one. */
 function usePlan() {
   const mine = rooms.use().rooms.filter(runs);
   return mine.length > 0 ? () => roomModal.set({ k: 'event', room: mine[0].id }) : undefined;
@@ -29,27 +28,32 @@ export function RoomEventsView() {
   const tab = roomTabs.use().events;
   const plan = usePlan();
   const list = eventsOf(s).filter((e) => Boolean(e.past) === (tab === 'past'));
+  const now = list.filter(onNow);
+  const rest = list.filter((e) => !onNow(e));
   return (
     <div className={ROOM_CARD}>
       <PageBar
-        title="Events"
+        title="Salons"
         trailing={
-          <DropdownButton
-            label="Which events"
+          <ModeDropdown
+            label="Which salons"
             value={tab}
             items={[{ key: 'upcoming', label: 'Upcoming' }, { key: 'past', label: 'Past' }]}
             onPick={(events) => roomTabs.set((t) => ({ ...t, events }))}
           />
         }
       />
-      {list.map((e) => <EventItem key={e.id} e={e} />)}
+      {now.length > 0 && <Band>Ongoing</Band>}
+      {now.map((e) => <EventItem key={e.id} e={e} />)}
+      {now.length > 0 && rest.length > 0 && <Band>Upcoming</Band>}
+      {rest.map((e) => <EventItem key={e.id} e={e} />)}
       {list.length === 0 && (
         <EmptyState
           kind="empty"
           art={NoUpcoming}
-          title="Nothing on the calendar"
-          body="Events from your rooms appear here."
-          action={plan && 'CREATE AN EVENT'}
+          title={tab === 'past' ? 'No past salons' : 'No upcoming salons'}
+          body="Salons from your rooms appear here."
+          action={plan && 'CREATE A SALON'}
           onAction={plan}
         />
       )}
@@ -58,53 +62,24 @@ export function RoomEventsView() {
 }
 
 export function RoomEventsAside() {
-  const go = useRoomsGo();
   const plan = usePlan();
-  const field = useId();
-  const [code, setCode] = useState('');
-  const [error, setError] = useState('');
+  if (!plan) {
+    return (
+      <InfoBanner title="What a salon is" body="A call a room holds on one topic. Everyone in the room is invited, unless the host takes someone off the list." />
+    );
+  }
   return (
-    <>
-      <Panel title="Have a passcode?" action={null} pad={0}>
-        <form
-          className="flex flex-col items-start gap-[12px] p-[16px]"
-          onSubmit={(ev) => {
-            ev.preventDefault();
-            const id = findByPasscode(code);
-            if (id) go({ at: 'event', id });
-            else setError(code.trim() ? 'No event has that passcode.' : 'Enter a passcode.');
-          }}
-        >
-          <FieldGroup label="Passcode" htmlFor={field} error={error} errorId={`${field}-error`}>
-            <SettingsField
-              id={field}
-              value={code}
-              placeholder="Enter it here"
-              invalid={Boolean(error)}
-              describedBy={error ? `${field}-error` : undefined}
-              onChange={(v) => {
-                setCode(v);
-                setError('');
-              }}
-            />
-          </FieldGroup>
-          <Button tone="fill" type="submit">FIND THE EVENT</Button>
-        </form>
-      </Panel>
-      {plan && (
-        <InfoBanner
-          title="Create an event"
-          body={
-            <>
-              For a room you run, open to up to {EVENT_LIMIT} people. Going to it doesn’t add anyone to the room.
-              <span className="mt-[16px] flex">
-                <Button tone="fill" onClick={plan}>CREATE AN EVENT</Button>
-              </span>
-            </>
-          }
-        />
-      )}
-    </>
+    <InfoBanner
+      title="Create a salon"
+      body={
+        <>
+          Pick a topic and a time. Everyone in the room is invited, and you can take people off the list.
+          <span className="mt-[16px] flex">
+            <Button tone="fill" onClick={plan}>CREATE A SALON</Button>
+          </span>
+        </>
+      }
+    />
   );
 }
 
@@ -120,50 +95,58 @@ function Fact({ glyph, children }: { glyph: Glyph; children: string }) {
 export function RoomEventView({ id }: { id: string }) {
   const s = rooms.use();
   const go = useRoomsGo();
-  const back = () => go({ at: 'row', row: 'Events' });
+  const inside = live.use()?.id === id;
+  const back = () => go({ at: 'row', row: 'Salons' });
   const e = eventsOf(s).find((x) => x.id === id);
   if (!e) {
     return (
       <div className={ROOM_CARD}>
-        <SettingsBar title="Event" onBack={back} />
+        <SettingsBar title="Salon" onBack={back} />
         <EmptyState
           kind="empty"
           art={NoUpcoming}
-          title="This event isn’t here"
+          title="This salon isn’t here"
           body="It was deleted along with its room, or the link is wrong."
-          action="BACK TO EVENTS"
+          action="BACK TO SALONS"
           onAction={back}
         />
       </div>
     );
   }
   const on = !e.off && !e.past;
-  const spots = e.cap - e.going;
-  const edits = runsEvent(e);
-  const guests = [...(e.mine ? [ME] : []), ...e.list];
-  const rest = e.going - guests.length;
+  const now = onNow(e);
+  const invited = invitedTo(e);
+  const edits = runsEvent(e) && on;
+  /* Hosts stand in their own list above. */
+  const helm = [e.by, ...e.co];
+  const guests = [...(e.mine ? [ME] : []), ...e.list].filter((n) => !helm.includes(n));
+  const rest = e.going - new Set([...helm.filter((n) => n !== ME || e.mine), ...guests]).size;
+  const room = roomBy(s, e.room);
   const rows: PanelRow[] = [
     {
       label: 'Copy link',
       glyph: CopyIcon,
-      onSelect: () => void copyText(`${window.location.origin}/prototype#event-${e.id}`).then((ok) =>
+      onSelect: () => void copyText(`${window.location.origin}/prototype#salon-${e.id}`).then((ok) =>
         toast(ok ? 'Link copied' : 'Couldn’t copy it', ok ? {} : { type: 'error' })),
     },
-    ...(edits && on && e.room
-      ? [{ label: 'Edit event', glyph: Edit02Icon, onSelect: () => roomModal.set({ k: 'event', room: e.room ?? '', id: e.id }) }]
+    ...(edits
+      ? [
+          { label: 'Edit salon', glyph: Edit02Icon, onSelect: () => roomModal.set({ k: 'event', room: e.room, id: e.id }) },
+          { label: 'Cancel salon', glyph: Cancel01Icon, danger: true, onSelect: () => roomModal.set({ k: 'cancelEvent', id: e.id }) },
+        ]
       : []),
-    ...(edits && on ? [{ label: 'Cancel event', glyph: Cancel01Icon, danger: true, onSelect: () => roomModal.set({ k: 'cancelEvent', id: e.id }) }] : []),
   ];
   return (
     <div className={ROOM_CARD}>
-      <SettingsBar title="Event" onBack={back} action={<OptionsMenu label="Event options" rows={rows} />} />
+      <SettingsBar title="Salon" onBack={back} action={<OptionsMenu label="Salon options" rows={rows} />} />
       <div className="flex flex-col gap-[20px] border-b border-[var(--border-neutral-default)] p-[20px]">
         <div className="flex items-start gap-[16px]">
-          <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} />
+          {now ? <CompactIcon glyph={SalonOutlinedIcon} tile={40} tone="primary" /> : <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} />}
           <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
             <h1 className={'text-[var(--text-default-heading)] ' + TITLE_1}>{e.name}</h1>
-            <p className={'text-[var(--text-default-placeholder)] ' + BODY_4A}>Organized by {orgOf(s, e)}</p>
+            <p className={'text-[var(--text-default-placeholder)] ' + BODY_4A}>In {orgOf(s, e)}</p>
           </div>
+          {(now || e.past) && <SalonState e={e} />}
         </div>
         {e.off && (
           <div className="flex flex-col items-start gap-[8px]">
@@ -173,57 +156,66 @@ export function RoomEventView({ id }: { id: string }) {
         )}
         {e.about && <p className={'text-[var(--text-default-body)] ' + BODY_3A}>{e.about}</p>}
         <ul className="flex flex-col gap-[12px]">
-          <Fact glyph={Clock03Icon}>{`${dayOf(e.date)}, ${clock(e.start)} to ${clock(e.end)} (EST)`}</Fact>
+          <Fact glyph={Clock03Icon}>
+            {now ? `On now, until ${clock(e.end)} (EST)` : `${dayOf(e.date)}, ${clock(e.start)} to ${clock(e.end)} (EST)`}
+          </Fact>
           <Fact glyph={e.where === 'Online' ? Video02Icon : Location09Icon}>{e.where}</Fact>
-          <Fact glyph={UserMultipleIcon}>
-            {e.past ? `${num(e.going)} went` : `${num(e.going)} going, ${spots > 0 ? `${num(spots)} ${spots === 1 ? 'place' : 'places'} left` : 'full'}`}
-          </Fact>
-          <Fact glyph={e.how === 'email' ? Mail01Icon : LockedIcon}>
-            {e.how === 'email' ? 'By email invite' : edits ? `By passcode: ${e.code}` : 'By passcode'}
-          </Fact>
+          <Fact glyph={UserMultipleIcon}>{`${num(e.going)} ${e.past ? 'went' : now ? 'in' : 'going'}`}</Fact>
         </ul>
-        {on && (
-          <div className="flex flex-wrap items-center gap-[12px]">
-            {e.mine ? (
+        {on && !invited && (
+          <BannerInfo parts={[`${firstOf(e.by)} kept this one to some of the room, so you can read about it but not join.`]} />
+        )}
+        {on && invited && (
+          <div className="flex">
+            {now ? (
+              <Button
+                tone="fill"
+                onClick={() => {
+                  walkIn(e.id);
+                  go({ at: 'live' });
+                }}
+              >
+                {inside ? 'GO BACK IN' : 'JOIN IN'}
+              </Button>
+            ) : e.mine ? (
               <Button tone="subtle" glyph={Tick02Icon} onClick={() => toggleGoing(e)}>YOU’RE GOING</Button>
             ) : (
-              <Button tone="fill" disabled={spots <= 0} onClick={() => toggleGoing(e)}>{spots > 0 ? 'COUNT ME IN' : 'FULL'}</Button>
+              <Button tone="fill" onClick={() => toggleGoing(e)}>COUNT ME IN</Button>
             )}
-            <span className={'text-[var(--text-default-placeholder)] ' + BODY_5A}>Going doesn’t add you to the room.</span>
           </div>
         )}
       </div>
-      <Band>Run by</Band>
-      <div className={'flex px-[20px] py-[12px] ' + RULED}><PersonHead n={e.by} tags={<BadgeText tone="primary">Creator</BadgeText>} /></div>
+      <Band>{e.co.length > 0 ? 'Hosts' : 'Host'}</Band>
+      <div className={'flex px-[20px] py-[12px] ' + RULED}><PersonHead size="big" n={e.by} tags={<BadgeText tone="primary">Host</BadgeText>} /></div>
       {e.co.map((n) => (
         <div key={n} className={'flex px-[20px] py-[12px] ' + RULED}>
           <PersonHead
+            size="big"
             n={n}
-            tags={<BadgeText>Co-creator</BadgeText>}
+            tags={<BadgeText>Co-host</BadgeText>}
             trailing={e.by === ME && on ? <Button tone="neutral" onClick={() => dropCo(e, n)}>REMOVE</Button> : undefined}
           />
         </div>
       ))}
-      {e.by === ME && on && roomBy(s, e.room) && (
+      {e.by === ME && on && room && (
         <div className={'px-[20px] py-[16px] ' + RULED}>
           <Button
             tone="subtle"
             glyph={UserAdd02Icon}
             onClick={() => {
-              const left = roomBy(s, e.room)?.m.some((x) => x.n !== e.by && !e.co.includes(x.n));
-              if (left) roomModal.set({ k: 'coCreator', id: e.id });
-              else toast('Everyone in the room already helps run this', { type: 'info' });
+              if (room.m.some((x) => !helm.includes(x.n) && !e.out.includes(x.n))) roomModal.set({ k: 'coHost', id: e.id });
+              else toast('Everyone invited already hosts this', { type: 'info' });
             }}
           >
-            ADD A CO-CREATOR
+            ADD A CO-HOST
           </Button>
         </div>
       )}
-      {seesGuests(s, e) && (
+      {(guests.length > 0 || rest > 0) && (
         <>
-          <Band>{e.past ? 'Who went' : 'Who’s going'}</Band>
-          {guests.map((n) => <div key={n} className={'flex px-[20px] py-[12px] ' + RULED}><PersonHead n={n} /></div>)}
-          {rest > 0 && <p className={'px-[20px] py-[16px] text-[var(--text-default-subtle)] ' + BODY_4A}>{guests.length ? `And ${num(rest)} more.` : `${num(rest)} people.`}</p>}
+          <Band>Salon attendees</Band>
+          {guests.map((n) => <div key={n} className={'flex px-[20px] py-[12px] ' + RULED}><PersonHead size="big" n={n} /></div>)}
+          {rest > 0 && <p className={'px-[20px] py-[16px] text-[var(--text-default-subtle)] ' + BODY_4A}>{guests.length ? `And ${num(rest)} more.` : `${num(rest)} members.`}</p>}
         </>
       )}
     </div>

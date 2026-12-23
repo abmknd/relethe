@@ -12,8 +12,9 @@ import {
 import { HouseItem, LiveTag } from './roomsKit';
 import { ROOM_CARD } from './roomsShared';
 
-/** OPEN-HOUSE: a live call anyone can walk into while it runs. The list, the
- *  call itself, and its chat in the right column. */
+/** OPEN-HOUSE: a live call anyone can join while it runs. The list, the call
+ *  itself, and its chat in the right column. A salon under way is the same call
+ *  for one room. */
 
 const startHouse = () => roomModal.set({ k: 'house' });
 
@@ -25,7 +26,7 @@ export function OpenHouseView() {
         <EmptyState
           kind="empty"
           title="No Open-house running"
-          body="When someone opens a call to everyone, it shows up here. Walk in while it runs."
+          body="When someone opens a call to everyone, it shows up here. Join in while it runs."
           action="START AN OPEN-HOUSE"
           glyph={VolleyballIcon}
           onAction={startHouse}
@@ -45,7 +46,7 @@ export function OpenHouseAside() {
   return (
     <InfoBanner
       title="Who you see here"
-      body="Hosts you follow, your matches, and people you share a room with. Anyone can walk in while it runs."
+      body="Hosts you follow, your matches, and people you share a room with. Anyone can join in while it runs."
     />
   );
 }
@@ -62,9 +63,10 @@ export function LiveView() {
   if (!l) return <OpenHouseView />;
   const { h, phase } = l;
   const host = h.host === ME;
+  const what = h.salon ? 'salon' : 'Open-house';
   const back = () => {
     leaveLive();
-    go({ at: 'row', row: 'Open-house' });
+    go(h.salon ? { at: 'event', id: h.id } : { at: 'row', row: 'Open-house' });
   };
   if (phase === 'in') {
     const others = h.people - h.on.length;
@@ -108,9 +110,9 @@ export function LiveView() {
     <div className={ROOM_CARD}>
       <SettingsBar title={h.title} onBack={back} />
       {phase === 'joining' && (
-        <EmptyState kind="empty" art={Waiting} title="Walking in" body={`Connecting you to ${host ? 'your' : `${firstOf(h.host)}’s`} Open-house.`} />
+        <EmptyState kind="empty" art={Waiting} title="Joining in" body={`Connecting you to ${host ? 'your' : `${firstOf(h.host)}’s`} ${what}.`} />
       )}
-      {phase === 'lost' && <EmptyState kind="empty" art={Waiting} title="Reconnecting" body="Your connection dropped. Your place is kept." />}
+      {phase === 'lost' && <EmptyState kind="empty" art={Waiting} title="Reconnecting" body="Your connection dropped. Your spot is kept." />}
       {phase === 'failed' && (
         <EmptyState
           kind="empty"
@@ -123,8 +125,8 @@ export function LiveView() {
       {phase === 'ended' && !host && (
         <EmptyState
           kind="empty"
-          title="This Open-house has ended"
-          body={`${firstOf(h.host)} closed it. Thanks for walking in.`}
+          title={`This ${what} has ended`}
+          body={`${firstOf(h.host)} closed it. Thanks for joining in.`}
           action="DONE"
           onAction={back}
         />
@@ -134,12 +136,12 @@ export function LiveView() {
           kind="success"
           art={SuccessFlutter}
           title="That’s a wrap"
-          body={`${walked} ${walked === 1 ? 'person' : 'people'} walked in. Keep them together in a room?`}
+          body={`${walked} ${walked === 1 ? 'person' : 'people'} joined in. Keep them together in a room?`}
           action="CREATE A ROOM"
           onAction={() => startCreate(h.on.filter((n) => n !== ME))}
         />
       ) : (
-        <EmptyState kind="success" art={SuccessFlutter} title="That’s a wrap" body="Nobody walked in this time." action="DONE" onAction={back} />
+        <EmptyState kind="success" art={SuccessFlutter} title="That’s a wrap" body="Nobody joined in this time." action="DONE" onAction={back} />
       ))}
     </div>
   );
@@ -153,7 +155,7 @@ export function LiveAside() {
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [count]);
-  if (l?.phase !== 'in') return <OpenHouseAside />;
+  if (l?.phase !== 'in') return l?.h.salon ? null : <OpenHouseAside />;
   const said = l.h.chat.map((c) => ({ who: c.who, time: c.time }));
   const send = (text: string) => {
     if (!text.trim()) return;

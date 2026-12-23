@@ -1,11 +1,11 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import {
   AppGoContext, Avatar, Bubble, CHAT_GAP, chatRun, RUN, type Said, DisavowContext, DisavowDialog, EmptyState, FieldCancel, Icon, karmaToast, MessageMeta,
-  OptionsMenu, PanelDropdown, PersonLinkContext, readImage, Tooltip, undoToast, useDismiss,
+  ModeDropdown, OptionsMenu, PersonLinkContext, readImage, Tooltip, undoToast,
   BODY_4A, BODY_5A, TITLE_3, TITLE_4B, TITLE_6, type Glyph,
 } from '../ds';
 import {
-  ArrowDown01SharpIcon, ArrowUp02SharpIcon, BlockIcon, BulbIcon, Calendar02Icon, FileAttachmentIcon, InstagramIcon, Linkedin02Icon, Mic02Icon, PlusSignIcon,
+  ArrowUp02SharpIcon, BlockIcon, BulbIcon, Calendar02Icon, FileAttachmentIcon, InstagramIcon, Linkedin02Icon, Mic02Icon, PlusSignIcon,
   SynthesizerFilledIcon, Tick02Icon, XTwitterIcon,
 } from '../../assets/system-icons';
 import danielPhoto from '../../assets/dummies/daniel-hartmann.png';
@@ -372,9 +372,6 @@ const MODE_DOT: Record<Mode, string> = {
 /** The strip over the card: what Synth can read, or how far through the
  *  questions you are, and which way you are answering. */
 function ModeStrip({ mode, onMode, at, none }: { mode: Mode; onMode: (m: Mode) => void; at: number; none: boolean }) {
-  const [open, setOpen] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
-  useDismiss(open, () => setOpen(false), wrap);
   return (
     <div className="-mb-px w-full shrink-0 px-[8px]">
       <div className="flex h-[36px] w-full items-center justify-between rounded-t-[16px] bg-[var(--surface-neutral-subtle)] px-[12px]">
@@ -393,30 +390,14 @@ function ModeStrip({ mode, onMode, at, none }: { mode: Mode; onMode: (m: Mode) =
             </span>
           </span>
         )}
-        <div ref={wrap} className="relative flex">
-          <button
-            type="button"
-            aria-haspopup="menu"
-            aria-expanded={open}
-            onClick={() => setOpen((o) => !o)}
-            className={'flex items-center gap-[6px] text-[var(--text-default-heading)] ' + BODY_5A}
-          >
-            <span aria-hidden className={'size-[4px] rounded-full ' + MODE_DOT[mode]} />
-            {mode}
-            <span className={'flex text-[var(--icons-neutral-default)] transition-transform duration-200 ' + (open ? 'rotate-180' : '')}>
-              <Icon as={ArrowDown01SharpIcon} size={16} />
-            </span>
-          </button>
-          {open && (
-            <PanelDropdown
-              label="How you talk to Synth"
-              place="above"
-              width={200}
-              onClose={() => setOpen(false)}
-              rows={(['Conversational', 'Questionnaire'] as const).map((m) => ({ label: m, checked: m === mode, dot: MODE_DOT[m], onSelect: () => onMode(m) }))}
-            />
-          )}
-        </div>
+        <ModeDropdown
+          label="How you talk to Synth"
+          place="above"
+          width={200}
+          value={mode}
+          items={(['Conversational', 'Questionnaire'] as const).map((m) => ({ key: m, label: m, dot: MODE_DOT[m] }))}
+          onPick={onMode}
+        />
       </div>
     </div>
   );

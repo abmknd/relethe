@@ -177,7 +177,7 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     text: [
       { strong: 'Teardown night, pricing pages' }, ' starts in an hour. Nineteen people said they are in.',
     ],
-    from: 'Events',
+    from: 'Salons',
   },
   {
     id: 'n10', kind: 'Matching', day: 'Dec 1', when: '5:30 pm', unread: false,

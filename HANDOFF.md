@@ -113,7 +113,8 @@ karma symbol; DropdownButton replaces tab switches in title rows.
 VOCABULARY: ROOM (up to 111, handle r/<slug>, action "Create a room", opens
 30 January); NETWORK is Relethe's whole membership, never "community";
 MEETING is one-to-one, its live channel a CALL; OPEN-HOUSE is a live call
-anyone can join; EVENTS up to 111,111 by email invite or passcode.
+anyone can join; a SALON (code and product term: event) is a call one room
+holds, everyone in the room invited unless the host takes them off the list.
 
 FIGMA (file d4i3aGDu0mH8BRe5zxmMmA) and the owner's files are the source of
 truth. Always get_design_context on a named node; never read a placed icon
@@ -377,7 +378,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 consent has not been tried with a real account. Sign-up saves only the
 LinkedIn link.
 
-### Batch 1B: Rooms (built 2026-12-23, waiting on the owner's audit)
+### Batch 1B: Rooms (built 2026-12-23, first audit round done the same day)
 
 Built from the owner's draft (`C:\Users\Beably\Downloads\Relethe Rooms.html`)
 and the Notion page "Rooms: System Architecture & UX Analysis". The draft's
@@ -389,12 +390,12 @@ structure and words were kept; its hand-made parts became ours.
 |---|---|
 | `roomsScreen.tsx` | Which page and right column a place shows |
 | `roomsHome.tsx` | Rooms (All Rooms, Timeline, Your Rooms), Invites, Manage |
-| `roomInside.tsx` | A room, its people, its settings, one post |
+| `roomInside.tsx` | A room, its members, its settings, one post |
 | `roomsLive.tsx` | Open-house: the list, the call, its chat |
-| `roomsEvents.tsx` | Events, one event, the passcode field |
+| `roomsEvents.tsx` | Salons, and one salon |
 | `roomsModals.tsx` | Every pop-up, mounted once; `roomModal` says which |
 | `roomsKit.tsx`, `roomsShared.ts` | Rows and values the pages share |
-| `roomsSeed.ts` | Sample rooms, people, posts, events, and the limits |
+| `roomsSeed.ts` | Sample rooms, people, posts, salons, and the limits |
 | `roomsStore.ts` | The state, who may do what, every action |
 
 `rooms.tsx` keeps the coming-soon cards and `CreateRoomModal`, which takes
@@ -403,26 +404,46 @@ structure and words were kept; its hand-made parts became ours.
 **Seeing the states that are hard to reach:** add one of these to `/prototype`,
 then open ROOMS. `?rooms=new` (nothing yet), `full` (an invite to a room that
 fills first), `handed` (an owner left you their room), `failed`, `lost` and
-`ended` (an Open-house call that will not connect, drops, or is closed by its
-host). `?empty` shows the coming-soon cards from before Rooms open.
+`ended` (a call that will not connect, drops, or is closed by its host),
+`blocked` (you blocked Marcus Webb, an admin of Second-time Founders). `?empty` shows the coming-soon cards from before Rooms open.
 
 **The rules in it:** 111 people a room, owner included; 111 rooms joined; 11
-owned; 111,111 to an event. Owner and admins invite, remove members, edit, pin
-and create events. Only the owner makes admins, hands the room over or deletes
-it. An event is edited by its creator and co-creators only. An invite holds no
-place. Leaving keeps the events you said yes to. The word for a role is Owner,
-Admin or Member; "Host" is only whoever opened an Open-house.
+owned. Owner and admins invite, remove members, edit, pin and create salons. Only the owner makes admins, hands the room over or deletes
+it. A salon is edited by its host and co-hosts only. An invite holds no seat.
+Leaving a room takes you off its salons. The word for a role is Owner, Admin or
+Member; "Host" is whoever opened an Open-house or a salon.
+
+**The owner's first audit (2026-12-23), as rules:**
+- **Salon** is the word people read; `event` stays in the code. Everyone in the
+  room is invited, and the host takes people off by hand. Anyone taken off still
+  sees SALON on the room and can open it, but not join. No passcodes, email
+  invites or capacity.
+- **Members** and **seats**, never people and places. **Join in**, never walk in.
+- **"Rooms page"** is the tab; **"room page"** or **"room"** is inside one.
+- **User-meta big** (Title 3) is Upcoming and the Rooms page; **small** (Title
+  4B) is For You, posts and member lists. Both are `ds/UserMeta.tsx`.
+- The pair of buttons in a panel's list row is `ButtonPair`, 24 tall. Nowhere else.
+- The seat dots show only to an owner or admin.
+- The Timeline is one list by time, never split into New and Earlier.
+- A room's post has like, comment, thumbs down; then the tag count and save. Its
+  menu is Copy link, Hide and Report. One to three tags, Discourse by default.
+- No Open-house inside a room page.
 
 **Not done:**
 - Group chats in Messages, which still says they arrive with Rooms.
 - Illustrations for "You're not in any rooms" and "No Open-house running". Both
   use the empty box for now.
 - Words the Feedback States spec does not have yet: "You haven't created a
-  room", "No invites sent", "This room isn't here", "This event isn't here",
-  "This post isn't here", "Walking in", "Reconnecting", "Couldn't get you in",
+  room", "No invites sent", "This room isn't here", "This salon isn't here",
+  "This post isn't here", "Joining in",
+  "Nothing to see yet", "No upcoming salons", "Reconnecting", "Couldn't get you in",
   "This Open-house has ended", "That's a wrap". They need adding there.
 - No back end ([the plan](https://app.notion.com/p/43dc106a400881e09fc9c2c20502c577)).
   A reload starts the sample data over, and mic and camera only change the button.
+
+- `thumbs-down` is a stand-in (Lucide, scaled to 16). The library's own is
+  `671:210`; the Figma plan was out of calls. Replace the file in
+  `scripts/icons/` and rerun the import.
 
 **For the owner to decide:** filled Rooms by default with coming-soon behind
 `?empty`; whether an Open-house can be replayed; who may speak in a big one.

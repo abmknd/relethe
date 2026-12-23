@@ -65,6 +65,13 @@ export const DisavowContext = createContext<{
   retract: (handle: string) => void;
 } | null>(null);
 
+/** WHO YOU BLOCKED, by handle. The app keeps it; without a provider a block
+ *  lasts as long as the menu that made it. */
+export const BlockContext = createContext<{
+  has: (handle: string) => boolean;
+  set: (handle: string, on: boolean) => void;
+} | null>(null);
+
 /**
  * WHERE A MENU ROW OR A LINK GOES INSIDE THE APP. Pages are drawn without
  * knowing the prototype's router; the prototype answers these.

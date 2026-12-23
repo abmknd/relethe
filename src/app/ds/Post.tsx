@@ -8,6 +8,7 @@ import { ReplyContext, usePersonLink, ViewerHandleContext } from './personLink';
 import { ComposeReply } from './Modal';
 import { PersonPeek } from './PersonPeek';
 import { ShareMenu } from './ShareMenu';
+import type { PanelRow } from './PanelDropdown';
 import { PostMenu, type PostOutcome } from './PostMenu';
 import { undoToast } from './undoToast';
 import { ButtonText } from './Button';
@@ -121,7 +122,7 @@ export type PostRecord = {
  */
 export function UserHeader({
   name, handle, time, avatar, avatarSrc, verified,
-  trailing, onMore, onProfile: onProfileProp, size = 'md', status,
+  trailing, onMore, onProfile: onProfileProp, size = 'md', status, place,
 }: Pick<PostRecord, 'name' | 'handle' | 'avatar' | 'avatarSrc' | 'verified'> & {
   time?: string;
   /**
@@ -153,6 +154,8 @@ export function UserHeader({
    * `follow-profile`, where the row's own note is a Badge Text one level up.
    */
   status?: ReactNode;
+  /** After the handle, a 4 dot between: the room a post was said in. */
+  place?: ReactNode;
   /**
    * THE NAME HAS A SIZE AXIS AND THE DEFAULT WAS WRONG ON EVERY CARD.
    *
@@ -237,6 +240,12 @@ export function UserHeader({
             </div>
             <div className="flex w-full items-center overflow-hidden">
               <p className={'truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{handle}</p>
+              {place && (
+                <>
+                  <span aria-hidden className="mx-[6px] size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />
+                  {place}
+                </>
+              )}
             </div>
           </div>
           {status}
@@ -520,6 +529,29 @@ export type ActionType = keyof typeof ACTION_TONE;
 /** A number that rolls a line when it changes. The previous value leaves as
  *  the new one arrives, both inside one clipped line, so the row never
  *  shifts height. */
+/**
+ * WHAT A PLACE ADDS TO A POST. A room's posts are the feed's own `Post` and
+ * `Reply` with these: the feed passes none of them.
+ */
+export type PostExtras = {
+  /** `false` hides the like and echo counts. The buttons and Reply's stay. */
+  counts?: boolean;
+  /** Beside the name: Owner, Admin. */
+  status?: ReactNode;
+  /** Beside the handle: r/the-tuesday-room, in a timeline of several rooms. */
+  place?: ReactNode;
+  /** Before the menu: Pinned. */
+  mark?: ReactNode;
+  /** Menu rows after Copy link. */
+  rows?: PanelRow[];
+  link?: string;
+  /** The place's own answer to Hide, Mute, Report or Delete. A `Post` then
+   *  leaves its one-line notice to the place. */
+  onOutcome?: (o: PostOutcome) => void;
+  /** Keeps a press after the post leaves the screen. */
+  onToggle?: (what: 'liked' | 'echoed' | 'bookmarked', on: boolean) => void;
+};
+
 function RollingCount({ value }: { value: number }) {
   const [roll, setRoll] = useState<{ cur: number; prev: number | null; up: boolean }>({
     cur: value, prev: null, up: true,
@@ -646,8 +678,10 @@ export function Post({
   onOpen,
   onReply,
   onProfile,
+  extras = {},
 }: {
   post: PostRecord;
+  extras?: PostExtras;
   divided?: boolean;
   /** Opens `home / post` 1045:15061. The caption and media are the hit area;
    *  the action bar is not, so a Like does not also navigate. */
@@ -673,7 +707,7 @@ export function Post({
   const replyTo = useContext(ReplyContext);
   const [replying, setReplying] = useState(false);
   const reply = onReply ?? (replyTo ? () => setReplying(true) : undefined);
-  const link = `${window.location.origin}/prototype#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`;
+  const link = extras.link ?? `${window.location.origin}/prototype#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`;
 
   const actionBar = (
     <div className="flex w-full items-center justify-between" data-node="1173:17273">
@@ -681,10 +715,13 @@ export function Post({
         <Action
           type="like"
           glyph={FavouriteIcon}
-          count={post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
+          count={extras.counts === false ? undefined : post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
           label={liked ? 'Unlike' : 'Like'}
           active={liked}
-          onClick={() => setLiked((v) => !v)}
+          onClick={() => {
+            setLiked(!liked);
+            extras.onToggle?.('liked', !liked);
+          }}
         />
         <Action
           type="comment"
@@ -696,10 +733,13 @@ export function Post({
         <Action
           type="echo"
           glyph={WifiLocationIcon}
-          count={post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
+          count={extras.counts === false ? undefined : post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
           label={echoed ? 'Undo echo' : 'Echo'}
           active={echoed}
-          onClick={() => setEchoed((v) => !v)}
+          onClick={() => {
+            setEchoed(!echoed);
+            extras.onToggle?.('echoed', !echoed);
+          }}
         />
       </div>
       <div className="flex shrink-0 items-start gap-[8px]">
@@ -710,9 +750,13 @@ export function Post({
           active={saved}
           onClick={() => {
             setSaved(!saved);
+            extras.onToggle?.('bookmarked', !saved);
             /* Taking one OFF is the press you make by accident; the glyph
                itself undoes the other way round. */
-            if (saved) undoToast('Bookmark removed.', () => setSaved(true));
+            if (saved) undoToast('Bookmark removed.', () => {
+              setSaved(true);
+              extras.onToggle?.('bookmarked', true);
+            });
           }}
           round
         />
@@ -775,15 +819,21 @@ export function Post({
               avatarSrc={post.avatarSrc}
               verified={post.verified}
               onProfile={onProfile}
+              status={extras.status}
+              place={extras.place}
               trailing={
+                <div className="flex shrink-0 items-center gap-[8px]">
+                {extras.mark}
                 <PostMenu
                   name={post.name}
                   handle={post.handle}
                   avatar={post.avatar}
                   own={viewer !== undefined && viewer === post.handle}
                   link={link}
-                  onOutcome={setOutcome}
+                  extra={extras.rows}
+                  onOutcome={extras.onOutcome ?? setOutcome}
                 />
+                </div>
               }
             />
             {post.body && <div
@@ -849,8 +899,10 @@ export function Reply({
   thread = false,
   divided = true,
   onProfile: onProfileProp,
+  extras = {},
 }: {
   post: PostRecord;
+  extras?: PostExtras;
   thread?: boolean;
   divided?: boolean;
   /** Opens `profile / others` 1241:55466 from the replier's name or face. */
@@ -863,7 +915,7 @@ export function Reply({
   const [viewing, setViewing] = useState<number | null>(null);
   const [outcome, setOutcome] = useState<PostOutcome | null>(null);
   const viewer = useContext(ViewerHandleContext);
-  const link = `${window.location.origin}/prototype#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`;
+  const link = extras.link ?? `${window.location.origin}/prototype#post-${post.handle.slice(1)}-${post.time.replace(/\s+/g, '')}`;
   /* A reply answers like a post does: the modal, then that reply's page. */
   const replyTo = useContext(ReplyContext);
   const [replying, setReplying] = useState(false);
@@ -914,6 +966,7 @@ export function Reply({
             {post.name}
           </span>
           {post.verified && <VerifiedBadge label={`${post.name} is verified`} />}
+          {extras.status}
           <span className={'min-w-0 truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{post.handle}</span>
           {post.time && (
             <>
@@ -929,7 +982,10 @@ export function Reply({
               avatar={post.avatar}
               own={viewer !== undefined && viewer === post.handle}
               link={link}
-              onOutcome={setOutcome}
+              onOutcome={(o) => {
+                setOutcome(o);
+                extras.onOutcome?.(o);
+              }}
             />
           </span>
         </div>
@@ -943,10 +999,13 @@ export function Reply({
             <Action
               type="like"
               glyph={FavouriteIcon}
-              count={post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
+              count={extras.counts === false ? undefined : post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
               label={liked ? 'Unlike' : 'Like'}
               active={liked}
-              onClick={() => setLiked((v) => !v)}
+              onClick={() => {
+            setLiked(!liked);
+            extras.onToggle?.('liked', !liked);
+          }}
             />
             <Action
               type="comment"
@@ -958,10 +1017,13 @@ export function Reply({
             <Action
               type="echo"
               glyph={WifiLocationIcon}
-              count={post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
+              count={extras.counts === false ? undefined : post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
               label={echoed ? 'Undo echo' : 'Echo'}
               active={echoed}
-              onClick={() => setEchoed((v) => !v)}
+              onClick={() => {
+            setEchoed(!echoed);
+            extras.onToggle?.('echoed', !echoed);
+          }}
             />
           </div>
           <div className="flex shrink-0 items-start gap-[8px]">
@@ -972,7 +1034,11 @@ export function Reply({
               active={saved}
               onClick={() => {
                 setSaved(!saved);
-                if (saved) undoToast('Bookmark removed.', () => setSaved(true));
+            extras.onToggle?.('bookmarked', !saved);
+                if (saved) undoToast('Bookmark removed.', () => {
+              setSaved(true);
+              extras.onToggle?.('bookmarked', true);
+            });
               }}
               round
             />

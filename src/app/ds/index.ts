@@ -43,6 +43,7 @@ export { DisavowDialog, RetractDialog } from './Disavow';
 export { VerdictDialog } from './VerdictDialog';
 export { PostMenu, type PostOutcome } from './PostMenu';
 export { DropdownButton } from './Dropdown';
+export { ComposerRow, DateTile, ListHead, RoomMark, SeatField, StretchRow } from './Rooms';
 export { PanelDropdown, type PanelRow } from './PanelDropdown';
 export { SeeAllModal } from './SeeAll';
 export { BrokenRing, DotField, Progress } from './Loaders';
@@ -100,7 +101,7 @@ export { Placeholder, type PlaceholderSize } from './Placeholder';
 export { ProfileMenu, ProfileMenu as NavDropdown, type ProfileMenuItem } from './ProfileMenu';
 export {
   Post, PostMedia, Reply, UserHeader,
-  type ActionType, type PostMediaSpec, type PostRecord,
+  type ActionType, type PostExtras, type PostMediaSpec, type PostRecord,
 } from './Post';
 export { VerifiedBadge } from './VerifiedBadge';
 export { QuestionItem, Questionnaire, TextIconMenu } from './Questionnaire';

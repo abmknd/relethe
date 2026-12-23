@@ -1192,6 +1192,20 @@ Added 2026-12-16 on the owner's direction.
   instead of a segmented tab switch in a title row: Insights' At a glance
   (Week, Month, Quarter, Year) and Primary orbit (Month, All time).
 
+### 5.20 Rooms (2026-12-23), normative
+
+`ds/Rooms.tsx`. Everything else on those pages is an existing component.
+
+- **`RoomMark`**: a person is round, a room is square. 40 at radius 8 in a list, 88 at radius 12 on the room's own card with a 4 white ring over the banner. Without a picture it carries the name's initials, "The" left out.
+- **`SeatField`**: a room's 111 places as three rows of 37 dots, one dot a person. `row` is 4 dots under a name; `banner` is 8 dots on Blue 50, which a room wears until it has a banner. Taken is Blue 600.
+- **`DateTile`**: the month over the day, 48 wide on Neutral 50, before an event's name.
+- **`ListHead`** in a **`StretchRow`**: `UserHeader`'s measurements for things that are not a person with a handle. The title is the row's one button and covers it; other controls sit above. Hover is `.row-glare`.
+- **`ComposerRow`**: your face and an open line, opening the compose modal.
+- **`Post` in a place** (`extras`): a room hides like and echo counts, says Owner or Admin after the time, and adds its own menu rows. A pinned post sits on Yellow 100 with a white Pinned badge. The feed passes none of it.
+- **Two ways out of a dialog** (`ConfirmDialog` `actions`, `note`): when there are two actions rather than one and CANCEL, the buttons stack, the title carries the cross, and one line may close the card under a rule. An owner leaving a room is the case.
+- **Under 1000** the right column goes. What only lives there (a call's chat, the passcode field, the switches for all rooms) moves under the page.
+- **`SwitchButton` on touch** keeps its drawn size and reaches 44 with an invisible margin. The app-wide touch rule had been growing it into a circle.
+
 ## 5.11 Match card, and the surface convention
 
 **SURFACE ENCODES WHAT IS KNOWN.**

@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Button } from './Button';
-import { BODY_4A, TITLE_2 } from './type';
+import { FieldCancel } from './Settings';
+import { BODY_4A, BODY_5A, TITLE_2 } from './type';
 
 /**
  * CONFIRM DIALOG — the small "are you sure" card (owner's reference,
@@ -47,6 +48,8 @@ export function ConfirmDialog({
   children,
   disabled = false,
   tone = 'default',
+  actions,
+  note,
   onConfirm,
   onCancel,
 }: {
@@ -72,6 +75,11 @@ export function ConfirmDialog({
   /** `danger`: the action is red and focus opens on the quiet button, so a
    *  stray Enter keeps things as they are. For what cannot come back. */
   tone?: 'default' | 'danger';
+  /** Stacked buttons in place of the pair, when there are two ways to go
+   *  rather than one and a CANCEL. The title then carries the cross. */
+  actions?: ReactNode;
+  /** One centred line under a rule, at the card's foot. */
+  note?: ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -140,9 +148,12 @@ export function ConfirmDialog({
       >
         {art && <div className="-mb-[8px] flex justify-center">{art}</div>}
         <div className={'flex flex-col gap-[8px] ' + (centred ? 'text-center' : '')}>
-          <h2 id="rb-confirm-title" className={'text-[var(--text-default-heading)] ' + TITLE_2}>
-            {title}
-          </h2>
+          <div className="flex items-start justify-between gap-[12px]">
+            <h2 id="rb-confirm-title" className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_2}>
+              {title}
+            </h2>
+            {actions && <FieldCancel label="Close" onClick={onCancel} />}
+          </div>
           {body && (
             <p id="rb-confirm-body" className={'text-[var(--text-default-caption)] ' + BODY_4A}>
               {body}
@@ -150,6 +161,9 @@ export function ConfirmDialog({
           )}
         </div>
         {children}
+        {actions ? (
+          <div ref={quiet} className="flex flex-col gap-[12px]">{actions}</div>
+        ) : (
         <div
           ref={quiet}
           className={variant === 'complex' ? 'flex flex-row-reverse gap-[12px] *:flex-1 max-[480px]:flex-col' : 'flex flex-col gap-[12px]'}
@@ -163,6 +177,17 @@ export function ConfirmDialog({
             </Button>
           )}
         </div>
+        )}
+        {note && (
+          <p
+            className={
+              '-mx-[24px] -mb-[24px] border-t border-[var(--border-neutral-default)] px-[24px] py-[16px] text-center ' +
+              'text-[var(--text-default-subtle)] ' + BODY_5A
+            }
+          >
+            {note}
+          </p>
+        )}
       </div>
     </div>,
     document.body,

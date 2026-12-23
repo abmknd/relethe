@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { exploreQuery } from './screens/exploreData';
 import { resetSettings, settingsDirty } from './screens/settingsStore';
 import { PassDialog } from './screens/PassDialog';
 import { shouldAskToPass } from './screens/passing';
+import { RoomModals } from './screens/roomsModals';
+import { roomsScreenFor } from './screens/roomsScreen';
+import { roomPlace, roomQuery, rooms, RoomsGoContext, rowOf, startCreate, type RoomPlace } from './screens/roomsStore';
 import { RoomsComingSoon, CreateRoomModal } from './screens/rooms';
 import type { RoomRow } from './screens/roomsData';
 import { useLocation, useNavigate } from 'react-router';
@@ -44,7 +47,7 @@ import { EditProfileModal } from './screens/editProfile';
 import { InviteProvider } from './screens/inviteModal';
 import { type SynthesizerTab } from './screens/synthesizerData';
 import { type SettingsTab } from './screens/settingsData';
-import { DISAVOWED, FEED_RAIL, MATCH_PAGES, ME, PROFILES, RAILS, type DisavowedRow } from './screens/appDemo';
+import { DISAVOWED, FEED_RAIL, MATCH_PAGES, ME, PROFILES, RAILS, ROOM_RAIL, type DisavowedRow } from './screens/appDemo';
 import {
   AppGoContext, ConfirmDialog, DiscardDialog, DisavowContext, useLeave, PersonLinkContext, PersonPeekContext, ReplyContext, ViewerHandleContext,
   type AppPlace, type PersonRef, type PostRecord,
@@ -306,6 +309,17 @@ export default function PrototypePage() {
     setAssistant(null);
   };
 
+  /** Somewhere in Rooms: the rail follows, and the page opens at its top. */
+  const place = roomPlace.use();
+  const waitingInvites = rooms.use().invites.filter((v) => !v.expired).length;
+  const goRoom = useCallback((to: RoomPlace) => {
+    roomQuery.set('');
+    roomPlace.set(to);
+    setRail(ROOM_RAIL.indexOf(rowOf(to)));
+    window.scrollTo({ top: 0 });
+    document.body.scrollTop = 0;
+  }, []);
+
   const railItems = RAILS[nav] ?? FEED_RAIL;
   const railLabel = railItems[rail] ?? railItems[0];
   /**
@@ -534,7 +548,12 @@ export default function PrototypePage() {
           }
         : undefined;
 
-  const screen = messagesScreen ?? postScreen ?? profileScreen ?? menuScreen ?? SCREENS[railLabel];
+  /* ROOMS, OPEN (owner's draft, 2026-12-23). `?empty` keeps the page as it is
+     before they open: the coming-soon cards. */
+  const roomsOpen = nav === 2 && !prodEmpty;
+  const roomsScreen: Screen | undefined = roomsOpen ? roomsScreenFor(place) : undefined;
+
+  const screen = messagesScreen ?? postScreen ?? profileScreen ?? menuScreen ?? roomsScreen ?? SCREENS[railLabel];
   const unbuilt =
     menu || openPost || openProfile || messages ? undefined : MATCH_PAGES[railLabel];
 
@@ -549,7 +568,8 @@ export default function PrototypePage() {
     (menu === 'View profile' && !openPost) ||
     (openProfile !== null && openPost === null);
   const bare =
-    wide || (!menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore'));
+    wide ||
+    (!menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore' || (roomsOpen && place.at === 'room' && !place.sub)));
 
   return (
     /* `InviteProvider` WRAPS THE WHOLE PAGE, because INVITE is in six places
@@ -562,6 +582,7 @@ export default function PrototypePage() {
     <DisavowContext.Provider value={disavow}>
     <AppGoContext.Provider value={appGo}>
     <ReplyContext.Provider value={replyCtx}>
+    <RoomsGoContext.Provider value={goRoom}>
     <ViewerHandleContext.Provider value={PROFILE_MINE.handle}>
     <AppShell
       /* NO SECTION IS LIT OFF THE THREE SECTIONS. Profiles, messages and the
@@ -575,10 +596,19 @@ export default function PrototypePage() {
       onNav={(i) => guarded(() => {
         setNav(i);
         setRail(0);
+        if (i === 2) goRoom({ at: 'row', row: 'Rooms' });
         exploreQuery.set('');
         closeOverlays();
       })}
+      railCounts={roomsOpen ? { Invites: waitingInvites } : undefined}
       onRail={(i) => {
+        /* A button in a rail row's clothes: the modal opens over the page you
+           are on. */
+        if (roomsOpen && railItems[i] === 'Create a room') {
+          startCreate();
+          return;
+        }
+        if (roomsOpen) goRoom({ at: 'row', row: railItems[i] as 'Rooms' });
         setRail(i);
         exploreQuery.set('');
         closeOverlays();
@@ -724,6 +754,8 @@ export default function PrototypePage() {
     {editing && <EditProfileModal onClose={() => setEditing(false)} />}
     {creatingRoom && <CreateRoomModal onClose={() => setCreatingRoom(false)} />}
     </ViewerHandleContext.Provider>
+    {!prodEmpty && <RoomModals />}
+    </RoomsGoContext.Provider>
     </ReplyContext.Provider>
     </AppGoContext.Provider>
     </DisavowContext.Provider>

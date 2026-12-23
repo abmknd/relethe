@@ -51,6 +51,7 @@ export function PostMenu({
   own = false,
   link,
   onOutcome,
+  extra = [],
   subject = 'post',
 }: {
   name: string;
@@ -67,6 +68,8 @@ export function PostMenu({
   /** What Copy link copies. */
   link: string;
   onOutcome?: (o: PostOutcome) => void;
+  /** Rows that only this place has, after Copy link: Pin, in a room you run. */
+  extra?: PanelRow[];
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -120,10 +123,12 @@ export function PostMenu({
   const rows: Row[] = own
     ? [
         copy,
+        ...extra,
         { label: 'Delete post', glyph: Delete02Icon, danger: true, onSelect: () => setAsking('delete') },
       ]
     : [
         copy,
+        ...extra,
         following
           ? { label: `Unfollow ${handle}`, glyph: UserRemove02Icon, onSelect: () => setAsking('unfollow') }
           : { label: `Follow ${handle}`, glyph: UserAdd02Icon, onSelect: () => setFollowing(true) },

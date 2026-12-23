@@ -623,7 +623,7 @@ export function SettingsField({
   /** The error's id, so a reader hears it with the field. */
   describedBy?: string;
   placeholder?: string;
-  type?: 'text' | 'email' | 'password';
+  type?: 'text' | 'email' | 'password' | 'date' | 'time';
   /** Ahead of the value, inside `placeholder-content` 872:14800. */
   lead?: ReactNode;
   iconRight?: Glyph;

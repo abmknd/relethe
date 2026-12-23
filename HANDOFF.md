@@ -47,12 +47,13 @@ end is finished in the PROTOTYPE first, Rooms included, by 5 Jan 2027. Only
 then do its screens move into the live app. Product launch: 30 Jan 2027,
 first 10 invited people.
 
-WHERE IT STOPPED (2026-12-22): batch 1A, the owner's second and third rounds,
-the sign-up redesign and the 22 December changes are built, tested and
-committed. THIS CHAT BUILDS BATCH 1B, ROOMS (the owner may call it
-"communities"; on screen it is always ROOMS). Planned 24 to 27 Dec. Read
-HANDOFF.md section 1: "Batch 1A", "second round", "22 December" (shared pieces
-to reuse and rules the owner has repeated) and "Batch 1B" (the brief).
+WHERE IT STOPPED (2026-12-23): batch 1A, the owner's second and third rounds,
+the sign-up redesign, the 22 December changes and the ROOMS PAGES (batch 1B)
+are built and committed. NEXT: the owner's UI audit of Rooms in the prototype,
+then what 1B still owes (group chats, two illustrations). On screen the feature
+is always ROOMS, though the owner may call it "communities". Read HANDOFF.md
+section 1: "second round" and "22 December" (shared pieces to reuse and rules
+the owner has repeated) and "Batch 1B".
 
 THE FOLDER, and how to keep it (the owner is AuDHD and needs it clean):
   src/app/                 the app: routes.tsx, pages (*Page.tsx), api, auth
@@ -376,64 +377,55 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 consent has not been tried with a real account. Sign-up saves only the
 LinkedIn link.
 
-### Batch 1B: Rooms (NEXT, not started)
+### Batch 1B: Rooms (built 2026-12-23, waiting on the owner's audit)
 
-**What to build** (the checklist to tick is in the Launch Plan, 1B):
+Built from the owner's draft (`C:\Users\Beably\Downloads\Relethe Rooms.html`)
+and the Notion page "Rooms: System Architecture & UX Analysis". The draft's
+structure and words were kept; its hand-made parts became ours.
 
-| Screen | What is on it | Start from |
-|---|---|---|
-| Rooms | The rooms you run and the ones you are in, and one timeline of all their posts, newest first | `Post` for posts, `DropdownButton` to switch, never tabs |
-| Inside a room | Its posts, members and options | `Post`, `SeeAll`, `OptionsMenu` |
-| Invites | Who put your name forward and why; accept or decline | `undoToast` on decline (it is private); "You're in" copy on accept |
-| Open-house | Live calls anyone can walk into while they run | New: the draft's version is a different idea, see below |
-| Events | List, details, going or not, by email invite or passcode | `Modal`, `ModalForm`, `EmailFields` |
-| Manage | Rename, members, mute, remove, delete; preferences for all rooms | `Settings.tsx` rows, `Switch`, `OptionsMenu` |
-| Pop-ups | Remove a member, leave a room, delete a room | `ConfirmDialog`; delete is `tone="danger"` with the Bin |
-| Group chats | In Messages, which says today that they arrive with Rooms | `screens/messages.tsx`, `ds/chatRuns.ts` |
+**Where things are** (all in `src/app/screens/`):
 
-**The draft:** `C:\Users\Beably\Downloads\communities.html` (16 Dec, 90 KB,
-outside the repo). It is the one the Launch Plan names. The older
-`communitiess.html`, `communitiesss.html` and `lethe-communities.html` beside
-it are earlier tries. Take its structure and sample rooms, not its look: map
-every part to `ds/`. What has to change on the way in:
+| File | What it holds |
+|---|---|
+| `roomsScreen.tsx` | Which page and right column a place shows |
+| `roomsHome.tsx` | Rooms (All Rooms, Timeline, Your Rooms), Invites, Manage |
+| `roomInside.tsx` | A room, its people, its settings, one post |
+| `roomsLive.tsx` | Open-house: the list, the call, its chat |
+| `roomsEvents.tsx` | Events, one event, the passcode field |
+| `roomsModals.tsx` | Every pop-up, mounted once; `roomModal` says which |
+| `roomsKit.tsx`, `roomsShared.ts` | Rows and values the pages share |
+| `roomsSeed.ts` | Sample rooms, people, posts, events, and the limits |
+| `roomsStore.ts` | The state, who may do what, every action |
 
-- "Communities" becomes Rooms, and `c/name` becomes `r/name`.
-- Its "Open Spaces" are open groups of thousands of people. Ours is
-  **Open-house: a live call** with a start and an end. Do not copy the cards.
-- Its open/closed picker was dropped on purpose: a room always has a door.
-  `CreateRoomModal` is already built and approved, so keep it.
-- Timeline / All communities is a tab switch there. Use `DropdownButton`.
-- Its gear, star and other glyphs are hand drawn. Use our icons.
-- "You" is Elena, the prototype's own person, not the draft's name.
-- It says "matches came out of here" and "nothing said here reaches
-  matching". Those are product claims: ask before keeping one.
+`rooms.tsx` keeps the coming-soon cards and `CreateRoomModal`, which takes
+`live` once Rooms are open. New ds pieces: `ds/Rooms.tsx` (design.md 5.20).
 
-**What exists:** `screens/rooms.tsx` (`RoomsComingSoon`, `CreateRoomModal`),
-`screens/roomsData.ts` (`ROOM_LAUNCH`, `ROOM_NAME_MAX`, `roomHandle`,
-`ROOM_PAGES`), and `ROOM_RAIL` in `appDemo.ts`. `PrototypePage.tsx` shows
-`RoomsComingSoon` for every row when `nav === 2`: that branch is where the
-new screens go. Put sample data in `roomsData.ts` and anything two columns
-share in a `createStore`.
+**Seeing the states that are hard to reach:** add one of these to `/prototype`,
+then open ROOMS. `?rooms=new` (nothing yet), `full` (an invite to a room that
+fills first), `handed` (an owner left you their room), `failed`, `lost` and
+`ended` (an Open-house call that will not connect, drops, or is closed by its
+host). `?empty` shows the coming-soon cards from before Rooms open.
 
-**The coming-soon cards:** production before 30 January still needs them, so
-keep `RoomsComingSoon`. How the prototype shows both (filled rooms by default,
-coming-soon or empty behind `?empty`) is worth one question to the owner.
+**The rules in it:** 111 people a room, owner included; 111 rooms joined; 11
+owned; 111,111 to an event. Owner and admins invite, remove members, edit, pin
+and create events. Only the owner makes admins, hands the room over or deletes
+it. An event is edited by its creator and co-creators only. An invite holds no
+place. Leaving keeps the events you said yes to. The word for a role is Owner,
+Admin or Member; "Host" is only whoever opened an Open-house.
 
-**Numbers:** a room holds 111 people; an event 111,111. Only the owner or a
-host invites, removes or renames, and only the owner deletes. An owner who
-leaves hands the room over first (recommended, not decided). All of it is in
-Notion, [Rooms back end: the plan](https://app.notion.com/p/43dc106a400881e09fc9c2c20502c577).
-No back end is built in this batch.
+**Not done:**
+- Group chats in Messages, which still says they arrive with Rooms.
+- Illustrations for "You're not in any rooms" and "No Open-house running". Both
+  use the empty box for now.
+- Words the Feedback States spec does not have yet: "You haven't created a
+  room", "No invites sent", "This room isn't here", "This event isn't here",
+  "This post isn't here", "Walking in", "Reconnecting", "Couldn't get you in",
+  "This Open-house has ended", "That's a wrap". They need adding there.
+- No back end ([the plan](https://app.notion.com/p/43dc106a400881e09fc9c2c20502c577)).
+  A reload starts the sample data over, and mic and camera only change the button.
 
-**Copy:** the Feedback States spec has "Rooms (after launch, not built)" for
-every empty state. Two of them have no illustration yet: Rooms, and Open-house
-with none live. Words the spec lacks are added there the same day and flagged.
-
-**Phones:** the full phone design is 1E, but new screens must not break at 375.
-
-**Waiting on the owner by 27 Dec** (Launch Plan, decisions 1, 2 and 5): whether
-suggestions hide the person, whether Rooms open on 30 January, and whether the
-iOS app launches that day. None blocks building the screens.
+**For the owner to decide:** filled Rooms by default with coming-soon behind
+`?empty`; whether an Open-house can be replayed; who may speak in a big one.
 
 ---
 

@@ -1,7 +1,7 @@
 import { useContext, useState, type ReactNode } from 'react';
 import { Brandmark } from '../components/landing/brand';
 import {
-  AppGoContext, Avatar, AvatarStack, BadgeButton, BODY_3A, BODY_4A, BODY_5A,
+  AppGoContext, Avatar, AvatarStack, BadgeButton, BODY_3A, BODY_4A, BODY_5A, BODY_5B,
   Button, ComposePost, Divider, EmptyState, FloatingTabBar, Icon, IllustratedCard, InviteCard,
   MOBILE_TABBAR_CLEARANCE, MobileTopBar, RailStrip,
   NavItem, PageBar, PeopleCard, PersonCard, Post, ProfileMenu,
@@ -171,7 +171,18 @@ const RAIL_ICON: Record<string, typeof Home01Icon> = {
   'Create a room': PlusSignCircleIcon,
 };
 
-function Rail({ items, active, onPick }: { items: readonly string[]; active: number; onPick: (i: number) => void }) {
+/** What waits behind a row: the bare number, in the row's own ink, as the
+ *  notifications rail sets it. */
+function RailCount({ n }: { n?: number }) {
+  return n ? <span className={'flex shrink-0 items-center tabular-nums ' + BODY_5B}>{n}</span> : null;
+}
+
+function Rail({ items, active, onPick, counts }: {
+  items: readonly string[];
+  active: number;
+  onPick: (i: number) => void;
+  counts?: Record<string, number>;
+}) {
   return (
     <div>
       <Sidebar>
@@ -183,6 +194,7 @@ function Rail({ items, active, onPick }: { items: readonly string[]; active: num
             selected={i === active}
             size="lg"
             onClick={() => onPick(i)}
+            trailing={<RailCount n={counts?.[label]} />}
           />
         ))}
       </Sidebar>
@@ -757,6 +769,7 @@ export function AppShell({
   aside,
   wide,
   railSlot,
+  railCounts,
   assistant,
   dashboard = false,
   children,
@@ -802,6 +815,8 @@ export function AppShell({
    * must not move the `nav`/`rail` pair underneath the settings surface.
    */
   railSlot?: ReactNode;
+  /** How many things wait behind a rail row, by its label. */
+  railCounts?: Record<string, number>;
   /**
    * A surface that floats OVER the page rather than sitting in a column, and
    * that every screen can reach: today the "Ask Relethe" panel.
@@ -884,7 +899,7 @@ export function AppShell({
             so the sticky has the whole column to move through. */}
         {!wide && (
           <div className="sticky top-[84px] max-[740px]:hidden">
-            {railSlot ?? <Rail items={railItems} active={rail} onPick={onRail} />}
+            {railSlot ?? <Rail items={railItems} active={rail} onPick={onRail} counts={railCounts} />}
           </div>
         )}
         {/* Without a left column the rail becomes a strip that scrolls
@@ -899,6 +914,7 @@ export function AppShell({
                   glyph={RAIL_ICON[label]}
                   selected={i === rail}
                   onClick={() => onRail(i)}
+                  trailing={<RailCount n={railCounts?.[label]} />}
                 />
               ))}
             </RailStrip>

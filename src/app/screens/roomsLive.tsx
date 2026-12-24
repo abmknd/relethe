@@ -127,7 +127,7 @@ export function OpenHouseModal({ id }: { id: string }) {
       />
       <div className="flex w-full shrink-0 flex-col gap-[16px] p-[20px]">
         <PersonHead size="big" n={h.host} tags={h.host === ME ? <BadgeText>You</BadgeText> : undefined} />
-        <div className={'flex w-full flex-col gap-[16px] rounded-[16px] p-[20px] text-[var(--text-neutral-heading)] ' + (past ? 'bg-[var(--color-blue-900)]' : 'bg-[var(--surface-primary-default)]')}>
+        <div className={'flex w-full flex-col gap-[16px] rounded-[16px] p-[20px] text-[var(--text-neutral-heading)] ' + (past ? 'bg-[var(--color-blue-700)]' : 'bg-[var(--surface-primary-default)]')}>
           <span className="flex min-w-0 items-center gap-[8px]">
             <Avatar name={host.avatar} person={h.host} size="xs" />
             <span className={'min-w-0 truncate ' + TITLE_4B}>{h.host}</span>

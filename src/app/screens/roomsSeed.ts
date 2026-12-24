@@ -57,7 +57,7 @@ export type Room = {
   /** Who owns it once the owner leaves: up to three of its members. */
   successors?: string[];
   rules?: RoomRule[];
-  /** The owner's greetings card, to everyone who comes in. */
+  /** The owner's greeting card, to everyone who comes in. */
   greeting?: string;
   /** Created in this session, so it opens on the starter checklist. */
   made?: boolean;

@@ -200,10 +200,10 @@ export function SalonModal({ id }: { id: string }) {
         />
       </div>
       <div className="flex w-full shrink-0 flex-col">
-        {/* What the salon is for, now that the pass no longer says it. */}
+        {/* What the host wrote about it. */}
         {e.about && (
           <div className={'flex flex-col gap-[4px] px-[20px] py-[16px] ' + RULED}>
-            <SectionLabel>WHAT HAPPENS</SectionLabel>
+            <SectionLabel>SALON DETAILS</SectionLabel>
             <p className={'text-[var(--text-default-body)] ' + BODY_4A}>{e.about}</p>
           </div>
         )}

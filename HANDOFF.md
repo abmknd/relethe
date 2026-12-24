@@ -514,12 +514,25 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - **A room's posts open inside the room**, as "Room post", with the same reply
   box as For You.
 - **The room page has no app sidebar.** Its left panel has Back (to wherever
-  you came from), the owner's greetings card, and the rules. Only the owner
+  you came from), the owner's greeting card, and the rules. Only the owner
   edits the greeting. The grid is the profile page's.
 - **Rooms notifications live only in Settings > Notifications.** Muting one room
   stays in its menu.
 - **Follow and Disavow buttons don't change words on hover.** The confirmation
   says what pressing does.
+
+**The sixth audit (2026-12-24), as rules:**
+- **A salon's call is light**, built from the Open-house's parts. Only the Salon
+  pass is dark.
+- **A room's left panel is only read.** No Edit or Add there: that is Edit room
+  and Room settings. With nothing written, its card stays, with "You haven't
+  made one yet" in the middle.
+- **A profile has the same Back bar** on its left panel. It returns to wherever
+  you opened the profile from, at the same scroll.
+- **Not invited to a running salon:** the room's card keeps JOIN IN, faded and
+  off, in place of a "Not invited" tag.
+- **"Salon details"** is what the host wrote, under the pass and in the form.
+- **The rule flash** is Blue 200, three pulses, then gone.
 
 **Not done:**
 - The owner's reference for the Room rules tab never arrived; it was built

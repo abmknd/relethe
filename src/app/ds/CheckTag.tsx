@@ -19,7 +19,7 @@ const TONE = {
   },
   secondary: {
     fill: 'bg-[var(--surface-secondary-subtle-hover)]',
-    ink: 'text-[var(--text-primary-default)] ',
+    ink: 'text-[var(--color-yellow-700)] ',
     on: 'bg-[var(--surface-secondary-default-hover)] text-[var(--text-default-heading)]',
     ring: 'shadow-[inset_0_0_0_1px_var(--surface-secondary-default-hover)]',
   },

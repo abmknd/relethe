@@ -237,7 +237,7 @@ function EditRoom({ r, shut }: { r: Room; shut: () => void }) {
           />
         </FieldGroup>
         {/* The owner’s own words, so an admin doesn’t get to change them. */}
-        {owns(r) && <FieldGroup label="Greetings card" htmlFor="edit-room-greeting" note={`${greeting.length}/${GREETING_MAX}`} hint="It stands beside the room, over its rules.">
+        {owns(r) && <FieldGroup label="Greeting card" htmlFor="edit-room-greeting" note={`${greeting.length}/${GREETING_MAX}`} hint="Your members’ first impression of you as room owner.">
           <SettingsField
             id="edit-room-greeting"
             rows={96}
@@ -342,7 +342,7 @@ function EventModal({ start, pick, e, over = false }: { start: string; pick: boo
         <FieldGroup label="Salon topic" htmlFor="event-name">
           <SettingsField id="event-name" value={f.name} placeholder="Teardown night, pricing pages" onChange={(v) => put({ name: v.slice(0, 80) })} />
         </FieldGroup>
-        <FieldGroup label="What happens" note="Optional" htmlFor="event-about">
+        <FieldGroup label="Salon details" note="Optional" htmlFor="event-about">
           <SettingsField id="event-about" rows={96} value={f.about} placeholder="What members should bring or expect" onChange={(v) => put({ about: v.slice(0, 400) })} />
         </FieldGroup>
         <FieldGroup label="Date" htmlFor="event-date">

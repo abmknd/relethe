@@ -489,7 +489,7 @@ export function SalonCard({ e }: { e: RoomEvent }) {
                 {inside ? 'YOU’RE IN' : 'JOIN IN'}
               </Button>
             ) : (
-              <BadgeText tone="on-color">Not invited</BadgeText>
+              <Button size="row" tone="fill-off" disabled>JOIN IN</Button>
             )
           ) : (
             <span className={'text-[var(--text-default-subtle)] ' + BODY_5A}>{whenOf(e)}</span>

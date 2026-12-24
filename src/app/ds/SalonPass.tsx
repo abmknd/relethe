@@ -18,7 +18,7 @@ import { BODY_5A, TITLE_4B, TITLE_5, TITLE_6 } from './type';
  * and the picture and the light move with it: never on touch, never under
  * reduced motion.
  *
- * THE LIGHT IS DITHERED, like our pictures: square Blue 500 dots that thin out
+ * THE LIGHT IS DITHERED, like our pictures: square Blue 700 dots that thin out
  * from the middle of the band (`ditheredGlow`).
  *
  * THE BARS ARE THE INVITE CODE. Pointing at them, or reaching them with the

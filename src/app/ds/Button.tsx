@@ -82,6 +82,9 @@ const BUTTON_TONE = {
   'danger-subtle': 'font-medium bg-[var(--surface-error-subtle)] text-[var(--color-error-700)]',
   /** GO BACK IN on a salon pass: Yellow 600 behind Blue 600. */
   yellow: 'font-medium bg-[var(--color-yellow-600)] text-[var(--text-primary-default)]',
+  /** A `fill` you can see but not press: Blue 50 behind Blue 200, for a salon
+   *  you weren't invited to (owner, 2026-12-24). Always with `disabled`. */
+  'fill-off': 'font-normal cursor-not-allowed bg-[var(--surface-primary-subtle)] text-[var(--color-blue-200)]',
   /** Quiet grey outline — MESSAGE on a match row (910:24601). A 1px
    *  `border/neutral/subtle`, not the 1.5px blue: it sits beside a name and must
    *  not out-shout it. */
@@ -233,7 +236,7 @@ export function Button({
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
         (block ? 'w-full justify-center ' : 'shrink-0 ') +
         BUTTON_STYLE[style] + ' ' + BUTTON_SIZE[size] + ' ' +
-        (disabled
+        (disabled && tone !== 'fill-off'
           ? tone === 'on-color' ? BUTTON_DISABLED_ON_COLOR : BUTTON_DISABLED
           : BUTTON_TONE[tone]) +
         (wide ? ' px-[16px]' : '')

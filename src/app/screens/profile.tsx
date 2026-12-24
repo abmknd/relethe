@@ -2,7 +2,7 @@ import { useContext, useState } from 'react';
 import {
   AppGoContext, Avatar, AvatarStack, BadgeButton, Button, CaughtUp, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
   PersonLinkContext, Post, PostMenu, Reply, Tag, TabBar, ToggleButton, useFollowing, VerifiedBadge, type PersonRef,
-  BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6,
+  BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6, SettingsBar,
 } from '../ds';
 import { MessageAdd01Icon } from '../../assets/system-icons';
 import { NothingHere } from '../../assets/spot-illustrations';
@@ -96,9 +96,11 @@ function AnswerCard({ children, fill }: { children: string; fill: 'white' | 'sub
  * from their stated facts. It is the only tinted block on the page, and the
  * reason its cards are white where the goals' cards are grey.
  */
-function ProfileLeft({ person }: { person: ProfileRecord }) {
+function ProfileLeft({ person, onBack }: { person: ProfileRecord; onBack?: () => void }) {
   return (
     <div className={CARD + ' self-start'} data-node="1241:55467">
+      {/* A room page's own way back (owner, 2026-12-24). */}
+      {onBack && <SettingsBar title="Back" backLabel="Back" onBack={onBack} />}
       {/* 337 = 20 + 92 + 20 + 72 + 20 + 92 + 20. */}
       <div
         className={
@@ -363,7 +365,9 @@ export function ProfileOthersView({
   person = PROFILE_OTHER,
   posts = PROFILE_FEED,
   onOpenPost,
+  onBack,
 }: {
+  onBack?: () => void;
   person?: ProfileRecord;
   posts?: PostRecord[];
   onOpenPost?: (p: PostRecord) => void;
@@ -391,7 +395,7 @@ export function ProfileOthersView({
       }
       data-node="1241:55466"
     >
-      <ProfileLeft person={person} />
+      <ProfileLeft person={person} onBack={onBack} />
 
       {/* ONE CARD: the profile card, its tab bar and the posts run on without
           a gap (owner's update, 2026-12-14). They were two cards 20 apart,
@@ -513,8 +517,10 @@ export function ProfileYoursView({
   posts = MY_FEED,
   onOpenPost,
   onEdit,
+  onBack,
   empty = false,
 }: {
+  onBack?: () => void;
   person?: ProfileRecord;
   posts?: PostRecord[];
   onOpenPost?: (p: PostRecord) => void;
@@ -549,7 +555,7 @@ export function ProfileYoursView({
           setDrafts((d) => [{ ...ME, time: 'now', body, media, likes: 0, replies: 0, echoes: 0 }, ...d])
         }
       />
-      <ProfileLeft person={person} />
+      <ProfileLeft person={person} onBack={onBack} />
 
       <div className={CARD} data-node="1173:11021">
         <ProfileCard person={person} own onEdit={onEdit} />

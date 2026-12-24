@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { exploreQuery } from './screens/exploreData';
 import { resetSettings, settingsDirty } from './screens/settingsStore';
 import { PassDialog } from './screens/PassDialog';
@@ -139,6 +139,7 @@ export default function PrototypePage() {
    */
   const showProfile = (who?: PersonRef) => {
     const person = (who && personaFor(who)) || PROFILE_OTHER;
+    leaveMark();
     if (person === PROFILE_MINE) {
       closeOverlays();
       setMenu('View profile');
@@ -318,6 +319,34 @@ export default function PrototypePage() {
     setAssistant(null);
   };
 
+  /**
+   * A PROFILE'S BACK goes to wherever you opened it from, at the scroll you left:
+   * a feed, a post, a chat, a room or another person. Each profile opened leaves
+   * a mark; with none left, Back shows the section underneath.
+   */
+  const trail = useRef<{ nav: number; rail: number; menu: string | null; post: PostRecord | null; profile: ProfileRecord | null; messages: boolean; top: number }[]>([]);
+  const leaveMark = () => {
+    const mine = menu === 'View profile';
+    if (mine && !openProfile && !openPost && !messages) return;
+    if (!mine && !openProfile) trail.current = [];
+    trail.current.push({ nav, rail, menu, post: openPost, profile: openProfile, messages, top: document.body.scrollTop });
+  };
+  const backFromProfile = () => {
+    const to = trail.current.pop();
+    closeOverlays();
+    if (!to) return;
+    setNav(to.nav);
+    setRail(to.rail);
+    setMenu(to.menu);
+    setOpenPost(to.post);
+    setOpenProfile(to.profile);
+    setMessages(to.messages);
+    /* After the page is back, and after a profile's own jump to its top. */
+    window.setTimeout(() => {
+      document.body.scrollTop = to.top;
+    }, 60);
+  };
+
   /** Somewhere in Rooms: the rail follows, and the page opens at its top. */
   const place = roomPlace.use();
   const waitingInvites = rooms.use().invites.filter((v) => !v.expired).length;
@@ -384,6 +413,7 @@ export default function PrototypePage() {
   /** FINISH YOUR PROFILE, from the empty feed: `profile / setting`, the Edit
    *  Profile modal, open over `profile / yours`. */
   const finishProfile = () => {
+    leaveMark();
     closeOverlays();
     setMenu('View profile');
     setEditing(true);
@@ -458,6 +488,7 @@ export default function PrototypePage() {
             person={openProfile}
             posts={postsFor(openProfile)}
             onOpenPost={setOpenPost}
+            onBack={backFromProfile}
           />
         ),
       }
@@ -554,7 +585,7 @@ export default function PrototypePage() {
            owns its whole 1200 grid, like `profile / others`, so it is handed
            `wide` below rather than dropped into the shared 424 middle. */
         menu === 'View profile'
-        ? { view: <ProfileYoursView onOpenPost={setOpenPost} onEdit={() => setEditing(true)} empty={prodEmpty} /> }
+        ? { view: <ProfileYoursView onOpenPost={setOpenPost} onEdit={() => setEditing(true)} onBack={backFromProfile} empty={prodEmpty} /> }
       : menu
         ? {
             view: (
@@ -651,6 +682,8 @@ export default function PrototypePage() {
           return;
         }
         guarded(() => {
+          if (label === 'View profile') leaveMark();
+          else trail.current = [];
           closeOverlays();
           setMenu(label);
         });

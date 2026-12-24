@@ -229,7 +229,11 @@ function RoomAside({ r }: { r: Room }) {
  * way back to where you came from, the owner's greeting on Blue 50, then the
  * rules, each on Grey 50. Under 1180 the page is one column: the way back stays
  * on top and the rest comes after the room's card, its rules folded.
+ *
+ * IT IS ONLY READ. Writing either is in Edit room and Room settings. With
+ * nothing written, the empty card stays and says so in its middle.
  */
+const HOLDS = 'grid min-h-[96px] w-full place-items-center rounded-[8px] p-[12px] text-center text-[var(--text-default-placeholder)] ' + BODY_4A + ' ';
 const CAPS = 'uppercase text-[var(--text-default-placeholder)] ' + TITLE_6;
 const useBack = () => {
   const go = useRoomsGo();
@@ -240,30 +244,25 @@ function RoomWords({ r }: { r: Room }) {
   const [open, setOpen] = useState(false);
   const owner = peopleOf(r)[0]?.n ?? '';
   const rules = r.rules ?? [];
+  const YET = 'You haven’t made one yet';
   return (
     <>
       <div className="flex w-full flex-col gap-[8px] border-b border-[var(--border-neutral-default)] bg-[var(--surface-primary-subtle)] p-[20px]">
-        <div className="flex items-center justify-between gap-[8px]">
-          <p className={CAPS}>Greetings card</p>
-          {owns(r) && <ButtonText onClick={() => roomModal.set({ k: 'edit', room: r.id })}>{r.greeting ? 'Edit' : 'Write one'}</ButtonText>}
-        </div>
-        <div className="flex w-full flex-col gap-[12px] rounded-[8px] bg-[var(--surface-neutral-default)] p-[12px]">
-          <p className={'whitespace-pre-line text-[var(--text-default-heading)] ' + BODY_4A}>{r.greeting || `Thanks for joining ${r.name}. ${r.about}`.trim()}</p>
+        <p className={CAPS}>Greeting card</p>
+        {!r.greeting ? <p className={HOLDS + 'bg-[var(--surface-neutral-default)]'}>{owns(r) ? YET : `${firstOf(owner)} hasn’t made one yet`}</p> : <div className="flex w-full flex-col gap-[12px] rounded-[8px] bg-[var(--surface-neutral-default)] p-[12px]">
+          <p className={'whitespace-pre-line text-[var(--text-default-heading)] ' + BODY_4A}>{r.greeting}</p>
           <span className="flex items-center gap-[6px]">
             <Avatar name={personOf(owner).avatar} person={owner} size="xs" />
             <span className={'min-w-0 truncate text-[var(--text-default-subtle)] ' + BODY_5A}>{owner}</span>
           </span>
-        </div>
+        </div>}
       </div>
       <div className="flex w-full flex-col gap-[8px] p-[20px]">
         <div className="flex items-center justify-between gap-[8px]">
           <p className={CAPS}>Rules</p>
-          <span className="flex items-center gap-[12px]">
-            {runs(r) && <ButtonText onClick={() => roomModal.set({ k: 'rules', room: r.id })}>{rules.length ? 'Edit' : 'Add rules'}</ButtonText>}
-            {rules.length > 0 && <span className="flex min-[1181px]:hidden"><ButtonText onClick={() => setOpen(!open)}>{open ? 'Hide' : `Show ${rules.length}`}</ButtonText></span>}
-          </span>
+          {rules.length > 0 && <span className="flex min-[1181px]:hidden"><ButtonText onClick={() => setOpen(!open)}>{open ? 'Hide' : `Show ${rules.length}`}</ButtonText></span>}
         </div>
-        {rules.length === 0 && <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>None yet.</p>}
+        {rules.length === 0 && <p className={HOLDS + 'bg-[var(--surface-neutral-subtle)]'}>{runs(r) ? YET : 'No rules yet'}</p>}
         <ol className={'flex w-full flex-col gap-[8px] ' + (open ? '' : 'max-[1180px]:hidden')}>
           {rules.map((x) => (
             <li key={x.title} className="flex w-full flex-col gap-[4px] rounded-[8px] bg-[var(--surface-neutral-subtle)] p-[12px]">

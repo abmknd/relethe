@@ -3,10 +3,10 @@ import {
   Avatar, BadgeButton, BadgeText, BREATHE_BUTTON, BREATHE_SURFACE, Bubble, Button, ButtonText, chatRun, Check, DotField, FieldAction, FloatPanel, Icon, MessageField, MessageMeta,
   OptionsMenu, PeoplePicker, RUN, SectionLabel, SwitchButton, type Glyph, type PanelRow, BODY_4A, BODY_5A, BODY_6, TITLE_4B, TITLE_5,
 } from '../ds';
-import { Flag02Icon, Mic02Icon, MicOffIcon, PlusSignIcon, SentIcon, UserMultipleIcon } from '../../assets/system-icons';
+import { Flag02Icon, Mic02Icon, MicOffIcon, PlusSignIcon, SentIcon, UserMultipleIcon, Video02Icon, VideoOffIcon } from '../../assets/system-icons';
 import { COHOSTS_MAX, ME, personOf, SPEAKERS_MAX, type WhoSpeaks } from './roomsSeed';
 import {
-  answerKnock, askIn, awayFrom, callIn, firstOf, giveFloor, helps, live, makeCoHost, muteThem, onStage, putOut, react, rooms, sayInHouse, setWhoSpeaks, toggleCaptions, toggleHand,
+  answerKnock, askIn, awayFrom, callIn, firstOf, giveFloor, helps, live, makeCoHost, muteThem, onStage, putOut, react, rooms, sayInHouse, setWhoSpeaks, toggleCam, toggleCaptions, toggleHand,
   toggleMic, toListeners, type Live,
 } from './roomsStore';
 import { PersonHead } from './roomsKit';
@@ -231,22 +231,24 @@ export function Tool({ glyph, label, on = false, dot = false, onClick }: { glyph
   return <BadgeButton glyph={glyph} label={label} tone={on ? 'subtle' : 'outline'} ink={on ? 'primary' : 'neutral'} dot={dot} onClick={onClick} />;
 }
 
-/** Your mic, 32 tall like the round buttons beside it: green while it is on, red
- *  while it is off (owner, 2026-12-24). */
-export function MicToggle({ on }: { on: boolean }) {
+/** Your mic, or your camera in a salon: 32 tall like the round buttons beside
+ *  it, green while it is on, red while it is off (owner, 2026-12-24). */
+function DeviceToggle({ on, name, glyph, offGlyph, onClick }: { on: boolean; name: string; glyph: Glyph; offGlyph: Glyph; onClick: () => void }) {
   return (
     <button
       type="button"
-      onClick={toggleMic}
+      onClick={onClick}
       aria-pressed={on}
       className={BREATHE_BUTTON + ' relative h-[32px] !flex items-center gap-[8px] px-[12px] ' + (on ? 'text-[var(--color-success-700)]' : 'text-[var(--color-error-600)]')}
     >
       <span aria-hidden className={BREATHE_SURFACE + ' ' + (on ? 'bg-[var(--surface-success-subtle)]' : 'bg-[var(--surface-error-subtle)]')} />
-      <span className="relative flex"><Icon as={on ? Mic02Icon : MicOffIcon} size={16} /></span>
-      <span className={'relative whitespace-nowrap ' + TITLE_5}>{on ? 'Mic on' : 'Mic off'}</span>
+      <span className="relative flex"><Icon as={on ? glyph : offGlyph} size={16} /></span>
+      <span className={'relative whitespace-nowrap ' + TITLE_5}>{`${name} ${on ? 'on' : 'off'}`}</span>
     </button>
   );
 }
+export const MicToggle = ({ on }: { on: boolean }) => <DeviceToggle on={on} name="Mic" glyph={Mic02Icon} offGlyph={MicOffIcon} onClick={toggleMic} />;
+export const CameraToggle = ({ on }: { on: boolean }) => <DeviceToggle on={on} name="Camera" glyph={Video02Icon} offGlyph={VideoOffIcon} onClick={toggleCam} />;
 
 /** The reactions, off a button. `hand`: raising yours is in here too. */
 export function ReactTray({ l, hand = true, button }: { l: Live; hand?: boolean; button: (open: boolean, flip: () => void) => ReactNode }) {

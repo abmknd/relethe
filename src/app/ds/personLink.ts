@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useState } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import type { PostMediaSpec, PostRecord } from './Post';
 
@@ -71,6 +71,18 @@ export const BlockContext = createContext<{
   has: (handle: string) => boolean;
   set: (handle: string, on: boolean) => void;
 } | null>(null);
+
+/** WHO YOU FOLLOW, by handle, so every menu and button about someone agrees.
+ *  Without a provider a follow lasts as long as whatever made it. */
+export const FollowContext = createContext<{
+  has: (handle: string) => boolean;
+  set: (handle: string, on: boolean) => void;
+} | null>(null);
+export function useFollowing(handle: string): [boolean, (on: boolean) => void] {
+  const list = useContext(FollowContext);
+  const [here, setHere] = useState(false);
+  return list ? [list.has(handle), (on) => list.set(handle, on)] : [here, setHere];
+}
 
 /**
  * WHERE A MENU ROW OR A LINK GOES INSIDE THE APP. Pages are drawn without

@@ -41,7 +41,7 @@ function start(): RoomsState {
       m: [{ n: 'Theo Lark', role: 'owner' }, ...s.rooms[2].m.filter((x) => x.n !== ME && x.n !== 'Theo Lark').map((x) => ({ n: x.n, role: 'member' as const }))],
     };
     for (let i = 1; room.m.length < ROOM_MAX - 1; i++) room.m.push({ n: `Member ${i}`, role: 'member' });
-    s.invites.unshift({ by: 'Theo Lark', why: 'Get in before it fills.', nowFull: true, room });
+    s.invites.unshift({ by: 'Theo Lark', nowFull: true, room });
   }
   if (scene === 'handed') {
     s.rooms = s.rooms.map((r) =>
@@ -69,7 +69,7 @@ let uid = 10;
 /** A rail row, or something opened inside one. */
 export type RoomPlace =
   | { at: 'row'; row: 'Rooms' | 'Invites' | 'Open-house' | 'Salons' | 'Manage' }
-  | { at: 'room'; id: string; sub?: 'people' | 'settings' }
+  | { at: 'room'; id: string; sub?: 'people' }
   /** `timeline`: opened from the timeline, so Back returns there. */
   | { at: 'post'; id: string; timeline?: boolean }
   | { at: 'event'; id: string }
@@ -92,9 +92,14 @@ export const rowOf = (p: RoomPlace) =>
 
 export type RoomModalSpec =
   | { k: 'create'; from?: string[] }
-  | { k: 'invite'; room: string }
-  | { k: 'edit'; room: string }
-  | { k: 'event'; room: string; id?: string }
+  /** `pick`: opened from outside a room, so it asks which one. */
+  | { k: 'invite'; room: string; pick?: boolean }
+  | { k: 'settings'; room: string }
+  /** `over`: opened from the room's settings, which it goes back to. */
+  | { k: 'edit'; room: string; over?: 'settings' }
+  | { k: 'event'; room: string; id?: string; pick?: boolean }
+  | { k: 'report'; n: string }
+  | { k: 'unfollow'; n: string }
   | { k: 'house' }
   | { k: 'leave'; room: string }
   | { k: 'delete'; room: string }
@@ -243,14 +248,10 @@ export function declineInvite(id: string) {
   undoToast(`Declined. ${firstOf(v.by)} isn’t told.`, () =>
     patch((s) => ({ invites: [...s.invites.slice(0, at), v, ...s.invites.slice(at)] })));
 }
-const addSent = (room: string, list: string[]) =>
+export const sendInvites = (room: string, list: string[]) =>
   patch((s) => ({
     sent: [...list.map((to) => ({ id: ++uid, to, room, when: 'Just now', state: 'waiting' as const })), ...s.sent],
   }));
-export function sendInvites(room: string, list: string[]) {
-  addSent(room, list);
-  toast(list.length === 1 ? 'Invite sent' : `${list.length} invites sent`, { description: `To ${roomBy(rooms.get(), room)?.name}.` });
-}
 export const revokeInvite = (id: number) => patch((s) => ({ sent: s.sent.filter((x) => x.id !== id) }));
 
 // -------------------------------------------------------------------- rooms
@@ -265,7 +266,7 @@ export function createRoom(id: string, name: string, invited: string[]) {
   patch((s) => ({
     rooms: [{ id, name, about: '', date: isoToday(), said: 0, held: 0, made: true, m: [{ n: ME, role: 'owner' }] }, ...s.rooms],
   }));
-  addSent(id, invited);
+  sendInvites(id, invited);
 }
 export const editRoom = (id: string, v: Pick<Room, 'name' | 'about' | 'pic' | 'bn'>) => patchRoom(id, () => v);
 export const settleRoom = (id: string) => patchRoom(id, () => ({ set: true, handed: undefined }));

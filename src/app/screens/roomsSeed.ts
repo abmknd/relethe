@@ -40,7 +40,7 @@ export type Room = {
   about: string;
   /** The day it was made. */
   date: string;
-  /** Who put your name forward, in a room you don't own. */
+  /** Who invited you, in a room you don't own. */
   by?: string;
   /** Everything ever said in it, and every salon it has held. */
   said: number;
@@ -56,7 +56,6 @@ export type Room = {
 };
 export type RoomInvite = {
   by: string;
-  why: string;
   room: Room;
   expired?: boolean;
   /** Fills up in the moment before you accept: `?rooms=full`. */
@@ -64,7 +63,8 @@ export type RoomInvite = {
 };
 /** `to` is a member's name, or the email the invite went to. */
 export type SentInvite = { id: number; to: string; room: string; when: string; state: 'waiting' | 'accepted' };
-export type RoomAnswer = { id: string; n: string; t: string; body: string; media?: PostMediaSpec | null };
+/** `up` and `down` are everyone else's, before yours. */
+export type RoomAnswer = { id: string; n: string; t: string; body: string; media?: PostMediaSpec | null; up?: number; down?: number };
 export type RoomPost = {
   id: string;
   room: string;
@@ -76,6 +76,8 @@ export type RoomPost = {
   pin?: boolean;
   fresh?: boolean;
   media?: PostMediaSpec | null;
+  up?: number;
+  down?: number;
   liked?: boolean;
   disliked?: boolean;
   bookmarked?: boolean;
@@ -185,11 +187,22 @@ export function personOf(n: string) {
   };
 }
 
+/** Likes and thumbs down on each sample post. */
+const VOTES: Record<string, [number, number]> = {
+  raise: [23, 1], flat: [5, 2], remote: [4, 0], rebrand: [31, 3], seed: [17, 0], gap: [12, 0],
+  hiring: [6, 0], metric: [9, 4], components: [38, 2], number: [3, 1], welcome: [7, 0],
+};
+
 function P(
   id: string, room: string, n: string, t: string, body: string,
   tags: PostTag[], answers: string[][], more: Partial<RoomPost> = {},
 ): RoomPost {
-  return { id, room, n, t, body, tags, answers: answers.map((a, i) => ({ id: `${id}-${i}`, n: a[0], t: a[1], body: a[2] })), ...more };
+  const [up, down] = VOTES[id] ?? [0, 0];
+  return {
+    id, room, n, t, body, tags, up, down,
+    answers: answers.map((a, i) => ({ id: `${id}-${i}`, n: a[0], t: a[1], body: a[2], up: a[2].length % 7 })),
+    ...more,
+  };
 }
 
 export const seedRooms = (): RoomsState => ({
@@ -201,8 +214,8 @@ export const seedRooms = (): RoomsState => ({
     { id: 'climate-capital', name: 'Climate Capital', pic: 'hike', bn: 'ritual', muted: true, about: 'For people who want the number.', date: '2026-08-11', by: 'Sofia Mendes', said: 864, held: 11, m: crowd(mem('Eleanor Hughes', ['Sofia Mendes'], [ME,'Anika Sharma', 'Remi Falade']), 23) }
   ],
   invites: [
-    { by: 'Priya Nair', why: 'You keep asking the questions we ask each other.', room: { id: 'capital-stack', name: 'Capital Stack', pic: 'game', bn: 'game', about: 'Comparing term sheets side by side.', date: '2026-11-05', said: 306, held: 4, m: crowd(mem('Priya Nair', [], ['Marcus Webb', 'Eleanor Hughes']), 18) } },
-    { by: 'Sofia Mendes', why: 'We need someone who will disagree with the spreadsheet.', room: { id: 'effective-allocation', name: 'Effective Allocation', pic: 'garden', bn: 'dog', about: 'Where does a dollar go furthest?', date: '2026-05-14', said: 1190, held: 12, m: crowd(mem('Anika Sharma', ['Sofia Mendes'], ['Eleanor Hughes']), 31) } }
+    { by: 'Priya Nair', room: { id: 'capital-stack', name: 'Capital Stack', pic: 'game', bn: 'game', about: 'Comparing term sheets side by side.', date: '2026-11-05', said: 306, held: 4, m: crowd(mem('Priya Nair', [], ['Marcus Webb', 'Eleanor Hughes', 'Theo Lark', 'Anya Kurosawa']), 18) } },
+    { by: 'Sofia Mendes', room: { id: 'effective-allocation', name: 'Effective Allocation', pic: 'garden', bn: 'dog', about: 'Where does a dollar go furthest?', date: '2026-05-14', said: 1190, held: 12, m: crowd(mem('Anika Sharma', ['Sofia Mendes'], ['Eleanor Hughes', 'Iris Morrow']), 31) } }
   ],
   sent: [
     { id: 1, to: 'Kai Shore', room: 'the-tuesday-room', when: '2 days ago', state: 'waiting' },

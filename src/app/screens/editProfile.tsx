@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import {
-  Avatar, BadgeButton, Button, ConfirmDialog, DiscardDialog, FieldAction, FieldBadgeButton, PanelDropdown, readImage, useDismiss, useLeave, FieldGroup, Modal, ModalForm,
+  Avatar, BadgeButton, ConfirmDialog, DiscardDialog, FieldAction, EditAvatarButton, FieldBadgeButton, readImage, useLeave, FieldGroup, Modal, ModalForm,
   SaveButton, SettingsBar, SettingsField, SettingsList, SocialRow, toast,
 } from '../ds';
 import {
@@ -81,9 +81,6 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
   const [cover, setCover] = useState<string | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [removing, setRemoving] = useState<null | 'cover' | 'photo'>(null);
-  const [menu, setMenu] = useState(false);
-  const menuBox = useRef<HTMLDivElement>(null);
-  useDismiss(menu, () => setMenu(false), menuBox);
   const coverPick = useRef<HTMLInputElement>(null);
   const coverShot = useRef<HTMLInputElement>(null);
   const photoPick = useRef<HTMLInputElement>(null);
@@ -210,26 +207,15 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
             <FieldBadgeButton tone="subtle" glyph={Camera02Icon} label="Change your photo" onClick={() => photoPick.current?.click()} />
           </span>
         </div>
-        <div ref={menuBox} className="absolute bottom-[21px] right-[20px]">
+        <div className="absolute bottom-[21px] right-[20px]">
           {/* `Button` at `md` + `subtle` + `Style=with-icon`. The file's pill
               is 135 and the component renders 131: its glyph gap is the set's
               own 2 and the instance uses 6. Four pixels on one pill is not
               worth a third gap in `Button`. */}
-          <Button tone="subtle" glyph={Image02Icon} onClick={() => setMenu((o) => !o)}>
-            EDIT AVATAR
-          </Button>
-          {menu && (
-            <PanelDropdown
-              label="Your photo"
-              onClose={() => setMenu(false)}
-              rows={[
-                { label: 'Upload a photo', glyph: Image02Icon, onSelect: () => photoPick.current?.click() },
-                ...(hasPhoto
-                  ? [{ label: 'Remove photo', glyph: Delete02Icon, danger: true, onSelect: () => setRemoving('photo') }]
-                  : []),
-              ]}
-            />
-          )}
+          <EditAvatarButton
+            onUpload={() => photoPick.current?.click()}
+            onRemove={hasPhoto ? () => setRemoving('photo') : undefined}
+          />
         </div>
       </div>
 

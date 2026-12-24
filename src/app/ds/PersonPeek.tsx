@@ -1,10 +1,10 @@
-import { useContext, useState, type ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { MessageAdd01Icon } from '../../assets/system-icons';
 import { Avatar } from './Avatar';
 import { BadgeButton } from './BadgeButton';
 import { FollowButton } from './Follow';
 import { HoverCard, PeekCounts } from './HoverCard';
-import { PersonLinkContext, PersonPeekContext, type PersonPeekData, type PersonRef } from './personLink';
+import { PersonLinkContext, PersonPeekContext, useFollowing, type PersonPeekData, type PersonRef } from './personLink';
 import { VerifiedBadge } from './VerifiedBadge';
 import { BODY_4A, TITLE_3 } from './type';
 
@@ -44,7 +44,7 @@ export function PersonPeek({
 function PersonCardBody({ who, data, onClose }: { who: PersonRef; data: PersonPeekData; onClose: () => void }) {
   const message = useContext(PersonPeekContext)?.message;
   const openProfile = useContext(PersonLinkContext);
-  const [following, setFollowing] = useState(false);
+  const [following, setFollowing] = useFollowing(data.handle);
   const go = () => {
     onClose();
     openProfile?.(who);

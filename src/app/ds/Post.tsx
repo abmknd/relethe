@@ -19,7 +19,7 @@ import { PostTagRow } from './CheckTag';
 import type { PostTag } from './postTags';
 import {
   Bookmark02Icon, FavouriteIcon, FileAttachmentIcon, MessageMultiple02Icon,
-  MoreHorizontalCircle01Icon, Share05Icon, Tag01Icon, ThumbsDownIcon, WifiLocationIcon,
+  MoreHorizontalCircle01Icon, Share05Icon, Tag01Icon, ThumbsDownFilledIcon, ThumbsDownIcon, WifiLocationIcon,
 } from '../../assets/system-icons';
 import { BODY_3A, BODY_4A, BODY_5B, TITLE_4B, TITLE_6, USER_META_NAME, type UserMetaSize } from './type';
 
@@ -106,7 +106,8 @@ export type PostRecord = {
   liked?: boolean;
   echoed?: boolean;
   bookmarked?: boolean;
-  /** Thumbs down, which only a room's posts have. */
+  /** Thumbs down, which only a room's posts have. The count includes yours. */
+  dislikes?: number;
   disliked?: boolean;
 };
 
@@ -664,6 +665,7 @@ function RoomBar({ post, extras, onReply }: { post: PostRecord; extras: PostExtr
         <Action
           type="like"
           glyph={FavouriteIcon}
+          count={post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
           label={liked ? 'Unlike' : 'Like'}
           active={liked}
           onClick={() => {
@@ -674,7 +676,8 @@ function RoomBar({ post, extras, onReply }: { post: PostRecord; extras: PostExtr
         <Action type="comment" glyph={MessageMultiple02Icon} count={post.replies} label="Comment" onClick={onReply} />
         <Action
           type="dislike"
-          glyph={ThumbsDownIcon}
+          glyph={disliked ? ThumbsDownFilledIcon : ThumbsDownIcon}
+          count={(post.dislikes ?? 0) + (disliked ? 1 : 0) - (post.disliked ? 1 : 0)}
           label={disliked ? 'Undo thumbs down' : 'Thumbs down'}
           active={disliked}
           onClick={() => {
@@ -930,6 +933,11 @@ export function Post({
       )}
     </article>
   );
+}
+
+/** The end of a list of posts, and all it says (owner, 2026-12-24). */
+export function CaughtUp() {
+  return <p className={'px-[20px] py-[32px] text-center text-[var(--text-default-subtle)] ' + BODY_4A}>You’re all caught up</p>;
 }
 
 /**

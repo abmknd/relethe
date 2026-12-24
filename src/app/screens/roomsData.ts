@@ -31,7 +31,7 @@ export const ROOM_PAGES: Record<RoomRow, { title: string; body: string }> = {
   },
   Invites: {
     title: 'No room invites yet.',
-    body: 'When someone puts your name forward for a room, it will wait for you here.',
+    body: 'When someone invites you to a room, it will wait for you here.',
   },
   'Open-house': {
     title: 'Open-house is on its way.',

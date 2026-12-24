@@ -252,8 +252,7 @@ export function InsightsView({ empty = false, onAction, onGo }: {
 
       {/* 5 · ENDORSEMENTS */}
       <InsightCard>
-        {/* SEE ALL OPENS THE ENDORSED LIST IN A MODAL (audit item 12);
-            its "Go to page" is where this link used to go. */}
+        {/* SEE ALL OPENS THE ENDORSED LIST IN A MODAL (audit item 12). */}
         <Section title="Endorsements" action={<Link onClick={() => setSeeingEndorsed(true)}>See all</Link>}>
           <p className={'mt-[8px] text-[var(--text-default-subtle)] ' + BODY_6B}>
             {e.lead && (
@@ -301,7 +300,6 @@ export function InsightsView({ empty = false, onAction, onGo }: {
         <SeeAllModal
           title="People you endorsed"
           onClose={() => setSeeingEndorsed(false)}
-          onGoToPage={go(onGo, 'endorsed')}
         >
           <EndorsedList />
         </SeeAllModal>

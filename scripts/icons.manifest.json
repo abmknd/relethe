@@ -994,6 +994,13 @@
       "size": 16,
       "file": "scripts/icons/thumbs-down.svg",
       "note": "STAND-IN. The library has its own at 671:210, but the Figma plan was out of calls on 2026-12-23. This is Lucide (ISC) scaled to the 16 grid. Replace the file with the export and rerun."
+    },
+    {
+      "name": "thumbs-down-filled",
+      "nodeId": "671:210",
+      "size": 16,
+      "file": "scripts/icons/thumbs-down-filled.svg",
+      "note": "STAND-IN, like thumbs-down, and drawn from it: the hand and the cuff filled, with a 1px gap at the wrist where the line was. Replace both together."
     }
   ]
 }

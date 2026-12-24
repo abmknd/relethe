@@ -7,7 +7,9 @@
  *     offer      a favor, or something of value to give
  *     ask        a question, or a favor wanted
  *     tea        a personal update, or something worth passing on
- *     admin      an instruction or announcement everyone should see
+ *     admin      an instruction or announcement everyone should see. Only for
+ *                whoever runs the room
+ *     urgent     needs an answer soon. A member's, in admin's place and colour
  */
 export const POST_TAGS = {
   discourse: { label: 'Discourse', tone: 'primary' },
@@ -16,6 +18,7 @@ export const POST_TAGS = {
   ask: { label: 'Ask', tone: 'neutral' },
   tea: { label: 'Tea', tone: 'warning' },
   admin: { label: 'Admin', tone: 'error' },
+  urgent: { label: 'Urgent', tone: 'error' },
 } as const;
 export type PostTag = keyof typeof POST_TAGS;
 export const POST_TAG_MAX = 3;

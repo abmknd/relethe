@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { RoomPlace } from './roomsStore';
-import { RoomPage, RoomPostView, RoomSubAside, RoomSubView } from './roomInside';
+import { RoomPage, RoomPostView, RoomPeopleView, RoomSubAside } from './roomInside';
 import { RoomInvitesAside, RoomInvitesView, RoomsHomeAside, RoomsHomeView, RoomsManageAside, RoomsManageView } from './roomsHome';
 import { RoomEventsAside, RoomEventsView, RoomEventView } from './roomsEvents';
 import { LiveAside, LiveView, OpenHouseAside, OpenHouseView } from './roomsLive';
@@ -24,7 +24,7 @@ function pageOf(p: RoomPlace): { view: ReactNode; aside?: ReactNode } {
   switch (p.at) {
     case 'room':
       return p.sub
-        ? { view: <RoomSubView id={p.id} sub={p.sub} />, aside: <RoomSubAside id={p.id} /> }
+        ? { view: <RoomPeopleView id={p.id} />, aside: <RoomSubAside id={p.id} /> }
         : { view: <RoomPage key={p.id} id={p.id} /> };
     case 'post':
       return { view: <RoomPostView key={p.id} id={p.id} timeline={p.timeline} />, aside: <RoomsHomeAside search={false} /> };

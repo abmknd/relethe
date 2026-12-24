@@ -1,10 +1,10 @@
 import {
-  BadgeText, BannerInfo, Button, ButtonPair, ButtonText, EmptyState, IllustratedCard, InfoBanner, ModeDropdown, OptionsMenu, OverviewPanel, PageBar, Panel,
-  PillBar, SearchBar, SeatField, SettingRow, StretchRow, SwitchButton, TipLines, BODY_4A, TITLE_3, type Glyph,
+  BannerInfo, ButtonPair, ButtonText, CaughtUp, EmptyState, IllustratedCard, InfoBanner, ModeDropdown, OptionsMenu, OverviewPanel, PageBar, Panel,
+  PillBar, SearchBar, SeatField, SettingRow, StretchRow, SwitchButton, TipLines, BODY_4A, type Glyph,
 } from '../ds';
 import {
   Calendar03Icon, Delete02Icon, MailOpenIcon, MenuLogoutIcon, Message01Icon, MessageMultiple02Icon, Notification01Icon,
-  PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon, Setting03Icon, UserAdd02Icon,
+  PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon, Setting03Icon,
 } from '../../assets/system-icons';
 import { NothingSent } from '../../assets/spot-illustrations';
 import studioArt from '../../assets/app/architectural-studio.webp';
@@ -42,7 +42,7 @@ export function RoomsHomeView() {
         <EmptyState
           kind="empty"
           title="You’re not in any rooms"
-          body="Accept an invite, or create one and put the first names forward."
+          body="Accept an invite, or create one and invite the first people."
           action="CREATE A ROOM"
           glyph={PlusSignIcon}
           onAction={() => startCreate()}
@@ -80,10 +80,7 @@ export function RoomsHomeView() {
         {posts.length === 0 && (q ? nothing : <Quiet>Nothing said in your rooms yet.</Quiet>)}
         {posts.map((p) => <RoomPostItem key={p.id} p={p} timeline />)}
         {posts.length > 0 && !q && (
-          <div className="flex flex-col items-center gap-[8px] px-[20px] py-[32px] text-center">
-            <p className={'text-[var(--text-default-heading)] ' + TITLE_3}>You’re all caught up</p>
-            <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>That’s everything from your rooms this week.</p>
-          </div>
+          <CaughtUp />
         )}
       </div>
     );
@@ -166,6 +163,20 @@ function RoomsOverview() {
   );
 }
 
+function CreateRoomBanner() {
+  return (
+    <IllustratedCard
+      variant="light"
+      art={studioArt}
+      artCrop={{ height: '100%', top: '0' }}
+      title="Create a room"
+      body="Start one around something you keep wanting to talk about, and invite the first people."
+      action="CREATE"
+      onAction={() => startCreate()}
+    />
+  );
+}
+
 export function RoomsHomeAside({ search = true }: { search?: boolean }) {
   const any = rooms.use().rooms.length > 0;
   const q = roomQuery.use();
@@ -173,17 +184,7 @@ export function RoomsHomeAside({ search = true }: { search?: boolean }) {
     <>
       {search && any && <SearchBar placeholder="Search your rooms" value={q} onChange={roomQuery.set} />}
       <RoomsOverview />
-      {any && (
-        <IllustratedCard
-          variant="light"
-          art={studioArt}
-          artCrop={{ height: '100%', top: '0' }}
-          title="Create a room"
-          body="Start one around something you keep wanting to talk about, and put the first names forward."
-          action="CREATE"
-          onAction={() => startCreate()}
-        />
-      )}
+      {any && <CreateRoomBanner />}
     </>
   );
 }
@@ -195,7 +196,7 @@ export function RoomInvitesView() {
   const mine = s.rooms.filter(runs);
   const sent = s.sent.filter((x) => mine.some((r) => r.id === x.room));
   const open = mine.find((r) => leftIn(r) > 0);
-  const invite = open && (() => roomModal.set({ k: 'invite', room: open.id }));
+  const invite = open && (() => roomModal.set({ k: 'invite', room: open.id, pick: true }));
   return (
     <div className={ROOM_CARD}>
       <PageBar
@@ -213,17 +214,10 @@ export function RoomInvitesView() {
         s.invites.length > 0 ? (
           s.invites.map((v) => <InviteItem key={v.room.id} v={v} />)
         ) : (
-          <EmptyState kind="empty" art={NothingSent} title="No invites waiting" body="When someone puts your name forward, it shows up here." />
+          <EmptyState kind="empty" art={NothingSent} title="No invites waiting" body="When someone invites you to a room, it shows up here." />
         )
       ) : sent.length > 0 ? (
-        <>
-          {sent.map((x) => <SentRow key={x.id} x={x} />)}
-          {invite && (
-            <div className="border-t border-[var(--border-neutral-default)] px-[20px] py-[16px]">
-              <Button tone="fill" glyph={UserAdd02Icon} onClick={invite}>INVITE PEOPLE</Button>
-            </div>
-          )}
-        </>
+        sent.map((x) => <SentRow key={x.id} x={x} />)
       ) : (
         <EmptyState
           kind="empty"
@@ -239,25 +233,9 @@ export function RoomInvitesView() {
 }
 
 export function RoomInvitesAside() {
-  const mine = rooms.use().rooms.filter(runs);
   return (
     <>
-      <Panel title="Seats left" action={null} pad={0}>
-        {mine.map((r) => (
-          <div key={r.id} className={'flex w-full flex-col gap-[12px] p-[16px] ' + RULED}>
-            <RoomMeta
-              r={r}
-              detail={`${leftIn(r)} of ${ROOM_MAX}`}
-              trailing={
-                leftIn(r) > 0
-                  ? <Button tone="subtle" onClick={() => roomModal.set({ k: 'invite', room: r.id })}>INVITE</Button>
-                  : <BadgeText>Full</BadgeText>
-              }
-            />
-            <SeatField taken={r.m.length} total={ROOM_MAX} />
-          </div>
-        ))}
-      </Panel>
+      <CreateRoomBanner />
       <InfoBanner
         title="An invite holds no seat"
         body="Invite as many people as you like. If the room fills before someone accepts, their invite expires."
@@ -285,7 +263,7 @@ function ManageItem({ r }: { r: Room }) {
             label={`Options for ${r.name}`}
             rows={[
               { label: 'Open room', glyph: RoomsOutlinedIcon, onSelect: () => go({ at: 'room', id: r.id }) },
-              { label: 'Room settings', glyph: Setting03Icon, onSelect: () => go({ at: 'room', id: r.id, sub: 'settings' }) },
+              { label: 'Room settings', glyph: Setting03Icon, onSelect: () => roomModal.set({ k: 'settings', room: r.id }) },
               { label: 'Create a salon', glyph: SalonOutlinedIcon, onSelect: () => roomModal.set({ k: 'event', room: r.id }) },
               { label: 'Leave room', glyph: MenuLogoutIcon, danger: true, onSelect: () => roomModal.set({ k: 'leave', room: r.id }) },
               ...(mine ? [{ label: 'Delete room', glyph: Delete02Icon, danger: true, onSelect: () => roomModal.set({ k: 'delete', room: r.id }) }] : []),
@@ -335,7 +313,7 @@ export function RoomsManageView() {
 }
 
 const PREFS: { key: keyof RoomPrefs; glyph: Glyph; title: string; sub: string }[] = [
-  { key: 'invites', glyph: MailOpenIcon, title: 'Room invites', sub: 'Let people put your name forward.' },
+  { key: 'invites', glyph: MailOpenIcon, title: 'Room invites', sub: 'Let people invite you to rooms.' },
   { key: 'dms', glyph: Message01Icon, title: 'Direct messages', sub: 'From anyone you share a room with.' },
   { key: 'posts', glyph: Notification01Icon, title: 'New posts', sub: 'In rooms you haven’t muted.' },
   { key: 'replies', glyph: MessageMultiple02Icon, title: 'Replies', sub: 'When someone answers you.' },

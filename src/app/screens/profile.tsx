@@ -1,7 +1,7 @@
 import { useContext, useState } from 'react';
 import {
-  AppGoContext, Avatar, AvatarStack, BadgeButton, Button, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
-  PersonLinkContext, Post, PostMenu, Reply, Tag, TabBar, ToggleButton, VerifiedBadge, type PersonRef,
+  AppGoContext, Avatar, AvatarStack, BadgeButton, Button, CaughtUp, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
+  PersonLinkContext, Post, PostMenu, Reply, Tag, TabBar, ToggleButton, useFollowing, VerifiedBadge, type PersonRef,
   BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6,
 } from '../ds';
 import { MessageAdd01Icon } from '../../assets/system-icons';
@@ -369,7 +369,7 @@ export function ProfileOthersView({
   onOpenPost?: (p: PostRecord) => void;
 }) {
   const [tab, setTab] = useState<(typeof PROFILE_TABS)[number]>('POSTS');
-  const [following, setFollowing] = useState(false);
+  const [following, setFollowing] = useFollowing(person.handle);
   const replies = repliesOf(person);
   const echoes = echoesOf(person);
   const shownCount = { POSTS: posts, REPLIES: replies, ECHOES: echoes }[tab].length;
@@ -465,10 +465,10 @@ export function ProfileOthersView({
               <Post
                 key={p.handle + i}
                 post={p}
-                divided={i < posts.length - 1}
                 onOpen={onOpenPost && (() => onOpenPost(p))}
               />
             ))}
+            {tab === 'POSTS' && posts.length > 0 && <CaughtUp />}
           </PersonLinkContext.Provider>
       </div>
 
@@ -569,14 +569,10 @@ export function ProfileYoursView({
             onAction={() => setComposing(true)}
           />
         ) : (
-          shown.map((p, i) => (
-            <Post
-              key={p.handle + i}
-              post={p}
-              divided={i < shown.length - 1}
-              onOpen={onOpenPost && (() => onOpenPost(p))}
-            />
-          ))
+          <>
+            {shown.map((p, i) => <Post key={p.handle + i} post={p} onOpen={onOpenPost && (() => onOpenPost(p))} />)}
+            <CaughtUp />
+          </>
         )}
       </div>
 

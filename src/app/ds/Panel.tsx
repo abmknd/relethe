@@ -1,4 +1,5 @@
 import { useState, type ReactNode, type Ref } from 'react';
+import { CountNob } from './CountNob';
 import { SeeAllModal } from './SeeAll';
 import type { AvatarName } from '../../assets/avatars';
 import { BadgeButton } from './BadgeButton';
@@ -7,7 +8,7 @@ import { Button, ButtonText } from './Button';
 import { Icon, type Glyph } from './Icon';
 import { UserHeader } from './Post';
 import { MessageAdd01Icon, PlusSignIcon, SearchIcon, Tick02Icon } from '../../assets/system-icons';
-import { useMessage } from './personLink';
+import { useFollowing, useMessage } from './personLink';
 import { OptionsMenu } from './OptionsMenu';
 import type { PanelRow } from './PanelDropdown';
 import adamArt from '../../assets/app/creation-of-adam.webp';
@@ -136,10 +137,12 @@ export function Panel({
   onAction,
   menu,
   seeAll,
-  page,
+  count,
   children,
 }: {
   title: string;
+  /** How many there are in all, in the yellow `CountNob` after the title. */
+  count?: number;
   /** `Button Text` "See all" on most panels, `more-options` on
    *  `Your availability` 1101:15937. `null` for a title on its own. */
   action?: 'see-all' | 'more' | ReactNode;
@@ -149,15 +152,17 @@ export function Panel({
   menu?: PanelRow[];
   /** The whole list, which "See all" opens in a modal (audit item 12). */
   seeAll?: ReactNode;
-  /** The list's own page, if it has one: the modal's "Go to page". */
-  page?: () => void;
   children: ReactNode;
 }) {
   const [seeing, setSeeing] = useState(false);
   return (
     <div className={'flex w-full flex-col ' + CARD}>
       <div className="flex items-center justify-between p-[16px] shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]">
-        <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>{title}</span>
+        <span className="flex items-center gap-[6px]">
+          <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>{title}</span>
+          {count !== undefined && <CountNob tone="secondary">{count}</CountNob>}
+          {count !== undefined && <span className="sr-only">{count} in all</span>}
+        </span>
         {action === 'see-all' ? (
           <ButtonText onClick={seeAll ? () => setSeeing(true) : onAction}>See all</ButtonText>
         ) : action === 'more' ? (
@@ -170,7 +175,7 @@ export function Panel({
         {children}
       </div>
       {seeing && (
-        <SeeAllModal title={title} onClose={() => setSeeing(false)} onGoToPage={page}>
+        <SeeAllModal title={title} onClose={() => setSeeing(false)}>
           {seeAll}
         </SeeAllModal>
       )}
@@ -226,6 +231,7 @@ export function FollowRow({
   trailing?: ReactNode;
 }) {
   const message = useMessage({ name: person.name, handle: person.handle, avatar: person.avatar });
+  const [following, setFollowing] = useFollowing(person.handle);
   return (
     <div
       className={
@@ -255,7 +261,8 @@ export function FollowRow({
               doneGlyph={action === PlusSignIcon ? Tick02Icon : undefined}
               doneLabel={action === PlusSignIcon ? `Following ${person.name}` : undefined}
               /* A message glyph opens their chat (audit item 11). */
-              onClick={action === MessageAdd01Icon ? message : undefined}
+              onClick={action === MessageAdd01Icon ? message : action === PlusSignIcon ? () => setFollowing(!following) : undefined}
+              done={action === PlusSignIcon ? following : undefined}
             />
           ) : null)
         }
@@ -288,7 +295,6 @@ export function PeopleCard({
   actionLabel,
   onAction,
   more = [],
-  page,
 }: {
   title: string;
   people: PersonRow[];
@@ -297,13 +303,11 @@ export function PeopleCard({
   onAction?: () => void;
   /** Who the full list adds under the panel's few, in its See all modal. */
   more?: PersonRow[];
-  page?: () => void;
 }) {
   return (
     <Panel
       title={title}
       onAction={onAction}
-      page={page}
       seeAll={[...people, ...more].map((p) => (
         <FollowRow key={p.handle} person={p} action={action} actionLabel={actionLabel} />
       ))}

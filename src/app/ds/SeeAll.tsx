@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ButtonText } from './Button';
 import { DotField } from './Loaders';
 import { Modal } from './Modal';
 import { RefreshButton, SettingsBar } from './Settings';
@@ -9,10 +8,9 @@ import { RefreshButton, SettingsBar } from './Settings';
  *
  * The bar is the one the profile and invite modals settled on: a back arrow
  * and the title on the left. The back arrow only closes the modal, so the
- * reader stays on the page they were on. When the list has a page of its
- * own (Endorsements has Endorsed), the right of the bar carries the same
- * `Button Text` the "See all" was, reading "Go to page". The body is only
- * the list: none of that page's side panels or menus.
+ * reader stays on the page they were on. The bar has no "Go to page"
+ * (owner, 2026-12-24). The body is only the list: none of a page's side
+ * panels.
  *
  * REFRESH sits last on every one of these bars (owner, 2026-12-22). It goes
  * back to the top and the dot field stands in for the list while it loads. The
@@ -22,13 +20,10 @@ import { RefreshButton, SettingsBar } from './Settings';
 export function SeeAllModal({
   title,
   onClose,
-  onGoToPage,
   children,
 }: {
   title: string;
   onClose: () => void;
-  /** Only for a list that has a page. Closes the modal, then goes. */
-  onGoToPage?: () => void;
   children: ReactNode;
 }) {
   const list = useRef<HTMLDivElement>(null);
@@ -49,19 +44,7 @@ export function SeeAllModal({
         title={title}
         onBack={onClose}
         action={
-          <div className="flex shrink-0 items-center gap-[16px]">
-            {onGoToPage && (
-              <ButtonText
-                onClick={() => {
-                  onClose();
-                  onGoToPage();
-                }}
-              >
-                Go to page
-              </ButtonText>
-            )}
-            <RefreshButton onClick={refresh} busy={busy} />
-          </div>
+          <RefreshButton onClick={refresh} busy={busy} />
         }
       />
       {/* 8 under the bar, a hairline between rows, and 16 the list never

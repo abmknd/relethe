@@ -44,7 +44,8 @@ export function CountNob({
     <span
       aria-hidden
       className={
-        'grid size-[16px] shrink-0 place-items-center rounded-[var(--border-radius-xxl)] ' +
+        /* Three digits (a full room) make it a pill. */
+        'grid h-[16px] min-w-[16px] shrink-0 place-items-center rounded-[var(--border-radius-xxl)] px-[2px] ' +
         'text-[10px] font-normal leading-[16px] ' + TONE[tone]
       }
       data-node="1449:37012"

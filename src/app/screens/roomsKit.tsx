@@ -1,20 +1,23 @@
 import type { ReactNode } from 'react';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeText, Button, ButtonPair, ButtonText, CompactIcon, ComposerRow, DateTile, HoverCard, Icon, OptionsMenu,
-  PeekCounts, PersonPeek, Post, ReplyContext, RoomMark, SeatField, SectionLabel, StretchRow, Tag, useMessage, usePersonLink, UserMeta,
+  Avatar, AvatarStack, BadgeButton, BadgeText, BannerInfo, Button, ButtonPair, ButtonText, CompactIcon, ComposerRow, DateTile, HoverCard, Icon, OptionsMenu,
+  PeekCounts, PersonPeek, Post, ReplyContext, RoomMark, SeatField, SectionLabel, StretchRow, Tag, useFollowing, useMessage, usePersonLink, UserMeta,
   type PanelRow, type PostExtras, type UserMetaSize, BODY_3A, BODY_4A, BODY_5A, TITLE_3, TITLE_4B,
 } from '../ds';
-import { Bookmark02Icon, Cancel01Icon, HideIcon, MessageAdd01Icon, PlusSignIcon, SalonOutlinedIcon } from '../../assets/system-icons';
+import {
+  Bookmark02Icon, Cancel01Icon, Flag02Icon, HideIcon, MessageAdd01Icon, PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon,
+  UserAccountIcon, UserAdd02Icon, UserCheck02Icon, UserRemove02Icon,
+} from '../../assets/system-icons';
 import { ME as VIEWER } from './appDemo';
 import {
   ME, personOf, picOf, ROOM_MAX,
-  type House, type Role, type Room, type RoomEvent, type RoomInvite, type RoomPost, type SentInvite,
+  type House, type Role, type Room, type RoomEvent, type RoomInvite, type RoomMember, type RoomPost, type SentInvite,
 } from './roomsSeed';
 import {
-  acceptInvite, addAnswer, clock, dayNumber, declineInvite, folded, hidePost, invitedTo, isBlocked, leftIn, live, markPost, monthOf, num, onNow, orgOf,
+  acceptInvite, addAnswer, appoint, clock, dayNumber, declineInvite, folded, hidePost, invitedTo, isBlocked, leftIn, live, markPost, monthOf, mayRemove, num, onNow, orgOf, owns,
   pinPost, removePost, roomBy, roomModal, rooms, runs, seatsLeft, short, showAnyway, sizeOf, useRoomsGo, walkIn, whenOf,
 } from './roomsStore';
-import { crowdOf, facesOf, RULED, recordOf, shownRole } from './roomsShared';
+import { crowdOf, facesOf, knownIn, RULED, recordOf, shownRole } from './roomsShared';
 
 /** What the Rooms pages share: a room, a person, a salon, a call and a post,
  *  each drawn one way wherever it is listed. */
@@ -28,10 +31,14 @@ export function LiveTag() {
   return <Tag size="sm" tone="success" live>Live</Tag>;
 }
 
-/** Beside a room's role while one of its salons is on, invited or not. */
+/** An Open-house's LIVE is the light green one above; a salon's is this. */
+function SalonLive() {
+  return <Tag size="sm" tone="success-solid" live>Live</Tag>;
+}
+
+/** On a room while one of its salons is on, invited or not. */
 export function SalonTag({ room }: { room: Room }) {
-  const on = rooms.use().events.some((e) => e.room === room.id && onNow(e));
-  return on ? <Tag size="sm" tone="salon" live>Salon</Tag> : null;
+  return rooms.use().events.some((e) => e.room === room.id && onNow(e)) ? <SalonLive /> : null;
 }
 
 export function RoomArt({ room, size }: { room: Room; size?: 40 | 64 | 88 }) {
@@ -105,6 +112,7 @@ function RoomCardBody({ r, onClose }: { r: Room; onClose: () => void }) {
         </div>
         {r.about && <p className={'line-clamp-3 text-[var(--text-default-body)] ' + BODY_4A}>{r.about}</p>}
         <PeekCounts
+          stacked
           items={[
             [String(r.m.length), r.m.length === 1 ? 'Member' : 'Members'],
             [short(said), 'Discourses'],
@@ -185,12 +193,35 @@ export function Seats({ room }: { room: Room }) {
   );
 }
 
-/** Nobody writes to someone they blocked. */
-export function MessageBadge({ n }: { n: string }) {
-  const p = personOf(n);
-  const message = useMessage({ name: n, handle: p.handle, avatar: p.avatar });
-  if (isBlocked(rooms.use(), n)) return <BadgeText>Blocked</BadgeText>;
-  return <BadgeButton label={`Message ${n}`} glyph={MessageAdd01Icon} tone="subtle" onClick={message} />;
+/** What you can do about someone in a room. Nobody writes to someone they
+ *  blocked. Only the owner makes admins; only whoever runs it removes. */
+function MemberMenu({ r, x }: { r: Room; x: RoomMember }) {
+  const p = personOf(x.n);
+  const message = useMessage({ name: x.n, handle: p.handle, avatar: p.avatar });
+  const [following, setFollowing] = useFollowing(p.handle);
+  const blocked = isBlocked(rooms.use(), x.n);
+  const rows: PanelRow[] = [];
+  if (!blocked) {
+    if (message) rows.push({ label: 'Message', glyph: MessageAdd01Icon, onSelect: message });
+    rows.push(following
+      ? { label: 'Following', glyph: UserCheck02Icon, onSelect: () => roomModal.set({ k: 'unfollow', n: x.n }) }
+      : { label: 'Follow', glyph: UserAdd02Icon, onSelect: () => setFollowing(true) });
+  }
+  if (owns(r)) {
+    rows.push(x.role === 'member'
+      ? { label: 'Make admin', glyph: UserAccountIcon, onSelect: () => appoint(r.id, x.n) }
+      : { label: 'Remove as admin', glyph: UserAccountIcon, onSelect: () => roomModal.set({ k: 'demote', room: r.id, n: x.n }) });
+  }
+  rows.push({ label: 'Report', glyph: Flag02Icon, danger: true, onSelect: () => roomModal.set({ k: 'report', n: x.n }) });
+  if (mayRemove(r, x)) {
+    rows.push({ label: 'Remove member', glyph: UserRemove02Icon, danger: true, onSelect: () => roomModal.set({ k: 'kick', room: r.id, n: x.n }) });
+  }
+  return (
+    <>
+      {blocked && <BadgeText>Blocked</BadgeText>}
+      <OptionsMenu badge="subtle" float label={`Options for ${x.n}`} rows={rows} />
+    </>
+  );
 }
 
 /** Someone, and their handle. Their name opens their profile when they have
@@ -219,39 +250,42 @@ export function PersonHead({ n, tags, line, trailing, size = 'small' }: {
   );
 }
 
-export function MemberRow({ x }: { x: { n: string; role: Role } }) {
+/** `page`: on the members page, where the gutter is 20 and rows are ruled. */
+export function MemberRow({ r, x, page = false }: { r: Room; x: RoomMember; page?: boolean }) {
   return (
-    <div className="px-[16px] py-[8px]">
+    <div className={page ? 'flex w-full px-[20px] py-[12px] ' + RULED : 'px-[16px] py-[8px]'}>
       <PersonHead
         n={x.n}
-        tags={x.role === 'member' ? undefined : <RoleBadge role={x.role} />}
-        trailing={x.n === ME ? undefined : <MessageBadge n={x.n} />}
+        tags={
+          <>
+            {x.role !== 'member' && <RoleBadge role={x.role} />}
+            {x.n === ME && <BadgeText>You</BadgeText>}
+          </>
+        }
+        trailing={x.n === ME ? undefined : <MemberMenu r={r} x={x} />}
       />
     </div>
   );
 }
 
-export function SentRow({ x }: { x: SentInvite }) {
+/** An invite you sent. Under the name, the room it is for, or when it went if
+ *  the list is one room's already. */
+export function SentRow({ x, here = false }: { x: SentInvite; here?: boolean }) {
   const s = rooms.use();
+  const go = useRoomsGo();
+  const rows: PanelRow[] = [
+    ...(here ? [] : [{ label: 'Open room', glyph: RoomsOutlinedIcon, onSelect: () => go({ at: 'room', id: x.room }) }]),
+    ...(x.state === 'waiting'
+      ? [{ label: 'Revoke invite', glyph: Cancel01Icon, danger: true, onSelect: () => roomModal.set({ k: 'revoke', id: x.id }) }]
+      : []),
+  ];
   return (
     <div className={'flex w-full px-[20px] py-[12px] ' + RULED}>
       <PersonHead
         size="big"
         n={x.to}
-        line={`${roomBy(s, x.room)?.name ?? ''}, ${x.when.toLowerCase()}`}
-        trailing={
-          x.state === 'waiting' ? (
-            <>
-              <BadgeText tone="primary">Waiting</BadgeText>
-              <OptionsMenu
-                label={`Options for ${x.to}’s invite`}
-                rows={[{ label: 'Revoke invite', glyph: Cancel01Icon, danger: true, onSelect: () => roomModal.set({ k: 'revoke', id: x.id }) }]}
-              />
-            </>
-          ) : (
-            <BadgeText tone="success">Joined</BadgeText>
-          )
-        }
+        line={here ? `Invited ${x.when.toLowerCase()}` : <span className="flex pt-[2px]"><BadgeText tone="primary">{roomBy(s, x.room)?.name}</BadgeText></span>}
+        trailing={<OptionsMenu label={`Options for ${x.to}’s invite`} rows={rows} />}
       />
     </div>
   );
@@ -261,11 +295,23 @@ export function SentRow({ x }: { x: SentInvite }) {
 export function InviteItem({ v }: { v: RoomInvite }) {
   const go = useRoomsGo();
   const r = v.room;
+  const known = knownIn(r);
+  const more = known.length > 3;
   return (
     <div className={'flex w-full flex-col items-start gap-[12px] p-[20px] ' + RULED}>
       <RoomMeta r={r} />
-      <p className={'text-[var(--text-default-body)] ' + BODY_4A}>“{v.why}”</p>
-      <RoomFoot r={r} note={`${v.by} put your name forward`} />
+      <BadgeText size="sm">{v.by} invited you</BadgeText>
+      <BannerInfo
+        parts={[r.about]}
+        foot={
+          <span className="flex items-center gap-[8px]">
+            <AvatarStack size="sm" people={known.length > 0 ? facesOf(known) : crowdOf(r)} />
+            <span className={'text-[var(--text-default-subtle)] ' + BODY_5A}>
+              {known.length === 0 ? sizeOf(r) : known.length === 1 ? '1 person you know is a member' : `${more ? '3+' : known.length} people you know are members`}
+            </span>
+          </span>
+        }
+      />
       {v.expired ? (
         <div className="flex w-full flex-wrap items-center gap-[8px]">
           <Tag size="sm" tone="warning">Invite expired</Tag>
@@ -315,7 +361,7 @@ export function HouseItem({ h }: { h: House }) {
 export function SalonState({ e }: { e: RoomEvent }) {
   if (e.off) return <Tag size="sm" tone="warning">Cancelled</Tag>;
   if (e.past) return <BadgeText>Past</BadgeText>;
-  if (onNow(e)) return <LiveTag />;
+  if (onNow(e)) return <SalonLive />;
   if (!invitedTo(e)) return <BadgeText>Not invited</BadgeText>;
   return e.mine ? <BadgeText tone="success">Going</BadgeText> : null;
 }
@@ -350,8 +396,8 @@ export function EventItem({ e }: { e: RoomEvent }) {
 }
 
 /** A salon in its room's right column (owner's reference, 2026-12-23): its
- *  topic on a tint, then who is in and the way in. Yellow while it is on, blue
- *  before. */
+ *  topic on a tint, then who is in and the way in on Yellow 50. The topic is
+ *  Yellow 100 while it is on, Blue 100 before. */
 export function SalonCard({ e }: { e: RoomEvent }) {
   const go = useRoomsGo();
   const on = onNow(e);
@@ -386,14 +432,10 @@ export function SalonCard({ e }: { e: RoomEvent }) {
         </button>
       </div>
       <div
-        className={
-          'flex min-h-[48px] items-center gap-[6px] rounded-[12px] rounded-t-none px-[12px] py-[12px] ' +
-          (on ? 'bg-[var(--surface-secondary-subtle)]' : 'bg-[var(--surface-neutral-subtle)]')
-        }
+        className="flex min-h-[48px] items-center gap-[6px] rounded-b-[12px] bg-[var(--surface-secondary-subtle)] px-[12px] py-[12px]"
       >
-        {on && <Tag size="sm" tone="success-solid" live>Live</Tag>}
-        <span className="relative z-[1] flex"><AvatarStack size="sm" people={faces} /></span>
-        {more > 0 && <span className={'text-[var(--text-default-body)] ' + BODY_5A}>+{more}</span>}
+        {on && <SalonLive />}
+        <span className="relative z-[1] flex"><AvatarStack size="sm" people={faces} more={more} moreTone="on-color" /></span>
         <span className="relative z-[1] ml-auto flex">
           {on ? (
             invitedTo(e) ? (
@@ -447,7 +489,8 @@ function PosterName({ n }: { n: string }) {
 }
 
 /** The feed's `Post`, as a room has it: a room's own actions, the author's
- *  role, Pin for whoever runs the room, and Yellow 100 behind a pinned one. */
+ *  role, and Pin for whoever runs the room. A pinned one says so and is
+ *  otherwise like the rest (owner, 2026-12-24). */
 export function RoomPostItem({ p, timeline = false, open = false, divided = true, onReply }: {
   p: RoomPost;
   /** Among posts from several rooms: the room introduces it, and nothing is
@@ -486,7 +529,7 @@ export function RoomPostItem({ p, timeline = false, open = false, divided = true
         trailing={trailing}
       />
     ) : undefined,
-    mark: pinned ? <BadgeText tone="on-color">Pinned</BadgeText> : undefined,
+    mark: pinned ? <BadgeText>Pinned</BadgeText> : undefined,
     rows,
     link: `${window.location.origin}/prototype#room-post-${p.id}`,
     onToggle: (what, on) => markPost(p.id, what, on),
@@ -506,9 +549,7 @@ export function RoomPostItem({ p, timeline = false, open = false, divided = true
         },
       }}
     >
-      <div className={pinned ? 'bg-[var(--surface-secondary-subtle-hover)]' : undefined}>
-        <Post post={record} divided={divided} onOpen={open ? undefined : toPost} onReply={onReply} extras={extras} />
-      </div>
+      <Post post={record} divided={divided} onOpen={open ? undefined : toPost} onReply={onReply} extras={extras} />
     </ReplyContext.Provider>
   );
 }

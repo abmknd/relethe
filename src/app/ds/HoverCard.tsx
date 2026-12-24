@@ -154,8 +154,21 @@ function Surface({
   );
 }
 
-/** The counts at a hover card's foot: "214 Following". */
-export function PeekCounts({ items }: { items: [string, string][] }) {
+/** The counts at a hover card's foot: "214 Following". `stacked` puts each
+ *  number over its word, 4 apart (a room's card). */
+export function PeekCounts({ items, stacked = false }: { items: [string, string][]; stacked?: boolean }) {
+  if (stacked) {
+    return (
+      <dl className="flex gap-[24px] text-[14px] leading-[20px]">
+        {items.map(([n, what]) => (
+          <div key={what} className="flex flex-col-reverse gap-[4px]">
+            <dt className="text-[var(--text-default-placeholder)]">{what}</dt>
+            <dd className="font-medium text-[var(--text-default-heading)]">{n}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
   return (
     <p className="flex flex-wrap gap-x-[16px] text-[14px] font-normal leading-[20px] text-[var(--text-default-placeholder)]">
       {items.map(([n, what]) => (

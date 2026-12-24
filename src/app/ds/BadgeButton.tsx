@@ -58,7 +58,8 @@ export function BadgeButton({
   glyph: Glyph;
   /** `md` is the 32 on a 16 glyph; `sm` is the 20 on a 12. */
   size?: 'sm' | 'md';
-  tone?: 'outline' | 'subtle';
+  /** `neutral` is Grey 50, for the answer that turns something down. */
+  tone?: 'outline' | 'subtle' | 'neutral';
   ink?: 'neutral' | 'primary';
   dot?: boolean;
   /**
@@ -88,7 +89,7 @@ export function BadgeButton({
   done?: boolean;
 }) {
   const sm = size === 'sm';
-  const [press, setPress] = useState({ n: 0, on: false });
+  const [press, setPress] = useState({ n: 0, on: Boolean(doneProp) });
   const controlled = doneProp !== undefined;
   const last = useRef(doneProp);
   useEffect(() => {
@@ -125,6 +126,7 @@ export function BadgeButton({
             BREATHE_SURFACE + ' ' +
             (tone === 'subtle'
               ? 'bg-[var(--surface-primary-subtle)]'
+              : tone === 'neutral' ? 'bg-[var(--surface-neutral-subtle)]'
               : 'shadow-[inset_0_0_0_1px_var(--text-neutral-deep)] bg-[var(--surface-neutral-default)]')
           }
         />

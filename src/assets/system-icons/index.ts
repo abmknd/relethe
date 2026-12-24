@@ -143,3 +143,4 @@ export { SynthesizerOutlinedIcon } from './synthesizer-outlined';
 export { SalonFilledIcon } from './salon-filled';
 export { SalonOutlinedIcon } from './salon-outlined';
 export { ThumbsDownIcon } from './thumbs-down';
+export { ThumbsDownFilledIcon } from './thumbs-down-filled';

@@ -20,7 +20,7 @@ import { ROOM_CARD, RULED } from './roomsShared';
 /** Opens the form on the first room you run, if you run one. */
 function usePlan() {
   const mine = rooms.use().rooms.filter(runs);
-  return mine.length > 0 ? () => roomModal.set({ k: 'event', room: mine[0].id }) : undefined;
+  return mine.length > 0 ? () => roomModal.set({ k: 'event', room: mine[0].id, pick: true }) : undefined;
 }
 
 export function RoomEventsView() {

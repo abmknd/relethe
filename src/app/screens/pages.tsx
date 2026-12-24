@@ -1,6 +1,6 @@
 import { useContext, useState } from 'react';
 import {
-  AppGoContext, BadgeButton, Button, ConfirmDialog, EmptyState, FollowRow, IllustratedCard, InfoBanner, InterestTags,
+  AppGoContext, BadgeButton, Button, CaughtUp, ConfirmDialog, EmptyState, FollowRow, IllustratedCard, InfoBanner, InterestTags,
   InviteCard, OptionsMenu, PageBar, Panel, PeopleCard, PersonCard, PersonPeek, Post, Reply, SearchBar,
   BannerInfo, RetractDialog, TabBar, ToggleButton, toast, useMessage, VerdictDialog, type PanelRow, type PersonRecord,
 } from '../ds';
@@ -71,6 +71,7 @@ export function FollowingView() {
       {POSTS.slice(1).concat(POSTS.slice(0, 1)).map((post) => (
         <Post key={'following-' + post.handle + post.time} post={post} />
       ))}
+      <CaughtUp />
     </div>
   );
 }
@@ -490,7 +491,6 @@ export function DisavowedView({ rows: list = DISAVOWED, onRetract }: {
  * rather than the green. The rows rendered with an empty slot.
  */
 export function DisavowedAside({ onReview }: { onReview?: (who: (typeof REVIEW_MATCHES)[number]) => void }) {
-  const go = useContext(AppGoContext);
   return (
     <Aside>
       {/* `card-playful-illustrated` 1116:19193 is the SAME invite card the feed
@@ -504,7 +504,6 @@ export function DisavowedAside({ onReview }: { onReview?: (who: (typeof REVIEW_M
       <Panel
         title="Review matches"
         pad={0}
-        page={() => go?.('matches')}
         seeAll={REVIEW_MATCHES.map((p) => (
           <FollowRow
             key={p.handle}

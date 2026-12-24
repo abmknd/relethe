@@ -88,6 +88,9 @@ export const DATA_1R = TITLE_1;
 /** Button 2A — 14/16 Medium, tracking 0, uppercase. Every 32-tall Button. */
 export const BUTTON_2A = 'text-[14px] font-medium uppercase leading-[16px] tracking-[0px]';
 
+/** Button 3A: 13/16 Medium, uppercase. A settings row's button. */
+export const BUTTON_3A = 'text-[13px] font-medium uppercase leading-[16px] tracking-[0px]';
+
 /** The name in a `UserMeta`: big in Upcoming and on the Rooms page, small in
  *  For You, in a room and in the 320 column. */
 export type UserMetaSize = 'big' | 'small';

@@ -1,19 +1,22 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import {
-  Avatar, BadgeButton, BannerAnnouncement, Button, ButtonText, Check, Chip, ConfirmDialog, DiscardDialog, EmailFields, FieldBadgeButton, FieldGroup, isEmail,
-  Modal, ModalForm, readImage, RoomMark, SaveButton, SeatField, SettingsBar, SettingsField, toast, useLeave, UserMeta, VerdictDialog, BODY_4A, TITLE_3,
+  Avatar, BadgeButton, BadgeText, BannerAnnouncement, Button, ButtonText, Check, Chip, ConfirmDialog, DiscardDialog, EditAvatarButton, EmailFields, EmptyState, FieldBadgeButton, FieldGroup, isEmail,
+  Modal, ModalForm, PillButton, readImage, RecipientsDropdown, RoomMark, SaveButton, SeatField, SettingRow, SettingsBar, SettingsBlock, SettingsField, SettingsList, SwitchButton, toast, useLeave, UserMeta, VerdictDialog, BODY_4A, TITLE_3,
 } from '../ds';
-import { Camera02Icon, Delete02Icon, Image02Icon, RoomsOutlinedIcon, VolleyballIcon } from '../../assets/system-icons';
-import { Bin } from '../../assets/spot-illustrations';
+import {
+  Camera02Icon, Delete02Icon, Edit02Icon, Image02Icon, MenuLogoutIcon, Notification01Icon, RoomsOutlinedIcon, UserCheck02Icon, VolleyballIcon,
+} from '../../assets/system-icons';
+import { Bin, InviteSent, InviteSomeone } from '../../assets/spot-illustrations';
 import { CreateRoomModal } from './rooms';
 import { ROOM_NAME_MAX } from './roomsData';
 import { ABOUT_MAX, HOUSE_TITLE_MAX, ME, OWNS_MOST, personOf, picOf, ROOM_MAX, type Room, type RoomEvent } from './roomsSeed';
 import {
   addCo, adminsOf, cancelEvent, createRoom, deleteRoom, demote, editRoom, endHouse, eventsOf, firstOf, handleTaken, heirsOf, kick, leaveLive, leaveRoom, leftIn,
-  num, openHouse, owns, revokeInvite, roomBy, roomModal, rooms, runs, saveEvent, sendInvites, sizeOf, useRoomsGo,
+  muteRoom, namesOf, num, openHouse, owns, revokeInvite, roleIn, roomBy, roomModal, rooms, runs, saveEvent, sendInvites, sizeOf, useRoomsGo,
   type EventForm, type RoomModalSpec,
 } from './roomsStore';
-import { RoomArt } from './roomsKit';
+import { setFollows } from './followStore';
+import { RoleBadge, RoomArt } from './roomsKit';
 
 /** EVERY POP-UP ON THE ROOMS PAGES, mounted once. `roomModal` says which. */
 
@@ -33,19 +36,69 @@ function PickOne<K extends string>({ items, value, onPick, label }: { items: [K,
 }
 
 // ------------------------------------------------------------------- invite
-function InviteToRoom({ start }: { start: string }) {
+/** The room a pop-up is about, where it isn't yours to pick. */
+function RoomTag({ r }: { r: Room }) {
+  return <BadgeText size="sm" tone="primary">{r.name}</BadgeText>;
+}
+
+/**
+ * INVITE PEOPLE, in the invite modal's parts and in three steps (owner,
+ * 2026-12-24): the addresses, "are you sure" with who they are, and the
+ * pigeon. From inside a room it is about that room alone; `pick` is the
+ * Invites page, which has no room of its own.
+ */
+function InviteToRoom({ start, pick }: { start: string; pick: boolean }) {
   const s = rooms.use();
   const open = s.rooms.filter((r) => runs(r) && leftIn(r) > 0);
   const [room, setRoom] = useState(start);
   const [emails, setEmails] = useState(['']);
-  const typed = typedOf(emails);
+  const [asking, setAsking] = useState(false);
+  const [sent, setSent] = useState(false);
+  const typed = [...new Set(typedOf(emails))];
   const guard = useLeave(typed.length > 0, shut);
   const r = roomBy(s, room);
   if (!r) return null;
   const n = leftIn(r);
+  const many = typed.length > 1;
+  if (sent) {
+    return (
+      <Modal open onClose={shut} label="Invites sent" top="tall">
+        <SettingsBar title="Invite people" onBack={shut} />
+        <div className="flex w-full justify-center">
+          <EmptyState
+            kind="success"
+            art={InviteSent}
+            bleed
+            title={many ? 'On their way' : 'On its way'}
+            body={`They’re in ${r.name} as soon as they accept. You can watch for it under Invites, Sent.`}
+            action="DONE"
+            onAction={shut}
+          />
+        </div>
+      </Modal>
+    );
+  }
   return (
     <Modal open onClose={guard.leave} label="Invite people" top="tall">
       <DiscardDialog guard={guard} />
+      {asking && (
+        <ConfirmDialog
+          open
+          centred
+          art={<InviteSomeone size={120} />}
+          title={<>You’re about to invite {many ? 'these people' : 'this person'} to <span className="inline-flex align-middle"><RoomTag r={r} /></span></>}
+          body="Are you sure?"
+          action={many ? 'SEND INVITES' : 'SEND INVITE'}
+          onCancel={() => setAsking(false)}
+          onConfirm={() => {
+            setAsking(false);
+            sendInvites(room, typed);
+            setSent(true);
+          }}
+        >
+          <div className="flex justify-center"><RecipientsDropdown emails={typed} asking /></div>
+        </ConfirmDialog>
+      )}
       <SettingsBar
         title="Invite people"
         onBack={guard.leave}
@@ -53,10 +106,7 @@ function InviteToRoom({ start }: { start: string }) {
           <Button
             tone="fill"
             disabled={typed.length === 0 || !typed.every(isEmail)}
-            onClick={() => {
-              shut();
-              sendInvites(room, typed);
-            }}
+            onClick={() => setAsking(true)}
           >
             SEND
           </Button>
@@ -67,11 +117,11 @@ function InviteToRoom({ start }: { start: string }) {
           glyph={RoomsOutlinedIcon}
           parts={[{ link: `${n} ${n === 1 ? 'seat' : 'seats'}` }, ` left in ${r.name}. An invite holds no seat, so it expires if the room fills first.`]}
         />
-        {open.length > 1 && (
-          <FieldGroup label="Room">
-            <PickOne label="Room" items={open.map((x) => [x.id, x.name])} value={room} onPick={setRoom} />
-          </FieldGroup>
-        )}
+        <FieldGroup label="Inviting to join:">
+          {pick && open.length > 1
+            ? <PickOne label="Inviting to join" items={open.map((x) => [x.id, x.name])} value={room} onPick={setRoom} />
+            : <span className="flex"><RoomTag r={r} /></span>}
+        </FieldGroup>
         <FieldGroup label="Who" htmlFor="room-invite-email" note={`Up to ${MAX_EMAILS} at a time`}>
           <EmailFields emails={emails} onChange={setEmails} max={MAX_EMAILS} idPrefix="room-invite" />
         </FieldGroup>
@@ -83,7 +133,7 @@ function InviteToRoom({ start }: { start: string }) {
 // ---------------------------------------------------------------- edit room
 /** `profile / setting`'s cover and photo, for a room: the banner band, the
  *  square picture over its edge, then the name and description. */
-function EditRoom({ r }: { r: Room }) {
+function EditRoom({ r, shut }: { r: Room; shut: () => void }) {
   const [name, setName] = useState(r.name);
   const [about, setAbout] = useState(r.about);
   const [pic, setPic] = useState(r.pic);
@@ -137,7 +187,7 @@ function EditRoom({ r }: { r: Room }) {
             <FieldBadgeButton tone="subtle" glyph={Camera02Icon} label="Change the picture" onClick={() => pickPic.current?.click()} />
           </span>
         </span>
-        {pic && <ButtonText onClick={() => setPic(undefined)}>Remove picture</ButtonText>}
+        <EditAvatarButton label="The room’s picture" onUpload={() => pickPic.current?.click()} onRemove={pic ? () => setPic(undefined) : undefined} />
       </div>
       <ModalForm>
         <FieldGroup
@@ -158,6 +208,79 @@ function EditRoom({ r }: { r: Room }) {
           />
         </FieldGroup>
       </ModalForm>
+    </Modal>
+  );
+}
+
+// ----------------------------------------------------------------- settings
+/** ROOM SETTINGS: account settings' two-part list, for a room. Everything that
+ *  is a switch goes under notification. */
+function RoomSettings({ r }: { r: Room }) {
+  const go = useRoomsGo();
+  const heirs = heirsOf(r).map((x) => firstOf(x.n));
+  return (
+    <Modal open onClose={shut} label="Room settings" top="tall">
+      <SettingsBar title="Room settings" onBack={shut} />
+      <div className="flex w-full shrink-0 border-b border-[var(--border-neutral-default)] bg-[var(--surface-secondary-subtle-hover)] p-[20px]">
+        <UserMeta art={<RoomArt room={r} />} name={r.name} detail={`r/${r.id}`} tags={<RoleBadge role={roleIn(r)} />} open />
+      </div>
+      <SettingsBlock label="Room account" gap={8}>
+        <SettingsList>
+          {runs(r) && (
+            <SettingRow
+              glyph={Edit02Icon}
+              title="Picture, name and description"
+              sub="What people see before they come in."
+              trailing={<PillButton tone="primary" onClick={() => roomModal.set({ k: 'edit', room: r.id, over: 'settings' })}>Edit</PillButton>}
+            />
+          )}
+          {owns(r) && (
+            <SettingRow
+              glyph={UserCheck02Icon}
+              title="Who can take over"
+              sub={heirs.length ? `${namesOf(heirs)} can, if you leave.` : 'Nobody yet. Make someone an admin.'}
+              trailing={
+                <PillButton
+                  tone="primary"
+                  onClick={() => {
+                    shut();
+                    go({ at: 'room', id: r.id, sub: 'people' });
+                  }}
+                >
+                  Members
+                </PillButton>
+              }
+            />
+          )}
+          <SettingRow
+            glyph={MenuLogoutIcon}
+            title="Leave room"
+            sub={owns(r) ? 'Hand it to an admin, or delete it.' : 'You lose access to what was said in it.'}
+            last={!owns(r)}
+            trailing={<PillButton tone="danger" onClick={() => roomModal.set({ k: 'leave', room: r.id })}>Leave</PillButton>}
+          />
+          {owns(r) && (
+            <SettingRow
+              glyph={Delete02Icon}
+              title="Delete room"
+              sub="Its salons go too, and everyone is told."
+              last
+              trailing={<PillButton tone="danger" onClick={() => roomModal.set({ k: 'delete', room: r.id })}>Delete</PillButton>}
+            />
+          )}
+        </SettingsList>
+      </SettingsBlock>
+      <SettingsBlock label="Room notification" gap={8} last>
+        <SettingsList>
+          <SettingRow
+            glyph={Notification01Icon}
+            title="New posts"
+            sub={r.muted ? 'Muted. You aren’t told about new posts.' : 'You’re told when someone posts here.'}
+            last
+            trailing={<SwitchButton on={!r.muted} label="New posts" onChange={() => muteRoom(r)} />}
+          />
+        </SettingsList>
+      </SettingsBlock>
     </Modal>
   );
 }
@@ -194,7 +317,7 @@ function InviteList({ r, keep, out, onChange }: { r: Room; keep: string[]; out: 
   );
 }
 
-function EventModal({ start, e }: { start: string; e?: RoomEvent }) {
+function EventModal({ start, pick, e }: { start: string; pick: boolean; e?: RoomEvent }) {
   const s = rooms.use();
   const go = useRoomsGo();
   const mine = s.rooms.filter(runs);
@@ -231,7 +354,10 @@ function EventModal({ start, e }: { start: string; e?: RoomEvent }) {
         action={<Button tone="fill" disabled={!ready || Boolean(e && !dirty)} onClick={save}>{e ? 'SAVE' : 'CREATE'}</Button>}
       />
       <ModalForm>
-        {!e && mine.length > 1 && (
+        {!e && (!pick || mine.length < 2) && r && (
+          <FieldGroup label="Room"><span className="flex"><RoomTag r={r} /></span></FieldGroup>
+        )}
+        {!e && pick && mine.length > 1 && (
           <FieldGroup label="Room">
             <PickOne
               label="Room"
@@ -562,11 +688,31 @@ export function RoomModals() {
         />
       );
     }
+    if (m.k === 'report' || m.k === 'unfollow') {
+      const { n } = m;
+      const { handle } = personOf(n);
+      return m.k === 'unfollow' ? (
+        <Ask
+          title={`Unfollow ${handle}?`}
+          body="Their posts will no longer show up in your Following feed. You can still view their profile."
+          action="UNFOLLOW"
+          run={() => setFollows(handle, false)}
+        />
+      ) : (
+        <Ask
+          title={`Report ${handle}?`}
+          body={`A person on our team reads it and decides what happens next. ${n} won’t be told it was you.`}
+          action="REPORT"
+          run={() => setVerdict({ title: 'Thanks for reporting', body: `We’ll review this profile. ${firstOf(n)} won’t be told it was you.` })}
+        />
+      );
+    }
     const r = roomBy(s, m.room);
     if (!r) return null;
-    if (m.k === 'invite') return <InviteToRoom start={r.id} />;
-    if (m.k === 'edit') return <EditRoom r={r} />;
-    if (m.k === 'event') return <EventModal start={r.id} e={s.events.find((e) => e.id === m.id)} />;
+    if (m.k === 'invite') return <InviteToRoom start={r.id} pick={Boolean(m.pick)} />;
+    if (m.k === 'settings') return <RoomSettings r={r} />;
+    if (m.k === 'edit') return <EditRoom r={r} shut={m.over ? () => roomModal.set({ k: 'settings', room: r.id }) : shut} />;
+    if (m.k === 'event') return <EventModal start={r.id} pick={Boolean(m.pick)} e={s.events.find((e) => e.id === m.id)} />;
     if (m.k === 'demote') {
       const { n } = m;
       return (

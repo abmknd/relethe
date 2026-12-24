@@ -12,6 +12,8 @@ export const ROOM_CARD =
 export const RULED = 'border-b border-[var(--border-neutral-default)] last:border-b-0';
 
 export const facesOf = (names: string[]) => names.map((n) => ({ name: personOf(n).avatar, person: n }));
+/** Who in it you know: everyone with a profile you can open. */
+export const knownIn = (r: Room) => peopleOf(r).map((x) => x.n).filter((n) => n !== ME && personOf(n).known);
 export const crowdOf = (r: Room) => facesOf(peopleOf(r).map((x) => x.n).filter((n) => n !== ME));
 
 export const recordOf = (x: RoomPost | RoomAnswer): PostRecord => {
@@ -19,7 +21,7 @@ export const recordOf = (x: RoomPost | RoomAnswer): PostRecord => {
   const kept = 'answers' in x ? x : null;
   return {
     name: x.n, handle: p.handle, avatar: p.avatar, verified: p.verified, time: x.t, body: x.body, media: x.media ?? null,
-    likes: 0, echoes: 0, replies: kept?.answers.length ?? 0,
+    likes: (x.up ?? 0) + Number(kept?.liked ?? false), dislikes: (x.down ?? 0) + Number(kept?.disliked ?? false), echoes: 0, replies: kept?.answers.length ?? 0,
     liked: kept?.liked, disliked: kept?.disliked, bookmarked: kept?.bookmarked,
   };
 };

@@ -120,7 +120,7 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     id: 'n3', kind: 'Rooms', day: 'Today', when: '10:40 am', unread: true,
     lead: { person: 'Priya Nair', avatar: 'priya-nair' },
     text: [
-      { strong: 'Priya Nair' }, ' put your name forward for ', { link: 'Capital Stack' },
+      { strong: 'Priya Nair' }, ' invited you to ', { link: 'Capital Stack' },
       ', eighteen founders comparing term sheets in the open.',
     ],
     from: 'Rooms',

@@ -70,6 +70,17 @@ const ACTION_GLASS =
   'bg-[rgba(255,255,255,0.5)] backdrop-blur-[4px] ' +
   'border-[length:var(--border-width-sm)] border-[var(--border-neutral-default)]';
 
+/** The media buttons' dark glass and white ink on something you read rather
+ *  than press: when a room was made, on its banner (owner, 2026-12-24). It is
+ *  `Tag` `sm`'s box, so the two sit level. */
+export function GlassTag({ children }: { children: ReactNode }) {
+  return (
+    <span className={'inline-flex shrink-0 items-center whitespace-nowrap rounded-[var(--border-radius-md)] px-[10px] py-[2px] ' + TITLE_6 + ' ' + MEDIA_GLASS}>
+      {children}
+    </span>
+  );
+}
+
 /** A round glass media button. `size` is the disc; the glyph is drawn at the
  *  disc's size because each mask already carries its own margin. The hover is
  *  the breathe above. */

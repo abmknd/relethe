@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
-  Avatar, Collapse, Icon, NavItem, OverviewPanel, Sidebar, toast,
+  Avatar, BadgeButton, Button, Collapse, Icon, NavItem, OverviewPanel, Sidebar, toast,
   BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_5,
 } from '../ds';
 import {
@@ -359,36 +359,24 @@ function FlashIntroPanel() {
                 <span className={'text-[var(--text-default-body)] ' + BODY_5A}>{intro.confidence}</span>
               </span>
               <span className="flex shrink-0 items-center justify-end gap-[10px]">
-                <button
-                  type="button"
-                  aria-label={`Pass on ${whoIn(intro)}`}
+                {/* JOIN CALL's button in Upcoming, after a panel row's badge
+                    button in Grey 50 (owner, 2026-12-24). */}
+                <BadgeButton
+                  label={`Pass on ${whoIn(intro)}`}
+                  glyph={Cancel01Icon}
+                  tone="neutral"
                   onClick={() => (shouldAskToPass() ? setPassing(intro) : drop(intro.id))}
-                  className={
-                    /* Grey 50, the same 20 (owner's screen, 2026-12-21). */
-                    'grid shrink-0 place-items-center rounded-[var(--border-radius-round)] transition-colors ' +
-                    'bg-[var(--surface-neutral-subtle)] p-[4px] text-[var(--icons-neutral-default)] ' +
-                    'hover:bg-[var(--surface-neutral-subtle-hover)]'
-                  }
-                >
-                  <Icon as={Cancel01Icon} size={12} />
-                </button>
-                {/* `Button` 1396:9513 — radius 8, NOT the round every other
-                    Button in the kit takes, and `px-16 py-8` on
-                    `surface/primary/default`. Its label is sentence case at
-                    14/16 Regular, not the uppercase BUTTON_2A. */}
-                <button
-                  type="button"
+                />
+                <Button
+                  size="row"
+                  tone="subtle"
                   onClick={() => {
                     drop(intro.id);
                     toast(`Accepted. We’ll find a time for you and ${whoIn(intro).split(' ')[0]}.`);
                   }}
-                  className={
-                    'shrink-0 rounded-[8px] bg-[var(--surface-primary-default)] px-[16px] py-[8px] ' +
-                    'text-[var(--text-primary-on-color)] text-[14px] font-normal leading-[16px]'
-                  }
                 >
-                  Accept
-                </button>
+                  ACCEPT
+                </Button>
               </span>
             </div>
           </div>

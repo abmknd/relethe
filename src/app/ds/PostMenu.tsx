@@ -3,13 +3,13 @@ import type { AvatarName } from '../../assets/avatars';
 import { Bin } from '../../assets/spot-illustrations';
 import {
   BlockIcon, CopyIcon, Delete02Icon, Flag02Icon, HideIcon, MoreHorizontalCircle01Icon, MuteIcon,
-  Tick02Icon, UserAdd02Icon, UserRemove02Icon,
+  Tick02Icon, UserAdd02Icon, UserCheck02Icon, UserRemove02Icon,
 } from '../../assets/system-icons';
 import { BadgeButton } from './BadgeButton';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DisavowDialog, RetractDialog } from './Disavow';
 import { VerdictDialog } from './VerdictDialog';
-import { BlockContext, DisavowContext } from './personLink';
+import { BlockContext, DisavowContext, useFollowing } from './personLink';
 import { Icon } from './Icon';
 import { PanelDropdown, type PanelRow } from './PanelDropdown';
 import { useDismiss } from './useDismiss';
@@ -71,14 +71,14 @@ export function PostMenu({
   onOutcome?: (o: PostOutcome) => void;
   /** Rows that only this place has, after Copy link: Pin, in a room you run. */
   extra?: PanelRow[];
-  /** Said in a room: Hide and Report are all there is after Copy link. You
-   *  share the room with them, and a thumbs down answers a post you don't
-   *  care for (owner, 2026-12-23). */
+  /** Said in a room: Follow, Copy link, Hide and Report. You share the room
+   *  with them, and a thumbs down answers a post you don't care for (owner,
+   *  2026-12-23 and 24). */
   room?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [following, setFollowing] = useState(false);
+  const [following, setFollowing] = useFollowing(handle);
   const [asking, setAsking] = useState<null | 'unfollow' | 'block' | 'delete' | 'disavow' | 'retract' | 'report'>(null);
   /* A judgement is answered by the gavel, and only then folds the post: the
      fold unmounts this menu, and the gavel with it. */
@@ -143,7 +143,12 @@ export function PostMenu({
         ...extra,
         { label: 'Delete post', glyph: Delete02Icon, danger: true, onSelect: () => setAsking('delete') },
       ]
-    : room ? [copy, ...extra, hide, report] : [
+    : room ? [
+        following
+          ? { label: `Following ${handle}`, glyph: UserCheck02Icon, onSelect: () => setAsking('unfollow') }
+          : { label: `Follow ${handle}`, glyph: UserAdd02Icon, onSelect: () => setFollowing(true) },
+        copy, ...extra, hide, report,
+      ] : [
         copy,
         ...extra,
         following

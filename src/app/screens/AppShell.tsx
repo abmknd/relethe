@@ -2,7 +2,7 @@ import { useContext, useState, type ReactNode } from 'react';
 import { Brandmark } from '../components/landing/brand';
 import {
   AppGoContext, Avatar, AvatarStack, BadgeButton, BODY_3A, BODY_4A, BODY_5A, BODY_5B,
-  Button, ComposePost, Divider, EmptyState, FloatingTabBar, Icon, IllustratedCard, InviteCard,
+  Button, CaughtUp, ComposePost, Divider, EmptyState, FloatingTabBar, Icon, IllustratedCard, InviteCard,
   MOBILE_TABBAR_CLEARANCE, MobileTopBar, RailStrip,
   NavItem, PageBar, PeopleCard, PersonCard, Post, ProfileMenu,
   SectionLabel, BannerInfo, Sidebar, SuggestedProfile, TabBar as TabBarRow,
@@ -277,6 +277,7 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
           onProfile={onOpenProfile && (() => onOpenProfile(post))}
         />
       ))}
+      {!(empty && drafts.length === 0) && <CaughtUp />}
 
       <ComposePost
         open={composing}
@@ -724,7 +725,6 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
             title="Your faves"
             people={FAVES}
             more={FAVES_MORE}
-            page={() => go?.('matches')}
             action={MessageAdd01Icon}
             actionLabel={(n) => `Message ${n}`}
           />

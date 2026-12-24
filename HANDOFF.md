@@ -287,8 +287,7 @@ third-party content; never commit them.
   warnings), and Vercel's build of that commit succeeded. No local build was
   run: the laptop had 0.9GB of memory free.
 - **See all:** pass `seeAll` to `Panel` (`PeopleCard` does it itself, with
-  `more` for extra people) and `page` for "Go to page". Only Insights'
-  Endorsements has a page wired.
+  `more` for extra people). There is no "Go to page" (owner, 2026-12-24).
 - **`overflow-hidden` clips menus.** The Synthesizer's session strip hid its
   own topic picker until the clip came off. Look there first when a menu's
   chevron turns and nothing shows.
@@ -378,7 +377,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 consent has not been tried with a real account. Sign-up saves only the
 LinkedIn link.
 
-### Batch 1B: Rooms (built 2026-12-23, first audit round done the same day)
+### Batch 1B: Rooms (built 2026-12-23, two audit rounds done by 2026-12-24)
 
 Built from the owner's draft (`C:\Users\Beably\Downloads\Relethe Rooms.html`)
 and the Notion page "Rooms: System Architecture & UX Analysis". The draft's
@@ -390,10 +389,10 @@ structure and words were kept; its hand-made parts became ours.
 |---|---|
 | `roomsScreen.tsx` | Which page and right column a place shows |
 | `roomsHome.tsx` | Rooms (All Rooms, Timeline, Your Rooms), Invites, Manage |
-| `roomInside.tsx` | A room, its members, its settings, one post |
+| `roomInside.tsx` | A room, its members, one post |
 | `roomsLive.tsx` | Open-house: the list, the call, its chat |
 | `roomsEvents.tsx` | Salons, and one salon |
-| `roomsModals.tsx` | Every pop-up, mounted once; `roomModal` says which |
+| `roomsModals.tsx` | Every pop-up, room settings too, mounted once; `roomModal` says which |
 | `roomsKit.tsx`, `roomsShared.ts` | Rows and values the pages share |
 | `roomsSeed.ts` | Sample rooms, people, posts, salons, and the limits |
 | `roomsStore.ts` | The state, who may do what, every action |
@@ -416,7 +415,7 @@ Member; "Host" is whoever opened an Open-house or a salon.
 **The owner's first audit (2026-12-23), as rules:**
 - **Salon** is the word people read; `event` stays in the code. Everyone in the
   room is invited, and the host takes people off by hand. Anyone taken off still
-  sees SALON on the room and can open it, but not join. No passcodes, email
+  sees LIVE on the room and can open it, but not join. No passcodes, email
   invites or capacity.
 - **Members** and **seats**, never people and places. **Join in**, never walk in.
 - **"Rooms page"** is the tab; **"room page"** or **"room"** is inside one.
@@ -426,8 +425,27 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - The seat dots show only to an owner or admin.
 - The Timeline is one list by time, never split into New and Earlier.
 - A room's post has like, comment, thumbs down; then the tag count and save. Its
-  menu is Copy link, Hide and Report. One to three tags, Discourse by default.
+  menu is Follow, Copy link, Hide and Report. One to three tags, Discourse by default.
 - No Open-house inside a room page.
+
+**The second audit (2026-12-24), as rules:**
+- **"X invited you"**, never "put your name forward".
+- **LIVE** is the word for both: solid green for a salon, light green for an
+  Open-house. In a room it sits on the banner, top left, with "Since" in dark
+  glass at the top right.
+- **Room settings** is a pop-up: Room account (buttons), then Room notification
+  (switches). An owner has Delete under Leave.
+- **From inside a room**, Invite and Create a salon are about that room only.
+  Only the Invites and Salons pages ask which. Sending invites asks "Are you
+  sure?" first, and the success card after it doesn't repeat the emails.
+- **Members:** the seat bar is for owners and admins, on the room page too. The
+  total is the yellow number after the title. Each person has one menu:
+  Message, Follow, Report, Remove member (owner and admins). An owner also has
+  Make admin there.
+- **Admin** is an owner's or admin's tag; a member has **Urgent** in its place.
+- **Every list of posts ends** with `CaughtUp`: "You're all caught up", alone.
+- **No picture** means two initials on Yellow 100, everywhere.
+- Who you follow is one list (`followStore.ts`), read by every menu and button.
 
 **Not done:**
 - Group chats in Messages, which still says they arrive with Rooms.
@@ -442,8 +460,8 @@ Member; "Host" is whoever opened an Open-house or a salon.
   A reload starts the sample data over, and mic and camera only change the button.
 
 - `thumbs-down` is a stand-in (Lucide, scaled to 16). The library's own is
-  `671:210`; the Figma plan was out of calls. Replace the file in
-  `scripts/icons/` and rerun the import.
+  `671:210`; the Figma plan was out of calls. `thumbs-down-filled` is drawn
+  from it. Replace both files in `scripts/icons/` and rerun the import.
 
 **For the owner to decide:** filled Rooms by default with coming-soon behind
 `?empty`; whether an Open-house can be replayed; who may speak in a big one.

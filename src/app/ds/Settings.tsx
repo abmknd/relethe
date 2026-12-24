@@ -13,7 +13,7 @@ import {
 import { Tooltip } from './Tooltip';
 import { useDismiss } from './useDismiss';
 import { isEmail } from './email';
-import { BODY_4A, BODY_5A, BODY_6, BUTTON_2A, TITLE_2, TITLE_5 } from './type';
+import { BODY_4A, BODY_5A, BODY_6, BUTTON_2A, BUTTON_3A, TITLE_2, TITLE_5 } from './type';
 
 /**
  * THE SETTINGS KIT — what all six `settings / *` frames are made of.
@@ -534,7 +534,7 @@ export function FieldGroup({
   /** Right of the label, in `LabelNote` ink: "0/140", "Up to 3 at a time". */
   note?: ReactNode;
   htmlFor?: string;
-  /** Under the field: what to put in it. Body 5A caption. Hidden while an
+  /** Under the field: what to put in it, in `Hint`'s ink. Hidden while an
    *  error stands in its place. */
   hint?: ReactNode;
   /** Under the field: what is wrong. Body 5A in `text/error/default`, the
@@ -553,7 +553,7 @@ export function FieldGroup({
       {error ? (
         <p id={errorId} role="alert" className={'text-[var(--text-error-default)] ' + BODY_5A}>{error}</p>
       ) : (
-        hint && <p className={'text-[var(--text-default-caption)] ' + BODY_5A}>{hint}</p>
+        hint && <p className={'text-[var(--text-default-placeholder)] ' + BODY_5A}>{hint}</p>
       )}
     </div>
   );
@@ -943,8 +943,9 @@ export function SettingRow({
   );
 }
 
-/** The four pill tones a settings row's trailing Button takes. `px-12 py-8` on
- *  a radius 8 with a 1px ring — NOT the round radius `Button` uses elsewhere. */
+/** The four pill tones a settings row's trailing Button takes, on a radius 8
+ *  with a 1px ring — NOT the round radius `Button` uses elsewhere. 24 tall:
+ *  Button 3A in `px-12 py-4` (owner, 2026-12-24; it was 2A in `py-8`). */
 const PILL = {
   success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-default)] shadow-[inset_0_0_0_1px_var(--border-success-subtle-focus)]',
   primary: 'bg-[var(--surface-primary-subtle)] text-[var(--text-primary-subtle)] shadow-[inset_0_0_0_1px_var(--border-primary-subtle-hover)]',
@@ -969,7 +970,7 @@ export function PillButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className={'shrink-0 whitespace-nowrap rounded-[8px] px-[12px] py-[8px] ' + BUTTON_2A + ' ' + PILL[tone]}
+      className={'shrink-0 whitespace-nowrap rounded-[8px] px-[12px] py-[4px] ' + BUTTON_3A + ' ' + PILL[tone]}
     >
       {children}
     </button>
@@ -1072,7 +1073,11 @@ const RECIPIENT_PILL =
   'inline-flex h-[32px] items-center gap-[6px] rounded-[var(--border-radius-round)] ' +
   'bg-[var(--surface-primary-subtle)] px-[12px] text-[var(--text-primary-default)] ' + BODY_5A;
 
-export function RecipientsDropdown({ emails }: { emails: readonly string[] }) {
+export function RecipientsDropdown({ emails, asking = false }: {
+  emails: readonly string[];
+  /** Nothing has gone yet: "3 emails", not "Sent to 3 emails". */
+  asking?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLSpanElement>(null);
   useDismiss(open, () => setOpen(false), wrap);
@@ -1094,7 +1099,7 @@ export function RecipientsDropdown({ emails }: { emails: readonly string[] }) {
         className={RECIPIENT_PILL + ' transition-colors hover:bg-[var(--surface-primary-subtle-hover)]'}
       >
         <Icon as={MailAtSign01Icon} size={16} />
-        Sent to {emails.length} emails
+        {asking ? '' : 'Sent to '}{emails.length} emails
         <span className={'flex transition-transform duration-200 ' + (open ? 'rotate-180' : '')}>
           <Icon as={ArrowDown01SharpIcon} size={16} />
         </span>
@@ -1102,7 +1107,7 @@ export function RecipientsDropdown({ emails }: { emails: readonly string[] }) {
       {open && (
         <span
           role="list"
-          aria-label="Sent to"
+          aria-label={asking ? 'Going to' : 'Sent to'}
           className={
             /* UPWARD: the pill sits near the foot of its modal, which would cut a
                list opened under it. */

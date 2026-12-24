@@ -1015,6 +1015,34 @@
       "size": 16,
       "file": "scripts/icons/mic-off.svg",
       "note": "STAND-IN, drawn from mic-02 with a stroke through it. Your mic off, and anyone muted, in an Open-house. Replace with the library's own."
+    },
+    {
+      "name": "raise-hand",
+      "nodeId": "0:0",
+      "size": 16,
+      "file": "scripts/icons/raise-hand.svg",
+      "note": "STAND-IN, Lucide (ISC) scaled to the 16 grid. Raise your hand, in a salon. Replace with the library's own."
+    },
+    {
+      "name": "video-off",
+      "nodeId": "0:0",
+      "size": 16,
+      "file": "scripts/icons/video-off.svg",
+      "note": "STAND-IN, Lucide (ISC) scaled to the 16 grid. Your camera off, in a salon. Replace with the library's own."
+    },
+    {
+      "name": "captions",
+      "nodeId": "0:0",
+      "size": 16,
+      "file": "scripts/icons/captions.svg",
+      "note": "STAND-IN, Lucide (ISC) scaled to the 16 grid. Captions, in a salon. Replace with the library's own."
+    },
+    {
+      "name": "link-chain",
+      "nodeId": "0:0",
+      "size": 16,
+      "file": "scripts/icons/link-chain.svg",
+      "note": "STAND-IN, Lucide (ISC) scaled to the 16 grid. A salon's joining details. Replace with the library's own."
     }
   ]
 }

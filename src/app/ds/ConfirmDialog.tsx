@@ -77,8 +77,9 @@ export function ConfirmDialog({
   /** The action waits for that choice. */
   disabled?: boolean;
   /** `danger`: the action is red and focus opens on the quiet button, so a
-   *  stray Enter keeps things as they are. For what cannot come back. */
-  tone?: 'default' | 'danger';
+   *  stray Enter keeps things as they are. For what cannot come back;
+   *  `danger-subtle` is the same for leaving a room. */
+  tone?: 'default' | 'danger' | 'danger-subtle';
   /** Stacked buttons in place of the pair, when there are two ways to go
    *  rather than one and a CANCEL. The title then carries the cross. */
   actions?: ReactNode;
@@ -104,7 +105,7 @@ export function ConfirmDialog({
        password). Under a set of choices it is the last, and waits. */
     const first = card.current?.querySelector<HTMLElement>('button, input, textarea');
     if (first?.matches('input:not([type=checkbox]):not([type=radio]), textarea')) first.focus();
-    else if (tone === 'danger') quiet.current?.querySelector<HTMLButtonElement>('button:last-child')?.focus();
+    else if (tone !== 'default') quiet.current?.querySelector<HTMLButtonElement>('button:last-child')?.focus();
     else card.current?.querySelector<HTMLButtonElement>('button')?.focus();
     /* CAPTURED, AND STOPPED HERE: the dialog often stands over a modal or a
        panel that also closes on Escape, and one press answers one question. */
@@ -171,7 +172,7 @@ export function ConfirmDialog({
           ref={quiet}
           className={variant === 'complex' ? 'flex flex-row-reverse gap-[12px] *:flex-1 max-[480px]:flex-col' : 'flex flex-col gap-[12px]'}
         >
-          <Button tone={tone === 'danger' ? 'danger' : 'fill'} block disabled={disabled} onClick={onConfirm}>
+          <Button tone={tone === 'default' ? 'fill' : tone} block disabled={disabled} onClick={onConfirm}>
             {action}
           </Button>
           {cancel !== null && (

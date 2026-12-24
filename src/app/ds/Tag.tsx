@@ -170,6 +170,8 @@ const BADGE_SLOT = {
 const BADGE_TONE = {
   neutral: 'bg-[var(--surface-neutral-subtle)] text-[var(--text-default-caption)]',
   primary: 'bg-[var(--surface-primary-subtle)] text-[var(--text-default-highlight-blue)]',
+  /** The room you are inviting people to, on the "are you sure". */
+  secondary: 'bg-[var(--surface-secondary-subtle-hover)] text-[var(--text-default-body)]',
   success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-deep)]',
   /**
    * WHITE behind `text/primary/default` — FREE on the Basic plan card and the

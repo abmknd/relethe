@@ -77,6 +77,11 @@ const BUTTON_TONE = {
    *  DISCARD). `fill` on the error ramp, and only inside a `ConfirmDialog` at
    *  `tone="danger"`: on a page a red button shouts. */
   danger: 'font-normal bg-[var(--surface-error-default)] text-[var(--text-neutral-heading)]',
+  /** LEAVE ROOM: Red 50 behind Red 700 (owner, 2026-12-24). A way out, where
+   *  `danger` is for what can't come back. */
+  'danger-subtle': 'font-medium bg-[var(--surface-error-subtle)] text-[var(--color-error-700)]',
+  /** GO BACK IN on a salon pass: Yellow 600 behind Blue 600. */
+  yellow: 'font-medium bg-[var(--color-yellow-600)] text-[var(--text-primary-default)]',
   /** Quiet grey outline — MESSAGE on a match row (910:24601). A 1px
    *  `border/neutral/subtle`, not the 1.5px blue: it sits beside a name and must
    *  not out-shout it. */
@@ -330,7 +335,7 @@ export function ButtonTextCap({
     // 24 where the button is 16, which ran `footer` 1101:15980 to 78 against
     // the frame's 70. The same bug the icon wrappers in `Post` carry a note
     // about. `w-fit` keeps it hugging inside a stretch column.
-    <span className="flex w-fit uppercase">
+    <span className="flex w-fit [&>button]:uppercase">
       <ButtonText color={color} glyph={glyph} onClick={onClick}>
         {children}
       </ButtonText>

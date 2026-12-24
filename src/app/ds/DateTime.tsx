@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { ArrowLeft02RoundIcon, Calendar03Icon, Clock03Icon } from '../../assets/system-icons';
 import { FloatPanel } from './FloatPanel';
 import { Icon, type Glyph } from './Icon';
@@ -17,13 +17,17 @@ import { BODY_4A, BODY_5A, BODY_6B, TITLE_3 } from './type';
 
 /** A field that opens something instead of being typed in. The whole box is
  *  the button. */
-export function PickField({ id, label, value, placeholder, glyph, invalid, describedBy, open, onToggle, anchor }: {
+export function PickField({ id, label, value, placeholder, glyph, lead, locked = false, invalid, describedBy, open, onToggle, anchor }: {
   id?: string;
   label: string;
   value?: string;
   placeholder?: string;
   /** Left out when there is nothing to open. */
   glyph?: Glyph;
+  /** Ahead of the value: a room's picture. */
+  lead?: ReactNode;
+  /** There is only the one answer: the glyph stays, greyed, and nothing opens. */
+  locked?: boolean;
   invalid?: boolean;
   describedBy?: string;
   open: boolean;
@@ -32,11 +36,16 @@ export function PickField({ id, label, value, placeholder, glyph, invalid, descr
 }) {
   return (
     <div ref={anchor} className="relative w-full">
-      <SettingsField iconRight={glyph} invalid={invalid}>
+      <SettingsField
+        lead={lead}
+        iconRight={locked ? undefined : glyph}
+        action={locked && glyph && <span className="flex shrink-0 text-[var(--icons-neutral-subtle)]"><Icon as={glyph} size={16} /></span>}
+        invalid={invalid}
+      >
         <button
           id={id}
           type="button"
-          disabled={!glyph}
+          disabled={!glyph || locked}
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-label={`${label}, ${value ?? 'not set'}`}

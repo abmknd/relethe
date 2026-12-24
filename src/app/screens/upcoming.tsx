@@ -2,7 +2,7 @@ import { useContext, useState } from 'react';
 import { NoUpcoming } from '../../assets/spot-illustrations';
 import {
   AppGoContext, AvatarStack, BadgeButton, BadgeText, ButtonPair, ButtonTextCap, EmptyState, InfoBanner,
-  OptionsMenu, PageBar, Panel, BannerInfo, Tag, karmaToast, undoToast, useMessage, UserHeader, toast,
+  OptionsMenu, PageBar, Panel, BannerInfo, PoolBar, Tag, karmaToast, undoToast, useMessage, UserHeader, toast,
 } from '../ds';
 import {
   Calendar02Icon, CalendarSetting02Icon, CalendarUpload02Icon, Cancel01Icon, CopyIcon, MessageAdd01Icon, Notification01Icon, PauseIcon, PlayIcon,
@@ -203,52 +203,6 @@ export function UpcomingView({ empty = false }: {
 // ------------------------------------------------------------ right column
 
 /**
- * PROGRESS STACK — `progress-stack` 1101:15944, 84 tall.
- *
- * `px-16 py-12 gap-10`: a 12/16 label, an 8-tall five-segment meter, a 12/16
- * Light note.
- *
- * THE METER'S TRACK AND ITS FILL ARE BOTH GREEN. The bar is
- * `surface/success/on-color-hover` (Success 200) with `p-2` and a 3 gap; a
- * filled segment is `surface/success/default-hover` (Success 700) and an empty
- * one is WHITE, not transparent. So an unmet target reads as a gap in a green
- * bar rather than as a grey bar, which is the file's own encouragement.
- */
-function ProgressStack() {
-  return (
-    <div className="flex w-full flex-col gap-[10px] overflow-hidden px-[16px] py-[12px]" data-node="1101:15944">
-      <p className={'text-[var(--text-default-subtle)] ' + TITLE_6}>
-        {`${MEETINGS_DONE}/${MEETINGS_TARGET} MEETINGS THIS WEEK`}
-      </p>
-      <div
-        className="flex h-[8px] w-full items-center gap-[3px] rounded-[var(--border-radius-round)] bg-[var(--surface-success-on-color-hover)] p-[2px]"
-        role="meter"
-        aria-label={`${MEETINGS_DONE} of ${MEETINGS_TARGET} meetings this week`}
-        aria-valuenow={MEETINGS_DONE}
-        aria-valuemin={0}
-        aria-valuemax={MEETINGS_TARGET}
-        data-node="1101:15947"
-      >
-        {Array.from({ length: MEETINGS_TARGET }, (_, i) => (
-          <span
-            key={i}
-            className={
-              'h-[4px] min-w-0 flex-1 rounded-[4px] ' +
-              (i < MEETINGS_DONE
-                ? 'bg-[var(--surface-success-default-hover)]'
-                : 'bg-[var(--surface-neutral-default)]')
-            }
-          />
-        ))}
-      </div>
-      <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_6}>
-        Based on your availability.
-      </p>
-    </div>
-  );
-}
-
-/**
  * A `week-stack` row — `row-mon` 1101:15955 and its five siblings.
  *
  * `py-8 gap-12` on a 20-tall line, so every row is 36 whatever it holds. The
@@ -325,7 +279,7 @@ function AvailabilityPanel() {
       ]}
     >
       <div className="flex w-full flex-col" data-node="1101:15943">
-        <ProgressStack />
+        <PoolBar value={MEETINGS_DONE} of={MEETINGS_TARGET} label="meetings this week" note="Based on your availability." />
         <div
           className={
             'flex w-full flex-col gap-[4px] overflow-hidden p-[16px] ' +

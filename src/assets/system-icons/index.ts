@@ -146,3 +146,7 @@ export { ThumbsDownIcon } from './thumbs-down';
 export { ThumbsDownFilledIcon } from './thumbs-down-filled';
 export { VolleyballFilledIcon } from './volleyball-filled';
 export { MicOffIcon } from './mic-off';
+export { RaiseHandIcon } from './raise-hand';
+export { VideoOffIcon } from './video-off';
+export { CaptionsIcon } from './captions';
+export { LinkChainIcon } from './link-chain';

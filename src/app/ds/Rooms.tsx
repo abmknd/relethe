@@ -19,10 +19,10 @@ const initialsOf = (name: string) =>
     .map((w) => [...w][0].toUpperCase())
     .join('');
 
-/** ROOM MARK: a person is round, a room is square. 40 in a list; 64 on
+/** ROOM MARK: a person is round, a room is square. 20 in a field; 40 in a list; 64 on
  *  its hover card and 88 on its own card, with a white ring where it sits over
  *  the banner. */
-export function RoomMark({ name, src, size = 40 }: { name: string; src?: string; size?: 40 | 64 | 88 }) {
+export function RoomMark({ name, src, size = 40 }: { name: string; src?: string; size?: 20 | 40 | 64 | 88 }) {
   return (
     <span
       aria-hidden
@@ -31,7 +31,7 @@ export function RoomMark({ name, src, size = 40 }: { name: string; src?: string;
         'grid shrink-0 place-items-center overflow-hidden bg-[var(--surface-neutral-subtle-hover)] text-[var(--text-default-caption)] ' +
         (size > 40
           ? 'rounded-[12px] shadow-[0_0_0_4px_var(--surface-neutral-default)] ' + TITLE_1
-          : 'rounded-[8px] ' + TITLE_4B)
+          : size === 20 ? 'rounded-[4px] text-[9px] font-medium leading-[12px]' : 'rounded-[8px] ' + TITLE_4B)
       }
     >
       {src ? <img src={src} alt="" className="size-full object-cover" /> : initialsOf(name)}
@@ -82,8 +82,8 @@ export function DateTile({ month, day }: { month: string; day: number }) {
   );
 }
 
-/** The date tile of a salon that is on: NOW over a play button as tall as the
- *  day is, on Yellow 100 (owner, 2026-12-24). */
+/** The date tile of a salon that is on: NOW, 4, and a 20 play button, together as
+ *  tall as the day is, on Yellow 100 (owner, 2026-12-24). */
 export function NowTile() {
   return (
     <span
@@ -91,8 +91,8 @@ export function NowTile() {
       className="flex w-[48px] shrink-0 flex-col items-center overflow-hidden rounded-[8px] bg-[var(--surface-secondary-subtle-hover)] pb-[6px] pt-[4px] text-center"
     >
       <span className={'uppercase text-[var(--text-default-caption)] ' + BODY_6B}>Now</span>
-      <span className="grid size-[24px] place-items-center rounded-full bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]">
-        <Icon as={PlayMediaIcon} size={12} />
+      <span className="mt-[4px] grid size-[20px] place-items-center rounded-full bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]">
+        <Icon as={PlayMediaIcon} size={10} />
       </span>
     </span>
   );

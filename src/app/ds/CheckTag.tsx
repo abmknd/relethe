@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Tag01Icon, Tick02Icon } from '../../assets/system-icons';
 import { Icon } from './Icon';
 import { POST_TAG_MAX, POST_TAGS, type PostTag } from './postTags';
+import { useCopied } from './useCopied';
 import { useDismiss } from './useDismiss';
 import { TITLE_6 } from './type';
 
@@ -83,6 +84,22 @@ export function CheckTag({ checked, onChange, label, tone = 'warning', disabled 
         {checked && <Icon as={Tick02Icon} size={12} />}
       </span>
       {label}
+    </button>
+  );
+}
+
+/** COPY TAG: NSFW's pill without the check. It holds a code and copies it. */
+export function CopyTag({ text, label }: { text: string; label: string }) {
+  const [copied, copy] = useCopied();
+  return (
+    <button
+      type="button"
+      onClick={() => copy(text)}
+      aria-label={copied ? 'Copied' : label}
+      className={PILL + 'relative justify-center px-[12px] ' + TONE.primary.fill + ' ' + TONE.primary.ink}
+    >
+      <span aria-hidden className={copied ? 'invisible' : ''}>{text}</span>
+      {copied && <span aria-live="polite" className="absolute inset-0 grid place-items-center">Copied</span>}
     </button>
   );
 }

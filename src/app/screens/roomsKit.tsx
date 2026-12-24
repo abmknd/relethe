@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import {
   Avatar, AvatarStack, BadgeButton, BadgeText, BannerInfo, Button, ButtonPair, ButtonText, CompactIcon, ComposeReply, ComposerRow, DateTile, HoverCard, Icon, NowTile, OptionsMenu,
-  PeekCounts, PersonPeek, Post, ReplyContext, RoomBar, RoomMark, SeatField, SectionLabel, StretchRow, Tag, toast, useFollowing, useMessage, usePersonLink, UserMeta,
-  type PanelRow, type PostExtras, type UserMetaSize, BODY_4A, BODY_5A, TITLE_3, TITLE_4B,
+  PeekCounts, PersonPeek, Post, ReplyContext, RoomBar, RoomMark, SeatField, SectionLabel, StretchRow, Tag, useFollowing, useMessage, usePersonLink, UserMeta,
+  type PanelRow, type PostExtras, type PostRecord, type UserMetaSize, BODY_4A, BODY_5A, TITLE_3, TITLE_4B,
 } from '../ds';
 import {
   Bookmark02Icon, Cancel01Icon, Flag02Icon, HideIcon, MessageAdd01Icon, PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon,
@@ -14,10 +14,10 @@ import {
   type House, type Role, type Room, type RoomEvent, type RoomInvite, type RoomMember, type RoomPost, type SentInvite,
 } from './roomsSeed';
 import {
-  acceptInvite, addAnswer, ago, appoint, clock, commentOnHouse, dayNumber, declineInvite, folded, hidePost, houseLink, invitedTo, isBlocked, leftIn, live, markHouse, markPost, monthOf, mayRemove, num, onNow, orgOf, owns,
+  acceptInvite, addAnswer, clock, commentOnHouse, dayNumber, declineInvite, folded, hidePost, houseLink, houseOpen, invitedTo, isBlocked, leftIn, live, markHouse, markPost, monthOf, mayRemove, num, onNow, orgOf, owns,
   pinPost, removePost, roomBy, roomModal, rooms, runs, runsEvent, seatsLeft, short, showAnyway, sizeOf, startedLine, useRoomsGo, whenOf,
 } from './roomsStore';
-import { crowdOf, facesOf, knownIn, RULED, recordOf, shownRole, useEnterCall, useNow } from './roomsShared';
+import { crowdOf, facesOf, houseRecord, knownIn, RULED, recordOf, shownRole, useEnterCall, useNow } from './roomsShared';
 
 /** What the Rooms pages share: a room, a person, a salon, a call and a post,
  *  each drawn one way wherever it is listed. */
@@ -41,7 +41,7 @@ export function SalonTag({ room }: { room: Room }) {
   return rooms.use().events.some((e) => e.room === room.id && onNow(e)) ? <SalonLive /> : null;
 }
 
-export function RoomArt({ room, size }: { room: Room; size?: 40 | 64 | 88 }) {
+export function RoomArt({ room, size }: { room: Room; size?: 20 | 40 | 64 | 88 }) {
   return <RoomMark name={room.name} src={picOf(room.pic)} size={size} />;
 }
 
@@ -216,7 +216,7 @@ function MemberMenu({ r, x }: { r: Room; x: RoomMember }) {
   }
   if (owns(r)) {
     rows.push(x.role === 'member'
-      ? { label: 'Make admin', glyph: UserAccountIcon, onSelect: () => appoint(r.id, x.n) }
+      ? { label: 'Make admin', glyph: UserAccountIcon, onSelect: () => roomModal.set({ k: 'promote', room: r.id, n: x.n }) }
       : { label: 'Remove as admin', glyph: UserAccountIcon, onSelect: () => roomModal.set({ k: 'demote', room: r.id, n: x.n }) });
   }
   rows.push({ label: 'Report', glyph: Flag02Icon, danger: true, onSelect: () => roomModal.set({ k: 'report', n: x.n }) });
@@ -335,59 +335,63 @@ export function InviteItem({ v }: { v: RoomInvite }) {
   );
 }
 
-/** An Open-house someone has running (owner, 2026-12-24): what it is about, how
- *  long it has been on and the way in, on Blue 50; then a post's actions. */
+/** An Open-house's like, comment, thumbs down, save and share. */
+export function HouseBar({ h, post, onReply }: { h: House; post: PostRecord; onReply: () => void }) {
+  return (
+    <RoomBar
+      post={post}
+      extras={{
+        onToggle: (what, on) => {
+          if (what !== 'echoed') markHouse(h.id, what, on);
+        },
+      }}
+      onReply={onReply}
+      share={{ link: `https://${houseLink(h.id)}`, title: `${h.host}’s Open-house on Relethe`, what: 'Open-house' }}
+    />
+  );
+}
+
+/** A comment on one, which is a line in its chat. */
+export function HouseReply({ h, post, onClose }: { h: House; post: PostRecord; onClose: () => void }) {
+  return <ComposeReply open plain post={post} me={{ ...VIEWER, verified: true }} onClose={onClose} onPost={(text) => commentOnHouse(h.id, text.trim())} />;
+}
+
+/** An Open-house someone has running (owner, 2026-12-24): what it is about, the
+ *  way in and how long it has been on, on Blue 50; then a post's actions. The
+ *  item opens it; while you're in, its button takes you to the widget. */
 export function HouseItem({ h }: { h: House }) {
   const enter = useEnterCall();
   const now = useNow();
-  const inside = live.use()?.id === h.id;
+  const l = live.use();
+  const inside = l?.id === h.id && l.phase !== 'ended';
   const [writing, setWriting] = useState(false);
-  const p = personOf(h.host);
-  const post = {
-    name: h.host, handle: p.handle, avatar: p.avatar, verified: p.verified, time: ago(h.at, now), body: h.title,
-    likes: (h.up ?? 0) + Number(h.liked ?? false), dislikes: (h.down ?? 0) + Number(h.disliked ?? false), echoes: 0, replies: h.chat.length,
-    liked: h.liked, disliked: h.disliked, bookmarked: h.bookmarked,
-  };
+  const modal = roomModal.use();
+  const post = houseRecord(h, now);
+  const open = () => roomModal.set({ k: 'openHouse', id: h.id });
   return (
-    <div className={'flex w-full flex-col items-start gap-[12px] p-[20px] ' + RULED}>
+    <div
+      className={'row-glare flex w-full cursor-pointer flex-col items-start gap-[12px] p-[20px] ' + RULED}
+      onClick={(e) => {
+        const t = e.target as Element;
+        if (e.currentTarget.contains(t) && !t.closest('button, a')) open();
+      }}
+    >
       <PersonHead
         size="big"
         n={h.host}
         tags={<LiveTag />}
         line={<span className="text-[var(--text-primary-default)]">{`${h.people} ${h.people === 1 ? 'person' : 'people'} in`}</span>}
       />
-      <BannerInfo
-        parts={[h.title]}
-        foot={
-          <span className="flex w-full items-center justify-between gap-[12px]">
-            <span className={'min-w-0 text-[var(--text-default-subtle)] ' + BODY_5A}>{startedLine(hourOf(h.at), h.at, now, false)}</span>
-            <Button size="row" tone="outline" onClick={() => enter(h.id, false)}>{inside ? 'GO BACK IN' : 'JOIN IN'}</Button>
-          </span>
-        }
-      />
-      <RoomBar
-        post={post}
-        extras={{
-          onToggle: (what, on) => {
-            if (what !== 'echoed') markHouse(h.id, what, on);
-          },
-        }}
-        onReply={() => setWriting(true)}
-        share={{ link: `https://${houseLink(h.id)}`, title: `${h.host}’s Open-house on Relethe`, what: 'Open-house' }}
-      />
-      {writing && (
-        <ComposeReply
-          open
-          plain
-          post={post}
-          me={{ ...VIEWER, verified: true }}
-          onClose={() => setWriting(false)}
-          onPost={(text) => {
-            commentOnHouse(h.id, text.trim());
-            toast('Sent', { description: 'It’s in the Open-house’s chat.' });
-          }}
-        />
-      )}
+      <div className="flex w-full flex-col gap-[12px] rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px]">
+        <button type="button" onClick={open} className={'rb-hit-exempt text-left text-[var(--text-default-heading)] ' + BODY_4A}>{h.title}</button>
+        <span className="flex w-full items-center justify-between gap-[12px]">
+          <Button size="row" tone={inside ? 'success-subtle' : 'outline'} onClick={() => (inside ? houseOpen.set(true) : enter(h.id, false))}>{inside ? 'YOU’RE IN' : 'JOIN IN'}</Button>
+          <span className={'min-w-0 text-right text-[var(--text-default-subtle)] ' + BODY_5A}>{startedLine(hourOf(h.at), h.at, now, false)}</span>
+        </span>
+      </div>
+      {/* It holds its own like, so it starts over once the pop-up closes. */}
+      <HouseBar key={String(modal?.k === 'openHouse')} h={h} post={post} onReply={() => setWriting(true)} />
+      {writing && <HouseReply h={h} post={post} onClose={() => setWriting(false)} />}
     </div>
   );
 }
@@ -400,7 +404,7 @@ export function SalonState({ e }: { e: RoomEvent }) {
   if (onNow(e)) return <SalonLive />;
   if (runsEvent(e)) return <Tag size="sm" tone="primary">Hosting</Tag>;
   if (!invitedTo(e)) return <Tag size="sm" tone="neutral">Not invited</Tag>;
-  return e.mine ? <Tag size="sm" tone="success">Attending</Tag> : <Tag size="sm" tone="neutral">Not attending</Tag>;
+  return e.mine ? <Tag size="sm" tone="warning">Attending</Tag> : <Tag size="sm" tone="neutral">Not attending</Tag>;
 }
 
 export function EventItem({ e }: { e: RoomEvent }) {
@@ -479,10 +483,10 @@ export function SalonCard({ e }: { e: RoomEvent }) {
             invitedTo(e) ? (
               <Button
                 size="row"
-                tone="fill"
-                onClick={() => enter(e.id, true)}
+                tone={inside ? 'success-subtle' : 'fill'}
+                onClick={() => (inside ? houseOpen.set(true) : enter(e.id, true))}
               >
-                {inside ? 'GO BACK IN' : 'JOIN IN'}
+                {inside ? 'YOU’RE IN' : 'JOIN IN'}
               </Button>
             ) : (
               <BadgeText tone="on-color">Not invited</BadgeText>
@@ -543,7 +547,7 @@ export function RoomPostItem({ p, timeline = false, open = false, divided = true
   const role = shownRole(room, p.n);
   const pinned = Boolean(p.pin && !timeline);
   if (folded(s, p)) return <Hidden id={p.id} what="post" divided={divided} />;
-  const toPost = () => go({ at: 'post', id: p.id, timeline });
+  const toPost = () => go(timeline ? { at: 'post', id: p.id } : { at: 'room', id: p.room, post: p.id });
   const away = () => {
     if (open) go({ at: 'room', id: p.room });
   };

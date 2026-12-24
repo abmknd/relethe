@@ -1,25 +1,26 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  AvatarStack, BadgeText, Button, ButtonText, CaughtUp, CompactIcon, ComposePost, ComposeReply, copyText, EmptyState, GlassTag, Icon, InfoBanner, OptionsMenu, Panel, PanelCount, Reply,
+  Avatar, AvatarStack, BadgeText, Button, ButtonText, CaughtUp, CompactIcon, ComposePost, ComposeReply, copyText, EmptyState, GlassTag, Icon, InfoBanner, OptionsMenu, Panel, PanelCount, Reply,
   ReplyContext, SearchBar, SeatField, SectionLabel, SeeAllModal, SettingsBar, StretchRow, toast,
-  type Glyph, type PanelRow, type PostExtras, type PostTag, BODY_3A, BODY_4A, BODY_5A, POST_TAGS, TITLE_1, TITLE_2, TITLE_4B,
+  type Glyph, type PanelRow, type PostExtras, type PostTag, BODY_3A, BODY_4A, BODY_5A, POST_TAGS, TITLE_1, TITLE_2, TITLE_4B, TITLE_6,
 } from '../ds';
 import {
   ArrowRight01SharpIcon, CopyIcon, Edit02Icon, Image02Icon, MenuLogoutIcon, MuteIcon,
   SalonOutlinedIcon, Setting03Icon, Tick02Icon, UserAdd02Icon, VolumeHighIcon,
 } from '../../assets/system-icons';
 import { ME as VIEWER } from './appDemo';
+import { ReplyComposer } from './post';
 import { NothingMatches } from './searching';
 import { personOf, picOf, ROOM_MAX, type Role, type Room, type RoomAnswer, type RoomPost } from './roomsSeed';
 import {
-  addAnswer, addPost, dropAnswer, eventsOf, firstOf, folded, heirsOf, isBlocked, leftIn, markRead, muteRoom, onNow, owns, peopleOf, roleIn, roomBy, roomModal, roomQuery,
-  rooms, runs, settleRoom, shownPosts, sinceOf, toCome, useRoomsGo,
+  addAnswer, addPost, dropAnswer, eventsOf, firstOf, folded, heirsOf, isBlocked, leftIn, markRead, muteRoom, onNow, owns, peopleOf, roleIn, roomBy, roomFrom, roomModal, roomQuery,
+  rooms, RoomsGoContext, runs, settleRoom, shownPosts, sinceOf, toCome, useRoomsGo, type RoomPlace,
 } from './roomsStore';
 import { Band, Composer, Hidden, MemberRow, Quiet, RoleBadge, RoomArt, RoomPostItem, SalonCard, SalonTag, Seats, SentRow } from './roomsKit';
 import { ROOM_CARD, RULED, facesOf, recordOf, shownRole } from './roomsShared';
 
-/** INSIDE A ROOM: its card, its posts, everyone in it, its settings, and one
- *  post on its own page. */
+/** INSIDE A ROOM: the owner's words and the rules, its card, its posts, one of
+ *  them opened in place, and everyone in it. */
 
 function RoomGone() {
   const go = useRoomsGo();
@@ -223,59 +224,146 @@ function RoomAside({ r }: { r: Room }) {
   );
 }
 
-/** The room itself. Its card spans both columns, so it draws its own two, as
- *  Explore does (`1019:8691`). */
-export function RoomPage({ id }: { id: string }) {
+/**
+ * THE LEFT PANEL (owner, 2026-12-24): a profile's left column, for a room. The
+ * way back to where you came from, the owner's greeting on Blue 50, then the
+ * rules, each on Grey 50. Under 1180 the page is one column: the way back stays
+ * on top and the rest comes after the room's card, its rules folded.
+ */
+const CAPS = 'uppercase text-[var(--text-default-placeholder)] ' + TITLE_6;
+const useBack = () => {
+  const go = useRoomsGo();
+  return () => go(roomFrom.get());
+};
+
+function RoomWords({ r }: { r: Room }) {
+  const [open, setOpen] = useState(false);
+  const owner = peopleOf(r)[0]?.n ?? '';
+  const rules = r.rules ?? [];
+  return (
+    <>
+      <div className="flex w-full flex-col gap-[8px] border-b border-[var(--border-neutral-default)] bg-[var(--surface-primary-subtle)] p-[20px]">
+        <div className="flex items-center justify-between gap-[8px]">
+          <p className={CAPS}>Greetings card</p>
+          {owns(r) && <ButtonText onClick={() => roomModal.set({ k: 'edit', room: r.id })}>{r.greeting ? 'Edit' : 'Write one'}</ButtonText>}
+        </div>
+        <div className="flex w-full flex-col gap-[12px] rounded-[8px] bg-[var(--surface-neutral-default)] p-[12px]">
+          <p className={'whitespace-pre-line text-[var(--text-default-heading)] ' + BODY_4A}>{r.greeting || `Thanks for joining ${r.name}. ${r.about}`.trim()}</p>
+          <span className="flex items-center gap-[6px]">
+            <Avatar name={personOf(owner).avatar} person={owner} size="xs" />
+            <span className={'min-w-0 truncate text-[var(--text-default-subtle)] ' + BODY_5A}>{owner}</span>
+          </span>
+        </div>
+      </div>
+      <div className="flex w-full flex-col gap-[8px] p-[20px]">
+        <div className="flex items-center justify-between gap-[8px]">
+          <p className={CAPS}>Rules</p>
+          <span className="flex items-center gap-[12px]">
+            {runs(r) && <ButtonText onClick={() => roomModal.set({ k: 'rules', room: r.id })}>{rules.length ? 'Edit' : 'Add rules'}</ButtonText>}
+            {rules.length > 0 && <span className="flex min-[1181px]:hidden"><ButtonText onClick={() => setOpen(!open)}>{open ? 'Hide' : `Show ${rules.length}`}</ButtonText></span>}
+          </span>
+        </div>
+        {rules.length === 0 && <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>None yet.</p>}
+        <ol className={'flex w-full flex-col gap-[8px] ' + (open ? '' : 'max-[1180px]:hidden')}>
+          {rules.map((x) => (
+            <li key={x.title} className="flex w-full flex-col gap-[4px] rounded-[8px] bg-[var(--surface-neutral-subtle)] p-[12px]">
+              <span className={'text-[var(--text-default-heading)] ' + TITLE_4B}>{x.title}</span>
+              {x.detail && <span className={'text-[var(--color-neutral-700)] ' + BODY_4A}>{x.detail}</span>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </>
+  );
+}
+
+/** The room itself, on the profile page's grid (1200: 320, 480, 320), with its
+ *  card over the middle and right columns together. `post`: one of its posts,
+ *  open in the middle column. */
+export function RoomPage({ id, post }: { id: string; post?: string }) {
   const s = rooms.use();
+  const go = useRoomsGo();
+  const back = useBack();
   const q = roomQuery.use().trim().toLowerCase();
   const [writing, setWriting] = useState(false);
+  const middle = useRef<HTMLDivElement>(null);
+  const kept = useRef(0);
+  const was = useRef(post);
   const r = roomBy(s, id);
   useEffect(() => markRead(id), [id]);
-  if (!r) return <main className="min-w-0"><RoomGone /></main>;
+  /* Opening a post starts it at its top, clear of the header; going back puts
+     the list where it was. The room's card stays above either way. */
+  useLayoutEffect(() => {
+    if (was.current === post) return;
+    was.current = post;
+    if (!post) document.body.scrollTop = kept.current;
+    else {
+      const top = middle.current?.getBoundingClientRect().top ?? 0;
+      if (top < 84) document.body.scrollTop += top - 84;
+    }
+  }, [post]);
+  const openPost = (to: RoomPlace) => {
+    if (to.at === 'room' && to.id === id && to.post && !post) kept.current = document.body.scrollTop;
+    go(to);
+  };
+  if (!r) return <main className="mx-auto w-full min-w-0 max-w-[760px]"><RoomGone /></main>;
   const others = r.m.length - 1;
   const posts = shownPosts(s)
     .filter((p) => p.room === id && (!q || (p.body + p.n).toLowerCase().includes(q)))
     .sort((a, b) => Number(b.pin ?? false) - Number(a.pin ?? false));
   return (
-    <main className="flex w-full min-w-0 flex-col gap-[20px]">
-      <RoomHero r={r} />
-      <div className="flex w-full items-start gap-[20px] max-[1000px]:flex-col">
-        <div className="flex min-w-0 flex-[1.35] flex-col gap-[20px] max-[1000px]:w-full max-[1000px]:flex-none">
-          {r.handed && <Handed r={r} by={r.handed} />}
-          {r.made && owns(r) && !r.set && <Starter r={r} />}
-          <div className={ROOM_CARD}>
-            <div className={RULED}>
-              <Composer onClick={() => setWriting(true)}>
-                Say something...
-              </Composer>
-            </div>
-            {posts.map((p) => <RoomPostItem key={p.id} p={p} divided={!q || p !== posts[posts.length - 1]} />)}
-            {posts.length > 0 && !q && <CaughtUp />}
-            {posts.length === 0 && q && <NothingMatches onClear={() => roomQuery.set('')} />}
-            {posts.length === 0 && !q && (
-              <Quiet>{others === 0 ? 'Whoever comes in first will read what you leave here.' : 'Nothing said here yet.'}</Quiet>
+    <RoomsGoContext.Provider value={openPost}>
+      <main className="grid w-full min-w-0 grid-cols-[320px_minmax(0,1fr)] items-start gap-[20px] max-[1180px]:grid-cols-[minmax(0,1fr)]">
+        <div className={ROOM_CARD + ' overflow-hidden min-[1181px]:row-span-2'}>
+          <SettingsBar title="Back" backLabel="Back" onBack={back} />
+          <div className="flex w-full flex-col max-[1180px]:hidden"><RoomWords r={r} /></div>
+        </div>
+        <RoomHero r={r} />
+        <div className={ROOM_CARD + ' overflow-hidden min-[1181px]:hidden'}><RoomWords r={r} /></div>
+        <div className="flex w-full min-w-0 items-start gap-[20px] max-[1000px]:flex-col">
+          <div ref={middle} className="flex min-w-0 flex-1 flex-col gap-[20px] max-[1000px]:w-full max-[1000px]:flex-none">
+            {post ? (
+              <OpenedPost key={post} id={post} title="Room post" onBack={() => go({ at: 'room', id })} />
+            ) : (
+              <>
+                {r.handed && <Handed r={r} by={r.handed} />}
+                {r.made && owns(r) && !r.set && <Starter r={r} />}
+                <div className={ROOM_CARD}>
+                  <div className={RULED}>
+                    <Composer onClick={() => setWriting(true)}>
+                      Say something...
+                    </Composer>
+                  </div>
+                  {posts.map((p) => <RoomPostItem key={p.id} p={p} divided={!q || p !== posts[posts.length - 1]} />)}
+                  {posts.length > 0 && !q && <CaughtUp />}
+                  {posts.length === 0 && q && <NothingMatches onClear={() => roomQuery.set('')} />}
+                  {posts.length === 0 && !q && (
+                    <Quiet>{others === 0 ? 'Whoever comes in first will read what you leave here.' : 'Nothing said here yet.'}</Quiet>
+                  )}
+                </div>
+              </>
             )}
           </div>
+          <aside className="flex w-[320px] shrink-0 flex-col gap-[20px] max-[1000px]:w-full">
+            <RoomAside r={r} />
+          </aside>
         </div>
-        <aside className="flex min-w-0 max-w-[320px] flex-1 flex-col gap-[20px] max-[1000px]:w-full max-[1000px]:max-w-none max-[1000px]:flex-none">
-          <RoomAside r={r} />
-        </aside>
-      </div>
-      <ComposePost
-        open={writing}
-        onClose={() => setWriting(false)}
-        name={VIEWER.name}
-        handle={`To ${r.name}`}
-        avatar={VIEWER.avatar}
-        /* ADMIN is a notice to everyone, so only whoever runs the room has it.
-           A member has URGENT there instead. */
-        tags={(Object.keys(POST_TAGS) as PostTag[]).filter((k) => k !== (runs(r) ? 'urgent' : 'admin'))}
-        onPost={(body, _nsfw, media, tags) => {
-          roomQuery.set('');
-          addPost(id, body, media, tags);
-        }}
-      />
-    </main>
+        <ComposePost
+          open={writing}
+          onClose={() => setWriting(false)}
+          name={VIEWER.name}
+          handle={`To ${r.name}`}
+          avatar={VIEWER.avatar}
+          /* ADMIN is a notice to everyone, so only whoever runs the room has it.
+             A member has URGENT there instead. */
+          tags={(Object.keys(POST_TAGS) as PostTag[]).filter((k) => k !== (runs(r) ? 'urgent' : 'admin'))}
+          onPost={(body, _nsfw, media, tags) => {
+            roomQuery.set('');
+            addPost(id, body, media, tags);
+          }}
+        />
+      </main>
+    </RoomsGoContext.Provider>
   );
 }
 
@@ -358,16 +446,15 @@ const answerExtras = (post: RoomPost, a: RoomAnswer, still: boolean, role?: Role
 });
 
 
-export function RoomPostView({ id, timeline }: { id: string; timeline?: boolean }) {
+/** One post, opened: the For You post's parts, with a room's own actions. */
+function OpenedPost({ id, title, onBack, timeline = false }: { id: string; title: string; onBack: () => void; timeline?: boolean }) {
   const s = rooms.use();
-  const go = useRoomsGo();
   const [replying, setReplying] = useState(false);
   const p = s.posts.find((x) => x.id === id);
   const room = p && roomBy(s, p.room);
-  const back = () => go(p && !timeline ? { at: 'room', id: p.room } : { at: 'row', row: 'Rooms' });
   const page = (inside: ReactNode) => (
     <div className={ROOM_CARD}>
-      <SettingsBar title="Post" onBack={back} />
+      <SettingsBar title={title} onBack={onBack} />
       {inside}
     </div>
   );
@@ -376,11 +463,7 @@ export function RoomPostView({ id, timeline }: { id: string; timeline?: boolean 
   return page(
     <>
       <RoomPostItem p={p} open timeline={timeline} onReply={() => setReplying(true)} />
-      {!isBlocked(s, p.n) && (
-        <div className={RULED}>
-          <Composer onClick={() => setReplying(true)}>Reply to {personOf(p.n).handle}</Composer>
-        </div>
-      )}
+      {!isBlocked(s, p.n) && <ReplyComposer handle={personOf(p.n).handle} onOpen={() => setReplying(true)} />}
       {/* A reply to a reply lands on the same post: rooms have one level. */}
       <ReplyContext.Provider value={{ me, onReplied: (_post, body, _nsfw, media) => addAnswer(id, body, media) }}>
         {p.answers.map((a, i) => folded(s, a) ? (
@@ -403,4 +486,10 @@ export function RoomPostView({ id, timeline }: { id: string; timeline?: boolean 
       />
     </>,
   );
+}
+
+/** Opened from the Rooms feed, where there is no room around it. */
+export function RoomPostView({ id }: { id: string }) {
+  const go = useRoomsGo();
+  return <OpenedPost id={id} title="Room post" timeline onBack={() => go({ at: 'row', row: 'Rooms' })} />;
 }

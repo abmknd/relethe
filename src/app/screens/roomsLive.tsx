@@ -1,22 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import {
-  Avatar, Bubble, Button, chatRun, CompactIcon, DotField, EmptyState, FieldAction, InfoBanner, MessageField, MessageMeta, PageBar, Panel, RUN, SettingsBar,
-  BODY_4A, BODY_5A, BODY_6, TITLE_1, TITLE_4B,
+  Avatar, BadgeText, Button, Collapse, CompactIcon, EmptyState, InfoBanner, Modal, PageBar, Panel, Reply, SettingsBar, StretchRow, BODY_4A, BODY_5A, TITLE_4B,
 } from '../ds';
-import { Mic02Icon, SentIcon, Video02Icon, VolleyballIcon } from '../../assets/system-icons';
-import { SuccessFlutter } from '../../assets/spot-illustrations';
-import { ME, personOf } from './roomsSeed';
-import {
-  ago, firstOf, houseOpen, leaveLive, live, roomModal, rooms, sayInHouse, toggleCam, toggleMic, useRoomsGo, walkIn,
-} from './roomsStore';
-import { RoomEventsAside, RoomEventsView } from './roomsEvents';
-import { HouseItem, SalonLive } from './roomsKit';
-import { ROOM_CARD, useNow } from './roomsShared';
+import { VolleyballIcon } from '../../assets/system-icons';
+import { ReplyComposer } from './post';
+import { ME, personOf, type House } from './roomsSeed';
+import { ago, houseOpen, isBlocked, live, roomModal, rooms } from './roomsStore';
+import { HouseBar, HouseItem, HouseReply, LiveTag, PersonHead, Quiet } from './roomsKit';
+import { houseName, houseRecord, ROOM_CARD, useEnterCall, useNow } from './roomsShared';
 
 /** OPEN-HOUSE: a live conversation, voice only, that anyone can join while it
- *  runs. The list and its right column are here; the conversation itself is the
- *  floating widget in `openHouse.tsx`. A SALON under way does have a page, with
- *  its chat in the right column. */
+ *  runs. The list, its right column and one opened are here; the conversation
+ *  itself is the floating widget in `openHouse.tsx`. */
 
 /** One at a time: pressed while yours is running, it takes you back to it. */
 const startHouse = () => {
@@ -49,21 +44,28 @@ export function OpenHouseView() {
   );
 }
 
+const heldLine = (x: House, now: number) => `${ago(x.at, now)}, ${x.people} joined, ${x.mins ?? 1} ${x.mins === 1 ? 'min' : 'mins'}`;
+
 /** The ones you held yourself, latest first (owner, 2026-12-24). */
 function HouseHistory() {
   const { history } = rooms.use();
   const now = useNow();
   if (history.length === 0) return null;
   const list = history.map((x) => (
-    <div key={x.id} className="flex w-full items-center gap-[8px] px-[16px] py-[8px]">
+    <StretchRow key={x.id} className="gap-[8px] !border-b-0 px-[16px] py-[8px]">
       <CompactIcon glyph={VolleyballIcon} tile={40} tone="neutral" />
       <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
-        <span className={'truncate text-[var(--text-default-heading)] ' + TITLE_4B}>{x.title}</span>
-        <span className={'truncate text-[var(--text-default-subtle)] ' + BODY_5A}>
-          {`${ago(x.at, now)}, ${x.people} joined, ${x.mins} ${x.mins === 1 ? 'min' : 'mins'}`}
-        </span>
+        <button
+          type="button"
+          data-part="open"
+          onClick={() => roomModal.set({ k: 'openHouse', id: x.id })}
+          className={'rb-hit-exempt max-w-full truncate text-left text-[var(--text-default-heading)] focus-visible:underline focus-visible:outline-none ' + TITLE_4B}
+        >
+          {x.title}
+        </button>
+        <span className={'truncate text-[var(--text-default-subtle)] ' + BODY_5A}>{heldLine(x, now)}</span>
       </div>
-    </div>
+    </StretchRow>
   ));
   return (
     <Panel title="History" count={history.length} action={history.length > 5 ? 'see-all' : null} seeAll={list}>
@@ -84,157 +86,95 @@ export function OpenHouseAside() {
   );
 }
 
-export const Waiting = () => (
-  <div className="flex h-[180px] items-center justify-center">
-    <DotField size={72} label="Connecting" />
-  </div>
-);
-
-/** A salon, while it runs. */
-export function LiveView() {
-  const go = useRoomsGo();
+/** ONE OPEN-HOUSE (owner, 2026-12-24), from its row in the list or in your
+ *  history: whose it is, the card with the way in, what people think of it, and
+ *  its chat as comments. The chat in the widget is the same one. */
+export function OpenHouseModal({ id }: { id: string }) {
+  const s = rooms.use();
   const l = live.use();
-  if (!l?.h.salon) return <RoomEventsView />;
-  const { h, phase } = l;
-  const host = h.host === ME;
-  const back = () => {
-    leaveLive();
-    go({ at: 'row', row: 'Salons' });
-    roomModal.set({ k: 'salon', id: h.id });
-  };
-  if (phase === 'in') {
-    const others = h.people - h.on.length;
-    const seat = 'flex min-w-0 flex-col items-center justify-center gap-[4px] rounded-[12px] bg-[var(--surface-neutral-subtle)] px-[8px] py-[16px] text-center';
+  const now = useNow();
+  const enter = useEnterCall();
+  const [writing, setWriting] = useState(false);
+  const [seeing, setSeeing] = useState(false);
+  const shut = () => roomModal.set(null);
+  const past = s.history.find((x) => x.id === id);
+  const h = s.houses.find((x) => x.id === id) ?? past;
+  if (!h) {
     return (
-      <div className={ROOM_CARD}>
-        <SettingsBar title={h.title} action={<SalonLive />} />
-        <div className="grid grid-cols-3 gap-[12px] p-[20px] max-[480px]:grid-cols-2">
-          {h.on.map((n) => (
-            <div key={n} className={seat}>
-              <Avatar name={personOf(n).avatar} person={n} size="xl" />
-              <span className={'mt-[4px] w-full truncate text-[var(--text-default-heading)] ' + TITLE_4B}>{n === ME ? 'You' : n}</span>
-              <span className={'text-[var(--text-default-subtle)] ' + BODY_6}>
-                {n === h.host ? 'Host' : n === ME && !l.mic ? 'Muted' : 'Here'}
-              </span>
-            </div>
-          ))}
-          {others > 0 && (
-            <div className={seat}>
-              <span className={'text-[var(--text-default-heading)] ' + TITLE_1}>+{others}</span>
-              <span className={'text-[var(--text-default-subtle)] ' + BODY_6}>more here</span>
-            </div>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center justify-center gap-[8px] border-t border-[var(--border-neutral-default)] p-[20px]">
-          <Button tone={l.mic ? 'subtle' : 'neutral'} glyph={Mic02Icon} onClick={toggleMic}>
-            {l.mic ? 'MIC ON' : 'MIC OFF'}
-          </Button>
-          <Button tone={l.cam ? 'subtle' : 'neutral'} glyph={Video02Icon} onClick={toggleCam}>
-            {l.cam ? 'CAMERA ON' : 'CAMERA OFF'}
-          </Button>
-          {host
-            ? <Button tone="danger" onClick={() => roomModal.set({ k: 'endHouse' })}>END FOR EVERYONE</Button>
-            : <Button tone="neutral" onClick={back}>LEAVE</Button>}
-        </div>
-      </div>
+      <Modal open onClose={shut} label="Open-house" top="tall">
+        <SettingsBar title="Open-house" onBack={shut} />
+        <EmptyState kind="empty" title="This Open-house has ended" body="It closed while you were away." action="DONE" onAction={shut} />
+      </Modal>
     );
   }
-  const walked = h.on.length - 1;
-  return (
-    <div className={ROOM_CARD}>
-      <SettingsBar title={h.title} onBack={back} />
-      {phase === 'joining' && (
-        <EmptyState kind="empty" art={Waiting} title="Joining in" body={`Connecting you to ${host ? 'your' : `${firstOf(h.host)}’s`} salon.`} />
-      )}
-      {phase === 'lost' && <EmptyState kind="empty" art={Waiting} title="Reconnecting" body="Your connection dropped. Your spot is kept." />}
-      {phase === 'failed' && (
-        <EmptyState
-          kind="empty"
-          title="Couldn’t get you in"
-          body="It may have ended, or your connection is unsteady."
-          action="TRY AGAIN"
-          onAction={() => walkIn(h.id)}
-        />
-      )}
-      {phase === 'ended' && !host && (
-        <EmptyState
-          kind="empty"
-          title="This salon has ended"
-          body={`${firstOf(h.host)} closed it. Thanks for joining in.`}
-          action="DONE"
-          onAction={back}
-        />
-      )}
-      {phase === 'ended' && host && (walked > 0 ? (
-        <EmptyState
-          kind="success"
-          art={SuccessFlutter}
-          title="That’s a wrap"
-          body={`${walked} ${walked === 1 ? 'person' : 'people'} joined in.`}
-          action="DONE"
-          onAction={back}
-        />
-      ) : (
-        <EmptyState kind="success" art={SuccessFlutter} title="That’s a wrap" body="Nobody joined in this time." action="DONE" onAction={back} />
-      ))}
-    </div>
-  );
-}
-
-/** What has been said in the call you're in, and the line to add to it. */
-export function CallChat({ className }: { className: string }) {
-  const l = live.use();
-  const [draft, setDraft] = useState('');
-  const log = useRef<HTMLDivElement>(null);
-  const count = l?.h.chat.length ?? 0;
-  useEffect(() => {
-    if (log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [count]);
-  if (!l) return null;
-  const said = l.h.chat.map((c) => ({ who: c.who, time: c.time }));
-  const send = (text: string) => {
-    if (!text.trim()) return;
-    sayInHouse(text.trim());
-    setDraft('');
+  const inside = l?.id === id && l.phase !== 'ended';
+  const go = () => {
+    shut();
+    if (inside) houseOpen.set(true);
+    else enter(id, false);
   };
+  const post = houseRecord(h, now);
+  const host = personOf(h.host);
+  const at = new Date(h.at);
+  const said = [...h.chat].reverse();
+  const dot = <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />;
   return (
-    <>
-      <div ref={log} role="log" aria-live="polite" className={'app-scroll flex flex-col overflow-y-auto p-[16px] ' + className}>
-        {count === 0 && <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>Say hello.</p>}
-        {l.h.chat.map((c, i) => {
-          const { gap, signs } = chatRun(said, i);
-          const mine = c.who === ME;
-          return (
-            <div key={i} className={RUN + ' ' + gap + ' ' + (mine ? 'pl-[36px]' : 'pr-[36px]')}>
-              <Bubble tone={mine ? 'out' : 'in'} text={c.text} tail={signs} />
-              {signs && (
-                <MessageMeta
-                  side={mine ? 'out' : 'in'}
-                  time={mine ? c.time : `${firstOf(c.who)}, ${c.time}`}
-                  mark={<Avatar name={personOf(c.who).avatar} person={c.who} size="xxs" />}
-                />
-              )}
-            </div>
-          );
-        })}
+    <Modal open onClose={writing ? () => undefined : shut} label={houseName(h)} top="tall">
+      <SettingsBar
+        title={houseName(h)}
+        onBack={shut}
+        action={past ? undefined : <Button tone={inside ? 'success-subtle' : 'fill'} onClick={go}>{inside ? 'YOU’RE IN' : 'JOIN IN'}</Button>}
+      />
+      <div className="flex w-full shrink-0 flex-col gap-[16px] p-[20px]">
+        <PersonHead size="big" n={h.host} tags={h.host === ME ? <BadgeText>You</BadgeText> : undefined} />
+        <div className={'flex w-full flex-col gap-[16px] rounded-[16px] p-[20px] text-[var(--text-neutral-heading)] ' + (past ? 'bg-[var(--color-blue-900)]' : 'bg-[var(--surface-primary-default)]')}>
+          <span className="flex min-w-0 items-center gap-[8px]">
+            <Avatar name={host.avatar} person={h.host} size="xs" />
+            <span className={'min-w-0 truncate ' + TITLE_4B}>{h.host}</span>
+            <BadgeText tone="on-color">Host</BadgeText>
+            {!past && <span className="ml-auto flex"><LiveTag /></span>}
+          </span>
+          <div className="flex flex-col gap-[8px]">
+            <h2 className="type-display text-balance break-words text-[30px] font-normal leading-[34px] text-[var(--text-neutral-heading)]">{h.title}</h2>
+            <p className={'text-[var(--color-blue-200)] ' + BODY_4A}>{past ? 'Ended' : `Started ${ago(h.at, now)}.`}</p>
+          </div>
+          {past ? (
+            <Button block tone="outline-white" onClick={() => setSeeing(!seeing)}>{seeing ? 'HIDE DETAILS' : 'VIEW DETAILS'}</Button>
+          ) : (
+            <Button block tone="on-color" onClick={go}>{inside ? 'YOU’RE IN' : 'JOIN IN'}</Button>
+          )}
+          {past && (
+            <Collapse open={seeing}>
+              <div className={'flex flex-col gap-[12px] ' + BODY_4A}>
+                <span>{`It ran for ${h.mins} ${h.mins === 1 ? 'minute' : 'minutes'}, and ${h.people} ${h.people === 1 ? 'person' : 'people'} joined.`}</span>
+                {h.people > 0 && <span className="text-[var(--color-blue-200)]">{h.on.filter((n) => n !== ME).join(', ')}</span>}
+              </div>
+            </Collapse>
+          )}
+        </div>
+        <p className={'flex flex-wrap items-center gap-x-[6px] text-[var(--text-default-subtle)] ' + BODY_4A}>
+          {at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}{dot}
+          {at.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}{dot}
+          <span className="text-[var(--text-default-heading)]">{`${h.people} ${past ? 'joined' : 'in'}`}</span>
+        </p>
       </div>
-      <div className="border-t border-[var(--border-neutral-default)]">
-        <MessageField
-          pad={16}
-          value={draft}
-          onChange={setDraft}
-          onSend={send}
-          placeholder="Say something"
-          trailing={<FieldAction glyph={SentIcon} label="Send" onClick={() => send(draft)} />}
-        />
+      <div className="w-full shrink-0 border-y border-[var(--border-neutral-default)] px-[20px] py-[12px]">
+        <HouseBar h={h} post={post} onReply={() => setWriting(true)} />
       </div>
-    </>
+      <ReplyComposer handle={host.handle} onOpen={() => setWriting(true)} />
+      {said.length === 0 && <Quiet>No comments yet.</Quiet>}
+      {said.map((c, i) => {
+        const p = personOf(c.who);
+        return isBlocked(s, c.who) ? null : (
+          <Reply
+            key={h.chat.length - i}
+            divided={i < said.length - 1}
+            post={{ name: c.who, handle: p.handle, avatar: p.avatar, verified: p.verified, time: c.time, body: c.text, likes: 0, echoes: 0, replies: 0 }}
+            extras={{ room: {} }}
+          />
+        );
+      })}
+      {writing && <HouseReply h={h} post={post} onClose={() => setWriting(false)} />}
+    </Modal>
   );
-}
-
-export function LiveAside() {
-  const l = live.use();
-  if (!l?.h.salon) return <RoomEventsAside />;
-  if (l.phase !== 'in') return null;
-  return <Panel title="Chat" action={null} pad={0}><CallChat className="h-[320px]" /></Panel>;
 }

@@ -1,13 +1,14 @@
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
-  BadgeText, Button, copyText, EmptyState, IllustratedCard, InfoBanner, Modal, ModeDropdown, OptionsMenu, PageBar, SalonPass, SettingsBar, toast,
+  BadgeButton, BadgeText, Button, copyText, EmptyState, IllustratedCard, InfoBanner, Modal, ModeDropdown, OptionsMenu, PageBar, SalonPass, SectionLabel, SettingsBar, toast,
   type PanelRow, BODY_4A,
 } from '../ds';
-import { Cancel01Icon, CopyIcon, Edit02Icon, RoomsOutlinedIcon, UserAdd02Icon } from '../../assets/system-icons';
+import { ArrowUp02SharpIcon, Cancel01Icon, CopyIcon, Edit02Icon, RoomsOutlinedIcon, UserAdd02Icon } from '../../assets/system-icons';
 import cafeArt from '../../assets/app/cafe-illustration.webp';
 import { NoUpcoming } from '../../assets/spot-illustrations';
 import { ME } from './roomsSeed';
 import {
-  ago, clock, dayOf, dropCo, eventsOf, firstOf, invitedTo, live, num, onNow, roomBy, roomModal, rooms, roomTabs, runs, runsEvent, salonLink, startSalon,
+  ago, clock, dayOf, dropCo, eventsOf, firstOf, houseOpen, invitedTo, live, num, onNow, roomBy, roomModal, rooms, roomTabs, runs, runsEvent, salonCode, salonLink, startSalon,
   toggleGoing, useRoomsGo,
 } from './roomsStore';
 import { Band, EventItem, PersonHead } from './roomsKit';
@@ -75,8 +76,33 @@ export function RoomEventsAside() {
   );
 }
 
-/** Past this many, the rest are a number. */
-const FACES = 12;
+/** Once `past` has scrolled out of a pop-up, an arrow at its foot goes back to
+ *  the top. It takes no room of its own. */
+function BackToTop({ past }: { past: RefObject<HTMLElement> }) {
+  const at = useRef<HTMLSpanElement>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const card = at.current?.closest('.rb-modal-card');
+    if (!card) return;
+    const look = () => setOn((past.current?.firstElementChild?.getBoundingClientRect().bottom ?? Infinity) < card.getBoundingClientRect().top + 52);
+    card.addEventListener('scroll', look, { passive: true });
+    return () => card.removeEventListener('scroll', look);
+  }, [past]);
+  return (
+    <span ref={at} className="pointer-events-none sticky bottom-[20px] z-[5] -mt-[32px] flex h-[32px] w-full shrink-0 justify-end pr-[20px]">
+      {on && (
+        <span className="pointer-events-auto flex">
+          <BadgeButton
+            tone="subtle"
+            glyph={ArrowUp02SharpIcon}
+            label="Back to the top"
+            onClick={() => at.current?.closest('.rb-modal-card')?.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
+          />
+        </span>
+      )}
+    </span>
+  );
+}
 
 /** A SALON, OPENED (owner, 2026-12-24): a pop-up from its row, its pass, then
  *  who runs it and who is coming. */
@@ -86,6 +112,7 @@ export function SalonModal({ id }: { id: string }) {
   const enter = useEnterCall();
   const go = useRoomsGo();
   const inside = live.use()?.id === id;
+  const hosts = useRef<HTMLSpanElement>(null);
   const shut = () => roomModal.set(null);
   const e = eventsOf(s).find((x) => x.id === id);
   const room = roomBy(s, e?.room ?? null);
@@ -104,8 +131,6 @@ export function SalonModal({ id }: { id: string }) {
   /* Hosts stand in their own list. */
   const helm = [e.by, ...e.co];
   const guests = [...(e.mine ? [ME] : []), ...e.list.filter((n) => n !== ME)].filter((n) => !helm.includes(n));
-  const faces = guests.slice(0, FACES);
-  const rest = Math.max(0, e.going - new Set([...helm.filter((n) => n !== ME || e.mine), ...faces]).size);
   const rows: PanelRow[] = [
     {
       label: 'Copy link',
@@ -134,7 +159,7 @@ export function SalonModal({ id }: { id: string }) {
   const action = !open || !invitedTo(e)
     ? undefined
     : on
-      ? { label: inside ? 'GO BACK IN' : 'JOIN IN', onClick: into(() => enter(id, true)) }
+      ? { label: inside ? 'GO BACK IN' : 'JOIN IN', back: inside, onClick: into(() => (inside ? houseOpen.set(true) : enter(id, true))) }
       : e.by === ME
         ? {
             label: 'START SALON',
@@ -146,7 +171,7 @@ export function SalonModal({ id }: { id: string }) {
               }
               shut();
               startSalon(id);
-              go({ at: 'live' });
+              houseOpen.set(true);
             },
           }
         : runsEvent(e)
@@ -159,25 +184,30 @@ export function SalonModal({ id }: { id: string }) {
   return (
     <Modal open onClose={shut} label={e.name} top="tall">
       <SettingsBar title="Salon" onBack={shut} action={<OptionsMenu float label="Salon options" rows={rows} />} />
-      <div className="w-full shrink-0 border-b border-[var(--border-neutral-default)] p-[20px]">
+      <div className="w-full shrink-0 border-b border-[var(--border-neutral-default)] bg-[var(--surface-primary-subtle)] p-[20px]">
         <SalonPass
           title={e.name}
           room={room.name}
-          about={e.about}
-          status={e.off ? 'CANCELLED' : e.past ? 'PAST' : on ? 'LIVE' : 'UPCOMING'}
+          status={e.off ? 'Cancelled' : e.past ? 'Past' : 'Upcoming'}
           live={on}
           label={on ? `Started ${ago(e.at ?? now, now)}` : dayOf(e.date)}
           when={on ? `Ends ${clock(e.end)} (EST)` : `${clock(e.start)} to ${clock(e.end)} (EST)`}
-          count={e.going}
-          countLabel={e.past ? 'went' : on ? 'in' : 'attending'}
-          yours={e.mine && (!on || inside)}
+          people={`${num(e.going)} ${e.going === 1 ? 'person' : 'people'} ${e.past ? 'went' : on ? 'in the salon' : 'attending'}`}
           link={link}
+          code={salonCode(room, e.no)}
           note={note}
           action={action}
         />
       </div>
       <div className="flex w-full shrink-0 flex-col">
-        <Band>{e.co.length > 0 ? 'Hosts' : 'Host'}</Band>
+        {/* What the salon is for, now that the pass no longer says it. */}
+        {e.about && (
+          <div className={'flex flex-col gap-[4px] px-[20px] py-[16px] ' + RULED}>
+            <SectionLabel>WHAT HAPPENS</SectionLabel>
+            <p className={'text-[var(--text-default-body)] ' + BODY_4A}>{e.about}</p>
+          </div>
+        )}
+        <span ref={hosts} className="block w-full"><Band>{e.co.length > 0 ? 'Hosts' : 'Host'}</Band></span>
         <div className={row}><PersonHead n={e.by} tags={<BadgeText tone="primary">Host</BadgeText>} /></div>
         {e.co.map((n) => (
           <div key={n} className={row}>
@@ -202,14 +232,14 @@ export function SalonModal({ id }: { id: string }) {
             </Button>
           </div>
         )}
-        {(faces.length > 0 || rest > 0) && (
+        {guests.length > 0 && (
           <>
             <Band>Salon attendees</Band>
-            {faces.map((n) => <div key={n} className={row}><PersonHead n={n} tags={n === ME ? <BadgeText>You</BadgeText> : undefined} /></div>)}
-            {rest > 0 && <p className={'px-[20px] py-[16px] text-[var(--text-default-subtle)] ' + BODY_4A}>{faces.length ? `And ${num(rest)} more.` : `${num(rest)} members.`}</p>}
+            {guests.map((n) => <div key={n} className={row}><PersonHead n={n} tags={n === ME ? <BadgeText>You</BadgeText> : undefined} /></div>)}
           </>
         )}
       </div>
+      <BackToTop past={hosts} />
     </Modal>
   );
 }

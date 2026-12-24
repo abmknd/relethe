@@ -3,33 +3,26 @@ import type { RoomPlace } from './roomsStore';
 import { RoomPage, RoomPostView, RoomPeopleView, RoomSubAside } from './roomInside';
 import { RoomInvitesAside, RoomInvitesView, RoomsHomeAside, RoomsHomeView, RoomsManageAside, RoomsManageView } from './roomsHome';
 import { RoomEventsAside, RoomEventsView } from './roomsEvents';
-import { LiveAside, LiveView, OpenHouseAside, OpenHouseView } from './roomsLive';
+import { OpenHouseAside, OpenHouseView } from './roomsLive';
 
 /** Where you are in Rooms -> the page and its right column. A room brings its
  *  own column, under a card as wide as both. */
 export function roomsScreenFor(p: RoomPlace): { view: ReactNode; aside?: ReactNode } {
   const { view, aside } = pageOf(p);
   return {
-    view: worksThere(p) ? <>{view}<div className="hidden w-full flex-col gap-[20px] max-[1000px]:flex">{aside}</div></> : view,
+    view,
     aside: aside && <div className="flex w-full flex-col gap-[20px]">{aside}</div>,
   };
 }
-
-/** The shell drops the right column under 1000. Where it holds something you
- *  use and can't reach another way (a call's chat, the
- *  switches for all your rooms), it goes under the page instead. */
-const worksThere = (p: RoomPlace) => p.at === 'live' || (p.at === 'row' && p.row === 'Manage');
 
 function pageOf(p: RoomPlace): { view: ReactNode; aside?: ReactNode } {
   switch (p.at) {
     case 'room':
       return p.sub
         ? { view: <RoomPeopleView id={p.id} />, aside: <RoomSubAside id={p.id} /> }
-        : { view: <RoomPage key={p.id} id={p.id} /> };
+        : { view: <RoomPage key={p.id} id={p.id} post={p.post} /> };
     case 'post':
-      return { view: <RoomPostView key={p.id} id={p.id} timeline={p.timeline} />, aside: <RoomsHomeAside search={false} /> };
-    case 'live':
-      return { view: <LiveView />, aside: <LiveAside /> };
+      return { view: <RoomPostView key={p.id} id={p.id} />, aside: <RoomsHomeAside search={false} /> };
     default:
       break;
   }

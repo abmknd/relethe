@@ -7,7 +7,7 @@ import { warmPosters } from '../assets/spot-illustrations';
 import { OpenHouseWidget } from './screens/openHouse';
 import { RoomModals } from './screens/roomsModals';
 import { roomsScreenFor } from './screens/roomsScreen';
-import { roomPlace, roomQuery, rooms, RoomsGoContext, rowOf, setBlocked, startCreate, type RoomPlace } from './screens/roomsStore';
+import { roomFrom, roomPlace, roomQuery, rooms, RoomsGoContext, rowOf, setBlocked, startCreate, type RoomPlace } from './screens/roomsStore';
 import { RoomsComingSoon, CreateRoomModal } from './screens/rooms';
 import type { RoomRow } from './screens/roomsData';
 import { useLocation, useNavigate } from 'react-router';
@@ -322,9 +322,18 @@ export default function PrototypePage() {
   const place = roomPlace.use();
   const waitingInvites = rooms.use().invites.filter((v) => !v.expired).length;
   const goRoom = useCallback((to: RoomPlace) => {
-    roomQuery.set('');
+    const was = roomPlace.get();
+    /* A room's Back goes to wherever you came into it from. */
+    if (to.at === 'room' && was.at !== 'room') roomFrom.set(was);
+    const within = to.at === 'room' && was.at === 'room' && to.id === was.id && !to.sub && !was.sub;
     roomPlace.set(to);
+    /* The floating Open-house calls this from anywhere in the app. */
+    closeOverlays();
+    setNav(2);
     setRail(ROOM_RAIL.indexOf(rowOf(to)));
+    /* A post opens inside its room, which minds its own scroll and search. */
+    if (within) return;
+    roomQuery.set('');
     window.scrollTo({ top: 0 });
     document.body.scrollTop = 0;
   }, []);
@@ -574,11 +583,12 @@ export default function PrototypePage() {
   // 1200 and drop the rail.
   const wide =
     messages ||
+    (roomsOpen && !menu && !openPost && place.at === 'room' && !place.sub) ||
     (menu === 'View profile' && !openPost) ||
     (openProfile !== null && openPost === null);
   const bare =
     wide ||
-    (!menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore' || (roomsOpen && place.at === 'room' && !place.sub)));
+    (!menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore'));
 
   return (
     /* `InviteProvider` WRAPS THE WHOLE PAGE, because INVITE is in six places

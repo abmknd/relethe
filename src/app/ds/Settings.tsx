@@ -113,15 +113,23 @@ export function SettingsBar({
  * is what "nothing has changed yet" looks like. `px-16 py-8` on a round radius
  * over `surface/neutral/subtle-hover`, label in `text/default/placeholder`.
  */
-export function SaveButton({ onClick, disabled = true, children = 'Save' }: { onClick?: () => void; disabled?: boolean; children?: ReactNode }) {
+export function SaveButton({ onClick, disabled = true, tone = 'neutral', children = 'Save' }: {
+  onClick?: () => void;
+  disabled?: boolean;
+  /** `danger`: LEAVE ROOM, Red 50 behind Red 700. */
+  tone?: 'neutral' | 'danger';
+  children?: ReactNode;
+}) {
+  const red = tone === 'danger' && !disabled;
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
       className={
-        'shrink-0 rounded-[var(--border-radius-round)] bg-[var(--surface-neutral-subtle-hover)] px-[16px] py-[8px] ' +
-        (disabled ? 'text-[var(--text-default-placeholder)]' : 'text-[var(--text-default-heading)]') + ' ' + BUTTON_2A
+        'shrink-0 rounded-[var(--border-radius-round)] px-[16px] py-[8px] ' +
+        (red ? 'bg-[var(--surface-error-subtle)] ' : 'bg-[var(--surface-neutral-subtle-hover)] ') +
+        (red ? 'text-[var(--color-error-700)]' : disabled ? 'text-[var(--text-default-placeholder)]' : 'text-[var(--text-default-heading)]') + ' ' + BUTTON_2A
       }
     >
       {children}
@@ -969,20 +977,23 @@ export function PillButton({
   children,
   tone = 'neutral',
   label,
+  disabled = false,
   onClick,
 }: {
   children: ReactNode;
   tone?: keyof typeof PILL;
   /** What pressing it does, where the word shown is a state (Connected). */
   label?: string;
+  disabled?: boolean;
   onClick?: () => void;
 }) {
   return (
     <button
       type="button"
       aria-label={label}
+      disabled={disabled}
       onClick={onClick}
-      className={'shrink-0 whitespace-nowrap rounded-[8px] px-[12px] py-[4px] ' + BUTTON_3A + ' ' + PILL[tone]}
+      className={'shrink-0 whitespace-nowrap rounded-[8px] px-[12px] py-[4px] ' + BUTTON_3A + ' ' + (disabled ? 'cursor-not-allowed bg-[var(--surface-neutral-subtle-hover)] text-[var(--text-default-placeholder)]' : PILL[tone])}
     >
       {children}
     </button>

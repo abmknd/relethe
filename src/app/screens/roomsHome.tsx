@@ -1,18 +1,16 @@
+import { useContext } from 'react';
 import {
-  BannerInfo, ButtonPair, ButtonText, CaughtUp, EmptyState, IllustratedCard, InfoBanner, ModeDropdown, OptionsMenu, OverviewPanel, PageBar, Panel,
-  PillBar, SearchBar, SeatField, SettingRow, StretchRow, SwitchButton, TipLines, BODY_4A, type Glyph,
+  AppGoContext, BannerInfo, Button, ButtonPair, ButtonTextCap, CaughtUp, EmptyState, IllustratedCard, InfoBanner, ModeDropdown, OptionsMenu, OverviewPanel, PageBar, Panel,
+  PoolBar, SearchBar, SeatField, StretchRow, TipLines, BODY_4A,
 } from '../ds';
-import {
-  Calendar03Icon, Delete02Icon, MailOpenIcon, MenuLogoutIcon, Message01Icon, MessageMultiple02Icon, Notification01Icon,
-  PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon, Setting03Icon,
-} from '../../assets/system-icons';
+import { Delete02Icon, MenuLogoutIcon, PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon, Setting03Icon } from '../../assets/system-icons';
 import { NothingSent } from '../../assets/spot-illustrations';
 import studioArt from '../../assets/app/architectural-studio.webp';
 import { NothingMatches } from './searching';
-import { ME, OWN_MAX, ROOM_MAX, type Room, type RoomPrefs } from './roomsSeed';
+import { ME, OWN_MAX, ROOM_MAX, type Room } from './roomsSeed';
 import {
   eventsOf, firstOf, heirsOf, isBlocked, leftIn, namesOf, num, onNow, originOf, ownedCount, owns, peopleOf, roomBy, roomModal, roomQuery, rooms, roomTabs, roleIn,
-  runs, saidByMe, seatsLeft, setPref, shownPosts, toCome, sizeOf, startCreate, useRoomsGo,
+  runs, saidByMe, seatsLeft, shownPosts, toCome, sizeOf, startCreate, useRoomsGo,
 } from './roomsStore';
 import { InviteItem, Quiet, RoleBadge, RoomFoot, RoomMeta, RoomPostItem, SalonTag, SentRow } from './roomsKit';
 import { ROOM_CARD, RULED } from './roomsShared';
@@ -52,7 +50,7 @@ export function RoomsHomeView() {
   }
   const bar = (
     <PageBar
-      title="Rooms"
+      title={tab === 'yours' ? 'Your rooms' : tab === 'all' ? 'All rooms' : 'Rooms feed'}
       trailing={
         <ModeDropdown
           label="Which rooms"
@@ -109,7 +107,7 @@ export function RoomsHomeView() {
           <span className={'text-[var(--text-default-subtle)] ' + BODY_4A}>
             {more > 0 ? `You can create ${more} more.` : 'You’ve created all 11 you can.'}
           </span>
-          {more > 0 && <ButtonText onClick={() => startCreate()}>Create a room</ButtonText>}
+          {more > 0 && <ButtonTextCap onClick={() => startCreate()}>Create a room</ButtonTextCap>}
         </div>
       )}
     </div>
@@ -312,44 +310,18 @@ export function RoomsManageView() {
   );
 }
 
-const PREFS: { key: keyof RoomPrefs; glyph: Glyph; title: string; sub: string }[] = [
-  { key: 'invites', glyph: MailOpenIcon, title: 'Room invites', sub: 'Let people invite you to rooms.' },
-  { key: 'dms', glyph: Message01Icon, title: 'Direct messages', sub: 'From anyone you share a room with.' },
-  { key: 'posts', glyph: Notification01Icon, title: 'New posts', sub: 'In rooms you haven’t muted.' },
-  { key: 'replies', glyph: MessageMultiple02Icon, title: 'Replies', sub: 'When someone answers you.' },
-  { key: 'reminders', glyph: Calendar03Icon, title: 'Salon reminders', sub: 'An hour before it starts.' },
-];
-
 export function RoomsManageAside() {
-  const s = rooms.use();
-  const owned = ownedCount(s);
+  const go = useContext(AppGoContext);
+  const owned = ownedCount(rooms.use());
   return (
     <>
-      <Panel title="Rooms you’ve created" action={null} pad={0}>
-        <div className="flex flex-col gap-[12px] p-[16px]">
-          <PillBar
-            parts={Array.from({ length: OWN_MAX }, (_, i) => ({
-              value: 1,
-              color: i < owned ? 'var(--surface-primary-default)' : 'var(--surface-primary-subtle-hover)',
-            }))}
-          />
-          <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>
-            {owned} of {OWN_MAX}. Leaving or deleting one frees its spot.
-          </p>
-        </div>
+      <Panel title="Rooms created" action={null} pad={0}>
+        <PoolBar tone="blue" value={owned} of={OWN_MAX} label="rooms created" note="Leaving or deleting one frees its spot." />
       </Panel>
-      <Panel title="For all your rooms" action={null} pad={0}>
-        <div className="overflow-hidden rounded-b-[16px]">
-          {PREFS.map((p, i) => (
-            <SettingRow
-              key={p.key}
-              glyph={p.glyph}
-              title={p.title}
-              sub={p.sub}
-              last={i === PREFS.length - 1}
-              trailing={<SwitchButton on={s.prefs[p.key]} label={p.title} onChange={(on) => setPref(p.key, on)} />}
-            />
-          ))}
+      <Panel title="Rooms notification" action={null} pad={0}>
+        <div className="flex flex-col items-start gap-[12px] p-[16px]">
+          <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>It’s in Settings, with the rest of your notifications. To quiet one room, mute it from its menu.</p>
+          <Button tone="subtle" onClick={() => go?.('notifications')}>OPEN SETTINGS</Button>
         </div>
       </Panel>
     </>

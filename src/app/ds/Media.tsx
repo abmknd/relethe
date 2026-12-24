@@ -7,7 +7,7 @@ import {
 import { Icon, type Glyph } from './Icon';
 import { Tooltip } from './Tooltip';
 import { BREATHE_BUTTON, BREATHE_SURFACE } from './breathe';
-import { BUTTON_GLASS_DARK, BUTTON_GLASS_LIGHT_ON_MEDIA, TAG_GLASS_DARK } from './glass';
+import { BUTTON_GLASS_DARK, BUTTON_GLASS_LIGHT_ON_MEDIA, TAG_GLASS_DARK, TAG_GLASS_LIGHT } from './glass';
 import { BODY_5A, TITLE_6 } from './type';
 import { useScrollLock } from './useScrollLock';
 
@@ -48,6 +48,16 @@ export type MediaGlyphName = keyof typeof GLYPH;
 export function GlassTag({ children }: { children: ReactNode }) {
   return (
     <span className={'inline-flex shrink-0 items-center whitespace-nowrap rounded-[var(--border-radius-md)] px-[10px] py-[2px] ' + TITLE_6 + ' ' + TAG_GLASS_DARK}>
+      {children}
+    </span>
+  );
+}
+
+/** TAG-GLASS-LIGHT, round and without the bubble's tail: whose Open-house it
+ *  is, under the faces. The dashed rule is the Suggested bubble's. */
+export function GlassPill({ children }: { children: ReactNode }) {
+  return (
+    <span className={'inline-flex h-[28px] max-w-full items-center gap-[6px] rounded-[var(--border-radius-round)] border border-dashed border-[var(--border-primary-deep)] pl-[4px] pr-[12px] text-[var(--text-default-caption)] ' + TITLE_6 + ' ' + TAG_GLASS_LIGHT}>
       {children}
     </span>
   );

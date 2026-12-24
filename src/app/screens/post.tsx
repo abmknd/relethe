@@ -71,7 +71,7 @@ function PostTopBar({ views, onBack }: { views: string; onBack?: () => void }) {
  * read "Post your reply" where the export reads "Reply to @abelkant": the
  * placeholder names the author of the post.
  */
-function ReplyComposer({ handle, onOpen }: { handle: string; onOpen: () => void }) {
+export function ReplyComposer({ handle, onOpen }: { handle: string; onOpen: () => void }) {
   return (
     <div
       className="flex w-full items-center px-[16px] py-[12px] shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]"

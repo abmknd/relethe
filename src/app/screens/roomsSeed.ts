@@ -28,6 +28,7 @@ export const HOUSE_TITLE_MAX = 60;
 export const SUCCESSORS_MAX = 3;
 export const RULES_MAX = 10;
 export const RULE_MAX = 60;
+export const GREETING_MAX = 280;
 
 export const ME = VIEWER.name;
 
@@ -53,12 +54,11 @@ export type Room = {
   held: number;
   m: RoomMember[];
   muted?: boolean;
-  /** Notices you switched off. */
-  noSalons?: boolean;
-  noMembers?: boolean;
   /** Who owns it once the owner leaves: up to three of its members. */
   successors?: string[];
   rules?: RoomRule[];
+  /** The owner's greetings card, to everyone who comes in. */
+  greeting?: string;
   /** Created in this session, so it opens on the starter checklist. */
   made?: boolean;
   /** The starter checklist was put away. */
@@ -130,9 +130,11 @@ export type House = {
   title: string;
   /** When it went live. */
   at: number;
-  /** Everyone here, and those of them we know the names of. */
+  /** How many are here, and who. Over, how many joined. */
   people: number;
   on: string[];
+  /** Over, after this long. */
+  mins?: number;
   chat: HouseLine[];
   /** Who helps run it, who has the floor, and who asked for it. Everyone else
    *  listens. */
@@ -149,11 +151,8 @@ export type House = {
   bookmarked?: boolean;
 };
 export type WhoSpeaks = 'everyone' | 'follows' | 'invited';
-/** An Open-house of yours that is over. */
-export type HouseRecord = { id: string; title: string; at: number; people: number; mins: number };
 export const COHOSTS_MAX = 2;
 export const SPEAKERS_MAX = 10;
-export type RoomPrefs = Record<'invites' | 'dms' | 'posts' | 'replies' | 'reminders', boolean>;
 export type RoomsState = {
   rooms: Room[];
   invites: RoomInvite[];
@@ -161,8 +160,8 @@ export type RoomsState = {
   posts: RoomPost[];
   events: RoomEvent[];
   houses: House[];
-  history: HouseRecord[];
-  prefs: RoomPrefs;
+  /** Your own Open-houses that are over. */
+  history: House[];
   /** Posts and comments you hid or reported. */
   gone: string[];
   /** Handles you blocked. What they say in a room folds to a placeholder. */
@@ -258,18 +257,45 @@ const started = (mins: number, lasts: number) => {
   return { now: true, at, date: isoOf(at), start: hourOf(at), end: hourOf(at + lasts * MIN) };
 };
 
-export const seedRooms = (): RoomsState => ({
+/** The names of everyone in a crowd of that size: the ones given, then the rest. */
+const fill = (names: string[], size: number) => crowd(names.map((n) => ({ n, role: 'member' })), size).map((x) => x.n);
+
+/** One of yours that is over. */
+/** A comment's time, so many minutes ago, as the posts write theirs. */
+const saidAt = (ms: number) => new Date(ms).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+const held = (id: string, title: string, days: number, joined: number, mins: number, votes: [number, number], chat: string[][]): House => ({
+  id, title, host: ME, at: Date.now() - days * DAY, mins, people: joined, on: fill([ME, ...new Set(chat.map((c) => c[0]))], joined + 1),
+  co: [], speakers: [], asks: [], muted: [], who: 'everyone', up: votes[0], down: votes[1], chat: chat.map(([who, , text], i) => ({ who, time: saidAt(Date.now() - days * 24 * 60 * MIN + (i + 1) * 6 * MIN), text })),
+});
+
+/** Everyone attending a salon by name, from its room. */
+function attended(s: RoomsState): RoomsState {
+  return {
+    ...s,
+    events: s.events.map((e) => {
+      const room = s.rooms.find((r) => r.id === e.room);
+      const more = (room?.m ?? []).map((x) => x.n).filter((n) => n !== ME && !e.out.includes(n) && !e.list.includes(n));
+      return { ...e, list: [...e.list, ...more].slice(0, Math.max(e.list.length, e.going - Number(e.mine))) };
+    }),
+  };
+}
+
+export const seedRooms = (): RoomsState => attended({
   rooms: [
-    { id: 'the-tuesday-room', no: 112, name: 'The Tuesday Room', pic: 'porch', bn: 'salon', about: 'One call a week, only what’s stuck. Bring the thing you have been avoiding, say it in the first minute, and leave with something you can do by Friday.', date: '2026-06-09', said: 412, held: 26, successors: ['Iris Morrow'], rules: [
+    { id: 'the-tuesday-room', no: 112, name: 'The Tuesday Room', pic: 'porch', bn: 'salon', about: 'One call a week, only what’s stuck. Bring the thing you have been avoiding, say it in the first minute, and leave with something you can do by Friday.', date: '2026-06-09', said: 412, held: 26, successors: ['Iris Morrow'], greeting: 'Hello, and thanks for joining. I made this room because I kept solving the same problem alone every week. Come as you are, and come stuck.', rules: [
       { title: 'What’s said here stays here', detail: 'No names and no screenshots outside the room, even when it went well.' },
       { title: 'Say it in the first minute', detail: 'Start with the thing you’re stuck on. The background can wait until someone asks.' },
       { title: 'Come even with nothing', detail: 'If you have nothing this week, come and ask better questions.' }
     ], m: mem(ME, ['Iris Morrow', 'Remi Falade'], ['Abel Kant', 'Maya Frost', 'Monty Wei', 'Lauren Shepard', 'George Tracy']) },
-    { id: 'second-time-founders', no: 87, name: 'Second-time Founders', pic: 'airport', bn: 'chair', about: 'Raised once, doing it again. We compare what changed the second time: the terms, the team, and what we no longer believe.', date: '2026-03-17', by: 'Priya Nair', said: 1640, held: 16, rules: [
+    { id: 'second-time-founders', no: 87, name: 'Second-time Founders', pic: 'airport', bn: 'chair', about: 'Raised once, doing it again. We compare what changed the second time: the terms, the team, and what we no longer believe.', date: '2026-03-17', by: 'Priya Nair', said: 1640, held: 16, greeting: 'Hello people. I made this room for the second time around, when everyone assumes you know what you’re doing. Ask the thing you think you should know by now.', rules: [
       { title: 'No pitching', detail: 'Nobody here is raising from anybody here.' },
       { title: 'Share the real numbers', detail: 'Round them if you must. Don’t dress them up.' }
     ], m: crowd(mem('Priya Nair', ['Marcus Webb'], [ME,'Eleanor Hughes', 'Anika Sharma']), 41) },
-    { id: 'design-leads-no-titles', no: 204, name: 'Design Leads, No Titles', pic: 'entry', bn: 'entry', about: 'Running design without the headcount.', date: '2026-09-02', by: 'Ana Duarte', said: 2208, held: 9, m: crowd(mem('Ana Duarte', [ME], ['Anya Kurosawa', 'River Castellano', 'Theo Lark']), 64) },
+    { id: 'design-leads-no-titles', no: 204, name: 'Design Leads, No Titles', pic: 'entry', bn: 'entry', about: 'Running design without the headcount.', date: '2026-09-02', by: 'Ana Duarte', said: 2208, held: 9, greeting: 'Thanks for joining. This room is for anyone who leads design, whatever it says on your badge.', rules: [
+      { title: 'Show the real file', detail: 'Not the case study. The one with the notes and the bad layer names.' },
+      { title: 'Critique the work', detail: 'Say what it does to the person using it. Leave the person who made it out of it.' }
+    ], m: crowd(mem('Ana Duarte', [ME], ['Anya Kurosawa', 'River Castellano', 'Theo Lark']), 64) },
     { id: 'updating-priors', no: 251, name: 'Updating Priors', pic: 'head', bn: 'head', about: 'What you got wrong this week, and why.', date: '2026-10-20', said: 137, held: 0, m: mem(ME, [], ['Theo Lark', 'Anya Kurosawa', 'Devito Ramit', 'Xandra Corbel', 'Marcus Jin']) },
     { id: 'climate-capital', no: 176, name: 'Climate Capital', pic: 'hike', bn: 'ritual', muted: true, about: 'For people who want the number.', date: '2026-08-11', by: 'Sofia Mendes', said: 864, held: 11, m: crowd(mem('Eleanor Hughes', ['Sofia Mendes'], [ME,'Anika Sharma', 'Remi Falade']), 23) }
   ],
@@ -304,15 +330,14 @@ export const seedRooms = (): RoomsState => ({
     { id: 'week-11', name: 'Tuesday Room, week 11', room: 'the-tuesday-room', no: 26, date: '2027-01-26', start: '19:00', end: '20:00', by: ME, co: [], out: [], going: 8, mine: true, past: true, about: 'The weekly call.', list: ['Iris Morrow', 'Abel Kant', 'Maya Frost'] }
   ],
   houses: [
-    { id: 'pretending', host: 'Abel Kant', title: 'What are you pretending not to know?', at: Date.now() - 20 * MIN, people: 14, on: ['Abel Kant', 'Maya Frost', 'Remi Falade', 'Lauren Shepard'], co: ['Maya Frost'], speakers: ['Remi Falade'], asks: [], muted: [], who: 'everyone', up: 12, down: 1, chat: [{ who: 'Maya Frost', time: '07:02 PM', text: 'I know the answer. I don’t like it.' }, { who: 'Remi Falade', time: '07:03 PM', text: 'Say it anyway.' }] },
-    { id: 'introduce-me', host: 'Anya Kurosawa', title: 'Introduce me badly', at: Date.now() - 6 * MIN, people: 9, on: ['Anya Kurosawa', 'Theo Lark', 'River Castellano'], co: [], speakers: ['Theo Lark'], asks: [], muted: [], who: 'invited', up: 5, down: 0, chat: [{ who: 'Theo Lark', time: '07:02 PM', text: 'He writes. Slowly. That’s the introduction.' }] }
+    { id: 'pretending', host: 'Abel Kant', title: 'What are you pretending not to know?', at: Date.now() - 20 * MIN, people: 14, on: fill(['Abel Kant', 'Maya Frost', 'Remi Falade', 'Lauren Shepard'], 14), co: ['Maya Frost'], speakers: ['Remi Falade'], asks: [], muted: [], who: 'everyone', up: 12, down: 1, chat: [{ who: 'Maya Frost', time: saidAt(Date.now() - 14 * MIN), text: 'I know the answer. I don’t like it.' }, { who: 'Remi Falade', time: saidAt(Date.now() - 13 * MIN), text: 'Say it anyway.' }] },
+    { id: 'introduce-me', host: 'Anya Kurosawa', title: 'Introduce me badly', at: Date.now() - 6 * MIN, people: 9, on: fill(['Anya Kurosawa', 'Theo Lark', 'River Castellano'], 9), co: [], speakers: ['Theo Lark'], asks: [], muted: [], who: 'invited', up: 5, down: 0, chat: [{ who: 'Theo Lark', time: saidAt(Date.now() - 4 * MIN), text: 'He writes. Slowly. That’s the introduction.' }] }
   ],
   history: [
-    { id: 'past-3', title: 'What did you quit that you should have quit sooner?', at: Date.now() - 6 * DAY, people: 22, mins: 48 },
-    { id: 'past-2', title: 'First hires, honestly', at: Date.now() - 19 * DAY, people: 9, mins: 31 },
-    { id: 'past-1', title: 'Say the number out loud', at: Date.now() - 41 * DAY, people: 14, mins: 55 },
+    held('past-3', 'What did you quit that you should have quit sooner?', 6, 22, 48, [31, 2], [['Iris Morrow', '07:12 PM', 'A board seat. Two years too late.'], ['Theo Lark', '07:15 PM', 'The newsletter. I was writing it for four people and none of them were me.'], ['Maya Frost', '07:21 PM', 'I came to listen and now I’m drafting an email.']]),
+    held('past-2', 'First hires, honestly', 19, 9, 31, [12, 0], [['George Tracy', '06:08 PM', 'I hired someone like me. That was the mistake.'], ['Abel Kant', '06:11 PM', 'Same, twice.']]),
+    held('past-1', 'Say the number out loud', 41, 14, 55, [18, 1], [['Priya Nair', '08:03 PM', 'Nobody ever starts with the number. Glad you did.']]),
   ],
-  prefs: { invites: true, dms: true, posts: true, replies: true, reminders: true },
   gone: [],
   blocked: [],
   shown: [],

@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeText, BannerAnnouncement, Button, ButtonText, Check, Chip, ConfirmDialog, CopyInline, copyText, DateField, DiscardDialog, EditAvatarButton, EmailFields, EmptyState, FieldAction, FieldBadgeButton, FieldGroup, FieldLead, FloatPanel, isEmail,
-  Modal, ModalForm, PeoplePicker, PickField, readImage, RecipientsDropdown, RoomMark, SaveButton, SeatField, SettingsBar, SettingsField, TimeField, toast, useLeave, UserMeta, VerdictDialog, BODY_4A,
+  Avatar, AvatarStack, BadgeButton, BadgeText, BannerAnnouncement, Button, ButtonText, Check, ConfirmDialog, CopyTag, copyText, DateField, DiscardDialog, EditAvatarButton, EmailFields, EmptyState, FieldAction, FieldBadgeButton, FieldGroup, FieldLead, FloatPanel, isEmail,
+  Modal, ModalForm, PeoplePicker, PickField, readImage, RecipientsDropdown, RoomMark, RoomPicker, SaveButton, SeatField, SettingsBar, SettingsField, TimeField, toast, useLeave, UserMeta, VerdictDialog, BODY_4A,
 } from '../ds';
 import {
   ArrowRight01SharpIcon, Camera02Icon, CopyIcon, Delete02Icon, Edit02Icon, GlobalIcon, Image02Icon, RoomsOutlinedIcon, Tick02Icon, VolleyballIcon,
@@ -9,16 +9,17 @@ import {
 import { Bin, InviteSent, InviteSomeone } from '../../assets/spot-illustrations';
 import { CreateRoomModal } from './rooms';
 import { ROOM_NAME_MAX } from './roomsData';
-import { ABOUT_MAX, HOUSE_TITLE_MAX, ME, personOf, picOf, ROOM_MAX, type Room, type RoomEvent, type WhoSpeaks } from './roomsSeed';
+import { ABOUT_MAX, GREETING_MAX, HOUSE_TITLE_MAX, ME, personOf, picOf, ROOM_MAX, type Room, type RoomEvent, type WhoSpeaks } from './roomsSeed';
 import {
-  addCo, cancelEvent, createRoom, deleteRoom, demote, editRoom, endHouse, eventsOf, firstOf, handleTaken, heirsOf, houseOpen, isoToday, kick, leaveLive, leaveRoom, leftIn,
+  addCo, appoint, cancelEvent, createRoom, deleteRoom, demote, editRoom, endHouse, eventsOf, firstOf, handleTaken, heirsOf, houseOpen, isoToday, kick, leaveLive, leaveRoom, leftIn,
   live, namesOf, newSalonId, nextSalon, num, openHouse, owns, revokeInvite, roomBy, roomModal, rooms, runs, salonCode, salonLink, saveEvent, sendInvites, sizeOf, useRoomsGo,
   startSalon, walkIn, type EventForm, type RoomModalSpec,
 } from './roomsStore';
 import { setFollows } from './followStore';
 import { SalonModal } from './roomsEvents';
 import { RoomArt } from './roomsKit';
-import { WhoCanSpeak } from './openHouse';
+import { WhoCanSpeak } from './callParts';
+import { OpenHouseModal } from './roomsLive';
 import { ManageAdmins, RoomRules, RoomSettings, RoomSuccessor } from './roomsSettings';
 import { facesOf } from './roomsShared';
 
@@ -28,21 +29,45 @@ const MAX_EMAILS = 3;
 const shut = () => roomModal.set(null);
 const typedOf = (emails: string[]) => emails.map((e) => e.trim()).filter(Boolean);
 
-/** A set you pick one from, such as a room. */
-function PickOne<K extends string>({ items, value, onPick, label }: { items: [K, string][]; value: K | ''; onPick: (k: K) => void; label: string }) {
+/** WHICH ROOM, as the Invited field is: its picture and name, and a list you
+ *  pick one from. With one room there is nothing to pick, so the pencil greys. */
+function RoomField({ id, label, rooms: list, value, onPick }: { id: string; label: string; rooms: Room[]; value: string; onPick?: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const anchor = useRef<HTMLDivElement>(null);
+  const r = list.find((x) => x.id === value);
+  if (!r) return null;
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-[8px]">
-      {items.map(([k, name]) => (
-        <Chip key={k} size="md" toggle active={k === value} onClick={() => onPick(k)}>{name}</Chip>
-      ))}
-    </div>
+    <FieldGroup label={label} htmlFor={id}>
+      <PickField
+        id={id}
+        label={label}
+        value={r.name}
+        lead={<RoomMark name={r.name} src={picOf(r.pic)} size={20} />}
+        glyph={Edit02Icon}
+        locked={!onPick || list.length < 2}
+        open={open}
+        onToggle={() => setOpen((o) => !o)}
+        anchor={anchor}
+      />
+      <FloatPanel open={open} onClose={() => setOpen(false)} anchor={anchor} label="Choose a room" width={320}>
+        <RoomPicker
+          title="Choose a room"
+          rooms={list.map((x) => ({ id: x.id, name: x.name, src: picOf(x.pic) }))}
+          value={value}
+          onPick={(k) => {
+            onPick?.(k);
+            setOpen(false);
+          }}
+        />
+      </FloatPanel>
+    </FieldGroup>
   );
 }
 
 // ------------------------------------------------------------------- invite
 /** The room a pop-up is about, where it isn't yours to pick. */
-function RoomTag({ r }: { r: Room }) {
-  return <BadgeText size="sm" tone="primary">{r.name}</BadgeText>;
+function RoomTag({ r, tone = 'primary' }: { r: Room; tone?: 'primary' | 'secondary' }) {
+  return <BadgeText size="sm" tone={tone}>{r.name}</BadgeText>;
 }
 
 /**
@@ -90,8 +115,8 @@ function InviteToRoom({ start, pick }: { start: string; pick: boolean }) {
           open
           centred
           art={<InviteSomeone size={120} />}
-          over={<RoomTag r={r} />}
-          title={`You’re about to invite ${many ? 'these people' : 'this person'} here`}
+          over={<RoomTag r={r} tone="secondary" />}
+          title={<>You’re about to invite {many ? 'these' : 'this'}<br />{many ? 'people' : 'person'} to the room</>}
           body="Are you sure?"
           action={many ? 'SEND INVITES' : 'SEND INVITE'}
           onCancel={() => setAsking(false)}
@@ -122,11 +147,9 @@ function InviteToRoom({ start, pick }: { start: string; pick: boolean }) {
           glyph={RoomsOutlinedIcon}
           parts={[{ link: `${n} ${n === 1 ? 'seat' : 'seats'}` }, ` left in ${r.name}. An invite holds no seat, so it expires if the room fills first.`]}
         />
-        <FieldGroup label="Inviting to join:">
-          {pick && open.length > 1
-            ? <PickOne label="Inviting to join" items={open.map((x) => [x.id, x.name])} value={room} onPick={setRoom} />
-            : <span className="flex"><RoomTag r={r} /></span>}
-        </FieldGroup>
+        {pick && open.length > 1
+          ? <RoomField id="room-invite-room" label="Inviting to join:" rooms={open} value={room} onPick={setRoom} />
+          : <FieldGroup label="Inviting to join:"><span className="flex"><RoomTag r={r} /></span></FieldGroup>}
         <FieldGroup label="Who" htmlFor="room-invite-email" note={`Up to ${MAX_EMAILS} at a time`}>
           <EmailFields emails={emails} onChange={setEmails} max={MAX_EMAILS} idPrefix="room-invite" />
         </FieldGroup>
@@ -141,11 +164,12 @@ function InviteToRoom({ start, pick }: { start: string; pick: boolean }) {
 function EditRoom({ r, shut }: { r: Room; shut: () => void }) {
   const [name, setName] = useState(r.name);
   const [about, setAbout] = useState(r.about);
+  const [greeting, setGreeting] = useState(r.greeting ?? '');
   const [pic, setPic] = useState(r.pic);
   const [bn, setBn] = useState(r.bn);
   const pickPic = useRef<HTMLInputElement>(null);
   const pickBn = useRef<HTMLInputElement>(null);
-  const dirty = name.trim() !== r.name || about.trim() !== r.about || pic !== r.pic || bn !== r.bn;
+  const dirty = name.trim() !== r.name || about.trim() !== r.about || greeting.trim() !== (r.greeting ?? '') || pic !== r.pic || bn !== r.bn;
   const guard = useLeave(dirty, shut);
   const pick = (put: (src: string) => void) => async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
@@ -169,7 +193,7 @@ function EditRoom({ r, shut }: { r: Room; shut: () => void }) {
           <SaveButton
             disabled={!dirty || name.trim().length < 2}
             onClick={() => {
-              editRoom(r.id, { name: name.trim(), about: about.trim(), pic, bn });
+              editRoom(r.id, { name: name.trim(), about: about.trim(), greeting: greeting.trim() || undefined, pic, bn });
               shut();
               toast('Room updated');
             }}
@@ -212,6 +236,16 @@ function EditRoom({ r, shut }: { r: Room; shut: () => void }) {
             placeholder="What people read before they accept"
           />
         </FieldGroup>
+        {/* The owner’s own words, so an admin doesn’t get to change them. */}
+        {owns(r) && <FieldGroup label="Greetings card" htmlFor="edit-room-greeting" note={`${greeting.length}/${GREETING_MAX}`} hint="It stands beside the room, over its rules.">
+          <SettingsField
+            id="edit-room-greeting"
+            rows={96}
+            value={greeting}
+            onChange={(v) => setGreeting(v.slice(0, GREETING_MAX))}
+            placeholder="Thanks for joining! I created this room for"
+          />
+        </FieldGroup>}
       </ModalForm>
     </Modal>
   );
@@ -292,22 +326,18 @@ function EventModal({ start, pick, e, over = false }: { start: string; pick: boo
         action={<Button tone="fill" disabled={!ready || Boolean(e && !dirty)} onClick={save}>{e ? 'SAVE' : 'CREATE'}</Button>}
       />
       <ModalForm>
-        {!e && (!pick || mine.length < 2) && r && (
-          <FieldGroup label="Room"><span className="flex"><RoomTag r={r} /></span></FieldGroup>
-        )}
-        {!e && pick && mine.length > 1 && (
-          <FieldGroup label="Room">
-            <PickOne
-              label="Room"
-              items={mine.map((x) => [x.id, x.name])}
-              value={room}
-              onPick={(k) => {
-                setRoom(k);
-                setCopied(false);
-                put({ out: [] });
-              }}
-            />
-          </FieldGroup>
+        {!e && r && (
+          <RoomField
+            id="event-room"
+            label="Room"
+            rooms={pick ? mine : [r]}
+            value={room}
+            onPick={pick ? (k) => {
+              setRoom(k);
+              setCopied(false);
+              put({ out: [] });
+            } : undefined}
+          />
         )}
         <FieldGroup label="Salon topic" htmlFor="event-name">
           <SettingsField id="event-name" value={f.name} placeholder="Teardown night, pricing pages" onChange={(v) => put({ name: v.slice(0, 80) })} />
@@ -328,7 +358,7 @@ function EventModal({ start, pick, e, over = false }: { start: string; pick: boo
         </div>
         <FieldGroup
           label="Salon address"
-          hint={r && <>Invite code: <CopyInline text={code} label={`Copy the invite code ${code}`}>{code}</CopyInline></>}
+          hint={r && <span className="flex items-center gap-[8px]">Invite code: <CopyTag text={code} label={`Copy the invite code ${code}`} /></span>}
         >
           <SettingsField
             lead={<FieldLead glyph={GlobalIcon} />}
@@ -445,8 +475,11 @@ function OwnerExit({ r }: { r: Room }) {
       note="Leaving room is deleting room unless you’ve appointed a successor"
       actions={
         <>
+          {r.m.length > 1 && (
+            <Button tone="neutral" block onClick={() => roomModal.set({ k: 'successor', room: r.id, over: 'leave' })}>TRANSFER OWNERSHIP</Button>
+          )}
           <Button
-            tone="danger"
+            tone="danger-subtle"
             block
             onClick={() => {
               shut();
@@ -459,9 +492,6 @@ function OwnerExit({ r }: { r: Room }) {
           >
             LEAVE AND DELETE ROOM
           </Button>
-          {r.m.length > 1 && (
-            <Button tone="neutral" block onClick={() => roomModal.set({ k: 'successor', room: r.id, over: 'leave' })}>TRANSFER OWNERSHIP</Button>
-          )}
         </>
       }
     >
@@ -503,7 +533,7 @@ function Ask({ title, body, action, cancel, tone, art, run, back = shut }: {
   body: string;
   action: string;
   cancel?: string;
-  tone?: 'danger';
+  tone?: 'danger' | 'danger-subtle';
   art?: ReactNode;
   run: () => void;
   /** Where turning it down leads, when it stands over something. */
@@ -556,6 +586,7 @@ export function RoomModals() {
       );
     }
     if (m.k === 'house') return <StartHouse />;
+    if (m.k === 'openHouse') return <OpenHouseModal key={m.id} id={m.id} />;
     if (m.k === 'salon') return <SalonModal key={m.id} id={m.id} />;
     if (m.k === 'switch') {
       const { id, salon } = m;
@@ -569,8 +600,7 @@ export function RoomModals() {
           run={() => {
             if (salon && s.events.find((e) => e.id === id)?.now !== true) startSalon(id);
             else walkIn(id);
-            if (salon) go({ at: 'live' });
-            houseOpen.set(!salon);
+            houseOpen.set(true);
           }}
         />
       );
@@ -654,6 +684,17 @@ export function RoomModals() {
       return <RoomSuccessor r={r} back={back} onLeave={over === 'leave' ? () => handOver(r, () => go({ at: 'row', row: 'Rooms' })) : undefined} />;
     }
     if (m.k === 'event') return <EventModal start={r.id} pick={Boolean(m.pick)} e={s.events.find((e) => e.id === m.id)} over={m.over === 'salon'} />;
+    if (m.k === 'promote') {
+      const { n } = m;
+      return (
+        <Ask
+          title={`Make ${firstOf(n)} an admin?`}
+          body={`They can invite and remove members, edit the room and create salons. ${firstOf(n)} will be notified.`}
+          action="MAKE ADMIN"
+          run={() => appoint(r.id, n)}
+        />
+      );
+    }
     if (m.k === 'demote') {
       const { n } = m;
       return (
@@ -683,6 +724,7 @@ export function RoomModals() {
           title={`Leave ${r.name}?`}
           body="You lose access to what was said in it, and you’re off the list for its salons. Your one-to-one messages stay."
           action="LEAVE ROOM"
+          tone="danger-subtle"
           run={() => {
             go({ at: 'row', row: 'Rooms' });
             leaveRoom(r.id);

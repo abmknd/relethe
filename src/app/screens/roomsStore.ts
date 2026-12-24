@@ -69,12 +69,13 @@ let uid = 10;
 /** A rail row, or something opened inside one. */
 export type RoomPlace =
   | { at: 'row'; row: 'Rooms' | 'Invites' | 'Open-house' | 'Salons' | 'Manage' }
-  | { at: 'room'; id: string; sub?: 'people' }
-  /** `timeline`: opened from the timeline, so Back returns there. */
-  | { at: 'post'; id: string; timeline?: boolean }
-  /** A salon under way. An Open-house has no page: it is the floating widget. */
-  | { at: 'live' };
+  /** `post`: one of its posts, open in the room's own middle column. */
+  | { at: 'room'; id: string; sub?: 'people'; post?: string }
+  /** A post opened from the Rooms feed, so Back returns there. */
+  | { at: 'post'; id: string };
 export const roomPlace = createStore<RoomPlace>({ at: 'row', row: 'Rooms' });
+/** Where you came into a room from, which is where its Back goes. */
+export const roomFrom = createStore<RoomPlace>({ at: 'row', row: 'Rooms' });
 /** The page's search, cleared whenever you go somewhere. */
 export const roomQuery = createStore('');
 export const RoomsGoContext = createContext<(to: RoomPlace) => void>(() => undefined);
@@ -88,7 +89,7 @@ export const roomTabs = createStore<{
 }>({ home: 'timeline', invites: 'received', events: 'upcoming' });
 /** The rail row a place belongs to. */
 export const rowOf = (p: RoomPlace) =>
-  p.at === 'row' ? p.row : p.at === 'live' ? 'Salons' : 'Rooms';
+  p.at === 'row' ? p.row : 'Rooms';
 
 export type RoomModalSpec =
   | { k: 'create'; from?: string[] }
@@ -102,12 +103,15 @@ export type RoomModalSpec =
   | { k: 'report'; n: string }
   | { k: 'unfollow'; n: string }
   | { k: 'house' }
+  /** An Open-house opened from the list or your history. */
+  | { k: 'openHouse'; id: string }
   | { k: 'salon'; id: string }
   /** You are hosting one call and pressed the way into another. */
   | { k: 'switch'; id: string; salon: boolean }
   | { k: 'reportHouse'; title: string }
   | { k: 'leave'; room: string }
   | { k: 'delete'; room: string }
+  | { k: 'promote'; room: string; n: string }
   | { k: 'demote'; room: string; n: string }
   | { k: 'kick'; room: string; n: string }
   | { k: 'revoke'; id: number }
@@ -181,7 +185,7 @@ export const ago = (at: number, now: number) => {
   if (m < 1) return 'just now';
   if (m < 60) return `${m} ${m === 1 ? 'min' : 'mins'} ago`;
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h} ${h === 1 ? 'hour' : 'hours'} ago`;
+  if (h < 24) return `${h}${h === 1 ? 'hr' : 'hrs'} ago`;
   const d = Math.floor(h / 24);
   return d < 7 ? `${d} ${d === 1 ? 'day' : 'days'} ago` : `${Math.floor(d / 7)} ${d < 14 ? 'week' : 'weeks'} ago`;
 };
@@ -284,7 +288,7 @@ export function createRoom(id: string, name: string, invited: string[]) {
   }));
   sendInvites(id, invited);
 }
-export const editRoom = (id: string, v: Pick<Room, 'name' | 'about' | 'pic' | 'bn'>) => patchRoom(id, () => v);
+export const editRoom = (id: string, v: Pick<Room, 'name' | 'about' | 'pic' | 'bn' | 'greeting'>) => patchRoom(id, () => v);
 export const settleRoom = (id: string) => patchRoom(id, () => ({ set: true, handed: undefined }));
 export function muteRoom(r: Room) {
   patchRoom(r.id, () => ({ muted: !r.muted }));
@@ -298,7 +302,6 @@ export const appointAll = (id: string, list: string[]) =>
 export const toggleSuccessor = (id: string, n: string) =>
   patchRoom(id, ({ successors: was = [] }) => ({ successors: was.includes(n) ? was.filter((x) => x !== n) : [...was, n].slice(0, SUCCESSORS_MAX) }));
 export const setRules = (id: string, rules: RoomRule[]) => patchRoom(id, () => ({ rules }));
-export const setRoomNotice = (id: string, k: 'noSalons' | 'noMembers', off: boolean) => patchRoom(id, () => ({ [k]: off }));
 export function appoint(id: string, n: string) {
   appointAll(id, [n]);
   toast(`${n} is an admin`, { description: 'They can invite and remove members, edit the room and create salons.' });
@@ -346,7 +349,6 @@ export const deleteRoom = (id: string) =>
     sent: s.sent.filter((x) => x.room !== id),
     posts: s.posts.filter((p) => p.room !== id),
   }));
-export const setPref = (k: keyof RoomsState['prefs'], on: boolean) => patch((s) => ({ prefs: { ...s.prefs, [k]: on } }));
 
 // ------------------------------------------------------------------- events
 export type EventForm = Pick<RoomEvent, 'name' | 'about' | 'date' | 'start' | 'end' | 'out'>;
@@ -430,8 +432,13 @@ export type Live = {
   line?: string;
   /** What someone just reacted with, by name. */
   reacts: Record<string, string>;
+  /** A SALON'S OWN: your screen is up, whoever isn't on the list waits to be
+   *  let in, and who is waiting. */
+  sharing?: boolean;
+  door?: 'open' | 'ask';
+  knocks?: string[];
 };
-/** Whether the Open-house widget is open, or a disc in the corner. */
+/** Whether the call you are in is open, or a disc in the corner. */
 export const houseOpen = createStore(false);
 export const live = createStore<Live | null>(null);
 let timers: number[] = [];
@@ -467,8 +474,8 @@ function salonCall(id: string): House | undefined {
   if (!e || !onNow(e) || !invitedTo(e)) return undefined;
   const mine = e.by === ME;
   /* Your own opens empty, and people come in. */
-  const on = mine ? [] : e.list.slice(0, 4);
-  return { id, salon: orgOf(s, e), host: e.by, title: e.name, at: e.at ?? Date.now(), people: mine ? 0 : e.going, on, chat: [], co: e.co, speakers: on, asks: [], muted: [], who: 'everyone' };
+  const on = mine ? [] : e.list;
+  return { id, salon: orgOf(s, e), host: e.by, title: e.name, at: e.at ?? Date.now(), people: on.length, on, chat: [], co: e.co, speakers: [], asks: [], muted: on.slice(4), who: 'everyone' };
 }
 
 let failNext = scene === 'failed';
@@ -487,7 +494,7 @@ export function walkIn(id: string) {
     }
     tuneLive(() => ({ phase: 'in' }));
     if (!live.get()?.h.on.includes(ME)) arrive(ME);
-    if (!h.salon) floor(0);
+    floor(0);
     if (h.host === ME) {
       const s = rooms.get();
       const e = s.events.find((x) => x.id === id);
@@ -529,7 +536,7 @@ export function leaveLive(keep?: string) {
 const closeHouse = (l: Live) =>
   patch((s) => ({
     houses: s.houses.filter((x) => x.id !== l.id),
-    history: [{ id: l.id, title: l.h.title, at: l.h.at, people: Math.max(0, l.h.on.length - 1), mins: Math.max(1, Math.round((Date.now() - l.h.at) / 60000)) }, ...s.history],
+    history: [{ ...l.h, people: Math.max(0, l.h.on.length - 1), mins: Math.max(1, Math.round((Date.now() - l.h.at) / 60000)) }, ...s.history],
   }));
 export function openHouse(title: string, who: WhoSpeaks) {
   leaveLive();
@@ -546,17 +553,21 @@ export function endHouse() {
   else closeHouse(l);
   tuneLive(() => ({ phase: 'ended' }));
 }
+/** One Open-house, wherever it is kept: the list, your history, and the copy
+ *  you are in. */
+function onHouse(id: string, f: (h: House) => House) {
+  const each = (l: House[]) => l.map((x) => (x.id === id ? f(x) : x));
+  patch((s) => ({ houses: each(s.houses), history: each(s.history) }));
+  live.set((l) => (l?.id === id ? { ...l, h: f(l.h) } : l));
+}
 /** Your like, thumbs down or save on one in the list, whether or not you are
  *  in it. */
 export function markHouse(id: string, what: 'liked' | 'disliked' | 'bookmarked', on: boolean) {
-  patch((s) => ({ houses: s.houses.map((x) => (x.id === id ? { ...x, [what]: on } : x)) }));
-  live.set((l) => (l?.id === id ? { ...l, h: { ...l.h, [what]: on } } : l));
+  onHouse(id, (h) => ({ ...h, [what]: on }));
 }
 /** A comment from the list is a line in its chat. */
 export function commentOnHouse(id: string, text: string) {
-  const say = (h: House): House => ({ ...h, chat: [...h.chat, { who: ME, time: now(), text }] });
-  patch((s) => ({ houses: s.houses.map((x) => (x.id === id ? say(x) : x)) }));
-  live.set((l) => (l?.id === id ? { ...l, h: say(l.h) } : l));
+  onHouse(id, (h) => ({ ...h, chat: [...h.chat, { who: ME, time: now(), text }] }));
 }
 
 // ------------------------------------------------------- who has the floor
@@ -572,6 +583,37 @@ export function toggleMic() {
   tuneLive(() => ({ mic: !l.mic, hand: false }));
 }
 export const toggleCam = () => tuneLive((l) => ({ cam: !l.cam }));
+export const toggleShare = () => tuneLive((l) => ({ sharing: !l.sharing }));
+/** Whether people walk in, or wait for a host. Set to wait, someone does. */
+export function setDoor(door: 'open' | 'ask') {
+  const l = live.get();
+  if (!l) return;
+  if (door === 'open') l.knocks?.forEach((n) => arrive(n));
+  tuneLive(() => ({ door, knocks: [] }));
+  if (door === 'ask') later(() => {
+    const x = live.get();
+    const n = x?.door === 'ask' && awayFrom(x)[0];
+    if (n) tuneLive((y) => ({ knocks: [...(y.knocks ?? []), n] }));
+  }, 4000);
+}
+export function answerKnock(n: string, come: boolean) {
+  tuneLive((l) => ({ knocks: l.knocks?.filter((x) => x !== n) }));
+  if (come) arrive(n);
+}
+/** Invited to the salon and not in it yet. */
+export function awayFrom(l: Live) {
+  const s = rooms.get();
+  const e = s.events.find((x) => x.id === l.id);
+  const r = e && roomBy(s, e.room);
+  return r ? peopleOf(r).map((x) => x.n).filter((n) => n !== ME && !e.out.includes(n) && !l.h.on.includes(n) && !l.knocks?.includes(n)) : [];
+}
+/** Asks one of them in. They turn up a moment later. */
+export function callIn(n: string) {
+  toast(`${n} has been asked in`);
+  later(() => {
+    if (!live.get()?.h.on.includes(n)) arrive(n);
+  }, 2600);
+}
 export const toggleCaptions = () => tuneLive((l) => ({ captions: !l.captions }));
 /** Your hand. If you need the floor for it, the host gives it to you. */
 export function toggleHand() {
@@ -607,7 +649,7 @@ function floor(turn: number) {
   later(() => {
     const l = live.get();
     if (!l || l.phase === 'ended') return;
-    const voices = l.h.on.filter((n) => n !== ME && onStage(l.h, n) && !l.h.muted.includes(n));
+    const voices = l.h.on.filter((n) => n !== ME && (l.h.salon || onStage(l.h, n)) && !l.h.muted.includes(n));
     const all = l.mic ? [...voices, ME] : voices;
     /* A breath between two people. */
     const talking = turn % 4 === 3 ? undefined : all[Math.floor(turn / 4) % Math.max(1, all.length)];

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { PostRecord } from '../ds';
-import { ME, personOf, type Room, type RoomAnswer, type RoomPost } from './roomsSeed';
-import { houseOpen, live, peopleOf, roleIn, roomModal, useRoomsGo, walkIn } from './roomsStore';
+import { ME, personOf, type House, type Room, type RoomAnswer, type RoomPost } from './roomsSeed';
+import { houseOpen, live, ago, peopleOf, roleIn, roomModal, walkIn } from './roomsStore';
 
 /** The Rooms pages' shared values, beside `roomsKit`'s components. */
 
@@ -27,6 +27,18 @@ export const recordOf = (x: RoomPost | RoomAnswer): PostRecord => {
   };
 };
 
+/** An Open-house as a post: its actions, and what is said about it. */
+export const houseRecord = (h: House, now: number): PostRecord => {
+  const p = personOf(h.host);
+  return {
+    name: h.host, handle: p.handle, avatar: p.avatar, verified: p.verified, time: ago(h.at, now), body: h.title,
+    likes: (h.up ?? 0) + Number(h.liked ?? false), dislikes: (h.down ?? 0) + Number(h.disliked ?? false), echoes: 0, replies: h.chat.length,
+    liked: h.liked, disliked: h.disliked, bookmarked: h.bookmarked,
+  };
+};
+/** "Abel's Open-house". */
+export const houseName = (h: House) => (h.host === ME ? 'Your Open-house' : `${h.host.split(' ')[0]}’s Open-house`);
+
 /** Owner and Admin are said beside a name in the room; Member is not. */
 export function shownRole(room: Room | undefined, n: string): 'owner' | 'admin' | undefined {
   if (!room?.m.some((x) => x.n === n)) return undefined;
@@ -44,10 +56,9 @@ export function useNow() {
   return now;
 }
 
-/** Into a call: a salon has its page, an Open-house its floating widget. If you
- *  are hosting another, that one ends, so it asks first. */
+/** Into a call: a salon fills the screen, an Open-house floats. If you are
+ *  hosting another, that one ends, so it asks first. */
 export function useEnterCall() {
-  const go = useRoomsGo();
   return (id: string, salon: boolean) => {
     const l = live.get();
     if (l && l.id !== id && l.h.host === ME && l.phase !== 'ended' && l.phase !== 'failed') {
@@ -55,7 +66,6 @@ export function useEnterCall() {
       return;
     }
     walkIn(id);
-    if (salon) go({ at: 'live' });
-    else houseOpen.set(true);
+    houseOpen.set(true);
   };
 }

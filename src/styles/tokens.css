@@ -26,6 +26,11 @@
   /* ---- Color styles (named exactly as in Figma) ---- */
   --color-white: #ffffff;
 
+  /* The salon pass and a salon's call. No step is drawn this dark, so it is
+     Blue 600 taken down to black (owner's name for it, 2026-12-24). */
+  --color-blue-900: color-mix(in srgb, var(--color-blue-600) 28%, black);
+  /* What stands on Blue 900: a tile in a salon's call. Made the same way. */
+  --color-blue-800: color-mix(in srgb, var(--color-blue-600) 46%, black);
   --color-blue-700: #0000b8;
   --color-blue-600: #0000f2;
   --color-blue-500: #3333f5;

@@ -377,7 +377,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 consent has not been tried with a real account. Sign-up saves only the
 LinkedIn link.
 
-### Batch 1B: Rooms (built 2026-12-23, four audit rounds done by 2026-12-24)
+### Batch 1B: Rooms (built 2026-12-23, five audit rounds done by 2026-12-24)
 
 Built from the owner's draft (`C:\Users\Beably\Downloads\Relethe Rooms.html`)
 and the Notion page "Rooms: System Architecture & UX Analysis". The draft's
@@ -390,8 +390,10 @@ structure and words were kept; its hand-made parts became ours.
 | `roomsScreen.tsx` | Which page and right column a place shows |
 | `roomsHome.tsx` | Rooms (Rooms feed, All Rooms, Your Rooms), Invites, Manage |
 | `roomInside.tsx` | A room, its members, one post |
-| `roomsLive.tsx` | Open-house: the list and History; a salon while it runs; the chat |
+| `roomsLive.tsx` | Open-house: the list, History, and one Open-house's pop-up |
 | `openHouse.tsx` | The floating Open-house widget |
+| `salonCall.tsx` | A salon you have joined, full screen |
+| `callParts.tsx` | What those two share: people, chat, mic, reactions, settings |
 | `roomsEvents.tsx` | Salons, and one salon's pop-up |
 | `roomsModals.tsx` | Every pop-up, mounted once; `roomModal` says which |
 | `roomsSettings.tsx` | Room settings and its tabs: Manage admins, Room rules, Room successor |
@@ -435,8 +437,7 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - **LIVE** is the word for both: solid green for a salon, light green for an
   Open-house. In a room it sits on the banner, top left, with "Since" in dark
   glass at the top right.
-- **Room settings** is a pop-up: Room account (buttons), Room admin, then Room
-  notification (switches). An owner has Delete under Leave.
+- **Room settings** is a pop-up: Room account, then Room admin. An owner has Delete under Leave.
 - **From inside a room**, Invite and Create a salon are about that room only.
   Only the Invites and Salons pages ask which. Sending invites asks "Are you
   sure?" first, and the success card after it doesn't repeat the emails.
@@ -456,7 +457,6 @@ Member; "Host" is whoever opened an Open-house or a salon.
   account. The question mark by the title says who can do what.
 - **Room successor:** the owner appoints up to 3 members, admins or not. When
   the owner leaves, they all become owners. With none, the room is deleted.
-- **Room notification:** New posts, Salon updates, New members.
 - **Salon form:** our own `DateField` and `TimeField`, never the browser's.
   Salon address is the salon's link, to copy. Invited always says Everyone in
   the room; Exclude members ticks who isn't, and they are named under the field.
@@ -482,16 +482,44 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - **Invite code:** three letters from the room's name, the salon's number in
   that room, the room's number on Relethe, two digits each (#TTR2812). Pressing
   it copies it. The room numbers in the sample data are made up.
-- **Leaving a room you own:** LEAVE AND DELETE ROOM on top, TRANSFER OWNERSHIP
-  under it, always in those words. Transfer opens Room successor with LEAVE ROOM
+- **Leaving a room you own:** TRANSFER OWNERSHIP on top, LEAVE AND DELETE ROOM
+  under it in Red 50, always in those words. Transfer opens Room successor with LEAVE ROOM
   in its bar, off until someone is appointed. Back returns to the leave pop-up.
 - Appointing a successor and taking one back both ask first.
-- **Room rules:** each rule is a Grey 50 card. Delete rule and Add rule show
-  only on a saved rule.
+- **Room rules:** each rule is a Grey 50 card (how adding works is below).
 - No New badge in the Salons panel. On an invite the people
   line reads "3+ people you know".
 - **Illustrations never leave a gap:** each shows its opening frame at once
   (illustration.md 10).
+
+**The fifth audit (2026-12-24), as rules:**
+- **While the widget is there, you're in.** An Open-house then says YOU'RE IN,
+  never GO BACK IN. Only LEAVE takes you out.
+- **An Open-house opens as a pop-up**, from the list or History: its card, its
+  actions and its comments. Comments and the widget's chat are one list.
+- **People lists are always complete.** The widget shows five faces and "+N",
+  which opens People. A salon's pop-up lists every attendee.
+- **Joining a salon opens a full-screen surface**, not a page, and minimises to
+  the same disc. Hosts choose who can come in, and can ask people in. No real
+  camera, microphone or screen is opened.
+- **The Salon pass** says the room, LIVE, how many are in and the link. The
+  barcode shows the invite code on hover. GO BACK IN is Yellow 600 there.
+- **Ownership doesn't come back.** Once an owner has left, only an invite gets
+  them into the room again. No copy may suggest otherwise.
+- **Making someone an admin asks first**, from the Members menu too. Several at
+  once read "Make Abel Kant and (faces) 2 other members admins?".
+- **Adding a rule:** NEW RULE opens a blank one with both buttons off. A title
+  wakes ADD RULE, which needs both fields. SAVE keeps added rules only. NEW RULE
+  again flashes the one not added. Leaving with added rules unsaved asks first.
+- **A room's posts open inside the room**, as "Room post", with the same reply
+  box as For You.
+- **The room page has no app sidebar.** Its left panel has Back (to wherever
+  you came from), the owner's greetings card, and the rules. Only the owner
+  edits the greeting. The grid is the profile page's.
+- **Rooms notifications live only in Settings > Notifications.** Muting one room
+  stays in its menu.
+- **Follow and Disavow buttons don't change words on hover.** The confirmation
+  says what pressing does.
 
 **Not done:**
 - The owner's reference for the Room rules tab never arrived; it was built
@@ -507,6 +535,7 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - No back end ([the plan](https://app.notion.com/p/43dc106a400881e09fc9c2c20502c577)).
   A reload starts the sample data over, and mic and camera only change the button.
 - `volleyball-filled` and `mic-off` are drawn by us, not the library's.
+  `raise-hand`, `video-off`, `captions` and `link-chain` are Lucide stand-ins.
 
 - `thumbs-down` is a stand-in (Lucide, scaled to 16). The library's own is
   `671:210`; the Figma plan was out of calls. `thumbs-down-filled` is drawn

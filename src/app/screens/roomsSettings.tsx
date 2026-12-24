@@ -1,23 +1,23 @@
 import { useRef, useState, type ReactNode } from 'react';
 import {
-  BadgeText, BannerAnnouncement, Button, ButtonText, Collapse, ConfirmDialog, DiscardDialog, FieldGroup, FloatPanel, HelpPopover, Icon, Modal, PeoplePicker,
-  PillButton, SaveButton, SettingRow, SettingsBar, SettingsBlock, SettingsField, SettingsList, SwitchButton, toast, Tooltip, useLeave, UserMeta,
+  AvatarStack, BadgeText, BannerAnnouncement, Button, ButtonTextCap, Collapse, ConfirmDialog, DiscardDialog, FieldGroup, FloatPanel, HelpPopover, Icon, Modal, PeoplePicker,
+  PillButton, SaveButton, SettingRow, SettingsBar, SettingsBlock, SettingsField, SettingsList, toast, Tooltip, useLeave, UserMeta,
   BODY_4A, BODY_5A, TITLE_4B,
 } from '../ds';
 import {
-  Agreement01Icon, ArrowDown01SharpIcon, Delete02Icon, Edit02Icon, MenuLogoutIcon, Notification01Icon, PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon,
-  UserAccountIcon, UserAdd02Icon, UserCheck02Icon,
+  Agreement01Icon, ArrowDown01SharpIcon, Delete02Icon, Edit02Icon, MenuLogoutIcon, PlusSignIcon, RoomsOutlinedIcon, UserAccountIcon, UserCheck02Icon,
 } from '../../assets/system-icons';
 import { SuccessFlutter } from '../../assets/spot-illustrations';
 import { ME, OWNS_MOST, RULES_MAX, RULE_MAX, SUCCESSORS_MAX, type Role, type Room, type RoomRule } from './roomsSeed';
 import {
-  adminsOf, appointAll, demote, firstOf, heirsOf, muteRoom, namesOf, owns, peopleOf, roleIn, roomModal, runs, setRoomNotice, setRules, toggleSuccessor,
+  adminsOf, appointAll, demote, firstOf, heirsOf, namesOf, owns, peopleOf, roleIn, roomModal, runs, setRules, toggleSuccessor,
 } from './roomsStore';
 import { PersonHead, Quiet, RoleBadge, RoomArt } from './roomsKit';
 import { facesOf, RULED } from './roomsShared';
 
 /** ROOM SETTINGS, and the tabs its Edit buttons open in its place. Each tab's
- *  back arrow returns here. */
+ *  back arrow returns here. Notices are in the app's own Settings; muting one
+ *  room is in its menu. */
 
 const shut = () => roomModal.set(null);
 
@@ -41,7 +41,7 @@ export function RoomSettings({ r }: { r: Room }) {
       <div className="flex w-full shrink-0 border-b border-[var(--border-neutral-default)] bg-[var(--surface-secondary-subtle-hover)] p-[20px]">
         <UserMeta art={<RoomArt room={r} />} name={r.name} detail={`r/${r.id}`} tags={<RoleBadge role={roleIn(r)} />} open />
       </div>
-      <SettingsBlock label="Room account" gap={8}>
+      <SettingsBlock label="Room account" gap={8} last={!runs(r)}>
         <SettingsList>
           {runs(r) ? (
             <SettingRow glyph={Edit02Icon} title="Picture, name and description" sub="What people see before they come in." trailing={edit('edit')} />
@@ -70,6 +70,7 @@ export function RoomSettings({ r }: { r: Room }) {
         <SettingsBlock
           label="Room admin"
           gap={8}
+          last
           trailing={
             <HelpPopover label="Who can do what">
               <ul className="flex flex-col gap-[12px] p-[20px]">
@@ -111,29 +112,6 @@ export function RoomSettings({ r }: { r: Room }) {
           </SettingsList>
         </SettingsBlock>
       )}
-      <SettingsBlock label="Room notification" gap={8} last>
-        <SettingsList>
-          <SettingRow
-            glyph={Notification01Icon}
-            title="New posts"
-            sub="When someone posts here."
-            trailing={<SwitchButton on={!r.muted} label="New posts" onChange={() => muteRoom(r)} />}
-          />
-          <SettingRow
-            glyph={SalonOutlinedIcon}
-            title="Salon updates"
-            sub="When one is created, changed or starts."
-            trailing={<SwitchButton on={!r.noSalons} label="Salon updates" onChange={() => setRoomNotice(r.id, 'noSalons', !r.noSalons)} />}
-          />
-          <SettingRow
-            glyph={UserAdd02Icon}
-            title="New members"
-            sub="When someone joins the room."
-            last
-            trailing={<SwitchButton on={!r.noMembers} label="New members" onChange={() => setRoomNotice(r.id, 'noMembers', !r.noMembers)} />}
-          />
-        </SettingsList>
-      </SettingsBlock>
     </Modal>
   );
 }
@@ -157,8 +135,16 @@ export function ManageAdmins({ r, back }: { r: Room; back: () => void }) {
   const anchor = useRef<HTMLSpanElement>(null);
   const able = peopleOf(r).filter((x) => x.role === 'member' && x.n !== ME).map((x) => x.n);
   const admins = adminsOf(r);
-  const who = namesOf(picked);
   const many = picked.length > 1;
+  const others = picked.slice(1);
+  /* The first by name; the rest are faces, and a number once there are two. */
+  const who = !many ? picked[0] : (
+    <>
+      {picked[0]} and{' '}
+      <span className="inline-flex translate-y-[3px]"><AvatarStack size="sm" people={facesOf(others)} /></span>
+      {others.length > 1 ? ` ${others.length} other members` : <span className="sr-only">{others[0]}</span>}
+    </>
+  );
   const put = () => {
     setOpen(false);
     setPicked([]);
@@ -198,7 +184,7 @@ export function ManageAdmins({ r, back }: { r: Room; back: () => void }) {
       {step === 'asking' && (
         <ConfirmDialog
           open
-          title={`Make ${who} ${many ? 'admins' : 'an admin'}?`}
+          title={<>Make {who} {many ? 'admins' : 'an admin'}?</>}
           body={`They can invite and remove members, edit the room and create salons. The newly added ${many ? 'admins' : 'admin'} will be notified.`}
           action={many ? 'MAKE ADMINS' : 'MAKE ADMIN'}
           onCancel={() => {
@@ -216,8 +202,8 @@ export function ManageAdmins({ r, back }: { r: Room; back: () => void }) {
           open
           centred
           art={<SuccessFlutter size={150} />}
-          title={`${who} ${many ? 'are admins' : 'is an admin'} now`}
-          body={many ? 'We’ve let them know.' : `We’ve let ${firstOf(who)} know.`}
+          title={<>{who} {many ? 'are admins' : 'is an admin'} now</>}
+          body={many ? 'We’ve let them know.' : `We’ve let ${firstOf(picked[0])} know.`}
           action="DONE"
           cancel={null}
           onCancel={() => {
@@ -262,7 +248,7 @@ export function RoomSuccessor({ r, back, onLeave }: { r: Room; back: () => void;
       <SettingsBar
         title="Room successor"
         onBack={back}
-        action={onLeave && <SaveButton disabled={heirsOf(r).length === 0} onClick={onLeave}>Leave room</SaveButton>}
+        action={onLeave && <SaveButton tone="danger" disabled={heirsOf(r).length === 0} onClick={onLeave}>Leave room</SaveButton>}
       />
       <div className="w-full border-b border-[var(--border-neutral-default)] p-[20px]">
         <BannerAnnouncement
@@ -293,7 +279,7 @@ export function RoomSuccessor({ r, back, onLeave }: { r: Room; back: () => void;
           body={
             off
               ? `${who} won’t take over ${r.name} when you leave.${heirs.length === 1 ? ' With nobody else appointed, the room is deleted when you do.' : ''}`
-              : `${who} becomes an owner of ${r.name} when you leave. Nothing changes until then, and you can take it back.`
+              : `${who} becomes an owner of ${r.name} when you leave. Once you’ve left, the room is theirs, and only an invite gets you back in.`
           }
           action={off ? 'REMOVE AS SUCCESSOR' : 'APPOINT'}
           onCancel={() => setAsking('')}
@@ -308,37 +294,53 @@ export function RoomSuccessor({ r, back, onLeave }: { r: Room; back: () => void;
 }
 
 // -------------------------------------------------------------------- rules
-/** Each rule is a grey card that opens: to its words for a member, to its fields
- *  for whoever runs the room. Once a rule is saved its card also has Delete rule
- *  and Add rule (owner, 2026-12-24). */
+/** NEW RULE opens a blank one with DELETE RULE and ADD RULE greyed. A title
+ *  wakes ADD RULE, which asks for both fields. Only what was added is saved;
+ *  one still being written flashes when NEW RULE is pressed again, and leaving
+ *  with rules added but not saved asks first (owner, 2026-12-24). A member
+ *  opens a rule to read it. */
 export function RoomRules({ r, back }: { r: Room; back: () => void }) {
   const may = runs(r);
   const next = useRef(r.rules?.length ?? 0);
-  const [list, setList] = useState<(RoomRule & { key: number; saved?: boolean })[]>(() => (r.rules ?? []).map((x, i) => ({ ...x, key: i, saved: true })));
+  const [list, setList] = useState<(RoomRule & { key: number; added: boolean; saved?: boolean })[]>(() => (r.rules ?? []).map((x, i) => ({ ...x, key: i, added: true, saved: true })));
   const [at, setAt] = useState<number | null>(null);
-  /* One started and left blank is not a rule. */
-  const plain = list.map(({ title, detail }) => ({ title: title.trim(), detail: detail.trim() })).filter((x) => x.title || x.detail);
-  const dirty = JSON.stringify(plain) !== JSON.stringify(r.rules ?? []);
-  const guard = useLeave(dirty, back);
-  const put = (key: number, v: Partial<RoomRule>) => setList(list.map((x) => (x.key === key ? { ...x, ...v } : x)));
-  const room = list.length < RULES_MAX;
-  /** At the end, or right after one. */
-  const add = (after = list.length - 1) => {
+  const [short, setShort] = useState(false);
+  const [flash, setFlash] = useState(0);
+  const body = useRef<HTMLDivElement>(null);
+  const kept = list.filter((x) => x.added).map(({ title, detail }) => ({ title: title.trim(), detail: detail.trim() }));
+  const dirty = JSON.stringify(kept) !== JSON.stringify(r.rules ?? []);
+  const draft = list.find((x) => !x.added);
+  const fresh = list.some((x) => x.added && !x.saved);
+  const guard = useLeave(dirty || Boolean(draft && (draft.title.trim() || draft.detail.trim())), back);
+  const put = (key: number, v: Partial<RoomRule> & { added?: boolean }) => {
+    setList(list.map((x) => (x.key === key ? { ...x, ...v } : x)));
+    setShort(false);
+    setFlash(0);
+  };
+  const start = () => {
+    if (draft) {
+      setAt(draft.key);
+      setFlash((n) => n + 1);
+      body.current?.lastElementChild?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     const key = next.current++;
-    setList([...list.slice(0, after + 1), { key, title: '', detail: '' }, ...list.slice(after + 1)]);
+    setList([...list, { key, title: '', detail: '', added: false }]);
     setAt(key);
   };
   return (
     <Modal open onClose={guard.leave} label="Room rules" top="tall">
-      <DiscardDialog guard={guard} />
+      {fresh
+        ? <DiscardDialog guard={guard} title="You haven’t saved any new rule" body="Make sure you hit save, or the new rules are discarded." />
+        : <DiscardDialog guard={guard} />}
       <SettingsBar
         title="Room rules"
         onBack={guard.leave}
         action={may && (
           <SaveButton
-            disabled={!dirty || plain.some((x) => x.title.length < 2)}
+            disabled={!dirty || kept.some((x) => x.title.length < 2)}
             onClick={() => {
-              setRules(r.id, plain);
+              setRules(r.id, kept);
               back();
               toast('Room rules updated');
             }}
@@ -346,10 +348,11 @@ export function RoomRules({ r, back }: { r: Room; back: () => void }) {
         )}
       />
       {list.length === 0 && <Quiet>No rules yet. A few short ones are easier to keep than a long list.</Quiet>}
-      {list.length > 0 && <div className="flex w-full flex-col gap-[12px] p-[20px]">{list.map((x, i) => {
+      {list.length > 0 && <div ref={body} className="flex w-full flex-col gap-[12px] p-[20px]">{list.map((x, i) => {
         const open = at === x.key;
         return (
-          <div key={x.key} className="w-full overflow-hidden rounded-[12px] bg-[var(--surface-neutral-subtle)]">
+          <div key={x.key} className="relative w-full overflow-hidden rounded-[12px] bg-[var(--surface-neutral-subtle)]">
+            {!x.added && flash > 0 && <span key={flash} aria-hidden className="rule-flash pointer-events-none absolute inset-0 z-[1] rounded-[12px]" />}
             <button
               type="button"
               aria-expanded={open}
@@ -360,6 +363,7 @@ export function RoomRules({ r, back }: { r: Room; back: () => void }) {
               <span className={'min-w-0 flex-1 truncate ' + TITLE_4B + (x.title ? ' text-[var(--text-default-heading)]' : ' text-[var(--text-default-placeholder)]')}>
                 {x.title || 'New rule'}
               </span>
+              {!x.added && x.title && <BadgeText tone="on-color">Not added yet</BadgeText>}
               <span className={'flex shrink-0 text-[var(--icons-neutral-default)] transition-[rotate] duration-[280ms] ' + (open ? 'rotate-180' : '')}>
                 <Icon as={ArrowDown01SharpIcon} size={16} />
               </span>
@@ -370,15 +374,28 @@ export function RoomRules({ r, back }: { r: Room; back: () => void }) {
                   <FieldGroup label="Rule" htmlFor={`rule-${x.key}`} note={`${x.title.length}/${RULE_MAX}`}>
                     <SettingsField id={`rule-${x.key}`} value={x.title} placeholder="What’s said here stays here" onChange={(v) => put(x.key, { title: v.slice(0, RULE_MAX) })} />
                   </FieldGroup>
-                  <FieldGroup label="What it means" note="Optional" htmlFor={`rule-more-${x.key}`}>
+                  <FieldGroup label="What it means" htmlFor={`rule-more-${x.key}`}>
                     <SettingsField id={`rule-more-${x.key}`} rows={96} value={x.detail} placeholder="A line or two, so nobody has to guess" onChange={(v) => put(x.key, { detail: v.slice(0, 280) })} />
                   </FieldGroup>
-                  {x.saved && (
-                    <span className="flex gap-[8px]">
-                      <PillButton tone="danger" label={`Delete rule ${i + 1}`} onClick={() => setList(list.filter((y) => y.key !== x.key))}>Delete rule</PillButton>
-                      {room && <PillButton tone="primary" label={`Add a rule after rule ${i + 1}`} onClick={() => add(i)}>Add rule</PillButton>}
-                    </span>
-                  )}
+                  <span className="flex gap-[8px]">
+                    <PillButton tone="danger" disabled={!x.added} label={`Delete rule ${i + 1}`} onClick={() => setList(list.filter((y) => y.key !== x.key))}>Delete rule</PillButton>
+                    {!x.saved && (
+                      <PillButton
+                        tone="primary"
+                        disabled={x.added || !x.title.trim()}
+                        onClick={() => {
+                          if (x.title.trim().length < 2 || !x.detail.trim()) {
+                            setShort(true);
+                            return;
+                          }
+                          put(x.key, { added: true });
+                          setAt(null);
+                        }}
+                      >
+                        {x.added ? 'Rule added' : 'Add rule'}
+                      </PillButton>
+                    )}
+                  </span>
                 </div>
               ) : (
                 <p className={'px-[16px] pb-[16px] text-[var(--text-default-caption)] ' + BODY_4A}>{x.detail || 'Just what it says.'}</p>
@@ -387,9 +404,10 @@ export function RoomRules({ r, back }: { r: Room; back: () => void }) {
           </div>
         );
       })}</div>}
-      {may && room && (
-        <div className="flex w-full justify-end border-t border-[var(--border-neutral-default)] p-[20px]">
-          <ButtonText glyph={PlusSignIcon} onClick={() => add()}>Add a rule</ButtonText>
+      {may && (list.length < RULES_MAX || draft) && (
+        <div className="sticky bottom-0 z-[2] flex w-full items-center justify-between gap-[12px] border-t border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] p-[20px]">
+          <span role="alert" className={'text-[var(--text-error-default)] ' + BODY_5A}>{short && 'Fill both fields to add rule'}</span>
+          <ButtonTextCap glyph={PlusSignIcon} onClick={start}>New rule</ButtonTextCap>
         </div>
       )}
     </Modal>

@@ -6,6 +6,7 @@ import { Avatar } from './Avatar';
 import { Check } from './Check';
 import { Icon } from './Icon';
 import { BODY_4A, TITLE_4B } from './type';
+import { RoomMark } from './Rooms';
 import { useDismiss } from './useDismiss';
 
 /** The closing fade, in step with `.rb-float` in surface.css. */
@@ -142,6 +143,29 @@ export function PeoplePicker({ title, people, picked, onChange }: {
             </label>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+/** ROOM PICKER: the same list for rooms, where you pick one. */
+export function RoomPicker({ title, rooms, value, onPick }: {
+  title: string;
+  rooms: { id: string; name: string; src?: string }[];
+  value: string;
+  onPick: (id: string) => void;
+}) {
+  return (
+    <div className="flex flex-col">
+      <p className={'border-b border-[var(--border-neutral-default)] px-[20px] py-[12px] text-[var(--text-default-heading)] ' + TITLE_4B}>{title}</p>
+      <div role="radiogroup" aria-label={title} className="app-scroll flex max-h-[240px] flex-col gap-[2px] overflow-y-auto overscroll-contain p-[8px]">
+        {rooms.map((r) => (
+          <label key={r.id} className="row-glare flex w-full shrink-0 cursor-pointer items-center gap-[8px] rounded-[var(--border-radius-md)] px-[12px] py-[8px]">
+            <RoomMark name={r.name} src={r.src} size={20} />
+            <span className={'min-w-0 flex-1 truncate text-[var(--text-default-heading)] ' + BODY_4A}>{r.name}</span>
+            <Check shape="circle" name="room-picker" value={r.id} checked={r.id === value} onChange={() => onPick(r.id)} />
+          </label>
+        ))}
       </div>
     </div>
   );

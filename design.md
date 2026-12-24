@@ -243,6 +243,7 @@ tokens; none may be reintroduced.
 - **Yellow 50 `#FFFDF2`** is the light section canvas: "Who is this for?" and
   "How it works".
 - **Blue 100 / Blue 50** are light card fills; White is a card fill in-app.
+- **Blue 900** and **Blue 800** are Blue 600 taken toward black in `tokens.css`, not new hexes. 900 is the Salon pass, a salon's call and an ended Open-house; 800 is a tile on it. Nowhere else.
 - **Blue 700 `#0000B8`** is the recessed level: title-pills on blue, inset wells.
 - **Emphasis is surface-dependent and never mixed:**
 
@@ -1144,7 +1145,7 @@ tag glass is read.
 | `button-glass-dark` | the media controls | 1 rim, black 50% |
 | `button-glass-light` | the phone's floating tab bar; play on a video at rest | inset highlight; a 1 border over media |
 | `tag-glass-dark` | "Since June, 2026" on a room's banner | none, ever |
-| `tag-glass-light` | "Would you like to meet?" on Suggested | its dashed border |
+| `tag-glass-light` | "Would you like to meet?" on Suggested; whose Open-house it is, round and without the tail (`GlassPill`) | its dashed border |
 
 The rest of this section is where `button-glass-light` over media came from.
 
@@ -1210,9 +1211,15 @@ Added 2026-12-16 on the owner's direction.
 
 - **`RoomMark`**: a person is round, a room is square. 40 at radius 8 in a list, 88 at radius 12 on the room's own card with a 4 white ring over the banner. Without a picture it carries the name's initials, "The" left out.
 - **`SeatField`**: a room's 111 seats as three rows of 37 dots, one dot a member, shown only to its owner and admins. `row` is 4 dots under a name; `banner` is 8 dots on Blue 50, which a room wears until it has a banner. Taken is Blue 600.
-- **`DateTile`**: the month over the day, 48 wide on Neutral 50, before a salon's name. **`NowTile`** is the same tile while it runs: Yellow 100, NOW, and a Blue 600 play disc the height of the day.
-- **`SalonPass`** (`ds/SalonPass.tsx`): a salon's details as a ticket, on a ground from navy (Blue 600 mixed into black) to Blue 600. A picture with its state, the topic in Parkinsans, the room in yellow, a perforation, the time, a barcode with one bar a person, the address to copy, and one white button. It leans to the pointer (`Tilt`), and not under reduced motion.
-- **The Open-house widget** (`screens/openHouse.tsx`): 360 by 560, 24 off the corner, and 60 further left on Support so both discs show. On a phone it sits above the tab bar. Whoever speaks has a Blue 600 ring and three moving bars.
+- **`DateTile`**: the month over the day, 48 wide on Neutral 50, before a salon's name. **`NowTile`** is the same tile while it runs: Yellow 100, NOW, and a Blue 600 play disc of 20, 4 further under the word, so the tile keeps its height.
+- **`SalonPass`** (`ds/SalonPass.tsx`): a salon's details as a ticket on Blue 900, at most 488 wide on a Blue 50 ground, lit by a band of dithered Blue 500 dots (`ditheredGlow.ts`). The filled salon icon and the room, a picture with its state, the topic in Parkinsans, how many are in, in yellow, the link to copy, a perforation, the time, and one 32 button. Hovering the barcode draws the invite code across it on Yellow 600; pressing copies it. It leans to the pointer (`Tilt`), and not under reduced motion.
+- **A salon's call** (`screens/salonCall.tsx`): full screen on Blue 900. Up to nine 16 radius tiles, Yellow 600 around whoever speaks, a white 360 card for People and Chat, and round 40 buttons along the foot: green on, red off, Blue 50 for anything else in use. On a phone the tiles go two across and the card covers them.
+- **`PoolBar`** (`ds/PoolBar.tsx`), the pool-bar: "you have x of y", in green, blue or yellow. The count in caps, the segments, one line under. Upcoming's meetings and Rooms created. KYC's progress has the same look.
+- **The Open-house widget** (`screens/openHouse.tsx`): 360 by 560, 24 off the corner, and 60 further left on Support so both discs show. On a phone it sits above the tab bar. Whoever speaks has a Blue 600 ring and three moving bars. The mic is 32 tall, green on and red off. With captions on, the faces lose their boxes and names, and the name shows on hover.
+- **The room page** is the profile grid: 320, 480, 320, 20 apart, with the room's card over the last two. Under 1180 it is one column and the rules fold.
+- **`RoomPicker`**: `PeoplePicker` for one room: a 20 picture, the name, a round radio. `CopyTag` is a Blue 50 pill that copies what it says.
+- **`Button` `danger-subtle`** is Red 50 with Red 700 ink, for leaving; **`yellow`** is Yellow 600 with Blue 600 ink, on the Salon pass only.
+- **`EmptyState` `small`** sets its heading in Title 1, for a widget or a card. The display size is for a whole panel.
 - **`UserMeta`** (`ds/UserMeta.tsx`): a 40 picture beside a name (with its badge, tag or time) over one line of Body 4A. `big` sets the name in Title 3 (Upcoming, the Rooms page); `small` in Title 4B (For You, a room's posts, member lists). `UserHeader` is this for a person. In a **`StretchRow`** the name is the row's one button and covers it. Hover is `.row-glare`.
 - **`ButtonPair`** (`ds/Button.tsx`): the two answers in a panel's list row. 24 tall, 12 apart: Grey 50 with a 1 outline and dark ink on the left, Blue 50 with Blue 600 ink on the right. Only there: navs, modals, KYC, empty states, right-column banners, Suggested and the website keep the 32 `Button`.
 - **`HoverCard`** (`ds/HoverCard.tsx`): the surface and timing under `PersonPeek` and `RoomPeek`. A room's card has its banner, square picture, invite badge (owner and admins), LEAVE ROOM, description, and members, discourses and salons, each number 2 over its word.
@@ -1235,7 +1242,7 @@ Added 2026-12-16 on the owner's direction.
 - **`ComposerRow`**: your face and an open line, opening the compose modal.
 - **`Post` in a room** (`extras.room`): like, comment and thumbs down on the left (each with its own number; like and thumbs down undo each other; a thumbs down you gave is filled); on the right a Blue 50 count of its tags, which is not a button, then save. No echo or share. The tags sit between the words and the actions. `extras.head` replaces the author row: the Rooms feed leads with the room's picture and handle over the poster's 20 face and name. A pinned post has a Pinned badge and no fill. The feed passes none of it.
 - **Two ways out of a dialog** (`ConfirmDialog` `actions`, `note`): when there are two actions rather than one and CANCEL, the buttons stack, the title carries the cross, and one line may close the card under a rule. An owner leaving a room is the case.
-- **Under 1000** the right column goes. What only lives there (a call's chat, the switches for all rooms) moves under the page.
+- **Under 1000** the right column goes. Anything on it has another way in.
 - **`SwitchButton` on touch** keeps its drawn size and reaches 44 with an invisible margin. The app-wide touch rule had been growing it into a circle.
 
 ## 5.11 Match card, and the surface convention

@@ -175,7 +175,7 @@ export function Panel({
         {children}
       </div>
       {seeing && (
-        <SeeAllModal title={title} onClose={() => setSeeing(false)}>
+        <SeeAllModal title={title} count={count} onClose={() => setSeeing(false)}>
           {seeAll}
         </SeeAllModal>
       )}

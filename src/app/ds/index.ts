@@ -43,7 +43,9 @@ export { DisavowDialog, RetractDialog } from './Disavow';
 export { VerdictDialog } from './VerdictDialog';
 export { PostMenu, type PostOutcome } from './PostMenu';
 export { DropdownButton, ModeDropdown } from './Dropdown';
-export { ComposerRow, DateTile, RoomMark, SeatField, StretchRow } from './Rooms';
+export { CopyInline, SalonPass } from './SalonPass';
+export { useCopied } from './useCopied';
+export { ComposerRow, DateTile, NowTile, RoomMark, SeatField, StretchRow } from './Rooms';
 export { EditAvatarButton } from './EditAvatarButton';
 export { UserMeta } from './UserMeta';
 export { HoverCard, PeekCounts } from './HoverCard';
@@ -108,7 +110,7 @@ export { Placeholder, type PlaceholderSize } from './Placeholder';
  *  bar's) dropdown. Every other menu is a `PanelDropdown`. */
 export { ProfileMenu, ProfileMenu as NavDropdown, type ProfileMenuItem } from './ProfileMenu';
 export {
-  CaughtUp, Post, PostMedia, Reply, UserHeader,
+  CaughtUp, Post, PostMedia, Reply, RoomBar, UserHeader,
   type ActionType, type PostExtras, type PostMediaSpec, type PostRecord,
 } from './Post';
 export { VerifiedBadge } from './VerifiedBadge';

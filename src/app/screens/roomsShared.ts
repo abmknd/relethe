@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react';
 import type { PostRecord } from '../ds';
 import { ME, personOf, type Room, type RoomAnswer, type RoomPost } from './roomsSeed';
-import { peopleOf, roleIn } from './roomsStore';
+import { houseOpen, live, peopleOf, roleIn, roomModal, useRoomsGo, walkIn } from './roomsStore';
 
 /** The Rooms pages' shared values, beside `roomsKit`'s components. */
 
@@ -31,4 +32,30 @@ export function shownRole(room: Room | undefined, n: string): 'owner' | 'admin' 
   if (!room?.m.some((x) => x.n === n)) return undefined;
   const role = roleIn(room, n);
   return role === 'member' ? undefined : role;
+}
+
+/** The time, kept up to date for "started 20 mins ago". */
+export function useNow() {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 20000);
+    return () => window.clearInterval(t);
+  }, []);
+  return now;
+}
+
+/** Into a call: a salon has its page, an Open-house its floating widget. If you
+ *  are hosting another, that one ends, so it asks first. */
+export function useEnterCall() {
+  const go = useRoomsGo();
+  return (id: string, salon: boolean) => {
+    const l = live.get();
+    if (l && l.id !== id && l.h.host === ME && l.phase !== 'ended' && l.phase !== 'failed') {
+      roomModal.set({ k: 'switch', id, salon });
+      return;
+    }
+    walkIn(id);
+    if (salon) go({ at: 'live' });
+    else houseOpen.set(true);
+  };
 }

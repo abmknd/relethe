@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/broken-ball.webp';
 
 /**
  * 2 · A BALL BUILT FROM BRICKS THAT LETS GO.
@@ -129,7 +130,7 @@ void main(){
  * measuring the frame edges is how these numbers were set.
  */
 export function BrokenBall(props: SpotProps) {
-  return <SpotIllustration source={BALL} width={270} still={1.2} {...props} />;
+  return <SpotIllustration source={BALL} width={270} still={1.2} poster={poster} {...props} />;
 }
 
 export const BALL_SOURCE = BALL;

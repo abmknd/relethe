@@ -95,7 +95,7 @@ export const ANSWERS: Answer[] = [
     id: 'q9', k: 'room', p: 'Rooms and Open-house', t: 'What is the difference between a room and an Open-house?',
     body: [
       ['A room has a door and stays put. Up to 111 members, in by invite or by asking, and the conversation is still there when you come back. Its handle reads r/.'],
-      ['An Open-house is a live call with the door left open. Someone starts it, anyone on Relethe can join in while it runs, and it ends when the call does.'],
+      ['An Open-house is a live conversation, voice only, with the door left open. Someone starts it, anyone on Relethe can join in while it runs, and it ends when the call does.'],
       ['A salon sits between the two. It is a call one room holds on one topic, at a set time. Everyone in the room is invited, unless the host takes someone off the list.'],
     ],
   },

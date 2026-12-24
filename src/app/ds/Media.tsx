@@ -7,6 +7,7 @@ import {
 import { Icon, type Glyph } from './Icon';
 import { Tooltip } from './Tooltip';
 import { BREATHE_BUTTON, BREATHE_SURFACE } from './breathe';
+import { BUTTON_GLASS_DARK, BUTTON_GLASS_LIGHT_ON_MEDIA, TAG_GLASS_DARK } from './glass';
 import { BODY_5A, TITLE_6 } from './type';
 import { useScrollLock } from './useScrollLock';
 
@@ -42,41 +43,11 @@ const GLYPH = {
 
 export type MediaGlyphName = keyof typeof GLYPH;
 
-/**
- * The buttons' material, from the owner's Figma export of the media button
- * (`Type=volume`, 2026-12-14): black at 40% for the body, and a 1px rim of
- * black at 50% CENTRED ON THE EDGE (the export draws the body at 0.5..20.5
- * and the rim as the band 0..1), so half the rim sits outside the body and
- * half over it: a 0.5 shadow out plus a 0.5 inset is exactly that band. An
- * outline at -0.5px is not, since Chrome rounds the offset to a whole pixel. The 4px
- * blur behind is the GLASS 4 effect, which an SVG export cannot carry.
- *
- * It replaces a white-rimmed glass inferred from a photo before the export
- * existed.
- */
-const MEDIA_GLASS =
-  'bg-[rgb(0_0_0/0.4)] backdrop-blur-[4px] shadow-[0_0_0_0.5px_rgb(0_0_0/0.5),inset_0_0_0_0.5px_rgb(0_0_0/0.5)] ' +
-  'text-[var(--text-neutral-heading)]';
-
-/**
- * `Video Media` 1206:26114's RESTING play button, which is not the control
- * bar's. Figma draws the frame before play as a 15% black wash and one WHITE
- * glass button in the centre: `action-glass`, `rgba(255,255,255,0.5)` with a
- * GLASS 4 effect (a 4px background blur) and a `border-neutral-default`
- * (#f2f2f2) hairline, around a SOLID WHITE 16 play, `p-8`. Checked against
- * the owner's picture: the fill reads exactly white at 50% over the frame,
- * the ring #f2f2f2 at 1px, the triangle white.
- */
-const ACTION_GLASS =
-  'bg-[rgba(255,255,255,0.5)] backdrop-blur-[4px] ' +
-  'border-[length:var(--border-width-sm)] border-[var(--border-neutral-default)]';
-
-/** The media buttons' dark glass and white ink on something you read rather
- *  than press: when a room was made, on its banner (owner, 2026-12-24). It is
- *  `Tag` `sm`'s box, so the two sit level. */
+/** TAG-GLASS-DARK: when a room was made, on its banner (owner, 2026-12-24). It
+ *  is `Tag` `sm`'s box, so the two sit level, and it has no border. */
 export function GlassTag({ children }: { children: ReactNode }) {
   return (
-    <span className={'inline-flex shrink-0 items-center whitespace-nowrap rounded-[var(--border-radius-md)] px-[10px] py-[2px] ' + TITLE_6 + ' ' + MEDIA_GLASS}>
+    <span className={'inline-flex shrink-0 items-center whitespace-nowrap rounded-[var(--border-radius-md)] px-[10px] py-[2px] ' + TITLE_6 + ' ' + TAG_GLASS_DARK}>
       {children}
     </span>
   );
@@ -112,7 +83,7 @@ export function GlassButton({
         className={BREATHE_BUTTON + ' relative text-[var(--text-neutral-heading)]'}
         style={{ width: size, height: size }}
       >
-        <span aria-hidden className={BREATHE_SURFACE + ' ' + MEDIA_GLASS} />
+        <span aria-hidden className={BREATHE_SURFACE + ' ' + BUTTON_GLASS_DARK} />
         {G && <Icon as={G} size={Math.round((size * 12) / 20)} className="relative" />}
       </button>
     </Tooltip>
@@ -205,7 +176,7 @@ function VolumeControl({
         <span
           aria-hidden
           className={
-            'pointer-events-none absolute inset-0 rounded-[var(--border-radius-round)] ' + MEDIA_GLASS + ' ' +
+            'pointer-events-none absolute inset-0 rounded-[var(--border-radius-round)] ' + BUTTON_GLASS_DARK + ' ' +
             'transition-[inset] duration-[450ms] ease-[cubic-bezier(.37,0,.63,1)] motion-reduce:transition-none ' +
             (open ? '' : 'group-hover/breathe:-inset-[2px]')
           }
@@ -399,7 +370,7 @@ export function VideoPlayer({
               BREATHE_BUTTON + ' absolute inset-0 m-auto size-[34px] text-[var(--text-neutral-heading)]'
             }
           >
-            <span aria-hidden className={BREATHE_SURFACE + ' ' + ACTION_GLASS} />
+            <span aria-hidden className={BREATHE_SURFACE + ' ' + BUTTON_GLASS_LIGHT_ON_MEDIA} />
             {/* SOLID WHITE. The glyph is the stroked `play`; filling it with
                 the same ink gives Figma's filled triangle with its rounded
                 corners kept by the stroke. */}
@@ -459,7 +430,7 @@ export function VideoPlayer({
               <div
                 role="menu"
                 className={
-                  'absolute bottom-full right-0 mb-[8px] flex flex-col rounded-[var(--border-radius-md)] p-[4px] ' + MEDIA_GLASS
+                  'absolute bottom-full right-0 mb-[8px] flex flex-col rounded-[var(--border-radius-md)] p-[4px] ' + BUTTON_GLASS_DARK
                 }
               >
                 <a
@@ -554,7 +525,7 @@ export function MediaViewer({
         onClick={onClose}
         className={BREATHE_BUTTON + ' absolute left-[20px] top-[20px] size-[40px] text-[var(--text-neutral-heading)]'}
       >
-        <span aria-hidden className={BREATHE_SURFACE + ' ' + MEDIA_GLASS} />
+        <span aria-hidden className={BREATHE_SURFACE + ' ' + BUTTON_GLASS_DARK} />
         <Icon as={Cancel01Icon} size={20} className="relative" />
       </button>
       <div className="flex min-h-0 w-full flex-1 items-center justify-center">{children}</div>

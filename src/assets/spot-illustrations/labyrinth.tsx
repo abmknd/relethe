@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/labyrinth.webp';
 
 /**
  * LABYRINTH — a round garden maze seen from straight above, and two people
@@ -244,7 +245,7 @@ void main(){
 /** The hedges shuffle into place, two dots walk a round garden maze from opposite gates, meet in the middle
  *  and become one; then the maze shuffles again, spins and resets. */
 export function Labyrinth(props: SpotProps) {
-  return <SpotIllustration source={LABYRINTH} width={180} still={6.4} {...props} />;
+  return <SpotIllustration source={LABYRINTH} width={180} still={6.4} poster={poster} {...props} />;
 }
 
 export const LABYRINTH_SOURCE = LABYRINTH;

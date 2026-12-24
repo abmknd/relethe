@@ -475,9 +475,12 @@ export function ComposeReply({
   onPost,
   post,
   me,
+  plain = false,
 }: {
   open: boolean;
   onClose: () => void;
+  /** Words only: a comment on an Open-house lands in its chat. */
+  plain?: boolean;
   onPost?: (text: string, nsfw: boolean, media: PostMediaSpec | null) => void;
   /** The post being replied to. */
   post: { name: string; handle: string; time: string; body: string; avatar?: AvatarName; avatarSrc?: string; verified?: boolean };
@@ -512,7 +515,7 @@ export function ComposeReply({
             <Icon as={Cancel01Icon} size={20} />
           </button>
         </Tooltip>
-        <CheckTag checked={nsfw} onChange={setNsfw} label="NSFW" />
+        {!plain && <CheckTag checked={nsfw} onChange={setNsfw} label="NSFW" />}
       </div>
       <div className="flex w-full flex-col px-[20px] pt-[16px]" data-node="1075:6821">
         <div className="flex w-full items-start gap-[6px]">
@@ -561,7 +564,7 @@ export function ComposeReply({
 
       <AttachedRow attached={attached} onRemove={() => setAttached(null)} />
       <ComposerToolbar
-        tools={['image', 'camera', 'emoji']}
+        tools={plain ? ['emoji'] : ['image', 'camera', 'emoji']}
         ready={text.trim().length > 0 || attached !== null}
         action="REPLY"
         onAttach={setAttached}

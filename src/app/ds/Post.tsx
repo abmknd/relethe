@@ -640,8 +640,14 @@ function Action({
   );
 }
 
-/** The bar under anything said in a room. */
-function RoomBar({ post, extras, onReply }: { post: PostRecord; extras: PostExtras; onReply?: () => void }) {
+/** The bar under anything said in a room, and under an Open-house, which has
+ *  Share where a post has its tags (owner, 2026-12-24). */
+export function RoomBar({ post, extras, onReply, share }: {
+  post: PostRecord;
+  extras: PostExtras;
+  onReply?: () => void;
+  share?: { link: string; title: string; what: string };
+}) {
   const [liked, setLiked] = useState(post.liked ?? false);
   const [disliked, setDisliked] = useState(post.disliked ?? false);
   const [saved, setSaved] = useState(post.bookmarked ?? false);
@@ -710,6 +716,12 @@ function RoomBar({ post, extras, onReply }: { post: PostRecord; extras: PostExtr
           }}
           round
         />
+        {share && (
+          <ShareMenu
+            {...share}
+            trigger={(toggle) => <Action type="share" glyph={Share05Icon} label="Share" round onClick={toggle} />}
+          />
+        )}
       </div>
     </div>
   );

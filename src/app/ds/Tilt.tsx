@@ -45,6 +45,9 @@ export function Tilt({
         s.y += s.vy * h;
       }
       if (inner.current) {
+        /* Where it leans, -1 to 1, for what moves inside it. */
+        inner.current.style.setProperty('--lean-x', (s.y / maxTilt).toFixed(3));
+        inner.current.style.setProperty('--lean-y', (-s.x / maxTilt).toFixed(3));
         inner.current.style.transform = `rotateX(${s.x.toFixed(3)}deg) rotateY(${s.y.toFixed(3)}deg)`;
       }
       const settled =

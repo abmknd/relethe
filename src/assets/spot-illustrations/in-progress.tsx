@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/in-progress.webp';
 
 /**
  * IN-PROGRESS. A HEAVY POT SIMMERS.
@@ -225,7 +226,7 @@ void main(){
  * steam, then settles. Work is underway.
  */
 export function InProgress(props: SpotProps) {
-  return <SpotIllustration source={IN_PROGRESS} width={220} still={3.7} {...props} />;
+  return <SpotIllustration source={IN_PROGRESS} width={220} still={3.7} poster={poster} {...props} />;
 }
 
 export const IN_PROGRESS_SOURCE = IN_PROGRESS;

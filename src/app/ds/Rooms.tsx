@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
-import { SentIcon } from '../../assets/system-icons';
+import { PlayMediaIcon, SentIcon } from '../../assets/system-icons';
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
 import { BODY_6B, TITLE_1, TITLE_4B } from './type';
@@ -78,6 +78,22 @@ export function DateTile({ month, day }: { month: string; day: number }) {
     >
       <span className={'uppercase text-[var(--text-default-subtle)] ' + BODY_6B}>{month}</span>
       <span className={'text-[var(--text-default-heading)] ' + TITLE_1}>{day}</span>
+    </span>
+  );
+}
+
+/** The date tile of a salon that is on: NOW over a play button as tall as the
+ *  day is, on Yellow 100 (owner, 2026-12-24). */
+export function NowTile() {
+  return (
+    <span
+      aria-hidden
+      className="flex w-[48px] shrink-0 flex-col items-center overflow-hidden rounded-[8px] bg-[var(--surface-secondary-subtle-hover)] pb-[6px] pt-[4px] text-center"
+    >
+      <span className={'uppercase text-[var(--text-default-caption)] ' + BODY_6B}>Now</span>
+      <span className="grid size-[24px] place-items-center rounded-full bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]">
+        <Icon as={PlayMediaIcon} size={12} />
+      </span>
     </span>
   );
 }

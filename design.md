@@ -1134,7 +1134,19 @@ Post              px-20 pt-20 pb-16, border-b        (was ~~p-20~~)
 - **composer-bar** is px-16 py-12 around a 40 avatar (64 tall) with its own
   bottom rule, an **18px** placeholder, and a 20 `sent` centred in a 24 box.
 
-### 5.17.1 `action-glass` — normative
+### 5.17.1 Glass, normative
+
+Four names (owner, 2026-12-24), in `ds/glass.ts`. A button glass is pressed, a
+tag glass is read.
+
+| Name | Where | Edge |
+|---|---|---|
+| `button-glass-dark` | the media controls | 1 rim, black 50% |
+| `button-glass-light` | the phone's floating tab bar; play on a video at rest | inset highlight; a 1 border over media |
+| `tag-glass-dark` | "Since June, 2026" on a room's banner | none, ever |
+| `tag-glass-light` | "Would you like to meet?" on Suggested | its dashed border |
+
+The rest of this section is where `button-glass-light` over media came from.
 
 Figma's **`action-glass`: `Effect(type: GLASS, radius: 4)`** is a 4px
 BACKGROUND blur behind a `rgba(255,255,255,0.5)` fill, with a 1px
@@ -1150,8 +1162,8 @@ together on the play button, so neither half is chosen.
 
 **This is the only sanctioned alpha surface in the system.** Section 2's rule
 is that no opacity produces a colour and alpha survives only as a material —
-this is that material, and it is a named constant (`ACTION_GLASS` in
-`ds/Post.tsx`), not a per-surface improvisation. The two 15% black media scrims
+this is that material, and it is a named constant (in
+`ds/glass.ts`), not a per-surface improvisation. The two 15% black media scrims
 are the same exemption for the same reason: they are a wash over photography,
 not a step on a ramp.
 
@@ -1198,15 +1210,17 @@ Added 2026-12-16 on the owner's direction.
 
 - **`RoomMark`**: a person is round, a room is square. 40 at radius 8 in a list, 88 at radius 12 on the room's own card with a 4 white ring over the banner. Without a picture it carries the name's initials, "The" left out.
 - **`SeatField`**: a room's 111 seats as three rows of 37 dots, one dot a member, shown only to its owner and admins. `row` is 4 dots under a name; `banner` is 8 dots on Blue 50, which a room wears until it has a banner. Taken is Blue 600.
-- **`DateTile`**: the month over the day, 48 wide on Neutral 50, before a salon's name.
+- **`DateTile`**: the month over the day, 48 wide on Neutral 50, before a salon's name. **`NowTile`** is the same tile while it runs: Yellow 100, NOW, and a Blue 600 play disc the height of the day.
+- **`SalonPass`** (`ds/SalonPass.tsx`): a salon's details as a ticket, on a ground from navy (Blue 600 mixed into black) to Blue 600. A picture with its state, the topic in Parkinsans, the room in yellow, a perforation, the time, a barcode with one bar a person, the address to copy, and one white button. It leans to the pointer (`Tilt`), and not under reduced motion.
+- **The Open-house widget** (`screens/openHouse.tsx`): 360 by 560, 24 off the corner, and 60 further left on Support so both discs show. On a phone it sits above the tab bar. Whoever speaks has a Blue 600 ring and three moving bars.
 - **`UserMeta`** (`ds/UserMeta.tsx`): a 40 picture beside a name (with its badge, tag or time) over one line of Body 4A. `big` sets the name in Title 3 (Upcoming, the Rooms page); `small` in Title 4B (For You, a room's posts, member lists). `UserHeader` is this for a person. In a **`StretchRow`** the name is the row's one button and covers it. Hover is `.row-glare`.
 - **`ButtonPair`** (`ds/Button.tsx`): the two answers in a panel's list row. 24 tall, 12 apart: Grey 50 with a 1 outline and dark ink on the left, Blue 50 with Blue 600 ink on the right. Only there: navs, modals, KYC, empty states, right-column banners, Suggested and the website keep the 32 `Button`.
-- **`HoverCard`** (`ds/HoverCard.tsx`): the surface and timing under `PersonPeek` and `RoomPeek`. A room's card has its banner, square picture, invite badge (owner and admins), LEAVE ROOM, description, and members, discourses and salons, each number 4 over its word.
+- **`HoverCard`** (`ds/HoverCard.tsx`): the surface and timing under `PersonPeek` and `RoomPeek`. A room's card has its banner, square picture, invite badge (owner and admins), LEAVE ROOM, description, and members, discourses and salons, each number 2 over its word.
 - **`OverviewPanel`** (`ds/Overview.tsx`): a right-column panel of counts: a round total, one tinted sentence, then dot, name and tinted number per row. The Rooms page and `CohortPanel`.
 - **`ModeDropdown`** (`ds/Dropdown.tsx`): a 4 dot, the choice in dark ink and a chevron; the list marks the choice with the same dot, not a tick. Synth and every Rooms title row. Insights keeps `DropdownButton`.
 - **`CheckTag`, `TagPicker`, `PostTagRow`** (`ds/CheckTag.tsx`): a 28 pill with a round 16 check, in one colour. NSFW is Warning. A room post's tags (`ds/postTags.ts`): Discourse blue, Salon Yellow 100 with Blue 600, Offer green, Ask neutral, Tea orange, Admin and Urgent red. On a post they are `BadgeText`'s 6 radius box in the tag's fill, all in Neutral 600 ink; the pills are for picking.
 - **LIVE**: `Tag` `success-solid` for a salon, `success` for an Open-house. Always the word Live.
-- **`GlassTag`** (`ds/Media.tsx`): the media buttons' dark glass and white ink on words you only read. A room's "Since", on its banner.
+- **`GlassTag`** (`ds/Media.tsx`): `tag-glass-dark` with white ink, on words you only read. No border. A room's "Since", on its banner.
 - **`EditAvatarButton`**: EDIT AVATAR and its menu, on your profile and on a room.
 - **`OptionsMenu`** `badge="subtle"` is the Blue 50 round one in a panel's list row; `float` hangs the menu over the page so a scrolling list can't cut it.
 - **`Avatar` with no picture**: two initials (one for an email) in Medium on Yellow 100, 14 at size 40.
@@ -1219,7 +1233,7 @@ Added 2026-12-16 on the owner's direction.
 - **`DateField`, `TimeField`** (`ds/DateTime.tsx`): the 48 settings field as a button, with a calendar (300 wide, 36 round days, today ringed, chosen Blue 600) or three wheels (hour, minutes by 5, AM or PM; the chosen row on Blue 50). Months slide 8 through a 3 blur in 250. Arrows, Page Up and Page Down, Enter and Escape work in both. Never `type="date"` or `type="time"`: the browser paints its own blue in them. `PickField` is the field alone.
 - **`useScrollLock`**: the one way a pop-up holds the page still. Never set `body` overflow by hand: two pop-ups at once left it locked.
 - **`ComposerRow`**: your face and an open line, opening the compose modal.
-- **`Post` in a room** (`extras.room`): like, comment and thumbs down on the left (each with its own number; like and thumbs down undo each other; a thumbs down you gave is filled); on the right a Blue 50 count of its tags, which is not a button, then save. No echo or share. The tags sit between the words and the actions. `extras.head` replaces the author row: the Timeline leads with the room's picture and handle over the poster's name. A pinned post has a Pinned badge and no fill. The feed passes none of it.
+- **`Post` in a room** (`extras.room`): like, comment and thumbs down on the left (each with its own number; like and thumbs down undo each other; a thumbs down you gave is filled); on the right a Blue 50 count of its tags, which is not a button, then save. No echo or share. The tags sit between the words and the actions. `extras.head` replaces the author row: the Rooms feed leads with the room's picture and handle over the poster's 20 face and name. A pinned post has a Pinned badge and no fill. The feed passes none of it.
 - **Two ways out of a dialog** (`ConfirmDialog` `actions`, `note`): when there are two actions rather than one and CANCEL, the buttons stack, the title carries the cross, and one line may close the card under a rule. An owner leaving a room is the case.
 - **Under 1000** the right column goes. What only lives there (a call's chat, the switches for all rooms) moves under the page.
 - **`SwitchButton` on touch** keeps its drawn size and reaches 44 with an invisible margin. The app-wide touch rule had been growing it into a circle.

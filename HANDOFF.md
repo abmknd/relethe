@@ -112,8 +112,8 @@ karma symbol; DropdownButton replaces tab switches in title rows.
 
 VOCABULARY: ROOM (up to 111, handle r/<slug>, action "Create a room", opens
 30 January); NETWORK is Relethe's whole membership, never "community";
-MEETING is one-to-one, its live channel a CALL; OPEN-HOUSE is a live call
-anyone can join; a SALON (code and product term: event) is a call one room
+MEETING is one-to-one, its live channel a CALL; OPEN-HOUSE is a live
+conversation, VOICE ONLY, that anyone can join; a SALON (code and product term: event) is a call one room
 holds, everyone in the room invited unless the host takes them off the list.
 
 FIGMA (file d4i3aGDu0mH8BRe5zxmMmA) and the owner's files are the source of
@@ -377,7 +377,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 consent has not been tried with a real account. Sign-up saves only the
 LinkedIn link.
 
-### Batch 1B: Rooms (built 2026-12-23, three audit rounds done by 2026-12-24)
+### Batch 1B: Rooms (built 2026-12-23, four audit rounds done by 2026-12-24)
 
 Built from the owner's draft (`C:\Users\Beably\Downloads\Relethe Rooms.html`)
 and the Notion page "Rooms: System Architecture & UX Analysis". The draft's
@@ -388,10 +388,11 @@ structure and words were kept; its hand-made parts became ours.
 | File | What it holds |
 |---|---|
 | `roomsScreen.tsx` | Which page and right column a place shows |
-| `roomsHome.tsx` | Rooms (All Rooms, Timeline, Your Rooms), Invites, Manage |
+| `roomsHome.tsx` | Rooms (Rooms feed, All Rooms, Your Rooms), Invites, Manage |
 | `roomInside.tsx` | A room, its members, one post |
-| `roomsLive.tsx` | Open-house: the list, the call, its chat |
-| `roomsEvents.tsx` | Salons, and one salon |
+| `roomsLive.tsx` | Open-house: the list and History; a salon while it runs; the chat |
+| `openHouse.tsx` | The floating Open-house widget |
+| `roomsEvents.tsx` | Salons, and one salon's pop-up |
 | `roomsModals.tsx` | Every pop-up, mounted once; `roomModal` says which |
 | `roomsSettings.tsx` | Room settings and its tabs: Manage admins, Room rules, Room successor |
 | `roomsKit.tsx`, `roomsShared.ts` | Rows and values the pages share |
@@ -424,7 +425,7 @@ Member; "Host" is whoever opened an Open-house or a salon.
   4B) is For You, posts and member lists. Both are `ds/UserMeta.tsx`.
 - The pair of buttons in a panel's list row is `ButtonPair`, 24 tall. Nowhere else.
 - The seat dots show only to an owner or admin.
-- The Timeline is one list by time, never split into New and Earlier.
+- The Rooms feed is one list by time, never split into New and Earlier.
 - A room's post has like, comment, thumbs down; then the tag count and save. Its
   menu is Follow, Copy link, Hide and Report. One to three tags, Discourse by default.
 - No Open-house inside a room page.
@@ -459,10 +460,38 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - **Salon form:** our own `DateField` and `TimeField`, never the browser's.
   Salon address is the salon's link, to copy. Invited always says Everyone in
   the room; Exclude members ticks who isn't, and they are named under the field.
-- **The host starts a salon** with START SALON on its page. Ending it moves it
+- **The host starts a salon** with START SALON on its pass. Ending it moves it
   to Past.
-- **Open-house rows** have PASS and JOIN IN, with the topic on Blue 50.
 - **References the owner sends are rebuilt in our system**, never installed.
+
+**The fourth audit (2026-12-24), as rules:**
+- **Open-house is voice only.** GO LIVE or JOIN IN opens a widget that floats
+  over every page; minimised, it is a blue disc with the filled ball and how
+  many are in. In it: who's here, people (host, 2 co-hosts, 10 speakers,
+  listeners), asking to speak, reactions, captions, chat, and who can speak
+  (everyone, people you follow, only people you invite). It never opens a real
+  microphone in the prototype. One at a time.
+- **An Open-house row** has one button, JOIN IN, in a Blue 600 outline inside
+  the Blue 50 card, over "10:00 AM, started 20 mins ago". Under it: like,
+  comment, thumbs down, save, share. No PASS and no reason for being shown. A
+  comment lands in its chat.
+- **History** in the right column lists the Open-houses you held.
+- **Salons is one list by time**, with no Ongoing and Upcoming bands. LIVE marks
+  what's on; the others say HOSTING or ATTENDING. A salon opens as a pop-up led
+  by its Salon pass.
+- **Invite code:** three letters from the room's name, the salon's number in
+  that room, the room's number on Relethe, two digits each (#TTR2812). Pressing
+  it copies it. The room numbers in the sample data are made up.
+- **Leaving a room you own:** LEAVE AND DELETE ROOM on top, TRANSFER OWNERSHIP
+  under it, always in those words. Transfer opens Room successor with LEAVE ROOM
+  in its bar, off until someone is appointed. Back returns to the leave pop-up.
+- Appointing a successor and taking one back both ask first.
+- **Room rules:** each rule is a Grey 50 card. Delete rule and Add rule show
+  only on a saved rule.
+- No New badge in the Salons panel. On an invite the people
+  line reads "3+ people you know".
+- **Illustrations never leave a gap:** each shows its opening frame at once
+  (illustration.md 10).
 
 **Not done:**
 - The owner's reference for the Room rules tab never arrived; it was built
@@ -472,18 +501,19 @@ Member; "Host" is whoever opened an Open-house or a salon.
   use the empty box for now.
 - Words the Feedback States spec does not have yet: "You haven't created a
   room", "No invites sent", "This room isn't here", "This salon isn't here",
-  "This post isn't here", "Joining in",
+  "This post isn't here", "Joining in", "Opening the door",
   "Nothing to see yet", "No upcoming salons", "Reconnecting", "Couldn't get you in",
   "This Open-house has ended", "That's a wrap". They need adding there.
 - No back end ([the plan](https://app.notion.com/p/43dc106a400881e09fc9c2c20502c577)).
   A reload starts the sample data over, and mic and camera only change the button.
+- `volleyball-filled` and `mic-off` are drawn by us, not the library's.
 
 - `thumbs-down` is a stand-in (Lucide, scaled to 16). The library's own is
   `671:210`; the Figma plan was out of calls. `thumbs-down-filled` is drawn
   from it. Replace both files in `scripts/icons/` and rerun the import.
 
 **For the owner to decide:** filled Rooms by default with coming-soon behind
-`?empty`; whether an Open-house can be replayed; who may speak in a big one.
+`?empty`; whether an Open-house can be replayed.
 
 ---
 

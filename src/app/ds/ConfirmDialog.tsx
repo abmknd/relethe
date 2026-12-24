@@ -46,6 +46,7 @@ export function ConfirmDialog({
   variant: asked,
   centred = false,
   art,
+  over,
   children,
   disabled = false,
   tone = 'default',
@@ -68,6 +69,8 @@ export function ConfirmDialog({
   centred?: boolean;
   /** A spot illustration over the title, centred (the delete's bin). */
   art?: ReactNode;
+  /** What it is about, named over the title: the room people are invited to. */
+  over?: ReactNode;
   /** A choice the action depends on, between the copy and the buttons
    *  (Disavow's reasons). */
   children?: ReactNode;
@@ -147,6 +150,7 @@ export function ConfirmDialog({
       >
         {art && <div className="-mb-[8px] flex justify-center">{art}</div>}
         <div className={'flex flex-col gap-[8px] ' + (centred ? 'text-center' : '')}>
+          {over && <div className={'flex pb-[4px] ' + (centred ? 'justify-center' : '')}>{over}</div>}
           <div className="flex items-start justify-between gap-[12px]">
             <h2 id="rb-confirm-title" className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + TITLE_2}>
               {title}

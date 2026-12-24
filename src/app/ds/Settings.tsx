@@ -5,6 +5,7 @@ import { Check } from './Check';
 import { Chip } from './Chip';
 import type { BannerPart } from './Banner';
 import { CompactIcon } from './Compact';
+import { CountNob } from './CountNob';
 import { Icon, type Glyph } from './Icon';
 import { Label, LabelNote } from './Label';
 import {
@@ -41,11 +42,14 @@ import { BODY_4A, BODY_5A, BODY_6, BUTTON_2A, BUTTON_3A, TITLE_2, TITLE_5 } from
  *  rule. The back arrow is drawn on all six frames and `hidden` on all six. */
 export function SettingsBar({
   title,
+  count,
   onBack,
   backLabel,
   action,
 }: {
   title: string;
+  /** How many are in the list below, in the yellow `CountNob`, as on a panel. */
+  count?: number;
   /** Shows `arrow-left-02-round`. Figma hides it everywhere; passing a handler
    *  is what turns it on, so the hidden state stays the default. */
   onBack?: () => void;
@@ -89,7 +93,15 @@ export function SettingsBar({
             <Icon as={ArrowLeft02RoundIcon} size={20} />
           </button>
         ) : null}
-        {!backLabel && <h1 className={'min-w-0 flex-1 truncate text-[var(--text-default-heading)] ' + TITLE_2}>{title}</h1>}
+        {!backLabel && (
+          <h1 className={'min-w-0 truncate text-[var(--text-default-heading)] ' + TITLE_2 + (count === undefined ? ' flex-1' : '')}>{title}</h1>
+        )}
+        {count !== undefined && (
+          <>
+            <CountNob tone="secondary">{count}</CountNob>
+            <span className="sr-only">{count} in all</span>
+          </>
+        )}
       </div>
       {action}
     </div>
@@ -948,7 +960,7 @@ export function SettingRow({
  *  Button 3A in `px-12 py-4` (owner, 2026-12-24; it was 2A in `py-8`). */
 const PILL = {
   success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-default)] shadow-[inset_0_0_0_1px_var(--border-success-subtle-focus)]',
-  primary: 'bg-[var(--surface-primary-subtle)] text-[var(--text-primary-subtle)] shadow-[inset_0_0_0_1px_var(--border-primary-subtle-hover)]',
+  primary: 'bg-[var(--surface-primary-subtle)] text-[var(--color-blue-500)] shadow-[inset_0_0_0_1px_var(--border-primary-subtle-hover)]',
   danger: 'bg-[var(--surface-error-subtle)] text-[var(--text-error-default)] shadow-[inset_0_0_0_1px_var(--border-error-highlight)]',
   neutral: 'bg-[var(--surface-neutral-subtle-hover)] text-[var(--text-default-placeholder)]',
 } as const;

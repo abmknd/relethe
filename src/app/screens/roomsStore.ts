@@ -3,8 +3,8 @@ import { toast, undoToast } from '../ds';
 import type { PostMediaSpec, PostTag } from '../ds';
 import { createStore } from './store';
 import {
-  JOIN_MAX, ME, OWN_MAX, OWNS_MOST, personOf, ROOM_MAX, seedRooms, SUCCESSORS_MAX,
-  type House, type Role, type Room, type RoomEvent, type RoomMember, type RoomPost, type RoomRule, type RoomsState,
+  COHOSTS_MAX, hourOf, isoOf, JOIN_MAX, ME, OWN_MAX, OWNS_MOST, personOf, ROOM_MAX, seedRooms, SPEAKERS_MAX, SUCCESSORS_MAX,
+  type House, type WhoSpeaks, type Role, type Room, type RoomEvent, type RoomMember, type RoomPost, type RoomRule, type RoomsState,
 } from './roomsSeed';
 
 /**
@@ -33,11 +33,11 @@ const scene = (typeof window === 'undefined'
 
 function start(): RoomsState {
   const s = seedRooms();
-  if (scene === 'new') return { ...s, rooms: [], invites: [], sent: [], posts: [], events: [], houses: [], contributed: 0 };
+  if (scene === 'new') return { ...s, rooms: [], invites: [], sent: [], posts: [], events: [], houses: [], history: [], contributed: 0 };
   if (scene === 'blocked') s.blocked = [personOf('Marcus Webb').handle];
   if (scene === 'full') {
     const room: Room = {
-      id: 'long-arguments', name: 'Long Arguments', about: 'One question, a month at a time.', date: '2026-01-12', said: 5120, held: 31,
+      id: 'long-arguments', no: 41, name: 'Long Arguments', about: 'One question, a month at a time.', date: '2026-01-12', said: 5120, held: 31,
       m: [{ n: 'Theo Lark', role: 'owner' }, ...s.rooms[2].m.filter((x) => x.n !== ME && x.n !== 'Theo Lark').map((x) => ({ n: x.n, role: 'member' as const }))],
     };
     for (let i = 1; room.m.length < ROOM_MAX - 1; i++) room.m.push({ n: `Member ${i}`, role: 'member' });
@@ -72,7 +72,7 @@ export type RoomPlace =
   | { at: 'room'; id: string; sub?: 'people' }
   /** `timeline`: opened from the timeline, so Back returns there. */
   | { at: 'post'; id: string; timeline?: boolean }
-  | { at: 'event'; id: string }
+  /** A salon under way. An Open-house has no page: it is the floating widget. */
   | { at: 'live' };
 export const roomPlace = createStore<RoomPlace>({ at: 'row', row: 'Rooms' });
 /** The page's search, cleared whenever you go somewhere. */
@@ -85,27 +85,33 @@ export const roomTabs = createStore<{
   home: 'all' | 'timeline' | 'yours';
   invites: 'received' | 'sent';
   events: 'upcoming' | 'past';
-}>({ home: 'all', invites: 'received', events: 'upcoming' });
+}>({ home: 'timeline', invites: 'received', events: 'upcoming' });
 /** The rail row a place belongs to. */
 export const rowOf = (p: RoomPlace) =>
-  p.at === 'row' ? p.row : p.at === 'event' ? 'Salons' : p.at === 'live' ? (live.get()?.h.salon ? 'Salons' : 'Open-house') : 'Rooms';
+  p.at === 'row' ? p.row : p.at === 'live' ? 'Salons' : 'Rooms';
 
 export type RoomModalSpec =
   | { k: 'create'; from?: string[] }
   /** `pick`: opened from outside a room, so it asks which one. */
   | { k: 'invite'; room: string; pick?: boolean }
   | { k: 'settings'; room: string }
-  /** `over`: opened from the room's settings, which it goes back to. */
-  | { k: 'edit' | 'admins' | 'rules' | 'successor'; room: string; over?: 'settings' }
-  | { k: 'event'; room: string; id?: string; pick?: boolean }
+  /** `over`: what it was opened from, and goes back to. */
+  | { k: 'edit' | 'admins' | 'rules' | 'successor'; room: string; over?: 'settings' | 'leave' }
+  /** `over`: opened from the salon's own pop-up, and goes back to it. */
+  | { k: 'event'; room: string; id?: string; pick?: boolean; over?: 'salon' }
   | { k: 'report'; n: string }
   | { k: 'unfollow'; n: string }
   | { k: 'house' }
+  | { k: 'salon'; id: string }
+  /** You are hosting one call and pressed the way into another. */
+  | { k: 'switch'; id: string; salon: boolean }
+  | { k: 'reportHouse'; title: string }
   | { k: 'leave'; room: string }
   | { k: 'delete'; room: string }
   | { k: 'demote'; room: string; n: string }
   | { k: 'kick'; room: string; n: string }
   | { k: 'revoke'; id: number }
+  /** These two stand over the salon's pop-up. */
   | { k: 'cancelEvent'; id: string }
   | { k: 'coHost'; id: string }
   | { k: 'endHouse' };
@@ -160,10 +166,7 @@ export const whenOf = (e: RoomEvent) => {
   const day = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : noon(e.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   return `${day}, ${clock(e.start)}`;
 };
-export const isoToday = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+export const isoToday = () => isoOf(Date.now());
 const noon = (d: string) => new Date(d + 'T12:00:00');
 export const monthOf = (d: string) => noon(d).toLocaleDateString('en-US', { month: 'short' });
 export const dayNumber = (d: string) => noon(d).getDate();
@@ -172,6 +175,19 @@ export const clock = (t: string) => {
   const [h, m] = t.split(':').map(Number);
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 };
+/** How long ago something went live: "20 mins ago". */
+export const ago = (at: number, now: number) => {
+  const m = Math.max(0, Math.floor((now - at) / 60000));
+  if (m < 1) return 'just now';
+  if (m < 60) return `${m} ${m === 1 ? 'min' : 'mins'} ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h} ${h === 1 ? 'hour' : 'hours'} ago`;
+  const d = Math.floor(h / 24);
+  return d < 7 ? `${d} ${d === 1 ? 'day' : 'days'} ago` : `${Math.floor(d / 7)} ${d < 14 ? 'week' : 'weeks'} ago`;
+};
+/** "6:30 PM (EST), started 20 mins ago". */
+export const startedLine = (start: string, at: number, now: number, zone = true) =>
+  `${clock(start)}${zone ? ' (EST)' : ''}, started ${ago(at, now)}`;
 export const num = (n: number) => n.toLocaleString('en-US');
 /** 1640 -> 1.6k. */
 export const short = (n: number) => (n < 1000 ? String(n) : `${(Math.floor(n / 100) / 10).toFixed(1).replace(/\.0$/, '')}k`);
@@ -264,7 +280,7 @@ export function startCreate(from?: string[]) {
 }
 export function createRoom(id: string, name: string, invited: string[]) {
   patch((s) => ({
-    rooms: [{ id, name, about: '', date: isoToday(), said: 0, held: 0, made: true, m: [{ n: ME, role: 'owner' }] }, ...s.rooms],
+    rooms: [{ id, no: 300 + ++uid, name, about: '', date: isoToday(), said: 0, held: 0, made: true, m: [{ n: ME, role: 'owner' }] }, ...s.rooms],
   }));
   sendInvites(id, invited);
 }
@@ -336,26 +352,49 @@ export const setPref = (k: keyof RoomsState['prefs'], on: boolean) => patch((s) 
 export type EventForm = Pick<RoomEvent, 'name' | 'about' | 'date' | 'start' | 'end' | 'out'>;
 /** Its link is on the form before it is saved, so its id is made first. */
 export const newSalonId = () => `salon-${++uid}`;
-export const salonLink = (room: string, id: string) => `relethe.com/r/${room}/${id}`;
+/** One you create is addressed by the same number its invite code carries. */
+export const salonLink = (room: string, id: string, no: number) => `relethe.com/r/${room}/${id.startsWith('salon-') ? `salon-${no}` : id}`;
+/** The next salon's number in its room. */
+export const nextSalon = (s: RoomsState, r: Room) => Math.max(r.held, ...s.events.filter((e) => e.room === r.id).map((e) => e.no)) + 1;
+/** THE INVITE CODE (owner, 2026-12-24): the first letters of the room's first
+ *  three words, then the last two digits of the salon's number in the room and
+ *  of the room's number on Relethe. A name with fewer words lends more of its
+ *  last one: Updating Priors is UPR. */
+export function salonCode(r: Room, no: number) {
+  const words = r.name.toUpperCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const first = words.slice(0, 3).map((w) => [...w][0]).join('');
+  const letters = (first + [...(words[words.length - 1] ?? '')].slice(1).join('') + 'XXX').slice(0, 3);
+  const two = (n: number) => String(n % 100).padStart(2, '0');
+  return `#${letters}${two(no)}${two(r.no)}`;
+}
 export function saveEvent(room: string, v: EventForm, id: string) {
-  if (rooms.get().events.some((e) => e.id === id)) {
-    /* Anyone taken off the list is out of what they had said yes to. */
-    patchEvent(id, (e) => ({
-      ...v,
-      list: e.list.filter((n) => !v.out.includes(n)),
-      going: e.going - e.list.filter((n) => v.out.includes(n)).length,
-    }));
+  const s = rooms.get();
+  if (s.events.some((e) => e.id === id)) {
+    /* Whoever is taken off the list is out; whoever is put back attends. */
+    patchEvent(id, (e) => {
+      const back = e.out.filter((n) => !v.out.includes(n));
+      return {
+        ...v,
+        list: [...e.list.filter((n) => !v.out.includes(n)), ...back],
+        going: e.going + back.length - v.out.filter((n) => !e.out.includes(n)).length,
+      };
+    });
     return;
   }
-  patch((s) => ({ events: [...s.events, { ...v, id, room, by: ME, co: [], going: 1, mine: true, list: [] }] }));
+  const r = roomBy(s, room);
+  if (!r) return;
+  /* Invited is attending, until they say they can't make it. */
+  const list = peopleOf(r).map((x) => x.n).filter((n) => n !== ME && !v.out.includes(n));
+  patch(() => ({ events: [...s.events, { ...v, id, no: nextSalon(s, r), room, by: ME, co: [], going: list.length + 1, mine: true, list }] }));
 }
 /** The host opens it, on the hour or whenever they are ready. */
 export function startSalon(id: string) {
-  patchEvent(id, () => ({ now: true }));
+  const at = Date.now();
+  patchEvent(id, () => ({ now: true, at, date: isoOf(at), start: hourOf(at) }));
   walkIn(id);
 }
 const closeSalon = (l: Live) => {
-  patchEvent(l.id, () => ({ now: false, past: true, going: l.h.people }));
+  patchEvent(l.id, () => ({ now: false, past: true, end: hourOf(Date.now()), going: l.h.people }));
   const room = rooms.get().events.find((e) => e.id === l.id)?.room;
   if (room) patchRoom(room, (r) => ({ held: r.held + 1 }));
 };
@@ -363,8 +402,8 @@ export const cancelEvent = (id: string) => patchEvent(id, () => ({ off: true }))
 export function toggleGoing(e: RoomEvent) {
   const mine = !e.mine;
   patchEvent(e.id, () => ({ mine, going: e.going + (mine ? 1 : -1) }));
-  if (mine) toast('You’re going', { description: `${dayOf(e.date)}, ${clock(e.start)}.` });
-  else toast('You’re not going anymore', { type: 'info' });
+  if (mine) toast('You’re attending', { description: `${dayOf(e.date)}, ${clock(e.start)}.` });
+  else toast('You’re not attending anymore', { type: 'info', description: `${firstOf(e.by)} has been told.` });
 }
 export function addCo(id: string, n: string) {
   patchEvent(id, (e) => ({ co: [...e.co, n] }));
@@ -375,8 +414,25 @@ export function dropCo(e: RoomEvent, n: string) {
   undoToast(`${n} is no longer a co-host`, () => patchEvent(e.id, () => ({ co: e.co })));
 }
 // --------------------------------------------------------------- open-house
-/** The call you are in. `h` is a copy: the list keeps its own while you're in. */
-export type Live = { id: string; phase: 'joining' | 'in' | 'lost' | 'failed' | 'ended'; mic: boolean; cam: boolean; h: House };
+/** The call you are in. `h` is a copy: the list keeps its own while you're in.
+ *  An Open-house is voice only (owner, 2026-12-24); a salon has the camera. */
+export type Live = {
+  id: string;
+  phase: 'joining' | 'in' | 'lost' | 'failed' | 'ended';
+  mic: boolean;
+  cam: boolean;
+  h: House;
+  /** Your hand is up. */
+  hand: boolean;
+  captions: boolean;
+  /** Who is speaking, and their words for the captions. */
+  talking?: string;
+  line?: string;
+  /** What someone just reacted with, by name. */
+  reacts: Record<string, string>;
+};
+/** Whether the Open-house widget is open, or a disc in the corner. */
+export const houseOpen = createStore(false);
 export const live = createStore<Live | null>(null);
 let timers: number[] = [];
 const later = (f: () => void, ms: number) => timers.push(window.setTimeout(f, ms));
@@ -389,7 +445,7 @@ const tuneLive = (f: (l: Live) => Partial<Live>) => live.set((l) => (l ? { ...l,
 const tuneHouse = (f: (h: House) => Partial<House>) => {
   tuneLive((l) => ({ h: { ...l.h, ...f(l.h) } }));
   const l = live.get();
-  if (l) patch((s) => ({ houses: s.houses.map((x) => (x.id === l.id ? l.h : x)) }));
+  if (l && !l.h.salon) patch((s) => ({ houses: s.houses.map((x) => (x.id === l.id ? l.h : x)) }));
 };
 const arrive = (n: string, line?: string) =>
   tuneHouse((h) => ({
@@ -411,7 +467,8 @@ function salonCall(id: string): House | undefined {
   if (!e || !onNow(e) || !invitedTo(e)) return undefined;
   const mine = e.by === ME;
   /* Your own opens empty, and people come in. */
-  return { id, salon: orgOf(s, e), host: e.by, title: e.name, why: '', people: mine ? 0 : e.going, on: mine ? [] : e.list.slice(0, 4), chat: [] };
+  const on = mine ? [] : e.list.slice(0, 4);
+  return { id, salon: orgOf(s, e), host: e.by, title: e.name, at: e.at ?? Date.now(), people: mine ? 0 : e.going, on, chat: [], co: e.co, speakers: on, asks: [], muted: [], who: 'everyone' };
 }
 
 let failNext = scene === 'failed';
@@ -420,7 +477,7 @@ export function walkIn(id: string) {
   if (live.get()?.id === id && live.get()?.phase === 'in') return;
   leaveLive(id);
   if (!h) return;
-  live.set({ id, phase: 'joining', mic: false, cam: false, h });
+  live.set({ id, phase: 'joining', mic: false, cam: false, h, hand: false, captions: false, reacts: {} });
   const fails = failNext;
   failNext = false;
   later(() => {
@@ -430,11 +487,15 @@ export function walkIn(id: string) {
     }
     tuneLive(() => ({ phase: 'in' }));
     if (!live.get()?.h.on.includes(ME)) arrive(ME);
+    if (!h.salon) floor(0);
     if (h.host === ME) {
       const s = rooms.get();
       const e = s.events.find((x) => x.id === id);
       const inRoom = (e && roomBy(s, e.room)?.m.map((x) => x.n).filter((n) => n !== ME && !e.out.includes(n))) ?? GUESTS.map(([n]) => n);
       inRoom.slice(0, GUESTS.length).forEach((n, i) => later(() => arrive(n, GUESTS[i][1]), 1800 * (i + 1)));
+      /* Where anyone may speak, someone does; otherwise someone asks to. */
+      if (!h.salon) later(() => tuneHouse((x) => (x.who === 'everyone' && x.on.includes('Maya Frost') && !onStage(x, 'Maya Frost') ? { speakers: [...x.speakers, 'Maya Frost'] } : {})), 7000);
+      if (!h.salon) later(() => tuneHouse((x) => ({ asks: x.on.includes('Theo Lark') && !maySpeak(x, 'Theo Lark') ? [...x.asks, 'Theo Lark'] : x.asks })), 9000);
     }
     if (scene === 'lost') {
       later(() => tuneLive(() => ({ phase: 'lost' })), 4000);
@@ -458,14 +519,23 @@ export function leaveLive(keep?: string) {
   const l = live.get();
   if (l?.h.salon && l.h.host === ME && l.id !== keep) {
     if (l.phase === 'in' || l.phase === 'lost') closeSalon(l);
-  } else if (l && l.h.host === ME && l.id !== keep) patch((s) => ({ houses: s.houses.filter((x) => x.id !== l.id) }));
+  } else if (l && l.h.host === ME && l.id !== keep) {
+    if (l.phase !== 'ended') closeHouse(l);
+  }
   else if (l && l.h.on.includes(ME)) tuneHouse((h) => ({ on: h.on.filter((n) => n !== ME), people: h.people - 1 }));
   live.set(null);
 }
-export function openHouse(title: string) {
+/** Off the list and into your history. */
+const closeHouse = (l: Live) =>
+  patch((s) => ({
+    houses: s.houses.filter((x) => x.id !== l.id),
+    history: [{ id: l.id, title: l.h.title, at: l.h.at, people: Math.max(0, l.h.on.length - 1), mins: Math.max(1, Math.round((Date.now() - l.h.at) / 60000)) }, ...s.history],
+  }));
+export function openHouse(title: string, who: WhoSpeaks) {
   leaveLive();
   const id = `mine-${++uid}`;
-  patch((s) => ({ houses: [{ id, host: ME, title, why: 'You’re hosting', people: 0, on: [], chat: [] }, ...s.houses] }));
+  patch((s) => ({ houses: [{ id, host: ME, title, at: Date.now(), people: 0, on: [], chat: [], co: [], speakers: [], asks: [], muted: [], who }, ...s.houses] }));
+  houseOpen.set(true);
   walkIn(id);
 }
 export function endHouse() {
@@ -473,16 +543,125 @@ export function endHouse() {
   const l = live.get();
   if (!l) return;
   if (l.h.salon) closeSalon(l);
+  else closeHouse(l);
   tuneLive(() => ({ phase: 'ended' }));
-  patch((s) => ({ houses: s.houses.filter((x) => x.id !== l.id) }));
 }
-/** Off your list; the call goes on. */
-export function passHouse(h: House) {
-  const before = rooms.get().houses;
-  const at = before.indexOf(h);
-  patch(() => ({ houses: before.filter((x) => x !== h) }));
-  undoToast('Passed on it', () => patch((s) => ({ houses: [...s.houses.slice(0, at), h, ...s.houses.slice(at)] })));
+/** Your like, thumbs down or save on one in the list, whether or not you are
+ *  in it. */
+export function markHouse(id: string, what: 'liked' | 'disliked' | 'bookmarked', on: boolean) {
+  patch((s) => ({ houses: s.houses.map((x) => (x.id === id ? { ...x, [what]: on } : x)) }));
+  live.set((l) => (l?.id === id ? { ...l, h: { ...l.h, [what]: on } } : l));
 }
-export const toggleMic = () => tuneLive((l) => ({ mic: !l.mic }));
+/** A comment from the list is a line in its chat. */
+export function commentOnHouse(id: string, text: string) {
+  const say = (h: House): House => ({ ...h, chat: [...h.chat, { who: ME, time: now(), text }] });
+  patch((s) => ({ houses: s.houses.map((x) => (x.id === id ? say(x) : x)) }));
+  live.set((l) => (l?.id === id ? { ...l, h: say(l.h) } : l));
+}
+
+// ------------------------------------------------------- who has the floor
+export const helps = (h: House, n = ME) => h.host === n || h.co.includes(n);
+/** Host, co-hosts and speakers have a mic; everyone does when the host says
+ *  so. Anyone else asks. */
+export const onStage = (h: House, n: string) => helps(h, n) || h.speakers.includes(n);
+export const maySpeak = (h: House, n = ME) => onStage(h, n) || h.who === 'everyone';
+export function toggleMic() {
+  const l = live.get();
+  if (!l) return;
+  if (!l.h.salon && !l.mic && !onStage(l.h, ME)) tuneHouse((h) => ({ speakers: [...h.speakers, ME] }));
+  tuneLive(() => ({ mic: !l.mic, hand: false }));
+}
 export const toggleCam = () => tuneLive((l) => ({ cam: !l.cam }));
+export const toggleCaptions = () => tuneLive((l) => ({ captions: !l.captions }));
+/** Your hand. If you need the floor for it, the host gives it to you. */
+export function toggleHand() {
+  const l = live.get();
+  if (!l) return;
+  const hand = !l.hand;
+  tuneLive(() => ({ hand }));
+  if (!hand || maySpeak(l.h)) return;
+  later(() => {
+    if (!live.get()?.hand) return;
+    tuneHouse((h) => ({ speakers: [...h.speakers, ME] }));
+    tuneLive(() => ({ hand: false }));
+    toast('You can speak now', { description: `${firstOf(l.h.host)} gave you the floor. Your mic is off until you turn it on.` });
+  }, 3500);
+}
+export function react(emoji: string, n = ME) {
+  tuneLive((l) => ({ reacts: { ...l.reacts, [n]: emoji } }));
+  later(() => tuneLive((l) => {
+    const { [n]: was, ...rest } = l.reacts;
+    return was === emoji ? { reacts: rest } : {};
+  }), 3200);
+}
+const LINES = [
+  'I keep calling it a timing problem.',
+  'It isn’t one, and I think everyone here knows that.',
+  'Say more about the part you skipped.',
+  'We tried that for a year before we admitted it.',
+  'What would you do if nobody was watching?',
+  'That’s the honest version. Start there.',
+];
+/** The floor passes round, so the tiles and the captions have a voice. */
+function floor(turn: number) {
+  later(() => {
+    const l = live.get();
+    if (!l || l.phase === 'ended') return;
+    const voices = l.h.on.filter((n) => n !== ME && onStage(l.h, n) && !l.h.muted.includes(n));
+    const all = l.mic ? [...voices, ME] : voices;
+    /* A breath between two people. */
+    const talking = turn % 4 === 3 ? undefined : all[Math.floor(turn / 4) % Math.max(1, all.length)];
+    tuneLive(() => ({ talking, line: talking && talking !== ME ? LINES[turn % LINES.length] : undefined }));
+    if (turn % 7 === 5) {
+      const n = l.h.on.find((x) => x !== ME && x !== talking);
+      if (n) react('👏', n);
+    }
+    floor(turn + 1);
+  }, 2400);
+}
+
+// ------------------------------------------------------------ hosting tools
+export const setHouseTitle = (title: string) => tuneHouse(() => ({ title }));
+export const setWhoSpeaks = (who: WhoSpeaks) => tuneHouse(() => ({ who }));
+const off = (l: string[], n: string) => l.filter((x) => x !== n);
+export function giveFloor(n: string) {
+  const l = live.get();
+  if (!l) return;
+  if (l.h.speakers.length >= SPEAKERS_MAX) {
+    toast(`${SPEAKERS_MAX} people can speak at once`, { type: 'info', description: 'Move someone to the listeners first.' });
+    return;
+  }
+  tuneHouse((h) => ({ speakers: [...off(h.speakers, n), n], asks: off(h.asks, n), co: off(h.co, n) }));
+}
+export const denyFloor = (n: string) => tuneHouse((h) => ({ asks: off(h.asks, n) }));
+export const toListeners = (n: string) => tuneHouse((h) => ({ speakers: off(h.speakers, n), co: off(h.co, n), muted: off(h.muted, n) }));
+export function makeCoHost(n: string) {
+  const l = live.get();
+  if (!l || l.h.co.length >= COHOSTS_MAX) return;
+  tuneHouse((h) => ({ co: [...off(h.co, n), n], speakers: off(h.speakers, n), asks: off(h.asks, n) }));
+  toast(`${n} is a co-host now`);
+}
+export const muteThem = (n: string) => tuneHouse((h) => ({ muted: h.muted.includes(n) ? h.muted : [...h.muted, n] }));
+export function putOut(n: string) {
+  tuneHouse((h) => ({
+    on: off(h.on, n), people: h.people - 1, co: off(h.co, n), speakers: off(h.speakers, n), asks: off(h.asks, n), muted: off(h.muted, n),
+  }));
+  toast(`${n} was removed`, { description: 'They can’t come back into this one.' });
+}
+/** Asks people in. The first of them turns up a moment later, with the floor. */
+export function askIn(list: string[], as: 'co' | 'speakers') {
+  const l = live.get();
+  if (!l) return;
+  const here = list.filter((n) => l.h.on.includes(n));
+  const away = list.filter((n) => !l.h.on.includes(n));
+  here.forEach((n) => (as === 'co' ? makeCoHost(n) : giveFloor(n)));
+  if (away.length === 0) return;
+  toast(away.length === 1 ? `${away[0]} has been asked in` : `${away.length} people have been asked in`);
+  later(() => {
+    arrive(away[0]);
+    if (as === 'co') makeCoHost(away[0]);
+    else giveFloor(away[0]);
+  }, 2600);
+}
 export const sayInHouse = (text: string) => tuneHouse((h) => ({ chat: [...h.chat, { who: ME, time: now(), text }] }));
+export const houseLink = (id: string) => `relethe.com/open-house/${id}`;

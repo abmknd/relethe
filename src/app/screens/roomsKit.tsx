@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeText, BannerInfo, Button, ButtonPair, ButtonText, CompactIcon, ComposerRow, DateTile, HoverCard, Icon, OptionsMenu,
-  PeekCounts, PersonPeek, Post, ReplyContext, RoomMark, SeatField, SectionLabel, StretchRow, Tag, useFollowing, useMessage, usePersonLink, UserMeta,
+  Avatar, AvatarStack, BadgeButton, BadgeText, BannerInfo, Button, ButtonPair, ButtonText, CompactIcon, ComposeReply, ComposerRow, DateTile, HoverCard, Icon, NowTile, OptionsMenu,
+  PeekCounts, PersonPeek, Post, ReplyContext, RoomBar, RoomMark, SeatField, SectionLabel, StretchRow, Tag, toast, useFollowing, useMessage, usePersonLink, UserMeta,
   type PanelRow, type PostExtras, type UserMetaSize, BODY_4A, BODY_5A, TITLE_3, TITLE_4B,
 } from '../ds';
 import {
@@ -10,14 +10,14 @@ import {
 } from '../../assets/system-icons';
 import { ME as VIEWER } from './appDemo';
 import {
-  ME, personOf, picOf, ROOM_MAX,
+  hourOf, ME, personOf, picOf, ROOM_MAX,
   type House, type Role, type Room, type RoomEvent, type RoomInvite, type RoomMember, type RoomPost, type SentInvite,
 } from './roomsSeed';
 import {
-  acceptInvite, addAnswer, appoint, clock, dayNumber, declineInvite, folded, hidePost, invitedTo, isBlocked, leftIn, live, markPost, monthOf, mayRemove, num, onNow, orgOf, owns,
-  passHouse, pinPost, removePost, roomBy, roomModal, rooms, runs, seatsLeft, short, showAnyway, sizeOf, useRoomsGo, walkIn, whenOf,
+  acceptInvite, addAnswer, ago, appoint, clock, commentOnHouse, dayNumber, declineInvite, folded, hidePost, houseLink, invitedTo, isBlocked, leftIn, live, markHouse, markPost, monthOf, mayRemove, num, onNow, orgOf, owns,
+  pinPost, removePost, roomBy, roomModal, rooms, runs, runsEvent, seatsLeft, short, showAnyway, sizeOf, startedLine, useRoomsGo, whenOf,
 } from './roomsStore';
-import { crowdOf, facesOf, knownIn, RULED, recordOf, shownRole } from './roomsShared';
+import { crowdOf, facesOf, knownIn, RULED, recordOf, shownRole, useEnterCall, useNow } from './roomsShared';
 
 /** What the Rooms pages share: a room, a person, a salon, a call and a post,
  *  each drawn one way wherever it is listed. */
@@ -166,7 +166,7 @@ export function RoomFoot({ r, note }: { r: Room; note: string }) {
       {faces.length > 0 && (
         <span className="relative z-[1] flex shrink-0 items-center gap-[4px]">
           <AvatarStack size="sm" people={faces} more={more} />
-          {more > 0 && <span className={'text-[var(--text-primary-default)] ' + BODY_5A}>and others</span>}
+          {more > 0 && <span className={'text-[var(--icons-disabled-default)] ' + BODY_5A}>and others</span>}
         </span>
       )}
     </div>
@@ -314,7 +314,7 @@ export function InviteItem({ v }: { v: RoomInvite }) {
           <span className="flex items-center gap-[8px]">
             <AvatarStack size="sm" people={known.length > 0 ? facesOf(known) : crowdOf(r)} />
             <span className={'text-[var(--text-default-subtle)] ' + BODY_5A}>
-              {known.length === 0 ? sizeOf(r) : known.length === 1 ? '1 person you know is a member' : `${more ? '3+' : known.length} people you know are members`}
+              {known.length === 0 ? sizeOf(r) : known.length === 1 ? '1 person you know' : `${more ? '3+' : known.length} people you know`}
             </span>
           </span>
         }
@@ -335,10 +335,19 @@ export function InviteItem({ v }: { v: RoomInvite }) {
   );
 }
 
-/** A call someone has open. */
+/** An Open-house someone has running (owner, 2026-12-24): what it is about, how
+ *  long it has been on and the way in, on Blue 50; then a post's actions. */
 export function HouseItem({ h }: { h: House }) {
-  const go = useRoomsGo();
+  const enter = useEnterCall();
+  const now = useNow();
   const inside = live.use()?.id === h.id;
+  const [writing, setWriting] = useState(false);
+  const p = personOf(h.host);
+  const post = {
+    name: h.host, handle: p.handle, avatar: p.avatar, verified: p.verified, time: ago(h.at, now), body: h.title,
+    likes: (h.up ?? 0) + Number(h.liked ?? false), dislikes: (h.down ?? 0) + Number(h.disliked ?? false), echoes: 0, replies: h.chat.length,
+    liked: h.liked, disliked: h.disliked, bookmarked: h.bookmarked,
+  };
   return (
     <div className={'flex w-full flex-col items-start gap-[12px] p-[20px] ' + RULED}>
       <PersonHead
@@ -347,52 +356,76 @@ export function HouseItem({ h }: { h: House }) {
         tags={<LiveTag />}
         line={<span className="text-[var(--text-primary-default)]">{`${h.people} ${h.people === 1 ? 'person' : 'people'} in`}</span>}
       />
-      <BannerInfo parts={[h.title]} foot={<span className={'text-[var(--text-default-subtle)] ' + BODY_5A}>{h.why}</span>} />
-      <ButtonPair
-        quiet={inside ? [] : { label: 'PASS', onClick: () => passHouse(h) }}
-        main={{
-          label: inside ? 'GO BACK IN' : 'JOIN IN',
-          onClick: () => {
-            walkIn(h.id);
-            go({ at: 'live' });
+      <BannerInfo
+        parts={[h.title]}
+        foot={
+          <span className="flex w-full items-center justify-between gap-[12px]">
+            <span className={'min-w-0 text-[var(--text-default-subtle)] ' + BODY_5A}>{startedLine(hourOf(h.at), h.at, now, false)}</span>
+            <Button size="row" tone="outline" onClick={() => enter(h.id, false)}>{inside ? 'GO BACK IN' : 'JOIN IN'}</Button>
+          </span>
+        }
+      />
+      <RoomBar
+        post={post}
+        extras={{
+          onToggle: (what, on) => {
+            if (what !== 'echoed') markHouse(h.id, what, on);
           },
         }}
+        onReply={() => setWriting(true)}
+        share={{ link: `https://${houseLink(h.id)}`, title: `${h.host}’s Open-house on Relethe`, what: 'Open-house' }}
       />
+      {writing && (
+        <ComposeReply
+          open
+          plain
+          post={post}
+          me={{ ...VIEWER, verified: true }}
+          onClose={() => setWriting(false)}
+          onPost={(text) => {
+            commentOnHouse(h.id, text.trim());
+            toast('Sent', { description: 'It’s in the Open-house’s chat.' });
+          }}
+        />
+      )}
     </div>
   );
 }
 
-/** What stands at the end of a salon's row, and beside its name on its page. */
+/** What stands at the end of a salon's row. Whoever runs it is hosting;
+ *  everyone else invited is attending, until they say they can't. */
 export function SalonState({ e }: { e: RoomEvent }) {
   if (e.off) return <Tag size="sm" tone="warning">Cancelled</Tag>;
-  if (e.past) return <BadgeText>Past</BadgeText>;
+  if (e.past) return <Tag size="sm" tone="neutral">Past</Tag>;
   if (onNow(e)) return <SalonLive />;
-  if (!invitedTo(e)) return <BadgeText>Not invited</BadgeText>;
-  return e.mine ? <BadgeText tone="success">Going</BadgeText> : null;
+  if (runsEvent(e)) return <Tag size="sm" tone="primary">Hosting</Tag>;
+  if (!invitedTo(e)) return <Tag size="sm" tone="neutral">Not invited</Tag>;
+  return e.mine ? <Tag size="sm" tone="success">Attending</Tag> : <Tag size="sm" tone="neutral">Not attending</Tag>;
 }
 
 export function EventItem({ e }: { e: RoomEvent }) {
-  const go = useRoomsGo();
   const s = rooms.use();
+  const now = useNow();
+  const on = onNow(e);
   return (
     <StretchRow className="!items-start gap-[12px] px-[20px] py-[16px]">
-      {onNow(e) ? <CompactIcon glyph={SalonOutlinedIcon} tile={40} tone="primary" /> : <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} />}
+      {on ? <NowTile /> : <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} />}
       <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
         <button
           type="button"
           data-part="open"
-          onClick={() => go({ at: 'event', id: e.id })}
+          onClick={() => roomModal.set({ k: 'salon', id: e.id })}
           className={'rb-hit-exempt text-left text-[var(--text-default-heading)] focus-visible:outline-none focus-visible:underline ' + TITLE_3}
         >
           {e.name}
         </button>
         <span className={'text-[var(--text-default-caption)] ' + BODY_5A}>
-          {onNow(e) ? `On now, until ${clock(e.end)} (EST)` : `${clock(e.start)} to ${clock(e.end)} (EST)`}
+          {on ? startedLine(e.start, e.at ?? now, now) : `${clock(e.start)} to ${clock(e.end)} (EST)`}
         </span>
         <span className={'flex w-full items-center gap-[6px] text-[var(--text-default-placeholder)] ' + BODY_5A}>
-          <span className="min-w-0 truncate">{orgOf(s, e)}</span>
+          <span className="min-w-0 truncate text-[var(--text-primary-default)]">{orgOf(s, e)}</span>
           <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />
-          <span className="shrink-0">{num(e.going)} {e.past ? 'went' : onNow(e) ? 'in' : 'going'}</span>
+          <span className="shrink-0">{num(e.going)} {e.past ? 'went' : on ? 'in' : 'going'}</span>
         </span>
       </div>
       <SalonState e={e} />
@@ -404,7 +437,7 @@ export function EventItem({ e }: { e: RoomEvent }) {
  *  topic on a tint, then who is in and the way in on Yellow 50. The topic is
  *  Yellow 100 while it is on, Blue 100 before. */
 export function SalonCard({ e }: { e: RoomEvent }) {
-  const go = useRoomsGo();
+  const enter = useEnterCall();
   const on = onNow(e);
   const inside = live.use()?.id === e.id;
   const faces = facesOf(e.list.length > 0 ? e.list : [e.by]);
@@ -430,7 +463,7 @@ export function SalonCard({ e }: { e: RoomEvent }) {
         <button
           type="button"
           data-part="open"
-          onClick={() => go({ at: 'event', id: e.id })}
+          onClick={() => roomModal.set({ k: 'salon', id: e.id })}
           className={'rb-hit-exempt line-clamp-2 min-w-0 text-left text-[var(--text-default-heading)] focus-visible:underline focus-visible:outline-none ' + BODY_4A}
         >
           {e.name}
@@ -447,10 +480,7 @@ export function SalonCard({ e }: { e: RoomEvent }) {
               <Button
                 size="row"
                 tone="fill"
-                onClick={() => {
-                  walkIn(e.id);
-                  go({ at: 'live' });
-                }}
+                onClick={() => enter(e.id, true)}
               >
                 {inside ? 'GO BACK IN' : 'JOIN IN'}
               </Button>
@@ -530,7 +560,12 @@ export function RoomPostItem({ p, timeline = false, open = false, divided = true
         name={`r/${room.id}`}
         onOpen={() => go({ at: 'room', id: room.id })}
         time={p.t}
-        detail={<PosterName n={p.n} />}
+        detail={
+          <span className="flex items-center gap-[4px]">
+            <Avatar name={personOf(p.n).avatar} person={p.n} size="xs" />
+            <PosterName n={p.n} />
+          </span>
+        }
         trailing={trailing}
       />
     ) : undefined,

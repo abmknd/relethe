@@ -95,7 +95,7 @@ function RoomHero({ r }: { r: Room }) {
           </span>
         </div>
         {seeing && (
-          <SeeAllModal title="Members" onClose={() => setSeeing(false)}>
+          <SeeAllModal title="Members" count={n} onClose={() => setSeeing(false)}>
             {peopleOf(r).map((x) => <MemberRow key={x.n} r={r} x={x} />)}
           </SeeAllModal>
         )}
@@ -178,12 +178,11 @@ function SalonPanel({ r }: { r: Room }) {
     </div>
   );
   const block = 'm-[16px] flex flex-col items-center gap-[4px] rounded-[12px] bg-[var(--surface-primary-subtle)] px-[16px] py-[16px] text-center';
-  const count = <PanelCount>{n === 0 ? 'No salons' : `${n} ${n === 1 ? 'salon' : 'salons'}`}</PanelCount>;
   return (
     <Panel
       title="Salons"
       pad={0}
-      action={n > 0 && runs(r) ? <span className="flex items-center gap-[12px]">{count}<ButtonText onClick={plan}>New</ButtonText></span> : count}
+      action={<PanelCount>{n === 0 ? 'No salons' : `${n} ${n === 1 ? 'salon' : 'salons'}`}</PanelCount>}
     >
       {part('ONGOING', now)}
       {part('UPCOMING', soon)}
@@ -293,6 +292,7 @@ function PeopleView({ r }: { r: Room }) {
     <div className={ROOM_CARD}>
       <SettingsBar
         title={`Members of ${r.name}`}
+        count={r.m.length}
         onBack={() => go({ at: 'room', id: r.id })}
         action={runs(r) && leftIn(r) > 0
           ? <Button tone="fill" onClick={() => roomModal.set({ k: 'invite', room: r.id })}>INVITE</Button>

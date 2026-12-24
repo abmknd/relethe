@@ -1001,6 +1001,20 @@
       "size": 16,
       "file": "scripts/icons/thumbs-down-filled.svg",
       "note": "STAND-IN, like thumbs-down, and drawn from it: the hand and the cuff filled, with a 1px gap at the wrist where the line was. Replace both together."
+    },
+    {
+      "name": "volleyball-filled",
+      "nodeId": "695:11982",
+      "size": 20,
+      "file": "scripts/icons/volleyball-filled.svg",
+      "note": "STAND-IN, drawn from volleyball: the ball filled, its lines left as clear gaps. The Open-house widget. Replace with the library's filled one if there is one."
+    },
+    {
+      "name": "mic-off",
+      "nodeId": "679:44604",
+      "size": 16,
+      "file": "scripts/icons/mic-off.svg",
+      "note": "STAND-IN, drawn from mic-02 with a stroke through it. Your mic off, and anyone muted, in an Open-house. Replace with the library's own."
     }
   ]
 }

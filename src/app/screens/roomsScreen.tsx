@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { RoomPlace } from './roomsStore';
 import { RoomPage, RoomPostView, RoomPeopleView, RoomSubAside } from './roomInside';
 import { RoomInvitesAside, RoomInvitesView, RoomsHomeAside, RoomsHomeView, RoomsManageAside, RoomsManageView } from './roomsHome';
-import { RoomEventsAside, RoomEventsView, RoomEventView } from './roomsEvents';
+import { RoomEventsAside, RoomEventsView } from './roomsEvents';
 import { LiveAside, LiveView, OpenHouseAside, OpenHouseView } from './roomsLive';
 
 /** Where you are in Rooms -> the page and its right column. A room brings its
@@ -28,8 +28,6 @@ function pageOf(p: RoomPlace): { view: ReactNode; aside?: ReactNode } {
         : { view: <RoomPage key={p.id} id={p.id} /> };
     case 'post':
       return { view: <RoomPostView key={p.id} id={p.id} timeline={p.timeline} />, aside: <RoomsHomeAside search={false} /> };
-    case 'event':
-      return { view: <RoomEventView key={p.id} id={p.id} />, aside: <RoomEventsAside /> };
     case 'live':
       return { view: <LiveView />, aside: <LiveAside /> };
     default:

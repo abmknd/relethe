@@ -462,7 +462,15 @@ the *same* canvas, so force-losing on cleanup hands the second mount a dead
 context and every compile fails with a null info log. Nothing leaks by omitting
 it — the objects are released and the context goes with the element.
 
-**No WebGL means no canvas**, and the heading and body still carry the message.
+**The first frame is there at once.** Compiling a shader takes up to a second,
+which used to leave an empty box. Each drawing passes a `poster`, a small still
+of its opening frame, shown as the canvas's background until the shader has
+drawn; the app fetches them all when idle (`warmPosters`). The compile is
+polled, never waited on. After changing how a drawing opens, remake its still
+with `scripts/spot-posters.mjs`. A drawing that opens on an empty stage
+(choo-choo, choo-paused, premium-activated) has none.
+
+**No WebGL means the still stays**, and the heading and body still carry the message.
 The art is never the only carrier of meaning.
 
 ---

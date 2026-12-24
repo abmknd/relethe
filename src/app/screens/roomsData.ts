@@ -35,11 +35,11 @@ export const ROOM_PAGES: Record<RoomRow, { title: string; body: string }> = {
   },
   'Open-house': {
     title: 'Open-house is on its way.',
-    body: 'Live calls that anyone can join while they run. Create a room in the meantime.',
+    body: 'Live conversations, voice only, that anyone can join while they run. Create a room in the meantime.',
   },
   Salons: {
     title: 'Salons are on their way.',
-    body: 'Gatherings for your room, by invite or passcode. They arrive with Rooms.',
+    body: 'Gatherings for everyone in your room, on one topic. They arrive with Rooms.',
   },
   Manage: {
     title: 'Nothing to manage yet.',

@@ -248,17 +248,26 @@ export function ManageAdmins({ r, back }: { r: Room; back: () => void }) {
 }
 
 // ---------------------------------------------------------------- successor
-export function RoomSuccessor({ r, back }: { r: Room; back: () => void }) {
+/** Opened from "You're leaving room", its bar has LEAVE ROOM, and the back
+ *  arrow returns there (owner, 2026-12-24). Every press asks first, both ways. */
+export function RoomSuccessor({ r, back, onLeave }: { r: Room; back: () => void; onLeave?: () => void }) {
+  const [asking, setAsking] = useState('');
   const heirs = r.successors ?? [];
   const full = heirs.length >= SUCCESSORS_MAX;
   const list = peopleOf(r).filter((x) => x.n !== ME);
+  const off = heirs.includes(asking);
+  const who = firstOf(asking);
   return (
     <Modal open onClose={back} label="Room successor" top="tall">
-      <SettingsBar title="Room successor" onBack={back} />
+      <SettingsBar
+        title="Room successor"
+        onBack={back}
+        action={onLeave && <SaveButton disabled={heirsOf(r).length === 0} onClick={onLeave}>Leave room</SaveButton>}
+      />
       <div className="w-full border-b border-[var(--border-neutral-default)] p-[20px]">
         <BannerAnnouncement
           glyph={RoomsOutlinedIcon}
-          parts={['You can appoint ', { link: 'up to 3 members' }, ' to succeed you as owners when you leave room. If you leave room without appointing any successor, your room is deleted.']}
+          parts={['Choose ', { link: 'up to 3 members' }, ' to become the new owners when you leave. If you don’t pick anyone, the room will be deleted.']}
         />
       </div>
       {list.length === 0 && <Quiet>Nobody else is in here yet.</Quiet>}
@@ -269,7 +278,7 @@ export function RoomSuccessor({ r, back }: { r: Room; back: () => void }) {
         return (
           <PersonRow key={x.n} n={x.n} role={x.role}>
             <Tooltip label={why}>
-              <Button size="row" tone={on ? 'success-subtle' : 'subtle'} disabled={!on && (most || full)} onClick={() => toggleSuccessor(r.id, x.n)}>
+              <Button size="row" tone={on ? 'success-subtle' : 'subtle'} disabled={!on && (most || full)} onClick={() => setAsking(x.n)}>
                 {on ? 'APPOINTED' : 'APPOINT'}
                 <span className="sr-only"> {x.n}</span>
               </Button>
@@ -277,25 +286,46 @@ export function RoomSuccessor({ r, back }: { r: Room; back: () => void }) {
           </PersonRow>
         );
       })}
+      {asking && (
+        <ConfirmDialog
+          open
+          title={off ? `Remove ${who} as successor?` : `Appoint ${who} as successor?`}
+          body={
+            off
+              ? `${who} won’t take over ${r.name} when you leave.${heirs.length === 1 ? ' With nobody else appointed, the room is deleted when you do.' : ''}`
+              : `${who} becomes an owner of ${r.name} when you leave. Nothing changes until then, and you can take it back.`
+          }
+          action={off ? 'REMOVE AS SUCCESSOR' : 'APPOINT'}
+          onCancel={() => setAsking('')}
+          onConfirm={() => {
+            toggleSuccessor(r.id, asking);
+            setAsking('');
+          }}
+        />
+      )}
     </Modal>
   );
 }
 
 // -------------------------------------------------------------------- rules
-/** Each rule is a row that opens: to its words for a member, to its fields for
- *  whoever runs the room. */
+/** Each rule is a grey card that opens: to its words for a member, to its fields
+ *  for whoever runs the room. Once a rule is saved its card also has Delete rule
+ *  and Add rule (owner, 2026-12-24). */
 export function RoomRules({ r, back }: { r: Room; back: () => void }) {
   const may = runs(r);
   const next = useRef(r.rules?.length ?? 0);
-  const [list, setList] = useState<(RoomRule & { key: number })[]>(() => (r.rules ?? []).map((x, i) => ({ ...x, key: i })));
+  const [list, setList] = useState<(RoomRule & { key: number; saved?: boolean })[]>(() => (r.rules ?? []).map((x, i) => ({ ...x, key: i, saved: true })));
   const [at, setAt] = useState<number | null>(null);
-  const plain = list.map(({ title, detail }) => ({ title: title.trim(), detail: detail.trim() }));
+  /* One started and left blank is not a rule. */
+  const plain = list.map(({ title, detail }) => ({ title: title.trim(), detail: detail.trim() })).filter((x) => x.title || x.detail);
   const dirty = JSON.stringify(plain) !== JSON.stringify(r.rules ?? []);
   const guard = useLeave(dirty, back);
   const put = (key: number, v: Partial<RoomRule>) => setList(list.map((x) => (x.key === key ? { ...x, ...v } : x)));
-  const add = () => {
+  const room = list.length < RULES_MAX;
+  /** At the end, or right after one. */
+  const add = (after = list.length - 1) => {
     const key = next.current++;
-    setList([...list, { key, title: '', detail: '' }]);
+    setList([...list.slice(0, after + 1), { key, title: '', detail: '' }, ...list.slice(after + 1)]);
     setAt(key);
   };
   return (
@@ -316,17 +346,17 @@ export function RoomRules({ r, back }: { r: Room; back: () => void }) {
         )}
       />
       {list.length === 0 && <Quiet>No rules yet. A few short ones are easier to keep than a long list.</Quiet>}
-      {list.map((x, i) => {
+      {list.length > 0 && <div className="flex w-full flex-col gap-[12px] p-[20px]">{list.map((x, i) => {
         const open = at === x.key;
         return (
-          <div key={x.key} className={'w-full ' + RULED}>
+          <div key={x.key} className="w-full overflow-hidden rounded-[12px] bg-[var(--surface-neutral-subtle)]">
             <button
               type="button"
               aria-expanded={open}
               onClick={() => setAt(open ? null : x.key)}
-              className="row-glare flex w-full items-center gap-[12px] px-[20px] py-[16px] text-left"
+              className="row-glare flex w-full items-center gap-[12px] p-[16px] text-left"
             >
-              <BadgeText>{String(i + 1)}</BadgeText>
+              <BadgeText tone="on-color">{String(i + 1)}</BadgeText>
               <span className={'min-w-0 flex-1 truncate ' + TITLE_4B + (x.title ? ' text-[var(--text-default-heading)]' : ' text-[var(--text-default-placeholder)]')}>
                 {x.title || 'New rule'}
               </span>
@@ -336,27 +366,30 @@ export function RoomRules({ r, back }: { r: Room; back: () => void }) {
             </button>
             <Collapse open={open}>
               {may ? (
-                <div className="flex flex-col gap-[16px] px-[20px] pb-[20px]">
+                <div className="flex flex-col gap-[16px] px-[16px] pb-[16px]">
                   <FieldGroup label="Rule" htmlFor={`rule-${x.key}`} note={`${x.title.length}/${RULE_MAX}`}>
                     <SettingsField id={`rule-${x.key}`} value={x.title} placeholder="What’s said here stays here" onChange={(v) => put(x.key, { title: v.slice(0, RULE_MAX) })} />
                   </FieldGroup>
                   <FieldGroup label="What it means" note="Optional" htmlFor={`rule-more-${x.key}`}>
                     <SettingsField id={`rule-more-${x.key}`} rows={96} value={x.detail} placeholder="A line or two, so nobody has to guess" onChange={(v) => put(x.key, { detail: v.slice(0, 280) })} />
                   </FieldGroup>
-                  <span className="flex">
-                    <PillButton tone="danger" label={`Delete rule ${i + 1}`} onClick={() => setList(list.filter((y) => y.key !== x.key))}>Delete rule</PillButton>
-                  </span>
+                  {x.saved && (
+                    <span className="flex gap-[8px]">
+                      <PillButton tone="danger" label={`Delete rule ${i + 1}`} onClick={() => setList(list.filter((y) => y.key !== x.key))}>Delete rule</PillButton>
+                      {room && <PillButton tone="primary" label={`Add a rule after rule ${i + 1}`} onClick={() => add(i)}>Add rule</PillButton>}
+                    </span>
+                  )}
                 </div>
               ) : (
-                <p className={'px-[20px] pb-[16px] text-[var(--text-default-caption)] ' + BODY_4A}>{x.detail || 'Just what it says.'}</p>
+                <p className={'px-[16px] pb-[16px] text-[var(--text-default-caption)] ' + BODY_4A}>{x.detail || 'Just what it says.'}</p>
               )}
             </Collapse>
           </div>
         );
-      })}
-      {may && list.length < RULES_MAX && (
-        <div className="flex w-full border-t border-[var(--border-neutral-default)] p-[20px]">
-          <ButtonText glyph={PlusSignIcon} onClick={add}>Add a rule</ButtonText>
+      })}</div>}
+      {may && room && (
+        <div className="flex w-full justify-end border-t border-[var(--border-neutral-default)] p-[20px]">
+          <ButtonText glyph={PlusSignIcon} onClick={() => add()}>Add a rule</ButtonText>
         </div>
       )}
     </Modal>

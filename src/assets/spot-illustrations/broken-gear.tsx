@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/broken-gear.webp';
 
 /**
  * 3 · A GEAR THAT DROPS, CRACKS ALONG A FAULT, AND SPLITS.
@@ -181,7 +182,7 @@ void main(){
  * measuring the frame edges is how these numbers were set.
  */
 export function BrokenGear(props: SpotProps) {
-  return <SpotIllustration source={GEAR} width={270} still={1.4} {...props} />;
+  return <SpotIllustration source={GEAR} width={270} still={1.4} poster={poster} {...props} />;
 }
 
 export const GEAR_SOURCE = GEAR;

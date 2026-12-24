@@ -19,10 +19,13 @@ import { RefreshButton, SettingsBar } from './Settings';
  */
 export function SeeAllModal({
   title,
+  count,
   onClose,
   children,
 }: {
   title: string;
+  /** How many there are in all, beside the title as it is on the panel. */
+  count?: number;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -42,6 +45,7 @@ export function SeeAllModal({
     <Modal open onClose={onClose} label={title} top="tall">
       <SettingsBar
         title={title}
+        count={count}
         onBack={onClose}
         action={
           <RefreshButton onClick={refresh} busy={busy} />

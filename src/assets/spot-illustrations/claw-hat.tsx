@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/claw-hat.webp';
 
 /**
  * 6 · A CLAW DIPS INTO AN UPTURNED HAT AND COMES UP EMPTY.
@@ -215,7 +216,7 @@ void main(){
  * nothing, snips twice to say so, and leaves.
  */
 export function ClawHat(props: SpotProps) {
-  return <SpotIllustration source={CLAW_HAT} width={200} still={2.9} {...props} />;
+  return <SpotIllustration source={CLAW_HAT} width={200} still={2.9} poster={poster} {...props} />;
 }
 
 export const CLAW_HAT_SOURCE = CLAW_HAT;

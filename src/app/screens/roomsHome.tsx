@@ -58,8 +58,8 @@ export function RoomsHomeView() {
           label="Which rooms"
           value={tab}
           items={[
+            { key: 'timeline', label: 'Rooms feed' },
             { key: 'all', label: 'All Rooms' },
-            { key: 'timeline', label: 'Timeline' },
             { key: 'yours', label: 'Your Rooms' },
           ]}
           onPick={(home) => {

@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/upcoming-date.webp';
 
 /**
  * UPCOMING-DATE. A TWIN-BELL ALARM CLOCK THAT NEVER RINGS.
@@ -251,7 +252,7 @@ void main(){
  * bells wobble and settle, and it never rings. A meeting is coming.
  */
 export function UpcomingDate(props: SpotProps) {
-  return <SpotIllustration source={UPCOMING_DATE} width={200} still={5.0} {...props} />;
+  return <SpotIllustration source={UPCOMING_DATE} width={200} still={5.0} poster={poster} {...props} />;
 }
 
 export const UPCOMING_DATE_SOURCE = UPCOMING_DATE;

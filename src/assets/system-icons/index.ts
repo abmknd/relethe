@@ -144,3 +144,5 @@ export { SalonFilledIcon } from './salon-filled';
 export { SalonOutlinedIcon } from './salon-outlined';
 export { ThumbsDownIcon } from './thumbs-down';
 export { ThumbsDownFilledIcon } from './thumbs-down-filled';
+export { VolleyballFilledIcon } from './volleyball-filled';
+export { MicOffIcon } from './mic-off';

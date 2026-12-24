@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/empty-box.webp';
 
 /**
  * 1 · A BOX THAT OPENS AND STAYS OPEN.
@@ -89,7 +90,7 @@ void main(){
  * measuring the frame edges is how these numbers were set.
  */
 export function EmptyBox(props: SpotProps) {
-  return <SpotIllustration source={BOX} width={200} still={1.1} {...props} />;
+  return <SpotIllustration source={BOX} width={200} still={1.1} poster={poster} {...props} />;
 }
 
 export const BOX_SOURCE = BOX;

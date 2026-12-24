@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/gavel.webp';
 
 /**
  * 5 · A GAVEL COMES DOWN, AND THE THING IS DECIDED.
@@ -205,7 +206,7 @@ void main(){
 `;
 
 export function Gavel(props: SpotProps) {
-  return <SpotIllustration source={GAVEL} width={250} still={1.60} {...props} />;
+  return <SpotIllustration source={GAVEL} width={250} still={1.60} poster={poster} {...props} />;
 }
 
 export const GAVEL_SOURCE = GAVEL;

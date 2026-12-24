@@ -161,7 +161,7 @@ export function PeekCounts({ items, stacked = false }: { items: [string, string]
     return (
       <dl className="flex gap-[24px] text-[14px] leading-[20px]">
         {items.map(([n, what]) => (
-          <div key={what} className="flex flex-col-reverse gap-[4px]">
+          <div key={what} className="flex flex-col-reverse gap-[2px]">
             <dt className="text-[var(--text-default-placeholder)]">{what}</dt>
             <dd className="font-medium text-[var(--text-default-heading)]">{n}</dd>
           </div>

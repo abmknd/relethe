@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeText, BannerAnnouncement, Button, ButtonText, Check, Chip, ConfirmDialog, copyText, DateField, DiscardDialog, EditAvatarButton, EmailFields, EmptyState, FieldAction, FieldBadgeButton, FieldGroup, FieldLead, FloatPanel, isEmail,
+  Avatar, AvatarStack, BadgeButton, BadgeText, BannerAnnouncement, Button, ButtonText, Check, Chip, ConfirmDialog, CopyInline, copyText, DateField, DiscardDialog, EditAvatarButton, EmailFields, EmptyState, FieldAction, FieldBadgeButton, FieldGroup, FieldLead, FloatPanel, isEmail,
   Modal, ModalForm, PeoplePicker, PickField, readImage, RecipientsDropdown, RoomMark, SaveButton, SeatField, SettingsBar, SettingsField, TimeField, toast, useLeave, UserMeta, VerdictDialog, BODY_4A,
 } from '../ds';
 import {
@@ -9,14 +9,16 @@ import {
 import { Bin, InviteSent, InviteSomeone } from '../../assets/spot-illustrations';
 import { CreateRoomModal } from './rooms';
 import { ROOM_NAME_MAX } from './roomsData';
-import { ABOUT_MAX, HOUSE_TITLE_MAX, ME, personOf, picOf, ROOM_MAX, type Room, type RoomEvent } from './roomsSeed';
+import { ABOUT_MAX, HOUSE_TITLE_MAX, ME, personOf, picOf, ROOM_MAX, type Room, type RoomEvent, type WhoSpeaks } from './roomsSeed';
 import {
-  addCo, cancelEvent, createRoom, deleteRoom, demote, editRoom, endHouse, eventsOf, firstOf, handleTaken, heirsOf, isoToday, kick, leaveLive, leaveRoom, leftIn,
-  live, namesOf, newSalonId, num, openHouse, owns, revokeInvite, roomBy, roomModal, rooms, runs, salonLink, saveEvent, sendInvites, sizeOf, useRoomsGo,
-  type EventForm, type RoomModalSpec,
+  addCo, cancelEvent, createRoom, deleteRoom, demote, editRoom, endHouse, eventsOf, firstOf, handleTaken, heirsOf, houseOpen, isoToday, kick, leaveLive, leaveRoom, leftIn,
+  live, namesOf, newSalonId, nextSalon, num, openHouse, owns, revokeInvite, roomBy, roomModal, rooms, runs, salonCode, salonLink, saveEvent, sendInvites, sizeOf, useRoomsGo,
+  startSalon, walkIn, type EventForm, type RoomModalSpec,
 } from './roomsStore';
 import { setFollows } from './followStore';
+import { SalonModal } from './roomsEvents';
 import { RoomArt } from './roomsKit';
+import { WhoCanSpeak } from './openHouse';
 import { ManageAdmins, RoomRules, RoomSettings, RoomSuccessor } from './roomsSettings';
 import { facesOf } from './roomsShared';
 
@@ -88,7 +90,8 @@ function InviteToRoom({ start, pick }: { start: string; pick: boolean }) {
           open
           centred
           art={<InviteSomeone size={120} />}
-          title={<>You’re about to invite {many ? 'these people' : 'this person'} to <span className="inline-flex align-middle"><RoomTag r={r} /></span></>}
+          over={<RoomTag r={r} />}
+          title={`You’re about to invite ${many ? 'these people' : 'this person'} here`}
           body="Are you sure?"
           action={many ? 'SEND INVITES' : 'SEND INVITE'}
           onCancel={() => setAsking(false)}
@@ -240,7 +243,7 @@ function Invited({ r, keep, out, onChange }: { r: Room; keep: string[]; out: str
         <div className="flex w-full items-center gap-[8px]">
           <AvatarStack size="sm" people={facesOf(off)} />
           <ButtonText trail={ArrowRight01SharpIcon} onClick={() => setOpen(true)}>
-            {off.length > 3 ? 'and others are excluded from attending' : `${namesOf(off.map(firstOf))} ${off.length > 1 ? 'are' : 'is'} excluded from attending`}
+            {off.length > 3 ? 'and others are excluded' : `${namesOf(off.map(firstOf))} ${off.length > 1 ? 'are' : 'is'} excluded`}
           </ButtonText>
         </div>
       )}
@@ -248,14 +251,13 @@ function Invited({ r, keep, out, onChange }: { r: Room; keep: string[]; out: str
   );
 }
 
-function EventModal({ start, pick, e }: { start: string; pick: boolean; e?: RoomEvent }) {
+function EventModal({ start, pick, e, over = false }: { start: string; pick: boolean; e?: RoomEvent; over?: boolean }) {
   const s = rooms.use();
-  const go = useRoomsGo();
+  const shut = () => roomModal.set(over && e ? { k: 'salon', id: e.id } : null);
   const mine = s.rooms.filter(runs);
   const [room, setRoom] = useState(start);
   const [id] = useState(() => e?.id ?? newSalonId());
   const [copied, setCopied] = useState(false);
-  const link = salonLink(room, id);
   const [dirty, setDirty] = useState(false);
   const [f, setF] = useState<EventForm>({
     name: e?.name ?? '', about: e?.about ?? '', date: e?.date ?? '', start: e?.start ?? '19:00', end: e?.end ?? '20:00', out: e?.out ?? [],
@@ -266,15 +268,17 @@ function EventModal({ start, pick, e }: { start: string; pick: boolean; e?: Room
   };
   const guard = useLeave(dirty, shut);
   const r = roomBy(s, room);
+  const no = e?.no ?? (r ? nextSalon(s, r) : 1);
+  const link = salonLink(room, id, no);
+  const code = r ? salonCode(r, no) : '';
   const late = Boolean(f.start && f.end && f.end <= f.start);
   const ready = f.name.trim().length >= 2 && Boolean(f.date && f.start && f.end) && !late;
   const save = () => {
     saveEvent(room, { ...f, name: f.name.trim(), about: f.about.trim() }, id);
-    shut();
-    go({ at: 'event', id });
+    roomModal.set({ k: 'salon', id });
     toast(e ? 'Salon updated' : 'Salon created', {
       description: e
-        ? 'Everyone who’s going has been told.'
+        ? 'Everyone attending has been told.'
         : r && r.m.length > 1 ? `${f.out.length ? 'Everyone you kept on the list' : `Everyone in ${r.name}`} has been invited.` : undefined,
     });
   };
@@ -322,7 +326,10 @@ function EventModal({ start, pick, e }: { start: string; pick: boolean; e?: Room
             <TimeField id="event-end" label="Ends" value={f.end} invalid={late} describedBy={late ? 'event-end-error' : undefined} onChange={(end) => put({ end })} />
           </FieldGroup>
         </div>
-        <FieldGroup label="Salon address">
+        <FieldGroup
+          label="Salon address"
+          hint={r && <>Invite code: <CopyInline text={code} label={`Copy the invite code ${code}`}>{code}</CopyInline></>}
+        >
           <SettingsField
             lead={<FieldLead glyph={GlobalIcon} />}
             action={
@@ -349,7 +356,7 @@ function EventModal({ start, pick, e }: { start: string; pick: boolean; e?: Room
 
 // --------------------------------------------------------------- open-house
 function StartHouse() {
-  const go = useRoomsGo();
+  const [who, setWho] = useState<WhoSpeaks>('everyone');
   const [title, setTitle] = useState('');
   const guard = useLeave(Boolean(title.trim()), shut);
   return (
@@ -364,8 +371,7 @@ function StartHouse() {
             disabled={title.trim().length < 2}
             onClick={() => {
               shut();
-              openHouse(title.trim());
-              go({ at: 'live' });
+              openHouse(title.trim(), who);
             }}
           >
             GO LIVE
@@ -375,7 +381,7 @@ function StartHouse() {
       <ModalForm>
         <BannerAnnouncement
           glyph={VolleyballIcon}
-          parts={['A live call with audio, video and chat. ', { link: 'Anyone can join in' }, ' while it runs, and it ends when you end it.']}
+          parts={['A live conversation, voice only, with a chat. ', { link: 'Anyone can join in' }, ' while it runs, and it ends when you end it.']}
         />
         <FieldGroup label="What’s it about" htmlFor="house-title" note={`${title.length}/${HOUSE_TITLE_MAX}`}>
           <SettingsField
@@ -384,6 +390,9 @@ function StartHouse() {
             onChange={(v) => setTitle(v.slice(0, HOUSE_TITLE_MAX))}
             placeholder="What are you stuck on this week?"
           />
+        </FieldGroup>
+        <FieldGroup label="Who can speak" hint="You can change it while it runs.">
+          <WhoCanSpeak value={who} onChange={setWho} />
         </FieldGroup>
       </ModalForm>
     </Modal>
@@ -406,54 +415,42 @@ function PickPerson({ n, on, onPick }: { n: string; on: boolean; onPick: () => v
   );
 }
 
+/** The successors take the room over and you are out of it. */
+function handOver(r: Room, home: () => void) {
+  const heirs = heirsOf(r).map((x) => x.n);
+  const who = namesOf(heirs.map(firstOf));
+  shut();
+  home();
+  leaveRoom(r.id, heirs);
+  toast(`You left ${r.name}`, { description: `${who} ${heirs.length > 1 ? 'have' : 'has'} been told, with what to do next.` });
+}
+
 /**
- * AN OWNER LEAVING: the room passes to the successors they appointed, or it
- * goes with them (owner, 2026-12-24).
+ * AN OWNER LEAVING (owner, 2026-12-24): the room goes with them, or TRANSFER
+ * OWNERSHIP opens the successors, to appoint or appoint again. Leaving happens
+ * from there.
  */
 function OwnerExit({ r }: { r: Room }) {
   const s = rooms.use();
   const go = useRoomsGo();
-  const heirs = heirsOf(r).map((x) => x.n);
-  const who = namesOf(heirs.map(firstOf));
   const events = s.events.filter((e) => e.room === r.id && !e.past && !e.off).length;
-  const home = () => go({ at: 'row', row: 'Rooms' });
   return (
     <ConfirmDialog
       open
       title="You’re leaving room"
-      body={
-        heirs.length
-          ? `${who} ${heirs.length > 1 ? 'take' : 'takes'} over as ${heirs.length > 1 ? 'owners' : 'owner'} and it carries on without you. Or take it down with you.`
-          : 'You haven’t appointed a successor, so there’s nobody to take it over yet.'
-      }
+      body="You own this room, are you sure you want to leave?"
       action=""
       onConfirm={shut}
       onCancel={shut}
       note="Leaving room is deleting room unless you’ve appointed a successor"
       actions={
         <>
-          {heirs.length > 0 ? (
-            <Button
-              tone="fill"
-              block
-              onClick={() => {
-                shut();
-                home();
-                leaveRoom(r.id, heirs);
-                toast(`You left ${r.name}`, { description: `${who} ${heirs.length > 1 ? 'have' : 'has'} been told, with what to do next.` });
-              }}
-            >
-              TRANSFER OWNERSHIP AND LEAVE
-            </Button>
-          ) : r.m.length > 1 && (
-            <Button tone="fill" block onClick={() => roomModal.set({ k: 'successor', room: r.id })}>APPOINT A SUCCESSOR FIRST</Button>
-          )}
           <Button
             tone="danger"
             block
             onClick={() => {
               shut();
-              home();
+              go({ at: 'row', row: 'Rooms' });
               deleteRoom(r.id);
               toast(`You left, and ${r.name} was deleted`, {
                 description: r.m.length > 1 ? 'Its members have been told, and its salons are off.' : undefined,
@@ -462,6 +459,9 @@ function OwnerExit({ r }: { r: Room }) {
           >
             LEAVE AND DELETE ROOM
           </Button>
+          {r.m.length > 1 && (
+            <Button tone="neutral" block onClick={() => roomModal.set({ k: 'successor', room: r.id, over: 'leave' })}>TRANSFER OWNERSHIP</Button>
+          )}
         </>
       }
     >
@@ -473,6 +473,7 @@ function OwnerExit({ r }: { r: Room }) {
 }
 
 function CoHost({ e }: { e: RoomEvent }) {
+  const shut = () => roomModal.set({ k: 'salon', id: e.id });
   const r = roomBy(rooms.use(), e.room);
   const [who, setWho] = useState('');
   const list = (r?.m ?? []).map((x) => x.n).filter((n) => n !== e.by && !e.co.includes(n) && !e.out.includes(n));
@@ -497,7 +498,7 @@ function CoHost({ e }: { e: RoomEvent }) {
 }
 
 // --------------------------------------------------------------------- host
-function Ask({ title, body, action, cancel, tone, art, run }: {
+function Ask({ title, body, action, cancel, tone, art, run, back = shut }: {
   title: string;
   body: string;
   action: string;
@@ -505,6 +506,8 @@ function Ask({ title, body, action, cancel, tone, art, run }: {
   tone?: 'danger';
   art?: ReactNode;
   run: () => void;
+  /** Where turning it down leads, when it stands over something. */
+  back?: () => void;
 }) {
   return (
     <ConfirmDialog
@@ -515,7 +518,7 @@ function Ask({ title, body, action, cancel, tone, art, run }: {
       cancel={cancel}
       tone={tone}
       art={art}
-      onCancel={shut}
+      onCancel={back}
       onConfirm={() => {
         shut();
         run();
@@ -553,8 +556,37 @@ export function RoomModals() {
       );
     }
     if (m.k === 'house') return <StartHouse />;
+    if (m.k === 'salon') return <SalonModal key={m.id} id={m.id} />;
+    if (m.k === 'switch') {
+      const { id, salon } = m;
+      const l = live.get();
+      return (
+        <Ask
+          title={`End your ${l?.h.salon ? 'salon' : 'Open-house'} first?`}
+          body="You’re hosting it, so it closes for everyone when you go into another one."
+          action="END IT AND GO"
+          cancel="STAY HERE"
+          run={() => {
+            if (salon && s.events.find((e) => e.id === id)?.now !== true) startSalon(id);
+            else walkIn(id);
+            if (salon) go({ at: 'live' });
+            houseOpen.set(!salon);
+          }}
+        />
+      );
+    }
+    if (m.k === 'reportHouse') {
+      return (
+        <Ask
+          title="Report this Open-house?"
+          body={`A person on our team reads it and decides what happens next. Nobody in “${m.title}” is told it was you.`}
+          action="REPORT"
+          run={() => setVerdict({ title: 'Thanks for reporting', body: 'We’ll review this Open-house. Nobody in it is told it was you.' })}
+        />
+      );
+    }
     if (m.k === 'endHouse') {
-      return <Ask title="End it for everyone?" body="The call closes for everyone in it." action={live.get()?.h.salon ? 'END SALON' : 'END OPEN-HOUSE'} cancel="KEEP GOING" run={endHouse} />;
+      return <Ask title="End it for everyone?" body="It closes for everyone in it." action={live.get()?.h.salon ? 'END SALON' : 'END OPEN-HOUSE'} cancel="KEEP GOING" run={endHouse} />;
     }
     if (m.k === 'revoke') {
       const x = s.sent.find((y) => y.id === m.id);
@@ -582,9 +614,10 @@ export function RoomModals() {
           body={`${num(e.going)} ${e.going === 1 ? 'person' : 'people'} will be told it’s off.`}
           action="CANCEL SALON"
           cancel="KEEP IT"
+          back={() => roomModal.set({ k: 'salon', id: e.id })}
           run={() => {
             cancelEvent(e.id);
-            toast('Salon cancelled', { description: 'Everyone who was going has been told.' });
+            toast('Salon cancelled', { description: 'Everyone who was attending has been told.' });
           }}
         />
       );
@@ -613,13 +646,14 @@ export function RoomModals() {
     if (m.k === 'invite') return <InviteToRoom start={r.id} pick={Boolean(m.pick)} />;
     if (m.k === 'settings') return <RoomSettings r={r} />;
     if (m.k === 'edit' || m.k === 'admins' || m.k === 'rules' || m.k === 'successor') {
-      const back = m.over ? () => roomModal.set({ k: 'settings', room: r.id }) : shut;
+      const { over } = m;
+      const back = over ? () => roomModal.set({ k: over, room: r.id }) : shut;
       if (m.k === 'edit') return <EditRoom r={r} shut={back} />;
       if (m.k === 'admins') return <ManageAdmins r={r} back={back} />;
       if (m.k === 'rules') return <RoomRules r={r} back={back} />;
-      return <RoomSuccessor r={r} back={back} />;
+      return <RoomSuccessor r={r} back={back} onLeave={over === 'leave' ? () => handOver(r, () => go({ at: 'row', row: 'Rooms' })) : undefined} />;
     }
-    if (m.k === 'event') return <EventModal start={r.id} pick={Boolean(m.pick)} e={s.events.find((e) => e.id === m.id)} />;
+    if (m.k === 'event') return <EventModal start={r.id} pick={Boolean(m.pick)} e={s.events.find((e) => e.id === m.id)} over={m.over === 'salon'} />;
     if (m.k === 'demote') {
       const { n } = m;
       return (

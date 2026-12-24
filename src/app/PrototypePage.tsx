@@ -3,6 +3,8 @@ import { exploreQuery } from './screens/exploreData';
 import { resetSettings, settingsDirty } from './screens/settingsStore';
 import { PassDialog } from './screens/PassDialog';
 import { shouldAskToPass } from './screens/passing';
+import { warmPosters } from '../assets/spot-illustrations';
+import { OpenHouseWidget } from './screens/openHouse';
 import { RoomModals } from './screens/roomsModals';
 import { roomsScreenFor } from './screens/roomsScreen';
 import { roomPlace, roomQuery, rooms, RoomsGoContext, rowOf, setBlocked, startCreate, type RoomPlace } from './screens/roomsStore';
@@ -299,6 +301,7 @@ export default function PrototypePage() {
     } else move();
   };
   const [loggingOut, setLoggingOut] = useState(false);
+  useEffect(warmPosters, []);
   /* PASS on Suggested: asked once a visit, see `passing.ts`. */
   const [passing, setPassing] = useState(false);
 
@@ -763,6 +766,7 @@ export default function PrototypePage() {
     {creatingRoom && <CreateRoomModal onClose={() => setCreatingRoom(false)} />}
     </ViewerHandleContext.Provider>
     {!prodEmpty && <RoomModals />}
+    {!prodEmpty && <OpenHouseWidget beside={menu !== 'Support' ? 0 : assistant ? 332 : 60} />}
     </RoomsGoContext.Provider>
     </ReplyContext.Provider>
     </AppGoContext.Provider>

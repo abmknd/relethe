@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/magnifier.webp';
 
 /**
  * 6 · A MAGNIFYING GLASS SEARCHES AN EMPTY SURFACE.
@@ -241,7 +242,7 @@ void main(){
  * STILL 4.85 s: facing you, the whole lens and both glints showing.
  */
 export function Magnifier(props: SpotProps) {
-  return <SpotIllustration source={MAGNIFIER} width={220} still={4.85} {...props} />;
+  return <SpotIllustration source={MAGNIFIER} width={220} still={4.85} poster={poster} {...props} />;
 }
 
 export const MAGNIFIER_SOURCE = MAGNIFIER;

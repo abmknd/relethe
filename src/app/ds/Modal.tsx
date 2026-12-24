@@ -19,6 +19,7 @@ import {
   Camera02Icon, Cancel01Icon, FileAttachmentIcon, Image02Icon, PlusSignIcon, SmileIcon,
 } from '../../assets/system-icons';
 import { BODY_3A, BODY_4A, BODY_5A, TITLE_4B } from './type';
+import { useScrollLock } from './useScrollLock';
 
 /**
  * MODALS — `modal-overlay` + `modal-card`.
@@ -68,6 +69,9 @@ export function Modal({
   children: ReactNode;
 }) {
   const card = useRef<HTMLDivElement>(null);
+  // The page behind a modal must not scroll; the frame has one surface and so
+  // should this.
+  useScrollLock(open);
 
   useEffect(() => {
     if (!open) return;
@@ -75,13 +79,8 @@ export function Modal({
       if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', key);
-    // The page behind a modal must not scroll; the frame has one surface and
-    // so should this.
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', key);
-      document.body.style.overflow = prev;
     };
   }, [open, onClose]);
 

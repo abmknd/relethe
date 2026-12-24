@@ -9,7 +9,7 @@ import { ME, personOf } from './roomsSeed';
 import {
   firstOf, leaveLive, live, roomModal, rooms, sayInHouse, startCreate, toggleCam, toggleMic, useRoomsGo, walkIn,
 } from './roomsStore';
-import { HouseItem, LiveTag } from './roomsKit';
+import { HouseItem, LiveTag, SalonLive } from './roomsKit';
 import { ROOM_CARD } from './roomsShared';
 
 /** OPEN-HOUSE: a live call anyone can join while it runs. The list, the call
@@ -73,7 +73,7 @@ export function LiveView() {
     const seat = 'flex min-w-0 flex-col items-center justify-center gap-[4px] rounded-[12px] bg-[var(--surface-neutral-subtle)] px-[8px] py-[16px] text-center';
     return (
       <div className={ROOM_CARD}>
-        <SettingsBar title={h.title} action={<LiveTag />} />
+        <SettingsBar title={h.title} action={h.salon ? <SalonLive /> : <LiveTag />} />
         <div className="grid grid-cols-3 gap-[12px] p-[20px] max-[480px]:grid-cols-2">
           {h.on.map((n) => (
             <div key={n} className={seat}>
@@ -136,9 +136,9 @@ export function LiveView() {
           kind="success"
           art={SuccessFlutter}
           title="That’s a wrap"
-          body={`${walked} ${walked === 1 ? 'person' : 'people'} joined in. Keep them together in a room?`}
-          action="CREATE A ROOM"
-          onAction={() => startCreate(h.on.filter((n) => n !== ME))}
+          body={`${walked} ${walked === 1 ? 'person' : 'people'} joined in.${h.salon ? '' : ' Keep them together in a room?'}`}
+          action={h.salon ? 'DONE' : 'CREATE A ROOM'}
+          onAction={h.salon ? back : () => startCreate(h.on.filter((n) => n !== ME))}
         />
       ) : (
         <EmptyState kind="success" art={SuccessFlutter} title="That’s a wrap" body="Nobody joined in this time." action="DONE" onAction={back} />

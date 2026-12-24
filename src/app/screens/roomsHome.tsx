@@ -277,8 +277,8 @@ function ManageItem({ r }: { r: Room }) {
           !mine
             ? [{ link: peopleOf(r)[0]?.n ?? ME }, ' owns it. You invite, remove and create salons.']
             : heirs.length > 0
-              ? [{ link: namesOf(heirs) }, ' can take over if you leave.']
-              : ['Nobody can take over yet. If you leave, the room is deleted.']
+              ? [{ link: namesOf(heirs) }, ` ${heirs.length > 1 ? 'take' : 'takes'} over if you leave.`]
+              : ['No successor yet. If you leave, the room is deleted.']
         }
       />
       <ButtonPair

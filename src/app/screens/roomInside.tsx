@@ -12,7 +12,7 @@ import { ME as VIEWER } from './appDemo';
 import { NothingMatches } from './searching';
 import { personOf, picOf, ROOM_MAX, type Role, type Room, type RoomAnswer, type RoomPost } from './roomsSeed';
 import {
-  addAnswer, addPost, adminsOf, dropAnswer, eventsOf, firstOf, folded, heirsOf, isBlocked, leftIn, markRead, muteRoom, onNow, owns, peopleOf, roleIn, roomBy, roomModal, roomQuery,
+  addAnswer, addPost, dropAnswer, eventsOf, firstOf, folded, heirsOf, isBlocked, leftIn, markRead, muteRoom, onNow, owns, peopleOf, roleIn, roomBy, roomModal, roomQuery,
   rooms, runs, settleRoom, shownPosts, sinceOf, toCome, useRoomsGo,
 } from './roomsStore';
 import { Band, Composer, Hidden, MemberRow, Quiet, RoleBadge, RoomArt, RoomPostItem, SalonCard, SalonTag, Seats, SentRow } from './roomsKit';
@@ -110,14 +110,14 @@ function Starter({ r }: { r: Room }) {
   const invited = rooms.use().sent.some((x) => x.room === r.id);
   const edit = () => roomModal.set({ k: 'edit', room: r.id });
   const steps: { title: string; sub: string; glyph: Glyph; done: boolean; run: () => void }[] = [
-    { title: 'Give it a face', sub: 'A picture and a banner. Until then, the banner counts your seats.', glyph: Image02Icon, done: Boolean(r.pic || r.bn), run: edit },
-    { title: 'Say what it’s for', sub: 'A line or two. It’s what people read before they accept.', glyph: Edit02Icon, done: Boolean(r.about), run: edit },
+    { title: 'Give it a face', sub: 'A picture and a banner.', glyph: Image02Icon, done: Boolean(r.pic || r.bn), run: edit },
+    { title: 'Say what it’s for', sub: 'What people read before they accept.', glyph: Edit02Icon, done: Boolean(r.about), run: edit },
     { title: 'Invite the first people', sub: 'A room starts with its second member.', glyph: UserAdd02Icon, done: r.m.length > 1 || invited, run: () => roomModal.set({ k: 'invite', room: r.id }) },
   ];
   const ready = steps.every((x) => x.done);
   return (
     <Panel
-      title={ready ? 'Your room is ready' : 'Make it a place'}
+      title={ready ? 'Your room is ready' : 'Outfit your room'}
       action={<ButtonText onClick={() => settleRoom(r.id)}>{ready ? 'Done' : 'Hide this'}</ButtonText>}
       pad={0}
     >
@@ -145,21 +145,18 @@ function Starter({ r }: { r: Room }) {
 
 /** The other end of "Transfer ownership and leave": what the new owner reads. */
 function Handed({ r, by }: { r: Room; by: string }) {
-  const go = useRoomsGo();
   const who = firstOf(by);
   return (
     <section className="flex w-full flex-col gap-[16px] rounded-[16px] bg-[var(--surface-secondary-subtle-hover)] p-[20px]">
       <div className="flex flex-col gap-[8px]">
         <h2 className={'text-[var(--text-default-heading)] ' + TITLE_2}>{who} left, and this room is yours now</h2>
         <p className={'text-[var(--text-default-caption)] ' + BODY_4A}>
-          You can make admins and delete the room, and {who}’s salons here are yours to run. If you ever leave, hand it to an admin first, or
-          the room goes with you.
+          You can make admins and delete the room, and {who}’s salons here are yours to run. If you ever leave, appoint a
+          successor first, or the room is deleted.
         </p>
       </div>
       <div className="flex flex-wrap gap-[8px]">
-        <Button tone="fill" onClick={() => go({ at: 'room', id: r.id, sub: 'people' })}>
-          {adminsOf(r).length ? 'SEE EVERYONE' : 'MAKE SOMEONE AN ADMIN'}
-        </Button>
+        <Button tone="fill" onClick={() => roomModal.set({ k: 'successor', room: r.id })}>APPOINT A SUCCESSOR</Button>
         <Button tone="on-color" onClick={() => settleRoom(r.id)}>GOT IT</Button>
       </div>
     </section>
@@ -284,8 +281,7 @@ export function RoomPage({ id }: { id: string }) {
 }
 
 // -------------------------------------------------------------------- people
-/** EVERYONE IN IT, for whoever runs it. Reached from Manage, the room's
- *  settings and the leave dialog. */
+/** EVERYONE IN IT, for whoever runs it. Reached from Manage. */
 function PeopleView({ r }: { r: Room }) {
   const s = rooms.use();
   const go = useRoomsGo();
@@ -324,7 +320,7 @@ export function RoomPeopleView({ id }: { id: string }) {
 }
 
 const POWERS: [Role, string][] = [
-  ['owner', 'Everything an admin can, plus making admins, handing the room over and deleting it.'],
+  ['owner', 'Everything an admin can, plus making admins, appointing successors and deleting the room.'],
   ['admin', 'Invite and remove members, edit the room, pin a post and create salons.'],
   ['member', 'Post, reply, message anyone here, and join its salons.'],
 ];
@@ -343,8 +339,8 @@ export function RoomSubAside({ id }: { id: string }) {
       </Panel>
       {r && owns(r) && heirsOf(r).length === 0 && (
         <InfoBanner
-          title="Nobody can take over yet"
-          body="Make someone an admin. You can only hand the room to an admin, and leaving without one deletes it."
+          title="No successor yet"
+          body="Appoint one in Room settings. If you leave without one, the room is deleted."
         />
       )}
     </>

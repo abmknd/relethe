@@ -25,12 +25,16 @@ export const JOIN_MAX = 111;
 export const OWN_MAX = 11;
 export const ABOUT_MAX = 280;
 export const HOUSE_TITLE_MAX = 60;
+export const SUCCESSORS_MAX = 3;
+export const RULES_MAX = 10;
+export const RULE_MAX = 60;
 
 export const ME = VIEWER.name;
 
 export type Role = 'owner' | 'admin' | 'member';
 /** `at`: the order admins were made in, which is the order they are listed. */
 export type RoomMember = { n: string; role: Role; at?: number };
+export type RoomRule = { title: string; detail: string };
 export type Room = {
   id: string;
   name: string;
@@ -47,6 +51,12 @@ export type Room = {
   held: number;
   m: RoomMember[];
   muted?: boolean;
+  /** Notices you switched off. */
+  noSalons?: boolean;
+  noMembers?: boolean;
+  /** Who owns it once the owner leaves: up to three of its members. */
+  successors?: string[];
+  rules?: RoomRule[];
   /** Created in this session, so it opens on the starter checklist. */
   made?: boolean;
   /** The starter checklist was put away. */
@@ -93,7 +103,6 @@ export type RoomEvent = {
   date: string;
   start: string;
   end: string;
-  where: string;
   /** The host, and who helps run it. */
   by: string;
   co: string[];
@@ -207,8 +216,15 @@ function P(
 
 export const seedRooms = (): RoomsState => ({
   rooms: [
-    { id: 'the-tuesday-room', name: 'The Tuesday Room', pic: 'porch', bn: 'salon', about: 'One call a week, only what’s stuck. Bring the thing you have been avoiding, say it in the first minute, and leave with something you can do by Friday.', date: '2026-06-09', said: 412, held: 26, m: mem(ME, ['Iris Morrow', 'Remi Falade'], ['Abel Kant', 'Maya Frost', 'Monty Wei', 'Lauren Shepard', 'George Tracy']) },
-    { id: 'second-time-founders', name: 'Second-time Founders', pic: 'airport', bn: 'chair', about: 'Raised once, doing it again. We compare what changed the second time: the terms, the team, and what we no longer believe.', date: '2026-03-17', by: 'Priya Nair', said: 1640, held: 16, m: crowd(mem('Priya Nair', ['Marcus Webb'], [ME,'Eleanor Hughes', 'Anika Sharma']), 41) },
+    { id: 'the-tuesday-room', name: 'The Tuesday Room', pic: 'porch', bn: 'salon', about: 'One call a week, only what’s stuck. Bring the thing you have been avoiding, say it in the first minute, and leave with something you can do by Friday.', date: '2026-06-09', said: 412, held: 26, successors: ['Iris Morrow'], rules: [
+      { title: 'What’s said here stays here', detail: 'No names and no screenshots outside the room, even when it went well.' },
+      { title: 'Say it in the first minute', detail: 'Start with the thing you’re stuck on. The background can wait until someone asks.' },
+      { title: 'Come even with nothing', detail: 'If you have nothing this week, come and ask better questions.' }
+    ], m: mem(ME, ['Iris Morrow', 'Remi Falade'], ['Abel Kant', 'Maya Frost', 'Monty Wei', 'Lauren Shepard', 'George Tracy']) },
+    { id: 'second-time-founders', name: 'Second-time Founders', pic: 'airport', bn: 'chair', about: 'Raised once, doing it again. We compare what changed the second time: the terms, the team, and what we no longer believe.', date: '2026-03-17', by: 'Priya Nair', said: 1640, held: 16, rules: [
+      { title: 'No pitching', detail: 'Nobody here is raising from anybody here.' },
+      { title: 'Share the real numbers', detail: 'Round them if you must. Don’t dress them up.' }
+    ], m: crowd(mem('Priya Nair', ['Marcus Webb'], [ME,'Eleanor Hughes', 'Anika Sharma']), 41) },
     { id: 'design-leads-no-titles', name: 'Design Leads, No Titles', pic: 'entry', bn: 'entry', about: 'Running design without the headcount.', date: '2026-09-02', by: 'Ana Duarte', said: 2208, held: 9, m: crowd(mem('Ana Duarte', [ME], ['Anya Kurosawa', 'River Castellano', 'Theo Lark']), 64) },
     { id: 'updating-priors', name: 'Updating Priors', pic: 'head', bn: 'head', about: 'What you got wrong this week, and why.', date: '2026-10-20', said: 137, held: 0, m: mem(ME, [], ['Theo Lark', 'Anya Kurosawa', 'Devito Ramit', 'Xandra Corbel', 'Marcus Jin']) },
     { id: 'climate-capital', name: 'Climate Capital', pic: 'hike', bn: 'ritual', muted: true, about: 'For people who want the number.', date: '2026-08-11', by: 'Sofia Mendes', said: 864, held: 11, m: crowd(mem('Eleanor Hughes', ['Sofia Mendes'], [ME,'Anika Sharma', 'Remi Falade']), 23) }
@@ -236,12 +252,12 @@ export const seedRooms = (): RoomsState => ({
     P('welcome', 'the-tuesday-room', ME,'June', 'Tuesdays at 7. Bring one thing you are stuck on, and say it in the first minute. If you have nothing, come anyway and ask better questions.', ['admin', 'salon'], [['Iris Morrow', 'June', 'Printing this out.']], { pin: true })
   ],
   events: [
-    { id: 'portfolio-review', name: 'Portfolio review, no slides allowed', room: 'design-leads-no-titles', date: '2027-02-01', start: '17:00', end: '18:30', where: 'Online', by: 'Ana Duarte', co: [ME], out: [], going: 18, mine: false, now: true, about: 'Share your screen, open the real file, and talk about the part you would redo.', list: ['Ana Duarte', 'Anya Kurosawa', 'River Castellano', 'Theo Lark'] },
-    { id: 'number-first', name: 'Give me the number first', room: 'climate-capital', date: '2027-02-01', start: '17:30', end: '18:30', where: 'Online', by: 'Eleanor Hughes', co: ['Sofia Mendes'], out: [ME], going: 9, mine: false, now: true, about: 'Fund operators only this time. One metric each, then we argue about it.', list: ['Eleanor Hughes', 'Sofia Mendes', 'Anika Sharma', 'Remi Falade'] },
-    { id: 'week-12', name: 'Tuesday Room, week 12', room: 'the-tuesday-room', date: '2027-02-02', start: '19:00', end: '20:00', where: 'Online', by: ME, co: ['Iris Morrow'], out: [], going: 7, mine: true, about: 'The weekly call. Bring the thing you have been avoiding.', list: ['Iris Morrow', 'Abel Kant', 'Maya Frost', 'Monty Wei', 'Lauren Shepard', 'George Tracy'] },
-    { id: 'teardown-night', name: 'Teardown night, pricing pages', room: 'second-time-founders', date: '2027-02-05', start: '18:00', end: '19:30', where: 'Online', by: 'Priya Nair', co: [], out: [], going: 19, mine: false, about: 'Five pricing pages, ten minutes each. Bring yours if you can take it.', list: ['Priya Nair', 'Marcus Webb', 'Eleanor Hughes', 'Anika Sharma'] },
-    { id: 'design-without-permission', name: 'Shipping design work nobody asked you for', room: 'design-leads-no-titles', date: '2027-02-11', start: '17:00', end: '18:00', where: 'Online', by: ME, co: [], out: [], going: 11, mine: true, about: 'Bring one thing you fixed without being asked, and what it cost you.', list: ['Theo Lark', 'Ana Duarte', 'Anya Kurosawa'] },
-    { id: 'week-11', name: 'Tuesday Room, week 11', room: 'the-tuesday-room', date: '2027-01-26', start: '19:00', end: '20:00', where: 'Online', by: ME, co: [], out: [], going: 8, mine: true, past: true, about: 'The weekly call.', list: ['Iris Morrow', 'Abel Kant', 'Maya Frost'] }
+    { id: 'portfolio-review', name: 'Portfolio review, no slides allowed', room: 'design-leads-no-titles', date: '2027-02-01', start: '17:00', end: '18:30', by: 'Ana Duarte', co: [ME], out: [], going: 18, mine: false, now: true, about: 'Share your screen, open the real file, and talk about the part you would redo.', list: ['Ana Duarte', 'Anya Kurosawa', 'River Castellano', 'Theo Lark'] },
+    { id: 'number-first', name: 'Give me the number first', room: 'climate-capital', date: '2027-02-01', start: '17:30', end: '18:30', by: 'Eleanor Hughes', co: ['Sofia Mendes'], out: [ME], going: 9, mine: false, now: true, about: 'Fund operators only this time. One metric each, then we argue about it.', list: ['Eleanor Hughes', 'Sofia Mendes', 'Anika Sharma', 'Remi Falade'] },
+    { id: 'week-12', name: 'Tuesday Room, week 12', room: 'the-tuesday-room', date: '2027-02-02', start: '19:00', end: '20:00', by: ME, co: ['Iris Morrow'], out: [], going: 7, mine: true, about: 'The weekly call. Bring the thing you have been avoiding.', list: ['Iris Morrow', 'Abel Kant', 'Maya Frost', 'Monty Wei', 'Lauren Shepard', 'George Tracy'] },
+    { id: 'teardown-night', name: 'Teardown night, pricing pages', room: 'second-time-founders', date: '2027-02-05', start: '18:00', end: '19:30', by: 'Priya Nair', co: [], out: [], going: 19, mine: false, about: 'Five pricing pages, ten minutes each. Bring yours if you can take it.', list: ['Priya Nair', 'Marcus Webb', 'Eleanor Hughes', 'Anika Sharma'] },
+    { id: 'design-without-permission', name: 'Shipping design work nobody asked you for', room: 'design-leads-no-titles', date: '2027-02-11', start: '17:00', end: '18:00', by: ME, co: [], out: [], going: 11, mine: true, about: 'Bring one thing you fixed without being asked, and what it cost you.', list: ['Theo Lark', 'Ana Duarte', 'Anya Kurosawa'] },
+    { id: 'week-11', name: 'Tuesday Room, week 11', room: 'the-tuesday-room', date: '2027-01-26', start: '19:00', end: '20:00', by: ME, co: [], out: [], going: 8, mine: true, past: true, about: 'The weekly call.', list: ['Iris Morrow', 'Abel Kant', 'Maya Frost'] }
   ],
   houses: [
     { id: 'pretending', host: 'Abel Kant', title: 'What are you pretending not to know?', why: 'You share The Tuesday Room', people: 14, on: ['Abel Kant', 'Maya Frost', 'Remi Falade', 'Lauren Shepard'], chat: [{ who: 'Maya Frost', time: '07:02 PM', text: 'I know the answer. I don’t like it.' }, { who: 'Remi Falade', time: '07:03 PM', text: 'Say it anyway.' }] },

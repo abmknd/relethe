@@ -57,6 +57,8 @@ export { OptionsMenu } from './OptionsMenu';
 export { ShareMenu } from './ShareMenu';
 export { copyText } from './copyText';
 export { useDismiss } from './useDismiss';
+export { FloatPanel, HelpPopover, PeoplePicker } from './FloatPanel';
+export { DateField, PickField, TimeField } from './DateTime';
 export { KarmaMark, type KarmaShape, type KarmaTone } from './KarmaMark';
 export { Tilt } from './Tilt';
 export { BREATHE_BUTTON, BREATHE_GLYPH, BREATHE_SURFACE } from './breathe';

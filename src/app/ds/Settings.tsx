@@ -101,7 +101,7 @@ export function SettingsBar({
  * is what "nothing has changed yet" looks like. `px-16 py-8` on a round radius
  * over `surface/neutral/subtle-hover`, label in `text/default/placeholder`.
  */
-export function SaveButton({ onClick, disabled = true }: { onClick?: () => void; disabled?: boolean }) {
+export function SaveButton({ onClick, disabled = true, children = 'Save' }: { onClick?: () => void; disabled?: boolean; children?: ReactNode }) {
   return (
     <button
       type="button"
@@ -112,7 +112,7 @@ export function SaveButton({ onClick, disabled = true }: { onClick?: () => void;
         (disabled ? 'text-[var(--text-default-placeholder)]' : 'text-[var(--text-default-heading)]') + ' ' + BUTTON_2A
       }
     >
-      Save
+      {children}
     </button>
   );
 }
@@ -623,7 +623,7 @@ export function SettingsField({
   /** The error's id, so a reader hears it with the field. */
   describedBy?: string;
   placeholder?: string;
-  type?: 'text' | 'email' | 'password' | 'date' | 'time';
+  type?: 'text' | 'email' | 'password';
   /** Ahead of the value, inside `placeholder-content` 872:14800. */
   lead?: ReactNode;
   iconRight?: Glyph;

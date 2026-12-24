@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Button } from './Button';
 import { FieldCancel } from './Settings';
 import { BODY_4A, BODY_5A, TITLE_2 } from './type';
+import { useScrollLock } from './useScrollLock';
 
 /**
  * CONFIRM DIALOG — the small "are you sure" card (owner's reference,
@@ -91,6 +92,7 @@ export function ConfirmDialog({
      at every key typed. */
   const cancelNow = useRef(onCancel);
   cancelNow.current = onCancel;
+  useScrollLock(open);
 
   useEffect(() => {
     if (!open) return;
@@ -109,11 +111,8 @@ export function ConfirmDialog({
       cancelNow.current();
     };
     document.addEventListener('keydown', key, true);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', key, true);
-      document.body.style.overflow = prev;
       before?.focus?.();
     };
   }, [open, tone]);

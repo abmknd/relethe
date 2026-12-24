@@ -35,6 +35,7 @@ export function Check({
   status = 'default',
   shape = 'square',
   size = 'sm',
+  many = false,
   disabled,
   name,
   value,
@@ -44,6 +45,8 @@ export function Check({
   status?: keyof typeof STATUS;
   shape?: 'square' | 'circle';
   size?: 'sm' | 'md';
+  /** A round one of several you can tick, rather than one of a set. */
+  many?: boolean;
   disabled?: boolean;
   name?: string;
   value?: string;
@@ -53,7 +56,7 @@ export function Check({
   return (
     <span className="relative inline-flex shrink-0 items-center" style={{ width: px, height: px }}>
       <input
-        type={shape === 'circle' ? 'radio' : 'checkbox'}
+        type={shape === 'circle' && !many ? 'radio' : 'checkbox'}
         name={name}
         value={value}
         checked={checked}

@@ -1,22 +1,24 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import {
-  Avatar, BadgeButton, BadgeText, BannerAnnouncement, Button, ButtonText, Check, Chip, ConfirmDialog, DiscardDialog, EditAvatarButton, EmailFields, EmptyState, FieldBadgeButton, FieldGroup, isEmail,
-  Modal, ModalForm, PillButton, readImage, RecipientsDropdown, RoomMark, SaveButton, SeatField, SettingRow, SettingsBar, SettingsBlock, SettingsField, SettingsList, SwitchButton, toast, useLeave, UserMeta, VerdictDialog, BODY_4A, TITLE_3,
+  Avatar, AvatarStack, BadgeButton, BadgeText, BannerAnnouncement, Button, ButtonText, Check, Chip, ConfirmDialog, copyText, DateField, DiscardDialog, EditAvatarButton, EmailFields, EmptyState, FieldAction, FieldBadgeButton, FieldGroup, FieldLead, FloatPanel, isEmail,
+  Modal, ModalForm, PeoplePicker, PickField, readImage, RecipientsDropdown, RoomMark, SaveButton, SeatField, SettingsBar, SettingsField, TimeField, toast, useLeave, UserMeta, VerdictDialog, BODY_4A,
 } from '../ds';
 import {
-  Camera02Icon, Delete02Icon, Edit02Icon, Image02Icon, MenuLogoutIcon, Notification01Icon, RoomsOutlinedIcon, UserCheck02Icon, VolleyballIcon,
+  ArrowRight01SharpIcon, Camera02Icon, CopyIcon, Delete02Icon, Edit02Icon, GlobalIcon, Image02Icon, RoomsOutlinedIcon, Tick02Icon, VolleyballIcon,
 } from '../../assets/system-icons';
 import { Bin, InviteSent, InviteSomeone } from '../../assets/spot-illustrations';
 import { CreateRoomModal } from './rooms';
 import { ROOM_NAME_MAX } from './roomsData';
-import { ABOUT_MAX, HOUSE_TITLE_MAX, ME, OWNS_MOST, personOf, picOf, ROOM_MAX, type Room, type RoomEvent } from './roomsSeed';
+import { ABOUT_MAX, HOUSE_TITLE_MAX, ME, personOf, picOf, ROOM_MAX, type Room, type RoomEvent } from './roomsSeed';
 import {
-  addCo, adminsOf, cancelEvent, createRoom, deleteRoom, demote, editRoom, endHouse, eventsOf, firstOf, handleTaken, heirsOf, kick, leaveLive, leaveRoom, leftIn,
-  muteRoom, namesOf, num, openHouse, owns, revokeInvite, roleIn, roomBy, roomModal, rooms, runs, saveEvent, sendInvites, sizeOf, useRoomsGo,
+  addCo, cancelEvent, createRoom, deleteRoom, demote, editRoom, endHouse, eventsOf, firstOf, handleTaken, heirsOf, isoToday, kick, leaveLive, leaveRoom, leftIn,
+  live, namesOf, newSalonId, num, openHouse, owns, revokeInvite, roomBy, roomModal, rooms, runs, salonLink, saveEvent, sendInvites, sizeOf, useRoomsGo,
   type EventForm, type RoomModalSpec,
 } from './roomsStore';
 import { setFollows } from './followStore';
-import { RoleBadge, RoomArt } from './roomsKit';
+import { RoomArt } from './roomsKit';
+import { ManageAdmins, RoomRules, RoomSettings, RoomSuccessor } from './roomsSettings';
+import { facesOf } from './roomsShared';
 
 /** EVERY POP-UP ON THE ROOMS PAGES, mounted once. `roomModal` says which. */
 
@@ -212,105 +214,34 @@ function EditRoom({ r, shut }: { r: Room; shut: () => void }) {
   );
 }
 
-// ----------------------------------------------------------------- settings
-/** ROOM SETTINGS: account settings' two-part list, for a room. Everything that
- *  is a switch goes under notification. */
-function RoomSettings({ r }: { r: Room }) {
-  const go = useRoomsGo();
-  const heirs = heirsOf(r).map((x) => firstOf(x.n));
-  return (
-    <Modal open onClose={shut} label="Room settings" top="tall">
-      <SettingsBar title="Room settings" onBack={shut} />
-      <div className="flex w-full shrink-0 border-b border-[var(--border-neutral-default)] bg-[var(--surface-secondary-subtle-hover)] p-[20px]">
-        <UserMeta art={<RoomArt room={r} />} name={r.name} detail={`r/${r.id}`} tags={<RoleBadge role={roleIn(r)} />} open />
-      </div>
-      <SettingsBlock label="Room account" gap={8}>
-        <SettingsList>
-          {runs(r) && (
-            <SettingRow
-              glyph={Edit02Icon}
-              title="Picture, name and description"
-              sub="What people see before they come in."
-              trailing={<PillButton tone="primary" onClick={() => roomModal.set({ k: 'edit', room: r.id, over: 'settings' })}>Edit</PillButton>}
-            />
-          )}
-          {owns(r) && (
-            <SettingRow
-              glyph={UserCheck02Icon}
-              title="Who can take over"
-              sub={heirs.length ? `${namesOf(heirs)} can, if you leave.` : 'Nobody yet. Make someone an admin.'}
-              trailing={
-                <PillButton
-                  tone="primary"
-                  onClick={() => {
-                    shut();
-                    go({ at: 'room', id: r.id, sub: 'people' });
-                  }}
-                >
-                  Members
-                </PillButton>
-              }
-            />
-          )}
-          <SettingRow
-            glyph={MenuLogoutIcon}
-            title="Leave room"
-            sub={owns(r) ? 'Hand it to an admin, or delete it.' : 'You lose access to what was said in it.'}
-            last={!owns(r)}
-            trailing={<PillButton tone="danger" onClick={() => roomModal.set({ k: 'leave', room: r.id })}>Leave</PillButton>}
-          />
-          {owns(r) && (
-            <SettingRow
-              glyph={Delete02Icon}
-              title="Delete room"
-              sub="Its salons go too, and everyone is told."
-              last
-              trailing={<PillButton tone="danger" onClick={() => roomModal.set({ k: 'delete', room: r.id })}>Delete</PillButton>}
-            />
-          )}
-        </SettingsList>
-      </SettingsBlock>
-      <SettingsBlock label="Room notification" gap={8} last>
-        <SettingsList>
-          <SettingRow
-            glyph={Notification01Icon}
-            title="New posts"
-            sub={r.muted ? 'Muted. You aren’t told about new posts.' : 'You’re told when someone posts here.'}
-            last
-            trailing={<SwitchButton on={!r.muted} label="New posts" onChange={() => muteRoom(r)} />}
-          />
-        </SettingsList>
-      </SettingsBlock>
-    </Modal>
-  );
-}
-
 // -------------------------------------------------------------------- salon
-/** Everyone in the room, each ticked until the host unticks them. */
-function InviteList({ r, keep, out, onChange }: { r: Room; keep: string[]; out: string[]; onChange: (out: string[]) => void }) {
-  const [open, setOpen] = useState(out.length > 0);
+/** EVERYONE IN THE ROOM, less whoever the host ticks. The field keeps saying
+ *  everyone; who is left out stands under it. */
+function Invited({ r, keep, out, onChange }: { r: Room; keep: string[]; out: string[]; onChange: (out: string[]) => void }) {
+  const [open, setOpen] = useState(false);
+  const anchor = useRef<HTMLDivElement>(null);
   const list = r.m.map((x) => x.n).filter((n) => !keep.includes(n));
-  const off = list.filter((n) => out.includes(n)).length;
+  const off = list.filter((n) => out.includes(n));
   return (
-    <FieldGroup label="Who’s invited" note={off ? `${off} taken off the list` : 'Everyone in the room'}>
-      {list.length === 0 && <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>Just you so far. Whoever joins the room is invited too.</p>}
-      {list.length > 0 && !open && (
-        <div className="flex w-full items-center justify-between gap-[12px]">
-          <span className={'text-[var(--text-default-subtle)] ' + BODY_4A}>{`All ${sizeOf(r)} can join.`}</span>
-          <ButtonText onClick={() => setOpen(true)}>Take someone off</ButtonText>
-        </div>
-      )}
-      {list.length > 0 && open && (
-        <div role="group" aria-label="Who’s invited" className="app-scroll flex max-h-[280px] w-full flex-col gap-[8px] overflow-y-auto">
-          {list.map((n) => (
-            <PickPerson
-              key={n}
-              n={n}
-              many
-              on={!out.includes(n)}
-              onPick={() => onChange(out.includes(n) ? out.filter((x) => x !== n) : [...out, n])}
-            />
-          ))}
+    <FieldGroup label="Invited" htmlFor="event-invited" hint={list.length === 0 && 'Just you so far. Whoever joins the room is invited too.'}>
+      <PickField
+        id="event-invited"
+        label="Invited"
+        value="Everyone in the room"
+        glyph={list.length > 0 ? Edit02Icon : undefined}
+        open={open}
+        onToggle={() => setOpen((o) => !o)}
+        anchor={anchor}
+      />
+      <FloatPanel open={open} onClose={() => setOpen(false)} anchor={anchor} label="Exclude members" width={320}>
+        <PeoplePicker title="Exclude members" people={facesOf(list)} picked={out} onChange={onChange} />
+      </FloatPanel>
+      {off.length > 0 && (
+        <div className="flex w-full items-center gap-[8px]">
+          <AvatarStack size="sm" people={facesOf(off)} />
+          <ButtonText trail={ArrowRight01SharpIcon} onClick={() => setOpen(true)}>
+            {off.length > 3 ? 'and others are excluded from attending' : `${namesOf(off.map(firstOf))} ${off.length > 1 ? 'are' : 'is'} excluded from attending`}
+          </ButtonText>
         </div>
       )}
     </FieldGroup>
@@ -322,9 +253,12 @@ function EventModal({ start, pick, e }: { start: string; pick: boolean; e?: Room
   const go = useRoomsGo();
   const mine = s.rooms.filter(runs);
   const [room, setRoom] = useState(start);
+  const [id] = useState(() => e?.id ?? newSalonId());
+  const [copied, setCopied] = useState(false);
+  const link = salonLink(room, id);
   const [dirty, setDirty] = useState(false);
   const [f, setF] = useState<EventForm>({
-    name: e?.name ?? '', about: e?.about ?? '', date: e?.date ?? '', start: e?.start ?? '19:00', end: e?.end ?? '20:00', where: e?.where ?? 'Online', out: e?.out ?? [],
+    name: e?.name ?? '', about: e?.about ?? '', date: e?.date ?? '', start: e?.start ?? '19:00', end: e?.end ?? '20:00', out: e?.out ?? [],
   });
   const put = (v: Partial<EventForm>) => {
     setF({ ...f, ...v });
@@ -333,9 +267,9 @@ function EventModal({ start, pick, e }: { start: string; pick: boolean; e?: Room
   const guard = useLeave(dirty, shut);
   const r = roomBy(s, room);
   const late = Boolean(f.start && f.end && f.end <= f.start);
-  const ready = f.name.trim().length >= 2 && Boolean(f.date && f.start && f.end) && !late && Boolean(f.where.trim());
+  const ready = f.name.trim().length >= 2 && Boolean(f.date && f.start && f.end) && !late;
   const save = () => {
-    const id = saveEvent(room, { ...f, name: f.name.trim(), about: f.about.trim(), where: f.where.trim() }, e?.id);
+    saveEvent(room, { ...f, name: f.name.trim(), about: f.about.trim() }, id);
     shut();
     go({ at: 'event', id });
     toast(e ? 'Salon updated' : 'Salon created', {
@@ -365,6 +299,7 @@ function EventModal({ start, pick, e }: { start: string; pick: boolean; e?: Room
               value={room}
               onPick={(k) => {
                 setRoom(k);
+                setCopied(false);
                 put({ out: [] });
               }}
             />
@@ -377,20 +312,36 @@ function EventModal({ start, pick, e }: { start: string; pick: boolean; e?: Room
           <SettingsField id="event-about" rows={96} value={f.about} placeholder="What members should bring or expect" onChange={(v) => put({ about: v.slice(0, 400) })} />
         </FieldGroup>
         <FieldGroup label="Date" htmlFor="event-date">
-          <SettingsField id="event-date" type="date" value={f.date} onChange={(date) => put({ date })} />
+          <DateField id="event-date" label="Date" value={f.date} min={isoToday()} onChange={(date) => put({ date })} />
         </FieldGroup>
         <div className="grid w-full grid-cols-2 items-start gap-[12px]">
           <FieldGroup label="Starts" htmlFor="event-start">
-            <SettingsField id="event-start" type="time" value={f.start} onChange={(v) => put({ start: v })} />
+            <TimeField id="event-start" label="Starts" value={f.start} onChange={(start) => put({ start })} />
           </FieldGroup>
           <FieldGroup label="Ends" htmlFor="event-end" error={late ? 'It has to end after it starts.' : undefined} errorId="event-end-error">
-            <SettingsField id="event-end" type="time" value={f.end} invalid={late} describedBy={late ? 'event-end-error' : undefined} onChange={(v) => put({ end: v })} />
+            <TimeField id="event-end" label="Ends" value={f.end} invalid={late} describedBy={late ? 'event-end-error' : undefined} onChange={(end) => put({ end })} />
           </FieldGroup>
         </div>
-        <FieldGroup label="Where" htmlFor="event-where">
-          <SettingsField id="event-where" value={f.where} placeholder="Online, or an address" onChange={(where) => put({ where })} />
+        <FieldGroup label="Salon address">
+          <SettingsField
+            lead={<FieldLead glyph={GlobalIcon} />}
+            action={
+              <FieldAction
+                glyph={CopyIcon}
+                label="Copy the salon address"
+                doneGlyph={Tick02Icon}
+                doneLabel="Address copied"
+                done={copied}
+                onClick={() => void copyText(`https://${link}`).then(setCopied)}
+              />
+            }
+          >
+            <div className="flex min-w-0 flex-1 items-center py-[2px]">
+              <span className={'min-w-0 flex-1 truncate text-[var(--text-default-body)] ' + BODY_4A}>{link}</span>
+            </div>
+          </SettingsField>
         </FieldGroup>
-        {r && <InviteList key={room} r={r} keep={e ? [e.by, ...e.co] : [ME]} out={f.out} onChange={(out) => put({ out })} />}
+        {r && <Invited key={room} r={r} keep={e ? [e.by, ...e.co] : [ME]} out={f.out} onChange={(out) => put({ out })} />}
       </ModalForm>
     </Modal>
   );
@@ -440,101 +391,63 @@ function StartHouse() {
 }
 
 // ------------------------------------------------------------------ leaving
-/** One person in a list you choose from: one of them, or `many`. */
-function PickPerson({ n, line, on, many = false, disabled, onPick }: {
-  n: string;
-  line?: string;
-  on: boolean;
-  many?: boolean;
-  disabled?: boolean;
-  onPick: () => void;
-}) {
+/** One person in a list you choose one from. */
+function PickPerson({ n, on, onPick }: { n: string; on: boolean; onPick: () => void }) {
   const p = personOf(n);
   return (
-    <label
-      className={
-        'flex w-full shrink-0 rounded-[8px] p-[12px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
-        (disabled ? 'cursor-not-allowed' : 'row-glare cursor-pointer')
-      }
-    >
+    <label className="row-glare flex w-full shrink-0 cursor-pointer rounded-[8px] p-[12px] shadow-[inset_0_0_0_1px_var(--border-neutral-default)]">
       <UserMeta
         art={<Avatar name={p.avatar} person={n} size="lg" />}
-        name={disabled ? <span className={'truncate text-[var(--text-default-placeholder)] ' + TITLE_3}>{n}</span> : n}
-        detail={line ?? p.handle}
-        trailing={
-          <span className="flex self-center">
-            <Check shape={many ? 'square' : 'circle'} checked={on} disabled={disabled} name={many ? undefined : 'pick-person'} value={n} onChange={onPick} />
-          </span>
-        }
+        name={n}
+        detail={p.handle}
+        trailing={<span className="flex self-center"><Check shape="circle" checked={on} name="pick-person" value={n} onChange={onPick} /></span>}
       />
     </label>
   );
 }
 
 /**
- * AN OWNER LEAVING: hand the room to an admin, or it goes with you. No
- * petition and no countdown (Notion, Rooms: owner exit).
+ * AN OWNER LEAVING: the room passes to the successors they appointed, or it
+ * goes with them (owner, 2026-12-24).
  */
 function OwnerExit({ r }: { r: Room }) {
   const s = rooms.use();
   const go = useRoomsGo();
-  const admins = adminsOf(r);
-  const able = heirsOf(r);
-  const [picking, setPicking] = useState(false);
-  const [heir, setHeir] = useState(able.length === 1 ? able[0].n : '');
+  const heirs = heirsOf(r).map((x) => x.n);
+  const who = namesOf(heirs.map(firstOf));
   const events = s.events.filter((e) => e.room === r.id && !e.past && !e.off).length;
   const home = () => go({ at: 'row', row: 'Rooms' });
-  if (picking) {
-    return (
-      <ConfirmDialog
-        open
-        title={`Who takes over ${r.name}?`}
-        body="Pick one of your admins. They’re told right away, with what owning a room means."
-        action="TRANSFER AND LEAVE"
-        cancel="BACK"
-        disabled={!heir}
-        onCancel={() => setPicking(false)}
-        onConfirm={() => {
-          shut();
-          home();
-          leaveRoom(r.id, heir);
-          toast(`${r.name} is ${firstOf(heir)}’s now`, { description: `${firstOf(heir)} has been told, with what to do next.` });
-        }}
-      >
-        <div role="radiogroup" aria-label="Admins" className="flex flex-col gap-[8px]">
-          {admins.map(({ n }) => {
-            const full = OWNS_MOST.includes(n);
-            return (
-              <PickPerson
-                key={n}
-                n={n}
-                on={heir === n}
-                disabled={full}
-                line={full ? 'Already owns 11 rooms, the most there is' : undefined}
-                onPick={() => setHeir(n)}
-              />
-            );
-          })}
-        </div>
-      </ConfirmDialog>
-    );
-  }
   return (
     <ConfirmDialog
       open
       title="You’re leaving room"
       body={
-        admins.length
-          ? 'Hand it to an admin and it carries on without you. Or take it down with you.'
-          : 'You haven’t made anyone an admin, so there’s nobody to hand it to yet.'
+        heirs.length
+          ? `${who} ${heirs.length > 1 ? 'take' : 'takes'} over as ${heirs.length > 1 ? 'owners' : 'owner'} and it carries on without you. Or take it down with you.`
+          : 'You haven’t appointed a successor, so there’s nobody to take it over yet.'
       }
       action=""
       onConfirm={shut}
       onCancel={shut}
-      note="Leaving room is deleting room unless you transfer ownership"
+      note="Leaving room is deleting room unless you’ve appointed a successor"
       actions={
         <>
-          <Button tone="fill" block disabled={able.length === 0} onClick={() => setPicking(true)}>TRANSFER OWNERSHIP AND LEAVE</Button>
+          {heirs.length > 0 ? (
+            <Button
+              tone="fill"
+              block
+              onClick={() => {
+                shut();
+                home();
+                leaveRoom(r.id, heirs);
+                toast(`You left ${r.name}`, { description: `${who} ${heirs.length > 1 ? 'have' : 'has'} been told, with what to do next.` });
+              }}
+            >
+              TRANSFER OWNERSHIP AND LEAVE
+            </Button>
+          ) : r.m.length > 1 && (
+            <Button tone="fill" block onClick={() => roomModal.set({ k: 'successor', room: r.id })}>APPOINT A SUCCESSOR FIRST</Button>
+          )}
           <Button
             tone="danger"
             block
@@ -549,18 +462,6 @@ function OwnerExit({ r }: { r: Room }) {
           >
             LEAVE AND DELETE ROOM
           </Button>
-          {admins.length === 0 && r.m.length > 1 && (
-            <Button
-              tone="subtle"
-              block
-              onClick={() => {
-                shut();
-                go({ at: 'room', id: r.id, sub: 'people' });
-              }}
-            >
-              MAKE SOMEONE AN ADMIN FIRST
-            </Button>
-          )}
         </>
       }
     >
@@ -653,7 +554,7 @@ export function RoomModals() {
     }
     if (m.k === 'house') return <StartHouse />;
     if (m.k === 'endHouse') {
-      return <Ask title="End it for everyone?" body="The call closes for everyone in it." action="END OPEN-HOUSE" cancel="KEEP GOING" run={endHouse} />;
+      return <Ask title="End it for everyone?" body="The call closes for everyone in it." action={live.get()?.h.salon ? 'END SALON' : 'END OPEN-HOUSE'} cancel="KEEP GOING" run={endHouse} />;
     }
     if (m.k === 'revoke') {
       const x = s.sent.find((y) => y.id === m.id);
@@ -711,7 +612,13 @@ export function RoomModals() {
     if (!r) return null;
     if (m.k === 'invite') return <InviteToRoom start={r.id} pick={Boolean(m.pick)} />;
     if (m.k === 'settings') return <RoomSettings r={r} />;
-    if (m.k === 'edit') return <EditRoom r={r} shut={m.over ? () => roomModal.set({ k: 'settings', room: r.id }) : shut} />;
+    if (m.k === 'edit' || m.k === 'admins' || m.k === 'rules' || m.k === 'successor') {
+      const back = m.over ? () => roomModal.set({ k: 'settings', room: r.id }) : shut;
+      if (m.k === 'edit') return <EditRoom r={r} shut={back} />;
+      if (m.k === 'admins') return <ManageAdmins r={r} back={back} />;
+      if (m.k === 'rules') return <RoomRules r={r} back={back} />;
+      return <RoomSuccessor r={r} back={back} />;
+    }
     if (m.k === 'event') return <EventModal start={r.id} pick={Boolean(m.pick)} e={s.events.find((e) => e.id === m.id)} />;
     if (m.k === 'demote') {
       const { n } = m;

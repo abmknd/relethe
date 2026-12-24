@@ -8,6 +8,7 @@ import { Icon, type Glyph } from './Icon';
 import { Tooltip } from './Tooltip';
 import { BREATHE_BUTTON, BREATHE_SURFACE } from './breathe';
 import { BODY_5A, TITLE_6 } from './type';
+import { useScrollLock } from './useScrollLock';
 
 /**
  * MEDIA — the post's video player, its glass buttons, and the expanded viewer.
@@ -524,17 +525,15 @@ export function MediaViewer({
   label: string;
 }) {
   const close = useRef<HTMLButtonElement>(null);
+  useScrollLock(open);
   useEffect(() => {
     if (!open) return;
     const back = document.activeElement as HTMLElement | null;
     close.current?.focus();
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', key);
     return () => {
       window.removeEventListener('keydown', key);
-      document.body.style.overflow = overflow;
       back?.focus();
     };
   }, [open, onClose]);

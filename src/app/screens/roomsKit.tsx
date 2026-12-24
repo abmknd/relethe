@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import {
   Avatar, AvatarStack, BadgeButton, BadgeText, BannerInfo, Button, ButtonPair, ButtonText, CompactIcon, ComposerRow, DateTile, HoverCard, Icon, OptionsMenu,
   PeekCounts, PersonPeek, Post, ReplyContext, RoomMark, SeatField, SectionLabel, StretchRow, Tag, useFollowing, useMessage, usePersonLink, UserMeta,
-  type PanelRow, type PostExtras, type UserMetaSize, BODY_3A, BODY_4A, BODY_5A, TITLE_3, TITLE_4B,
+  type PanelRow, type PostExtras, type UserMetaSize, BODY_4A, BODY_5A, TITLE_3, TITLE_4B,
 } from '../ds';
 import {
   Bookmark02Icon, Cancel01Icon, Flag02Icon, HideIcon, MessageAdd01Icon, PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon,
@@ -15,7 +15,7 @@ import {
 } from './roomsSeed';
 import {
   acceptInvite, addAnswer, appoint, clock, dayNumber, declineInvite, folded, hidePost, invitedTo, isBlocked, leftIn, live, markPost, monthOf, mayRemove, num, onNow, orgOf, owns,
-  pinPost, removePost, roomBy, roomModal, rooms, runs, seatsLeft, short, showAnyway, sizeOf, useRoomsGo, walkIn, whenOf,
+  passHouse, pinPost, removePost, roomBy, roomModal, rooms, runs, seatsLeft, short, showAnyway, sizeOf, useRoomsGo, walkIn, whenOf,
 } from './roomsStore';
 import { crowdOf, facesOf, knownIn, RULED, recordOf, shownRole } from './roomsShared';
 
@@ -32,7 +32,7 @@ export function LiveTag() {
 }
 
 /** An Open-house's LIVE is the light green one above; a salon's is this. */
-function SalonLive() {
+export function SalonLive() {
   return <Tag size="sm" tone="success-solid" live>Live</Tag>;
 }
 
@@ -158,10 +158,17 @@ export function RoomMeta({ r, tags, detail, trailing, onOpen }: {
 
 /** Under it: how you came to be here on the left, who else is on the right. */
 export function RoomFoot({ r, note }: { r: Room; note: string }) {
+  const faces = crowdOf(r);
+  const more = Math.max(0, faces.length - 3);
   return (
-    <div className="flex w-full items-center justify-between gap-[12px]">
+    <div className="flex w-full flex-wrap items-center justify-between gap-[12px]">
       <BadgeText size="sm">{note}</BadgeText>
-      {r.m.length > 1 && <span className="relative z-[1] flex"><AvatarStack size="sm" people={crowdOf(r)} /></span>}
+      {faces.length > 0 && (
+        <span className="relative z-[1] flex shrink-0 items-center gap-[4px]">
+          <AvatarStack size="sm" people={faces} more={more} />
+          {more > 0 && <span className={'text-[var(--text-primary-default)] ' + BODY_5A}>and others</span>}
+        </span>
+      )}
     </div>
   );
 }
@@ -338,21 +345,19 @@ export function HouseItem({ h }: { h: House }) {
         size="big"
         n={h.host}
         tags={<LiveTag />}
-        line={`${h.people} ${h.people === 1 ? 'person' : 'people'} in`}
-        trailing={
-          <Button
-            tone="fill"
-            onClick={() => {
-              walkIn(h.id);
-              go({ at: 'live' });
-            }}
-          >
-            {inside ? 'GO BACK IN' : 'JOIN IN'}
-          </Button>
-        }
+        line={<span className="text-[var(--text-primary-default)]">{`${h.people} ${h.people === 1 ? 'person' : 'people'} in`}</span>}
       />
-      <p className={'text-[var(--text-default-heading)] ' + BODY_3A}>{h.title}</p>
-      <BadgeText size="sm">{h.why}</BadgeText>
+      <BannerInfo parts={[h.title]} foot={<span className={'text-[var(--text-default-subtle)] ' + BODY_5A}>{h.why}</span>} />
+      <ButtonPair
+        quiet={inside ? [] : { label: 'PASS', onClick: () => passHouse(h) }}
+        main={{
+          label: inside ? 'GO BACK IN' : 'JOIN IN',
+          onClick: () => {
+            walkIn(h.id);
+            go({ at: 'live' });
+          },
+        }}
+      />
     </div>
   );
 }

@@ -377,7 +377,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 consent has not been tried with a real account. Sign-up saves only the
 LinkedIn link.
 
-### Batch 1B: Rooms (built 2026-12-23, two audit rounds done by 2026-12-24)
+### Batch 1B: Rooms (built 2026-12-23, three audit rounds done by 2026-12-24)
 
 Built from the owner's draft (`C:\Users\Beably\Downloads\Relethe Rooms.html`)
 and the Notion page "Rooms: System Architecture & UX Analysis". The draft's
@@ -392,7 +392,8 @@ structure and words were kept; its hand-made parts became ours.
 | `roomInside.tsx` | A room, its members, one post |
 | `roomsLive.tsx` | Open-house: the list, the call, its chat |
 | `roomsEvents.tsx` | Salons, and one salon |
-| `roomsModals.tsx` | Every pop-up, room settings too, mounted once; `roomModal` says which |
+| `roomsModals.tsx` | Every pop-up, mounted once; `roomModal` says which |
+| `roomsSettings.tsx` | Room settings and its tabs: Manage admins, Room rules, Room successor |
 | `roomsKit.tsx`, `roomsShared.ts` | Rows and values the pages share |
 | `roomsSeed.ts` | Sample rooms, people, posts, salons, and the limits |
 | `roomsStore.ts` | The state, who may do what, every action |
@@ -407,7 +408,7 @@ fills first), `handed` (an owner left you their room), `failed`, `lost` and
 `blocked` (you blocked Marcus Webb, an admin of Second-time Founders). `?empty` shows the coming-soon cards from before Rooms open.
 
 **The rules in it:** 111 people a room, owner included; 111 rooms joined; 11
-owned. Owner and admins invite, remove members, edit, pin and create salons. Only the owner makes admins, hands the room over or deletes
+owned. Owner and admins invite, remove members, edit, pin and create salons. Only the owner makes admins, appoints successors or deletes
 it. A salon is edited by its host and co-hosts only. An invite holds no seat.
 Leaving a room takes you off its salons. The word for a role is Owner, Admin or
 Member; "Host" is whoever opened an Open-house or a salon.
@@ -433,8 +434,8 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - **LIVE** is the word for both: solid green for a salon, light green for an
   Open-house. In a room it sits on the banner, top left, with "Since" in dark
   glass at the top right.
-- **Room settings** is a pop-up: Room account (buttons), then Room notification
-  (switches). An owner has Delete under Leave.
+- **Room settings** is a pop-up: Room account (buttons), Room admin, then Room
+  notification (switches). An owner has Delete under Leave.
 - **From inside a room**, Invite and Create a salon are about that room only.
   Only the Invites and Salons pages ask which. Sending invites asks "Are you
   sure?" first, and the success card after it doesn't repeat the emails.
@@ -447,7 +448,25 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - **No picture** means two initials on Yellow 100, everywhere.
 - Who you follow is one list (`followStore.ts`), read by every menu and button.
 
+**The third audit (2026-12-24), as rules:**
+- **Room admin** in Room settings: Manage admins, Room rules, Room successor.
+  Each EDIT opens a tab in the settings' place, with a back arrow. An admin who
+  isn't the owner sees only Room rules; a member reads the rules from Room
+  account. The question mark by the title says who can do what.
+- **Room successor:** the owner appoints up to 3 members, admins or not. When
+  the owner leaves, they all become owners. With none, the room is deleted.
+- **Room notification:** New posts, Salon updates, New members.
+- **Salon form:** our own `DateField` and `TimeField`, never the browser's.
+  Salon address is the salon's link, to copy. Invited always says Everyone in
+  the room; Exclude members ticks who isn't, and they are named under the field.
+- **The host starts a salon** with START SALON on its page. Ending it moves it
+  to Past.
+- **Open-house rows** have PASS and JOIN IN, with the topic on Blue 50.
+- **References the owner sends are rebuilt in our system**, never installed.
+
 **Not done:**
+- The owner's reference for the Room rules tab never arrived; it was built
+  without one.
 - Group chats in Messages, which still says they arrive with Rooms.
 - Illustrations for "You're not in any rooms" and "No Open-house running". Both
   use the empty box for now.

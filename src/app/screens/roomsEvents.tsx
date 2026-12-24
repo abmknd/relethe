@@ -1,14 +1,15 @@
 import {
-  BadgeText, BannerInfo, Button, CompactIcon, copyText, DateTile, EmptyState, InfoBanner, ModeDropdown, OptionsMenu, PageBar, SettingsBar, Tag, toast,
+  BadgeText, BannerInfo, Button, CompactIcon, copyText, DateTile, EmptyState, IllustratedCard, InfoBanner, ModeDropdown, OptionsMenu, PageBar, SettingsBar, Tag, toast,
   type Glyph, type PanelRow, BODY_3A, BODY_4A, TITLE_1,
 } from '../ds';
 import {
-  Cancel01Icon, Clock03Icon, CopyIcon, Edit02Icon, Location09Icon, SalonOutlinedIcon, Tick02Icon, UserAdd02Icon, UserMultipleIcon, Video02Icon,
+  Cancel01Icon, Clock03Icon, CopyIcon, Edit02Icon, GlobalIcon, SalonOutlinedIcon, Tick02Icon, UserAdd02Icon, UserMultipleIcon,
 } from '../../assets/system-icons';
+import cafeArt from '../../assets/app/cafe-illustration.webp';
 import { NoUpcoming } from '../../assets/spot-illustrations';
 import { ME } from './roomsSeed';
 import {
-  clock, dayNumber, dayOf, dropCo, eventsOf, firstOf, invitedTo, live, monthOf, num, onNow, orgOf, roomBy, roomModal, rooms, roomTabs, runs, runsEvent,
+  clock, dayNumber, dayOf, dropCo, eventsOf, firstOf, invitedTo, live, monthOf, num, onNow, orgOf, roomBy, roomModal, rooms, roomTabs, runs, runsEvent, salonLink, startSalon,
   toggleGoing, useRoomsGo, walkIn,
 } from './roomsStore';
 import { Band, EventItem, PersonHead, SalonState } from './roomsKit';
@@ -69,16 +70,14 @@ export function RoomEventsAside() {
     );
   }
   return (
-    <InfoBanner
+    <IllustratedCard
+      variant="light"
+      art={cafeArt}
+      artCrop={{ height: '100%', top: '0' }}
       title="Create a salon"
-      body={
-        <>
-          Pick a topic and a time. Everyone in the room is invited, and you can take people off the list.
-          <span className="mt-[16px] flex">
-            <Button tone="fill" onClick={plan}>CREATE A SALON</Button>
-          </span>
-        </>
-      }
+      body="Pick a topic and a time. Everyone in the room is invited."
+      action="CREATE"
+      onAction={plan}
     />
   );
 }
@@ -87,7 +86,7 @@ function Fact({ glyph, children }: { glyph: Glyph; children: string }) {
   return (
     <li className={'flex items-center gap-[12px] text-[var(--text-default-body)] ' + BODY_4A}>
       <CompactIcon glyph={glyph} tile={32} tone="neutral" />
-      <span className="min-w-0">{children}</span>
+      <span className="min-w-0 break-words">{children}</span>
     </li>
   );
 }
@@ -126,7 +125,7 @@ export function RoomEventView({ id }: { id: string }) {
     {
       label: 'Copy link',
       glyph: CopyIcon,
-      onSelect: () => void copyText(`${window.location.origin}/prototype#salon-${e.id}`).then((ok) =>
+      onSelect: () => void copyText(`https://${salonLink(e.room, e.id)}`).then((ok) =>
         toast(ok ? 'Link copied' : 'Couldn’t copy it', ok ? {} : { type: 'error' })),
     },
     ...(edits
@@ -159,14 +158,25 @@ export function RoomEventView({ id }: { id: string }) {
           <Fact glyph={Clock03Icon}>
             {now ? `On now, until ${clock(e.end)} (EST)` : `${dayOf(e.date)}, ${clock(e.start)} to ${clock(e.end)} (EST)`}
           </Fact>
-          <Fact glyph={e.where === 'Online' ? Video02Icon : Location09Icon}>{e.where}</Fact>
+          <Fact glyph={GlobalIcon}>{salonLink(e.room, e.id)}</Fact>
           <Fact glyph={UserMultipleIcon}>{`${num(e.going)} ${e.past ? 'went' : now ? 'in' : 'going'}`}</Fact>
         </ul>
         {on && !invited && (
           <BannerInfo parts={[`${firstOf(e.by)} kept this one to some of the room, so you can read about it but not join.`]} />
         )}
         {on && invited && (
-          <div className="flex">
+          <div className="flex flex-wrap gap-[8px]">
+            {!now && e.by === ME && (
+              <Button
+                tone="fill"
+                onClick={() => {
+                  startSalon(e.id);
+                  go({ at: 'live' });
+                }}
+              >
+                START SALON
+              </Button>
+            )}
             {now ? (
               <Button
                 tone="fill"

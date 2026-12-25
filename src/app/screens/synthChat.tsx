@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import {
-  AppGoContext, Avatar, Bubble, CHAT_GAP, chatRun, RUN, type Said, DisavowContext, DisavowDialog, EmptyState, FieldCancel, Icon, karmaToast, MessageMeta,
+  AppGoContext, Avatar, Bubble, CHAT_GAP, chatRun, RUN, type Said, DisavowContext, DisavowDialog, EmptyState, FieldCancel, Icon, MessageMeta,
   ModeDropdown, OptionsMenu, PersonLinkContext, readImage, Tooltip, blueUpdateToast,
   BODY_4A, BODY_5A, TITLE_3, TITLE_4B, TITLE_6, type Glyph,
 } from '../ds';
@@ -639,7 +639,6 @@ export function SynthChat({ empty = false, onTab }: {
             setAsking(null);
             choose('next', 0);
             done('Re-schedule.', `Done! I’ve asked Daniel about ${dateOf(when)}.`);
-            karmaToast(3, 'Meeting rescheduled');
           }}
           onCancel={() => setAsking(null)}
         />

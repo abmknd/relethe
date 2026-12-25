@@ -2,7 +2,7 @@ import { useContext, useState } from 'react';
 import { NoUpcoming } from '../../assets/spot-illustrations';
 import {
   AppGoContext, AvatarStack, BadgeButton, BadgeText, ButtonPair, ButtonTextCap, EmptyState, InfoBanner,
-  OptionsMenu, PageBar, Panel, BannerInfo, PoolBar, Tag, karmaToast, blueUpdateToast, greenSuccessToast, redErrorToast, useMessage, UserHeader, 
+  OptionsMenu, PageBar, Panel, BannerInfo, PoolBar, Tag, blueUpdateToast, greenSuccessToast, redErrorToast, useMessage, UserHeader, 
 } from '../ds';
 import {
   Calendar02Icon, CalendarSetting02Icon, CalendarUpload02Icon, Cancel01Icon, CopyIcon, MessageAdd01Icon, Notification01Icon, PauseIcon, PlayIcon,
@@ -139,7 +139,6 @@ function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean 
             setAsking(null);
             moveMeeting(meeting.handle, when);
             greenSuccessToast(`Moved to ${dateOf(when)}. ${first} has been told.`);
-            karmaToast(3, 'Meeting rescheduled');
           }}
           onCancel={() => setAsking(null)}
         />

@@ -565,6 +565,10 @@ Member; "Host" is whoever opened an Open-house or a salon.
   Rooms or on their profile (`BarredContext`). You can still read and save.
 - **The call's grid grows with the people in it**, and a room's roles show in it.
 - **Insights' karma and the Karma page use the same numbers.**
+- **Moving a meeting earns no karma.** The rule waits for the real flow: you
+  can't make a match meeting, you message them, they pick a new time and the new
+  call is set. It is pending in the Notion page "Karmic system", section 3.
+- **Phones wait.** Desktop first until batches 1A to 1D are done, then 1E.
 
 **Not done:**
 - The owner's reference for the Room rules tab never arrived; it was built

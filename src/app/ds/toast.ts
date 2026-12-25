@@ -67,8 +67,9 @@ export const greenSuccessToast = of('green-success-toast');
 export const orangeDoneToast = of('orange-done-toast');
 export const blueUpdateToast = of('blue-update-toast');
 
-/** A blue one with the karma mark: "You just earned 3 karmas!" over "For
- *  Meeting rescheduled" (owner's wording, 2026-12-21). */
+/** A blue one with the karma mark: "You just earned 3 karmas!" over its reason
+ *  (owner's wording, 2026-12-21). Moving a meeting earns none by itself: that
+ *  rule waits for a match to agree a new time (owner, 2026-12-25). */
 export function karmaToast(points: number, reason: string) {
   return show('blue-update-toast', `You just earned ${points} karma${points === 1 ? '' : 's'}!`, { description: `For ${reason}` }, true);
 }

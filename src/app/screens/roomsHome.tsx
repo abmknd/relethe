@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import {
   AppGoContext, BannerInfo, Button, ButtonPair, ButtonTextCap, CaughtUp, EmptyState, IllustratedCard, InfoBanner, ModeDropdown, OptionsMenu, OverviewPanel, PageBar, Panel,
-  PoolBar, SearchBar, SeatField, StretchRow, TipLines, BODY_4A, BODY_5A,
+  PoolBar, SearchBar, SeatField, StretchRow, BODY_4A, BODY_5A,
 } from '../ds';
 import { Delete02Icon, MenuLogoutIcon, PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon, Setting03Icon } from '../../assets/system-icons';
 import { NothingSent } from '../../assets/spot-illustrations';
@@ -115,10 +115,6 @@ export function RoomsHomeView() {
 }
 
 const roomCount = (n: number) => `${num(n)} ${n === 1 ? 'room' : 'rooms'}`;
-/** What a count is made of: the first few names, then how many more. */
-const listed = (title: string, names: string[]) => (
-  <TipLines title={title} lines={names.length === 0 ? ['None right now'] : [...names.slice(0, 4), ...(names.length > 4 ? [`and ${names.length - 4} more`] : [])]} />
-);
 
 function RoomsOverview() {
   const s = rooms.use();
@@ -143,19 +139,19 @@ function RoomsOverview() {
       ]}
       rows={[
         {
-          label: 'Pending invites', dot: 'warning', tone: 'warning', count: plus(waiting.length), tip: listed('Pending invites', waiting.map((v) => v.room.name)),
+          label: 'Pending invites', dot: 'warning', tone: 'warning', count: plus(waiting.length), tip: 'Room invites waiting for you',
           onOpen: () => {
             roomTabs.set((t) => ({ ...t, invites: 'received' }));
             go({ at: 'row', row: 'Invites' });
           },
         },
-        { label: 'Ongoing salons', dot: 'secondary', tone: 'success', count: plus(now.length), tip: listed('Ongoing salons', now.map((e) => e.name)), onOpen: salons },
-        { label: 'Upcoming salons', dot: 'warning', tone: 'warning', count: plus(soon.length), tip: listed('Upcoming salons', soon.map((e) => e.name)), onOpen: salons },
+        { label: 'Ongoing salons', dot: 'secondary', tone: 'success', count: plus(now.length), tip: 'Salons happening now', onOpen: salons },
+        { label: 'Upcoming salons', dot: 'warning', tone: 'warning', count: plus(soon.length), tip: 'Salons still to come', onOpen: salons },
         {
-          label: 'Open-house', dot: 'secondary', tone: 'success', count: plus(s.houses.length), tip: listed('Open-house', s.houses.map((h) => h.title)),
+          label: 'Open-house', dot: 'secondary', tone: 'success', count: plus(s.houses.length), tip: 'Open-houses running now',
           onOpen: () => go({ at: 'row', row: 'Open-house' }),
         },
-        { label: 'Discourses', dot: 'neutral', tone: 'neutral', count: plus(saidByMe(s)), tip: 'Your total contributions' },
+        { label: 'Discourses', dot: 'neutral', tone: 'neutral', count: plus(saidByMe(s)), tip: 'Your posts and comments' },
       ]}
     />
   );

@@ -257,7 +257,7 @@ export const ORBIT: Record<OrbitScope, RankedPerson[]> = {
   ],
 };
 
-// ---------------------------------------------------------------- synthesizer
+// ---------------------------------------------------------------- synth
 
 export const OUTCOMES: (KeyItem & { value: number })[] = [
   { label: 'Booked', value: 2, color: 'var(--data-primary)' },
@@ -281,16 +281,14 @@ export const SIEVE_KEY: KeyItem[] = [
 
 // ---------------------------------------------------------------- karma
 
-/** Out of 14, the largest single source, so the bars compare. */
-export const KARMA_OF = 14;
+/** The last 30 days of the Karma page's own record (`karmaData.ts`): only an
+ *  invite earns. Out of the largest source, so the bars compare. */
+export const KARMA_OF = 12;
 export const KARMA_SOURCES: { label: string; points: number }[] = [
-  { label: 'Meetings completed', points: 12 },
-  { label: 'Invites that became meetings', points: 6 },
-  { label: 'Endorsements received', points: 6 },
-  { label: 'Replies marked helpful', points: 1 },
-  { label: 'Missed meetings', points: -4 },
+  { label: 'Sign-ups from your invites', points: 12 },
+  { label: 'First meetings', points: 6 },
 ];
 
 /** Where a read-back or panel link on Insights goes. The preview routes each
  *  to the page that owns it. */
-export type InsightsLink = 'availability' | 'goals' | 'interests' | 'endorsed' | 'synthesizer';
+export type InsightsLink = 'availability' | 'goals' | 'interests' | 'endorsed' | 'synth';

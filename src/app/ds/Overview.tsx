@@ -6,7 +6,7 @@ import { BODY_4A, BODY_5A } from './type';
 /**
  * OVERVIEW: a right-column panel that counts things. A round count beside the
  * title, one tinted sentence, then a row per thing: a 6 dot, its name, and its
- * number in a tinted badge. The Synthesizer's cohort panel (1399:41914), and
+ * number in a tinted badge. The Synth's cohort panel (1399:41914), and
  * the Rooms page's Overview (owner's reference, 2026-12-23).
  */
 const DOT = {

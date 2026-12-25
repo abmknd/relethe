@@ -2,10 +2,10 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import type { Ref } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import {
-  AppGoContext, Avatar, AvatarStack, BadgeButton, BadgeIcon, BadgeText, Bubble, CHAT_GAP, ChatComposer, Check, chatRun, RUN, type Said, Chip, ConfirmDialog, EmptyState, Icon, Modal, readImage, undoToast,
+  AppGoContext, Avatar, AvatarStack, BadgeButton, BadgeIcon, BadgeText, Bubble, CHAT_GAP, ChatComposer, Check, chatRun, RUN, type Said, Chip, ConfirmDialog, EmptyState, Icon, Modal, readImage, blueUpdateToast, greenSuccessToast,
   MessageMeta, SettingsBar, SearchBar, TabBar, Tag,
   OptionsMenu, PersonLinkContext, ToggleButton, VerifiedBadge, type PersonRef,
-  BODY_4A, BODY_5A, TITLE_2, TITLE_4B, TITLE_6, toast,
+  BODY_4A, BODY_5A, TITLE_2, TITLE_4B, TITLE_6, 
 } from '../ds';
 import {
   ArrowLeft02RoundIcon, Delete02Icon, FileAttachmentIcon, Mail01Icon, Mic02Icon, MailOpenIcon, MessageAdd01Icon, MessageUser01Icon, MuteIcon,
@@ -295,7 +295,7 @@ function ChatHeader({ p, onBack, onLeave, onDelete }: {
               glyph: MuteIcon,
               onSelect: () => {
                 setMuted((m) => !m);
-                undoToast(muted ? `${first}’s messages notify you again.` : `Muted. ${first}’s messages won’t notify you.`, () => setMuted(muted));
+                blueUpdateToast(muted ? `${first}’s messages notify you again.` : `Muted. ${first}’s messages won’t notify you.`, { undo: () => setMuted(muted) });
               },
             },
             {
@@ -694,10 +694,10 @@ export function MessagesView({
           const before = { readAll, unread };
           setReadAll(true);
           setUnread([]);
-          undoToast('Everything is marked as read.', () => {
+          blueUpdateToast('Everything is marked as read.', { undo: () => {
             setReadAll(before.readAll);
             setUnread(before.unread);
-          });
+          } });
         }}
       />
 
@@ -714,10 +714,10 @@ export function MessagesView({
                 const name = current.name;
                 setUnread((u) => [...u, name]);
                 setOpen(null);
-                undoToast('Marked as unread.', () => {
+                blueUpdateToast('Marked as unread.', { undo: () => {
                   setUnread((u) => u.filter((x) => x !== name));
                   setOpen(name);
-                });
+                } });
               }}
               onDelete={(forBoth) => {
                 const name = current.name;
@@ -725,7 +725,7 @@ export function MessagesView({
                 setSent(({ [name]: _gone, ...rest }) => rest);
                 setCleared((c) => [...c, name]);
                 setOpen(null);
-                toast(forBoth ? `Conversation deleted for you and ${name.split(' ')[0]}.` : 'Conversation deleted.');
+                (forBoth ? greenSuccessToast : blueUpdateToast)(forBoth ? `Conversation deleted for you and ${name.split(' ')[0]}.` : 'Conversation deleted.');
               }}
             />
             <input

@@ -3,6 +3,7 @@ import type { RoomPlace } from './roomsStore';
 import { RoomPage, RoomPostView, RoomPeopleView, RoomSubAside } from './roomInside';
 import { RoomInvitesAside, RoomInvitesView, RoomsHomeAside, RoomsHomeView, RoomsManageAside, RoomsManageView } from './roomsHome';
 import { RoomEventsAside, RoomEventsView } from './roomsEvents';
+import { RoomsActivityView } from './roomsActivity';
 import { OpenHouseAside, OpenHouseView } from './roomsLive';
 
 /** Where you are in Rooms -> the page and its right column. A room brings its
@@ -35,6 +36,8 @@ function pageOf(p: RoomPlace): { view: ReactNode; aside?: ReactNode } {
       return { view: <RoomEventsView />, aside: <RoomEventsAside /> };
     case 'Manage':
       return { view: <RoomsManageView />, aside: <RoomsManageAside /> };
+    case 'Activity':
+      return { view: <RoomsActivityView />, aside: <RoomsHomeAside search={false} /> };
     default:
       return { view: <RoomsHomeView />, aside: <RoomsHomeAside /> };
   }

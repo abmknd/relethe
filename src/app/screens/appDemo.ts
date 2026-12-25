@@ -35,16 +35,17 @@ export const ME = {
 
 /** The `Tab Bar` labels as PLACED (972:13317), not as the component draws
  *  them — the component itself carries FIRST/SECOND/THIRD placeholders.
- *  The first tab was FEED and is now FOR YOU. Nothing keys on these
+ *  The first tab is HOME, the section; "For you" is its first page
+ *  in the rail (owner, 2026-12-25). Nothing keys on these
  *  strings; the rails are indexed by position. */
-export const NAV = ['FOR YOU', 'MATCHES', 'ROOMS'] as const;
+export const NAV = ['HOME', 'MATCHES', 'ROOMS'] as const;
 export type NavTab = (typeof NAV)[number];
 
 /** The three `Sidebar` types, 907:22811. Labels are the file's, in its order. */
-export const FEED_RAIL = ['For you', 'Following', 'Insights', 'Explore', 'Bookmarks', 'Activity'] as const;
+export const FEED_RAIL = ['For you', 'Following', 'Insights', 'Explore', 'Karma', 'Activity'] as const;
 export const MATCH_RAIL = ['Matches', 'Suggested', 'Upcoming', 'Endorsed', 'Invited', 'Disavowed'] as const;
 export const ROOM_RAIL = [
-  'Rooms', 'Invites', 'Open-house', 'Salons', 'Manage', 'Create a room',
+  'Rooms', 'Invites', 'Open-house', 'Salons', 'Manage', 'Activity',
 ] as const;
 
 /** The three rails, indexed by NAV. `RAILS[nav]` is this tab's sidebar. */
@@ -444,7 +445,7 @@ export const PROFILES: Profile[] = [
     interests: ['Writing', 'Essays', 'Attention', 'Technology', 'Philosophy', 'Bookshops', 'Running'],
     bullets: [
       { pre: 'His last essay was on ', emph: 'interfaces that respect attention', post: ', the thread you keep pulling on in your posts.' },
-      { pre: 'You both reread the same three bookmarked posts this month, ', emph: 'all on product ethics', post: '.' },
+      { pre: 'You both reread the same three saved posts this month, ', emph: 'all on product ethics', post: '.' },
     ],
     endorsers: [
       { name: 'lauren-shepard', person: 'Lauren Shepard' },
@@ -568,7 +569,7 @@ export const PROFILES: Profile[] = [
 // ------------------------------------------------------------------ insights
 //
 // Insights keeps its own data in `insightsData.ts` since the 2026-12-16
-// redesign; the old ledger, room and synthesizer-tile lists went with the
+// redesign; the old ledger, room and synth-tile lists went with the
 // panels that drew them.
 
 // ------------------------------------------------------------------- explore

@@ -190,7 +190,7 @@ export function ExploreView() {
               asking the reader for anything, and the column's job on every
               other page is the opposite: invite, then follow. The card that
               does the inviting is the one the file places on seventeen frames,
-              so Explore now leads with it like Following, Bookmarks, Activity
+              so Explore now leads with it like Following, Karma, Activity
               and Disavowed do. `TrendRow` and `TRENDING` went with it rather
               than being left behind as dead code; both are in git if the
               panel comes back. */}

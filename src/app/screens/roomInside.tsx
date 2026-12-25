@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Avatar, AvatarStack, BadgeText, Button, ButtonText, CaughtUp, CompactIcon, ComposePost, ComposeReply, copyText, EmptyState, GlassTag, Icon, InfoBanner, OptionsMenu, Panel, PanelCount, Reply,
-  ReplyContext, SearchBar, SeatField, SectionLabel, SeeAllModal, SettingsBar, StretchRow, toast,
+  ReplyContext, SearchBar, SeatField, SectionLabel, SeeAllModal, SettingsBar, StretchRow, blueUpdateToast, redErrorToast,
   type Glyph, type PanelRow, type PostExtras, type PostTag, BODY_3A, BODY_4A, BODY_5A, POST_TAGS, TITLE_1, TITLE_2, TITLE_4B, TITLE_6,
 } from '../ds';
 import {
@@ -51,7 +51,7 @@ function RoomHero({ r }: { r: Room }) {
   const rows: PanelRow[] = [
     ...(runs(r) ? [{ label: 'Create a salon', glyph: SalonOutlinedIcon, onSelect: () => roomModal.set({ k: 'event', room: r.id }) }] : []),
     { label: r.muted ? 'Unmute room' : 'Mute room', glyph: r.muted ? VolumeHighIcon : MuteIcon, onSelect: () => muteRoom(r) },
-    { label: 'Copy handle', glyph: CopyIcon, onSelect: () => void copyText(`r/${r.id}`).then((ok) => toast(ok ? 'Handle copied' : 'Couldn’t copy it', ok ? {} : { type: 'error' })) },
+    { label: 'Copy handle', glyph: CopyIcon, onSelect: () => void copyText(`r/${r.id}`).then((ok) => (ok ? blueUpdateToast('Handle copied') : redErrorToast('Couldn’t copy it'))) },
     { label: 'Room settings', glyph: Setting03Icon, onSelect: () => roomModal.set({ k: 'settings', room: r.id }) },
     { label: 'Leave room', glyph: MenuLogoutIcon, danger: true, onSelect: () => roomModal.set({ k: 'leave', room: r.id }) },
   ];

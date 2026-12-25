@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, ButtonText, LabelNote, SettingsBar, toast } from '../../ds';
+import { Button, ButtonText, LabelNote, SettingsBar, redErrorToast, } from '../../ds';
 import { SegmentedBar } from '../landing/primitives';
 import { emptyKYCData, type KYCData } from './kycData';
 import { Step1HowItWorks } from './Step1HowItWorks';
@@ -100,7 +100,7 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
       return;
     }
     if (!userId) {
-      toast('Sign in to finish setting up.', { type: 'error' });
+      redErrorToast('Sign in to finish setting up.');
       return;
     }
     try {
@@ -189,7 +189,7 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
         accessToken,
       );
     } catch (err) {
-      toast('Your profile didn’t save. Try again.', { type: 'error', description: err instanceof Error ? err.message : undefined });
+      redErrorToast('Your profile didn’t save. Try again.', { description: err instanceof Error ? err.message : undefined });
       return;
     }
 

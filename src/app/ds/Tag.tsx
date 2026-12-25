@@ -65,7 +65,7 @@ export function Tag({
   size?: keyof typeof TAG_SIZE;
   /**
    * A 6px dot in the tag's own ink before the label, breathing slowly: the
-   * Synthesizer's ACTIVE status on Insights (redesign, 2026-12-16). It says
+   * Synth's ACTIVE status on Insights (redesign, 2026-12-16). It says
    * the thing is running now, which a static tag cannot. Still under reduced
    * motion.
    */

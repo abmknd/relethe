@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import {
   Avatar, BadgeButton, ConfirmDialog, DiscardDialog, FieldAction, EditAvatarButton, FieldBadgeButton, readImage, useLeave, FieldGroup, Modal, ModalForm,
-  SaveButton, SettingsBar, SettingsField, SettingsList, SocialRow, toast, undoToast,
+  SaveButton, SettingsBar, SettingsField, SettingsList, SocialRow, blueUpdateToast, redErrorToast, 
 } from '../ds';
 import {
   ArrowDown01SharpIcon, Camera02Icon, Delete02Icon, Edit02Icon, Image02Icon,
@@ -93,7 +93,7 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
     if (!file) return;
     const image = await readImage(file);
     if (image) put(image.src);
-    else toast('That file isn’t a picture we can open.', { type: 'error' });
+    else redErrorToast('That file isn’t a picture we can open.');
   };
   const banner = cover ?? me.banner;
   const face = photo ?? me.avatarSrc ?? null;
@@ -118,7 +118,7 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
     };
     const before = profileEdits.get();
     profileEdits.set((e) => ({ ...e, ...typed }));
-    undoToast('Saved.', () => profileEdits.set(before));
+    blueUpdateToast('Saved.', { undo: () => profileEdits.set(before) });
     onClose();
   };
 

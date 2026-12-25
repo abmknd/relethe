@@ -12,11 +12,11 @@ import {
 import studioArt from '../../assets/app/architectural-studio.webp';
 import { Handset, Orbit } from '../../assets/spot-illustrations';
 import {
-  Bookmark01Icon,
+  KarmaOutlinedIcon,
   Calendar03Icon, ChartRelationshipIcon, CheckmarkBadge02Icon,
   Clock03Icon, GlobalIcon, Home01Icon, Linkedin02Icon, MailOpenIcon,
   Message01Icon, MessageAdd01Icon,
-  Notification01Icon, PlusSignCircleIcon, PlusSignIcon, PuzzleIcon,
+  Notification01Icon, PlusSignIcon, PuzzleIcon,
   SearchingIcon, SentIcon, Setting03Icon, SubstackIcon, UserAdd02Icon,
   UserCheck02Icon, RoomsOutlinedIcon, SalonOutlinedIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
 } from '../../assets/system-icons';
@@ -153,7 +153,7 @@ const RAIL_ICON: Record<string, typeof Home01Icon> = {
   Following: UserMultipleIcon,
   Insights: ChartRelationshipIcon,
   Explore: SearchingIcon,
-  Bookmarks: Bookmark01Icon,
+  Karma: KarmaOutlinedIcon,
   Activity: Clock03Icon,
   // Type=matches, 907:22812
   Matches: PuzzleIcon,
@@ -168,7 +168,6 @@ const RAIL_ICON: Record<string, typeof Home01Icon> = {
   'Open-house': VolleyballIcon,
   Salons: SalonOutlinedIcon,
   Manage: Setting03Icon,
-  'Create a room': PlusSignCircleIcon,
 };
 
 /** What waits behind a row: the bare number, in the row's own ink, as the
@@ -480,7 +479,7 @@ function SuggestionsDone({ onMatches }: { onMatches?: () => void }) {
  * is the copy spec's `Suggested` row and its mark, Orbit (#2). Same card,
  * different statement, so a different mark.
  */
-function SuggestionsEmpty({ onSynthesizer }: { onSynthesizer?: () => void }) {
+function SuggestionsEmpty({ onSynth }: { onSynth?: () => void }) {
   return (
     <div className="flex min-w-0 flex-col">
       <div className={CARD}>
@@ -488,9 +487,9 @@ function SuggestionsEmpty({ onSynthesizer }: { onSynthesizer?: () => void }) {
           kind="empty"
           art={Orbit}
           title="No suggestions this week"
-          body="The engine is still reading your signals. A deep session in the Synthesizer speeds it up."
-          action="Open Synthesizer"
-          onAction={onSynthesizer}
+          body="The engine is still reading your signals. A deep session with Synth speeds it up."
+          action="Open Synth"
+          onAction={onSynth}
         />
       </div>
     </div>
@@ -730,10 +729,10 @@ function AsideColumn({ isFeed }: { isFeed: boolean }) {
           />
           <IllustratedCard
             variant="blue"
-            title="Activate Synthesizer"
+            title="Activate Synth"
             /* The frame reads INVITE here; the label is ACTIVATE. */
             action="ACTIVATE"
-            onAction={() => go?.('synthesizer')}
+            onAction={() => go?.('synth')}
             /* FIVE, not ten. The frame says "weekly ten"; the weekly cap is
                five introductions and the Empty States copy spec makes any copy
                implying more a defect, not a preference. */
@@ -790,7 +789,7 @@ export function AppShell({
   rail: number;
   onNav: (i: number) => void;
   onRail: (i: number) => void;
-  /** A `Profile Menu` row was picked — "Settings", "Synthesizer", and so on. */
+  /** A `Profile Menu` row was picked — "Settings", "Synth", and so on. */
   onMenu?: (label: string) => void;
   /** The header's bell and chat mark. See `Header` for where each goes. */
   onBell?: () => void;

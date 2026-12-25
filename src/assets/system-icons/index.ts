@@ -156,3 +156,4 @@ export { ClapIcon } from './clap';
 export { ClapFilledIcon } from './clap-filled';
 export { CallEndFilledIcon } from './call-end-filled';
 export { StarFilledIcon } from './star-filled';
+export { PinIcon } from './pin';

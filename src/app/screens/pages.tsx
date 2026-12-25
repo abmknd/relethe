@@ -2,7 +2,7 @@ import { useContext, useState } from 'react';
 import {
   AppGoContext, BadgeButton, Button, CaughtUp, ConfirmDialog, EmptyState, FollowRow, IllustratedCard, InfoBanner, InterestTags,
   InviteCard, OptionsMenu, PageBar, Panel, PeopleCard, PersonCard, PersonPeek, Post, Reply, SearchBar,
-  BannerInfo, RetractDialog, TabBar, ToggleButton, toast, useMessage, VerdictDialog, type PanelRow, type PersonRecord,
+  BannerInfo, RetractDialog, TabBar, ToggleButton, greyUpdateToast, useMessage, VerdictDialog, type PanelRow, type PersonRecord,
 } from '../ds';
 import { Cancel01Icon, HelpCircleIcon, MessageAdd01Icon, PlusSignIcon, SearchIcon, UserAdd02Icon, UserRemove02Icon } from '../../assets/system-icons';
 import { useInvite } from './useInvite';
@@ -86,13 +86,10 @@ export function FollowingAside() {
 }
 
 /**
- * HOME / BOOKMARKS — `home / bookmarks` 1031:3488.
- *
- * `karma-header` 1031:3503 is `invite-top-bar` under another name: 52 tall,
- * a label, and a 20px box holding a 16px `search`. The glyph is the only thing
- * that differs from the matches bar, which is why `PageBar` takes a node.
+ * SAVED — `home / bookmarks` 1031:3488, which is now a tab of Activity (owner,
+ * 2026-12-25). Its bar is 52 tall: a label, and a 20 box holding a 16 `search`.
  */
-export function BookmarksView() {
+function Saved() {
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState('');
   const kept = POSTS.filter((p) => p.media).concat(POSTS.filter((p) => !p.media));
@@ -100,11 +97,11 @@ export function BookmarksView() {
   return (
     <div className={'overflow-hidden ' + CARD}>
       <PageBar
-        title="Bookmarks"
+        title="Saved"
         trailing={
           <button
             type="button"
-            aria-label={searching ? 'Close search' : 'Search bookmarks'}
+            aria-label={searching ? 'Close search' : 'Search saved posts'}
             aria-expanded={searching}
             onClick={() => {
               setSearching(!searching);
@@ -118,15 +115,15 @@ export function BookmarksView() {
       />
       {searching && (
         <div className="border-b border-[var(--border-neutral-default)] px-[16px] py-[12px]">
-          <SearchBar autoFocus placeholder="Search your bookmarks" value={q} onChange={setQ} />
+          <SearchBar autoFocus placeholder="Search your saved posts" value={q} onChange={setQ} />
         </div>
       )}
-      {/* EVERY ROW IS BOOKMARKED. `home / bookmarks` sets `Action Icon` to
+      {/* EVERY ROW IS SAVED. `home / bookmarks` sets `Action Icon` to
           `Status=active, Type=bookmark` on all of them, which is the only
-          honest state for a list of things you bookmarked. The record's own
+          honest state for a list of things you saved. The record's own
           like and echo flags still ride along. */}
       {shown.map((post) => (
-        <Post key={'bm-' + post.handle + post.time} post={{ ...post, bookmarked: true }} />
+        <Post key={'saved-' + post.handle + post.time} post={{ ...post, saved: true }} />
       ))}
       {shown.length === 0 && <NothingMatches onClear={() => setQ('')} />}
     </div>
@@ -137,12 +134,13 @@ export function BookmarksView() {
  * HOME / ACTIVITY — `activity-likes` 1034:4714, `activity-replies` 1043:8535,
  * `activity-echoes` 1043:8825.
  *
+ * SAVED IS THE FOURTH TAB, and the page the rail's Bookmarks opened before.
  * THREE FRAMES, ONE PAGE. Each draws a `Tab Bar` 254x40 above a column of
  * Posts and differs only in which tab is selected, so this is one component
  * with a tab rather than three views. The column is 416 inside a 424
  * `main-frame`, which is the Tab Bar's 4px inset on each side.
  */
-const ACTIVITY_TABS = ['Likes', 'Replies', 'Echoes'] as const;
+const ACTIVITY_TABS = ['Likes', 'Replies', 'Echoes', 'Saved'] as const;
 
 export function ActivityView() {
   const [tab, setTab] = useState(0);
@@ -160,7 +158,7 @@ export function ActivityView() {
           </ToggleButton>
         ))}
       </TabBar>
-      <div className={'overflow-hidden ' + CARD}>
+      {ACTIVITY_TABS[tab] === 'Saved' ? <Saved /> : <div className={'overflow-hidden ' + CARD}>
         {/* REPLIES IS ITS OWN FRAME (audit item 13): each post Elena
             answered, its avatar's thread line running down to her reply,
             then a rule before the next pair. */}
@@ -174,7 +172,8 @@ export function ActivityView() {
           : posts.map((post) => (
               <Post key={'act-' + tab + post.handle + post.time} post={post} />
             ))}
-      </div>
+        <CaughtUp />
+      </div>}
     </div>
   );
 }
@@ -317,7 +316,7 @@ export function EndorsedView() {
           label: 'How endorsing works',
           glyph: HelpCircleIcon,
           onSelect: () =>
-            toast('An endorsement vouches for someone in their matches. You can quietly un-endorse without them being notified.', { type: 'message' }),
+            greyUpdateToast('An endorsement vouches for someone in their matches. You can quietly un-endorse without them being notified.'),
         },
       ]}
     />
@@ -435,7 +434,7 @@ export function DisavowedView({ rows: list = DISAVOWED, onRetract }: {
             label: 'How disavowing works',
             glyph: HelpCircleIcon,
             onSelect: () =>
-              toast('Relethe stops suggesting someone you disavow, and learns from why. RETRACT brings them back.', { type: 'message' }),
+              greyUpdateToast('Relethe stops suggesting someone you disavow, and learns from why. RETRACT brings them back.'),
           },
         ]}
       />
@@ -541,9 +540,9 @@ export function MatchesAside() {
       <PeopleCard title="Your faves" people={FAVES} more={FAVES_MORE} action={MessageAdd01Icon} actionLabel={(n) => `Message ${n}`} />
       <IllustratedCard
         variant="blue"
-        title="Activate Synthesizer"
+        title="Activate Synth"
         action="ACTIVATE"
-        onAction={() => go?.('synthesizer')}
+        onAction={() => go?.('synth')}
         body="Set your own standards for who reaches you, meet beyond your weekly five, and let the engine work a wider circle on your behalf."
       />
     </Aside>

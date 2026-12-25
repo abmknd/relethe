@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import {
   AvatarStack, BadgeText, BannerAnnouncement, Button, ButtonTextCap, Collapse, ConfirmDialog, DiscardDialog, FieldGroup, FloatPanel, HelpPopover, Icon, Modal, PeoplePicker,
-  PillButton, SaveButton, SettingRow, SettingsBar, SettingsBlock, SettingsField, SettingsList, Tooltip, undoToast, useLeave, UserMeta,
+  PillButton, SaveButton, SettingRow, SettingsBar, SettingsBlock, SettingsField, SettingsList, Tooltip, greenSuccessToast, useLeave, UserMeta,
   BODY_4A, BODY_5A, TITLE_4B,
 } from '../ds';
 import {
@@ -260,7 +260,7 @@ export function RoomSuccessor({ r, back, onLeave }: { r: Room; back: () => void;
       {list.map((x) => {
         const on = heirs.includes(x.n);
         const most = OWNS_MOST.includes(x.n);
-        const why = on ? 'Press to take it back' : most ? 'Already owns 11 rooms, the most there is' : full ? 'You’ve appointed 3, the most there is' : 'Becomes successor if you leave';
+        const why = on ? 'Take it back' : most ? 'Already owns 11 rooms' : full ? 'You’ve appointed 3 already' : 'Becomes successor if you leave';
         return (
           <PersonRow key={x.n} n={x.n} role={x.role}>
             <Tooltip label={why}>
@@ -342,7 +342,7 @@ export function RoomRules({ r, back }: { r: Room; back: () => void }) {
             onClick={() => {
               setRules(r.id, kept);
               back();
-              undoToast('Room rules updated', () => setRules(r.id, r.rules ?? []));
+              greenSuccessToast('Room rules updated', { undo: () => setRules(r.id, r.rules ?? []) });
             }}
           />
         )}

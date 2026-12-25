@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Avatar, BadgeButton, BadgeText, BREATHE_BUTTON, BREATHE_SURFACE, Bubble, Button, ButtonText, chatRun, Check, DotField, FieldAction, FloatPanel, Icon, MessageField, MessageMeta,
-  OptionsMenu, PeoplePicker, RUN, SectionLabel, StretchRow, SwitchButton, toast, useMessage, usePersonLink, type Glyph, type PanelRow, BODY_4A, BODY_5A, TITLE_4B, TITLE_5,
+  OptionsMenu, PeoplePicker, RUN, SectionLabel, StretchRow, SwitchButton, redErrorToast, useMessage, usePersonLink, type Glyph, type PanelRow, BODY_4A, BODY_5A, TITLE_4B, TITLE_5,
 } from '../ds';
 import {
   CallEndFilledIcon, Flag02Icon, MessageAdd01Icon, Mic02Icon, MicOffIcon, PlusSignIcon, SentIcon, UserAccountIcon, UserMultipleIcon, UserRemove02Icon, Video02Icon, VideoOffIcon,
 } from '../../assets/system-icons';
 import { COHOSTS_MAX, ME, personOf, SPEAKERS_MAX, type WhoSpeaks } from './roomsSeed';
 import {
-  answerKnock, askIn, awayFrom, callIn, camOn, dropCoHost, firstOf, giveFloor, helps, houseOpen, live, makeCoHost, micOn, muteThem, onStage, putOut, react, roomModal, rooms, sayInHouse, setWhoSpeaks, toggleCam, toggleCaptions, toggleHand,
+  answerKnock, askIn, awayFrom, callIn, camOn, dropCoHost, firstOf, giveFloor, helps, houseOpen, live, makeCoHost, micOn, muteThem, onStage, putOut, react, roomBy, roomModal, rooms, sayInHouse, setWhoSpeaks, toggleCam, toggleCaptions, toggleHand,
   toggleMic, toListeners, type Live,
 } from './roomsStore';
 import { PersonHead } from './roomsKit';
-import { facesOf, knownIn } from './roomsShared';
+import { facesOf, knownIn, shortName } from './roomsShared';
 
 /** WHAT AN OPEN-HOUSE AND A SALON'S CALL SHARE: the people, the chat, the mic,
  *  the reactions and the settings. The widget is in `openHouse.tsx`, the
@@ -60,6 +60,19 @@ export function VoiceBars() {
   );
 }
 
+/** How long it has been on: 2:28, 1:04:09. */
+export function CallClock({ since }: { since: number }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+  const s = Math.max(0, Math.floor((now - since) / 1000));
+  const two = (n: number) => String(n).padStart(2, '0');
+  const h = Math.floor(s / 3600);
+  return <span className="tabular-nums">{h ? `${h}:${two(Math.floor(s / 60) % 60)}` : Math.floor(s / 60)}:{two(s % 60)}</span>;
+}
+
 export const Waiting = () => (
   <div className="flex h-[120px] items-center justify-center">
     <DotField size={72} label="Connecting" />
@@ -76,8 +89,8 @@ function InviteTo({ l, as }: { l: Live; as: 'co' | 'speakers' }) {
   const list = [...new Set([...l.h.on, ...s.rooms.flatMap(knownIn)])].filter((n) => n !== ME && !helps(l.h, n) && (as === 'co' || !onStage(l.h, n)));
   if (list.length === 0) return null;
   const full = () =>
-    toast(as === 'co' ? `${COHOSTS_MAX} co-hosts is the most there can be` : `${SPEAKERS_MAX} people can speak at once`, {
-      type: 'error', description: as === 'co' ? 'Remove one to add another.' : 'Move someone to the listeners first.',
+    redErrorToast(as === 'co' ? `${COHOSTS_MAX} co-hosts is the most there can be` : `${SPEAKERS_MAX} people can speak at once`, {
+      description: as === 'co' ? 'Remove one to add another.' : 'Move someone to the listeners first.',
     });
   const what = as === 'co' ? 'Invite co-hosts' : 'Invite speakers';
   return (
@@ -123,6 +136,20 @@ function Device({ on, name, glyph, offGlyph }: { on: boolean; name: string; glyp
   );
 }
 
+const STANDING = { owner: 'Owner', admin: 'Admin', member: 'Member' } as const;
+/** In a salon's People: Anya K., and under it what they are in the room. Whoever
+ *  came in on the invite code and isn't in the room is a Guest (owner,
+ *  2026-12-25). An Open-house has no room, so its people keep their handles. */
+function useCallName(l: Live) {
+  const s = rooms.use();
+  if (!l.h.salon) return () => ({});
+  const room = roomBy(s, s.events.find((e) => e.id === l.id)?.room ?? null);
+  return (n: string) => {
+    const role = room?.m.find((x) => x.n === n)?.role;
+    return { name: shortName(n), line: role ? STANDING[role] : 'Guest' };
+  };
+}
+
 /** Someone in the call: their mic, their camera in a salon, and what can be done
  *  about them. In a salon the row puts them in the spotlight. */
 function CallRow({ l, n, onSpot }: { l: Live; n: string; onSpot?: (n: string) => void }) {
@@ -135,6 +162,7 @@ function CallRow({ l, n, onSpot }: { l: Live; n: string; onSpot?: (n: string) =>
   const profile = usePersonLink(who);
   const message = useMessage(who);
   const speaks = salon || onStage(h, n);
+  const called = useCallName(l);
   const rows: PanelRow[] = [];
   /* Anywhere else in the app is behind a salon, so it folds into its disc. */
   const away = (f: () => void) => () => {
@@ -162,6 +190,7 @@ function CallRow({ l, n, onSpot }: { l: Live; n: string; onSpot?: (n: string) =>
     <StretchRow className="!border-b-0 py-[6px]">
       <PersonHead
         n={n}
+        {...called(n)}
         onOpen={onSpot && (() => onSpot(n))}
         tags={mine ? <BadgeText>You</BadgeText> : undefined}
         trailing={
@@ -184,6 +213,7 @@ export function CallPeople({ l, find = '', onSpot }: { l: Live; find?: string; o
   const { h } = l;
   const runs = helps(h);
   const salon = Boolean(h.salon);
+  const called = useCallName(l);
   const q = find.trim().toLowerCase();
   const seen = (n: string) => !q || (n + ' ' + personOf(n).handle).toLowerCase().includes(q);
   const row = (n: string) => <CallRow key={n} l={l} n={n} onSpot={onSpot} />;
@@ -198,7 +228,7 @@ export function CallPeople({ l, find = '', onSpot }: { l: Live; find?: string; o
         <Group title="Waiting to come in">
           {knocks.map((n) => (
             <div key={n} className="py-[6px]">
-              <PersonHead n={n} trailing={
+              <PersonHead n={n} {...called(n)} trailing={
                 <>
                   <Button size="row" tone="quiet" onClick={() => answerKnock(n, false)}>NOT NOW</Button>
                   <Button size="row" tone="subtle" onClick={() => answerKnock(n, true)}>LET IN</Button>
@@ -223,7 +253,7 @@ export function CallPeople({ l, find = '', onSpot }: { l: Live; find?: string; o
         <Group title="Invited, not here">
           {away.map((n) => (
             <div key={n} className="py-[6px]">
-              <PersonHead n={n} trailing={<Button size="row" tone="subtle" onClick={() => callIn(n)}>ASK IN</Button>} />
+              <PersonHead n={n} {...called(n)} trailing={<Button size="row" tone="subtle" onClick={() => callIn(n)}>ASK IN</Button>} />
             </div>
           ))}
         </Group>

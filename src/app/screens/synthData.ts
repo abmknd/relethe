@@ -1,27 +1,27 @@
 import type { AvatarName } from '../../assets/avatars';
 
 /**
- * SYNTHESIZER DATA — the copy on `synthesizer / synthesizer` 1361:28066.
+ * SYNTH DATA — the copy on `synthesizer / synth` 1361:28066.
  *
- * Split off `synthesizer.tsx` for the fast-refresh boundary, the same reason
+ * Split off `synth.tsx` for the fast-refresh boundary, the same reason
  * `settingsData.ts` and `profileData.ts` exist.
  *
- * Every string here is the frame's. The synthesizer is the one surface where
+ * Every string here is the frame's. The synth is the one surface where
  * invented copy would actually mislead: the whole page is a readout of what
  * the system believes about you, so a plausible-sounding line that nobody
  * wrote is a claim the product is making on its own.
  */
 
 /** The six rows of `Sidebar` 1334:39859 at `Type=synthesizer`, in file order. */
-export const SYNTHESIZER_TABS = [
-  'Synthesizer', 'Goals', 'Interests', 'Ice breakers', 'Signal log', 'Subscription',
+export const SYNTH_TABS = [
+  'Synth', 'Goals', 'Interests', 'Ice breakers', 'Signal log', 'Subscription',
 ] as const;
 
-export type SynthesizerTab = (typeof SYNTHESIZER_TABS)[number];
+export type SynthTab = (typeof SYNTH_TABS)[number];
 
 /** Which frame each unbuilt tab is waiting on, so a placeholder names it. */
-export const SYNTHESIZER_NODE: Record<SynthesizerTab, string> = {
-  Synthesizer: '1361:28066',
+export const SYNTH_NODE: Record<SynthTab, string> = {
+  Synth: '1361:28066',
   Goals: '1449:32091, with an edit state at 1475:77739',
   Interests: '1477:79990 and 1499:92477, both "interests / opened"',
   'Ice breakers': '1510:35903, with an edit state at 1526:45868',

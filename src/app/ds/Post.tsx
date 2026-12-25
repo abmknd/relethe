@@ -1,16 +1,17 @@
 import { useContext, useState, type ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
+import { BadgeButton } from './BadgeButton';
 import { Avatar } from './Avatar';
 import { Burst, POP_OFF, POP_ON } from './Burst';
 import { Icon } from './Icon';
 import { MediaViewer, VideoPlayer } from './Media';
-import { ReplyContext, usePersonLink, ViewerHandleContext } from './personLink';
+import { ReplyContext, useBarred, usePersonLink, ViewerHandleContext } from './personLink';
 import { ComposeReply } from './Modal';
 import { PersonPeek } from './PersonPeek';
 import { ShareMenu } from './ShareMenu';
 import type { PanelRow } from './PanelDropdown';
 import { PostMenu, type PostOutcome } from './PostMenu';
-import { undoToast } from './undoToast';
+import { blueUpdateToast } from './toast';
 import { ButtonText } from './Button';
 import { Tooltip } from './Tooltip';
 import { UserMeta } from './UserMeta';
@@ -18,7 +19,7 @@ import { VerifiedBadge } from './VerifiedBadge';
 import { PostTagRow } from './CheckTag';
 import type { PostTag } from './postTags';
 import {
-  Bookmark02Icon, ClapFilledIcon, ClapIcon, FavouriteIcon, FileAttachmentIcon, MessageMultiple02Icon,
+  Bookmark02Icon, ClapFilledIcon, ClapIcon, FavouriteIcon, FileAttachmentIcon, MessageMultiple02Icon, PinIcon,
   MoreHorizontalCircle01Icon, Share05Icon, Tag01Icon, ThumbsDownFilledIcon, ThumbsDownIcon, WifiLocationIcon,
 } from '../../assets/system-icons';
 import { BODY_3A, BODY_4A, BODY_5B, TITLE_4B, TITLE_6, USER_META_NAME, type UserMetaSize } from './type';
@@ -45,7 +46,7 @@ import { BODY_3A, BODY_4A, BODY_5B, TITLE_4B, TITLE_6, USER_META_NAME, type User
  *      pin under two signal arcs. Third reading, so the lesson is the glyph
  *      and not the name: re-read Type=echo from the component rather than
  *      from whatever the last version of this comment said.
- *   4. BOOKMARK AND SHARE ARE NOT `icons/neutral/default`. Every action in this
+ *   4. SAVE AND SHARE ARE NOT `icons/neutral/default`. Every action in this
  *      component, glyph and count alike, is `icons/disabled/default` #585454.
  *      `icons/neutral/default` #100a0a is not among the node's variables at
  *      all, which is how the old reading was caught.
@@ -99,13 +100,13 @@ export type PostRecord = {
   /**
    * `Action Icon` at `Status=active`, as the FRAME sets it per post. These are
    * not decoration: `home / feed` likes posts 1 and 4 and echoes post 2, and
-   * `home / bookmarks` has every row bookmarked, because a bookmarks list is a
-   * list of things you bookmarked. Figma states them per instance, so they
+   * `home / bookmarks` has every row saved, because a list of saved posts is a
+   * list of things you saved. Figma states them per instance, so they
    * belong on the record rather than being defaulted off everywhere.
    */
   liked?: boolean;
   echoed?: boolean;
-  bookmarked?: boolean;
+  saved?: boolean;
   /** Your own claps, which `likes` counts already. A room's posts have claps
    *  where the feed has likes. */
   claps?: number;
@@ -390,7 +391,7 @@ function ExpandedMedia({ media, at, onClose }: { media: PostMediaSpec; at: numbe
  * ACTION ICON — `Action Icon` 1054:5152, a 12-variant component set.
  *
  *     Status  default · hover · active
- *     Type    like · comment · echo · bookmark
+ *     Type    like · comment · echo · save
  *
  * THE GLYPH NEVER CHANGES. All three statuses of a type draw the same node at
  * the same insets; only the ink does, which is why this is a colour table and
@@ -400,7 +401,7 @@ function ExpandedMedia({ media, at, onClose }: { media: PostMediaSpec; at: numbe
  *     like       disabled       error/default-hover      error/default  + FILL
  *     comment    disabled       primary/default-hover    primary/default
  *     echo       disabled       success/default-hover    success/default + FILL
- *     bookmark   disabled       secondary/default-hover  secondary      + FILL
+ *     save       disabled       secondary/default-hover  secondary      + FILL
  *
  * Three of the four fill when active, so the outline-only one is comment. The
  * glyphs ship `fill="none"` with a `currentColor` stroke, so filling is a CSS
@@ -426,7 +427,7 @@ function ExpandedMedia({ media, at, onClose }: { media: PostMediaSpec; at: numbe
  * and the active variant exported from the component is #00c310 on both its
  * stroke and its pin fill. #00f314 — `icons/success/default` — is drawn
  * nowhere. The token that carries 700 is `icons/success/default-hover`, which
- * is the alias the synthesizer's own resting success bars already reach for, so
+ * is the alias the synth's own resting success bars already reach for, so
  * the odd name is the file's and not this component's.
  *
  * That leaves hover and active resolving to the same green. Status=hover was
@@ -439,7 +440,7 @@ function ExpandedMedia({ media, at, onClose }: { media: PostMediaSpec; at: numbe
 const ACTION_TONE = {
   /* `fill` is the hover pill, in the action's OWN family at its 50 step
      (owner's direction, 2026-12-14): a red heart lifts on Red 50, a blue
-     reply on Blue 50, a green echo on Green 50, a yellow bookmark on Yellow
+     reply on Blue 50, a green echo on Green 50, a yellow save on Yellow
      50. Share has no colour of its own, so it keeps Grey 50. */
   like: {
     on: 'text-[var(--icons-error-default)] [&_path]:fill-current',
@@ -463,7 +464,7 @@ const ACTION_TONE = {
     off: 'hover:text-[var(--icons-success-default-hover)]',
     fill: 'hover:bg-[var(--surface-success-subtle)]',
   },
-  bookmark: {
+  save: {
     on: 'text-[var(--icons-secondary-default)] [&_path]:fill-current',
     off: 'hover:text-[var(--icons-secondary-default-hover)]',
     fill: 'hover:bg-[var(--surface-secondary-subtle)]',
@@ -529,8 +530,9 @@ export type PostExtras = {
   head?: (trailing: ReactNode) => ReactNode;
   /** Beside the name: Owner, Admin. */
   status?: ReactNode;
-  /** Before the menu: Pinned. */
-  mark?: ReactNode;
+  /** Pinned, which a badge before the 3-dots says. A function: you pinned it, so
+   *  pressing the badge takes it down. */
+  pinned?: boolean | (() => void);
   /** Menu rows after Copy link. */
   rows?: PanelRow[];
   link?: string;
@@ -540,7 +542,7 @@ export type PostExtras = {
   /** One more clap from you. */
   onClap?: () => void;
   /** Keeps a press after the post leaves the screen. */
-  onToggle?: (what: 'liked' | 'disliked' | 'echoed' | 'bookmarked', on: boolean) => void;
+  onToggle?: (what: 'liked' | 'disliked' | 'echoed' | 'saved', on: boolean) => void;
 };
 
 function RollingCount({ value }: { value: number }) {
@@ -578,7 +580,7 @@ function RollingCount({ value }: { value: number }) {
 }
 
 function Action({
-  type, glyph, count, label, round, active = false, onClick,
+  type, glyph, count, label, round, active = false, barred, onClick,
 }: {
   type: ActionType;
   glyph: Parameters<typeof Icon>[0]['as'];
@@ -589,13 +591,15 @@ function Action({
    *  numbers are the file's and they are kept rather than merged. */
   round?: boolean;
   active?: boolean;
+  /** True when the author has you blocked. The press stops there. */
+  barred?: () => boolean;
   onClick?: () => void;
 }) {
   const tone = ACTION_TONE[type];
   /* Which press this is, and which way it went. 0 is "never pressed", which
      is what keeps a post that loads liked from bursting on arrival. */
   const [press, setPress] = useState<{ n: number; on: boolean }>({ n: 0, on: false });
-  const toggles = type === 'like' || type === 'echo' || type === 'bookmark' || type === 'dislike' || type === 'clap';
+  const toggles = type === 'like' || type === 'echo' || type === 'save' || type === 'dislike' || type === 'clap';
   return (
     <Tooltip label={label}>
       <button
@@ -603,6 +607,7 @@ function Action({
         aria-label={label}
         aria-pressed={type === 'share' || type === 'clap' ? undefined : active}
         onClick={() => {
+          if (barred?.()) return;
           if (toggles) setPress((p) => ({ n: p.n + 1, on: type === 'clap' || !active }));
           onClick?.();
         }}
@@ -634,7 +639,7 @@ function Action({
             <Icon as={glyph} size={16} />
           </span>
           {/* Every toggle that turns ON throws the burst: like, repost and
-              bookmark (owner, 2026-12-17; it was the like's alone). A thumbs
+              save (owner, 2026-12-17; it was the like's alone). A thumbs
               down is not a celebration. */}
           {press.n > 0 && press.on && type !== 'dislike' && <Burst key={'burst' + press.n} />}
         </span>
@@ -660,9 +665,10 @@ export function RoomBar({ post, extras, onReply, share }: {
   onReply?: () => void;
   share?: { link: string; title: string; what: string };
 }) {
+  const barred = useBarred(post);
   const [claps, setClaps] = useState(post.claps ?? 0);
   const [disliked, setDisliked] = useState(post.disliked ?? false);
-  const [saved, setSaved] = useState(post.bookmarked ?? false);
+  const [saved, setSaved] = useState(post.saved ?? false);
   const tags = extras.room?.tags;
   const dislike = (on: boolean) => {
     setDisliked(on);
@@ -670,7 +676,7 @@ export function RoomBar({ post, extras, onReply, share }: {
   };
   const save = (on: boolean) => {
     setSaved(on);
-    extras.onToggle?.('bookmarked', on);
+    extras.onToggle?.('saved', on);
   };
   return (
     <div className="flex w-full items-center justify-between">
@@ -678,9 +684,10 @@ export function RoomBar({ post, extras, onReply, share }: {
         {/* Clapping takes your thumbs down off. Claps already given stay. */}
         <Action
           type="clap"
+          barred={barred}
           glyph={claps > 0 ? ClapFilledIcon : ClapIcon}
           count={post.likes + claps - (post.claps ?? 0)}
-          label={claps > 0 ? `Clap again. You’ve clapped ${claps} ${claps === 1 ? 'time' : 'times'}` : 'Clap'}
+          label={claps > 0 ? 'Clap again' : 'Clap'}
           active={claps > 0}
           onClick={() => {
             if (disliked) dislike(false);
@@ -688,9 +695,10 @@ export function RoomBar({ post, extras, onReply, share }: {
             extras.onClap?.();
           }}
         />
-        <Action type="comment" glyph={MessageMultiple02Icon} count={post.replies} label="Comment" onClick={onReply} />
+        <Action type="comment" barred={barred} glyph={MessageMultiple02Icon} count={post.replies} label="Comment" onClick={onReply} />
         <Action
           type="dislike"
+          barred={barred}
           glyph={disliked ? ThumbsDownFilledIcon : ThumbsDownIcon}
           count={(post.dislikes ?? 0) + (disliked ? 1 : 0) - (post.disliked ? 1 : 0)}
           label={disliked ? 'Undo thumbs down' : 'Thumbs down'}
@@ -712,13 +720,13 @@ export function RoomBar({ post, extras, onReply, share }: {
           </span>
         )}
         <Action
-          type="bookmark"
+          type="save"
           glyph={Bookmark02Icon}
-          label={saved ? 'Remove bookmark' : 'Save'}
+          label={saved ? 'Unsave' : 'Save'}
           active={saved}
           onClick={() => {
             save(!saved);
-            if (saved) undoToast('Bookmark removed.', () => save(true));
+            if (saved) blueUpdateToast('Removed from Saved.', { undo: () => save(true) });
           }}
           round
         />
@@ -763,9 +771,10 @@ export function Post({
   /** Opens `profile / others` 1241:55466 from the author's name or face. */
   onProfile?: () => void;
 }) {
+  const barred = useBarred(post);
   const [liked, setLiked] = useState(post.liked ?? false);
   const [echoed, setEchoed] = useState(post.echoed ?? false);
-  const [saved, setSaved] = useState(post.bookmarked ?? false);
+  const [saved, setSaved] = useState(post.saved ?? false);
   /* The expanded viewer: which photo, or where the clip was when EXPAND was
      pressed. `null` is closed. */
   const [viewing, setViewing] = useState<number | null>(null);
@@ -789,6 +798,7 @@ export function Post({
       <div className="flex shrink-0 items-start gap-[8px]">
         <Action
           type="like"
+          barred={barred}
           glyph={FavouriteIcon}
           count={post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
           label={liked ? 'Unlike' : 'Like'}
@@ -800,6 +810,7 @@ export function Post({
         />
         <Action
           type="comment"
+          barred={barred}
           glyph={MessageMultiple02Icon}
           count={post.replies}
           label="Reply"
@@ -807,6 +818,7 @@ export function Post({
         />
         <Action
           type="echo"
+          barred={barred}
           glyph={WifiLocationIcon}
           count={post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
           label={echoed ? 'Undo echo' : 'Echo'}
@@ -819,19 +831,19 @@ export function Post({
       </div>
       <div className="flex shrink-0 items-start gap-[8px]">
         <Action
-          type="bookmark"
+          type="save"
           glyph={Bookmark02Icon}
-          label={saved ? 'Remove bookmark' : 'Bookmark'}
+          label={saved ? 'Unsave' : 'Save'}
           active={saved}
           onClick={() => {
             setSaved(!saved);
-            extras.onToggle?.('bookmarked', !saved);
+            extras.onToggle?.('saved', !saved);
             /* Taking one OFF is the press you make by accident; the glyph
                itself undoes the other way round. */
-            if (saved) undoToast('Bookmark removed.', () => {
+            if (saved) blueUpdateToast('Removed from Saved.', { undo: () => {
               setSaved(true);
-              extras.onToggle?.('bookmarked', true);
-            });
+              extras.onToggle?.('saved', true);
+            } });
           }}
           round
         />
@@ -877,7 +889,17 @@ export function Post({
 
   const menu = (
     <div className="flex shrink-0 items-center gap-[8px]">
-      {extras.mark}
+      {extras.pinned && (
+        typeof extras.pinned === 'function'
+          ? <BadgeButton size="sm" tone="subtle" glyph={PinIcon} label="Unpin" onClick={extras.pinned} />
+          : (
+            <Tooltip label="Pinned">
+              <span role="img" aria-label="Pinned" className="grid size-[20px] place-items-center rounded-full bg-[var(--surface-primary-subtle)] text-[var(--icons-neutral-default)]">
+                <Icon as={PinIcon} size={12} />
+              </span>
+            </Tooltip>
+          )
+      )}
       <PostMenu
         name={post.name}
         handle={post.handle}
@@ -994,9 +1016,10 @@ export function Reply({
   onProfile?: () => void;
 }) {
   const onProfile = usePersonLink(post, onProfileProp);
+  const barred = useBarred(post);
   const [liked, setLiked] = useState(post.liked ?? false);
   const [echoed, setEchoed] = useState(post.echoed ?? false);
-  const [saved, setSaved] = useState(post.bookmarked ?? false);
+  const [saved, setSaved] = useState(post.saved ?? false);
   const [viewing, setViewing] = useState<number | null>(null);
   const [outcome, setOutcome] = useState<PostOutcome | null>(null);
   const viewer = useContext(ViewerHandleContext);
@@ -1087,6 +1110,7 @@ export function Reply({
           <div className="flex shrink-0 items-start gap-[8px]">
             <Action
               type="like"
+              barred={barred}
               glyph={FavouriteIcon}
               count={post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
               label={liked ? 'Unlike' : 'Like'}
@@ -1098,6 +1122,7 @@ export function Reply({
             />
             <Action
               type="comment"
+              barred={barred}
               glyph={MessageMultiple02Icon}
               count={post.replies}
               label="Reply"
@@ -1105,6 +1130,7 @@ export function Reply({
             />
             <Action
               type="echo"
+              barred={barred}
               glyph={WifiLocationIcon}
               count={post.echoes + (echoed ? 1 : 0) - (post.echoed ? 1 : 0)}
               label={echoed ? 'Undo echo' : 'Echo'}
@@ -1117,17 +1143,17 @@ export function Reply({
           </div>
           <div className="flex shrink-0 items-start gap-[8px]">
             <Action
-              type="bookmark"
+              type="save"
               glyph={Bookmark02Icon}
-              label={saved ? 'Remove bookmark' : 'Bookmark'}
+              label={saved ? 'Unsave' : 'Save'}
               active={saved}
               onClick={() => {
                 setSaved(!saved);
-            extras.onToggle?.('bookmarked', !saved);
-                if (saved) undoToast('Bookmark removed.', () => {
+            extras.onToggle?.('saved', !saved);
+                if (saved) blueUpdateToast('Removed from Saved.', { undo: () => {
               setSaved(true);
-              extras.onToggle?.('bookmarked', true);
-            });
+              extras.onToggle?.('saved', true);
+            } });
               }}
               round
             />

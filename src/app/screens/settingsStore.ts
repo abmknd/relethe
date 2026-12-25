@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import { undoToast } from '../ds';
+import { blueUpdateToast, } from '../ds';
 import { createStore } from './store';
 import { ACCOUNT, type SettingsTab } from './settingsData';
 import { NOTIFICATION_GROUPS } from './settingsNotificationsData';
@@ -67,7 +67,7 @@ export const resetSettings = (tab: SettingsTab) =>
 export const saveSettings = (tab: SettingsTab) => {
   const before = store.get().saved[tab];
   store.set((s) => ({ ...s, saved: { ...s.saved, [tab]: s.draft[tab] } }));
-  undoToast('Saved.', () => applyNow(tab, before));
+  blueUpdateToast('Saved.', { undo: () => applyNow(tab, before) });
 };
 
 /** Out of Settings, to whatever page it was opened over. */

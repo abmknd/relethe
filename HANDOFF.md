@@ -215,7 +215,7 @@ one bit. Not images. The owner declared the set done on 14 Dec.
 |---|---|---|
 | yes | empty-box, broken-ball, broken-gear, success-flutter | `EmptyState` defaults for `empty` / `client` / `server` / `success` |
 | yes | orbit | Feed, Suggested, Insights, Signal log |
-| yes | peeking-cat | Synthesizer, Ice breakers, Goals, Messages |
+| yes | peeking-cat | Synth, Ice breakers, Goals, Messages |
 | yes | nothing-here | Your profile, no posts |
 | yes | handset | Matches |
 | yes | no-upcoming | Upcoming |
@@ -306,7 +306,7 @@ payment method", which has no feature yet. **Reuse these, do not rebuild them:**
 |---|---|
 | `ds/ConfirmDialog` | `tone="danger"` is red, only where it cannot be undone; focus then sits on the quiet button. Takes children (a field, a list) |
 | `ds/useLeave` + `ds/DiscardDialog` | "Discard this?" on a form. `const guard = useLeave(dirty, onClose)`; give `guard.leave` to the Modal's `onClose`, Back and Cancel; render `<DiscardDialog guard={guard} />` inside |
-| `ds/undoToast` | `undoToast(message, undo)`, for anything private and reversible |
+| `ds/toast` | Six toasts by name, e.g. `blueUpdateToast(message, { undo })` for anything private and reversible |
 | `ds/readImage` | A picked file to `{src, aspect, name}`, or null if not an image |
 | `screens/store.ts` | `createStore(initial)` gives `{get, set, use}`, for a value two columns share. Session only: a reload resets it |
 | `screens/meetingDialogs` | `PickTimeDialog`, `CancelMeetingDialog` |
@@ -332,7 +332,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 
 | Piece | What to know |
 |---|---|
-| `screens/synthChat.tsx`, `synthChatStore.ts` | The Synthesizer's middle column. The owner's two screens word for word; what Synth says on other branches is invented and listed in the Feedback States spec |
+| `screens/synthChat.tsx`, `synthChatStore.ts` | Synth's middle column. The owner's two screens word for word; what Synth says on other branches is invented and listed in the Feedback States spec |
 | `screens/fillPanel.ts` | `FILL_WINDOW`. A page that uses it sets `data-fill`, and `PrototypePage` keeps its column still while a taller aside scrolls |
 | `screens/endorsedStore.ts` | `endorse(name)`, `unendorse(handle)`: shared by Endorsed, Insights and Synth |
 | `screens/personaActivity.ts` | Replies and echoes for every persona's profile |
@@ -344,7 +344,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
   that pick their own width, NSFW on a new post. The NSFW tick is not stored or
   shown on the post yet: what readers see is undecided (Launch Plan, 1D).
 - **Avatar files are cut round.** For a square photo use `assets/dummies/`.
-- **Phones:** the Synthesizer's other five pages cannot be reached on a phone.
+- **Phones:** Synth's other five pages cannot be reached on a phone.
   It is in the Launch Plan, 1E.
 - **Rooms tables** are scoped in Notion, "Rooms back end: the plan".
 
@@ -377,7 +377,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 consent has not been tried with a real account. Sign-up saves only the
 LinkedIn link.
 
-### Batch 1B: Rooms (built 2026-12-23, seven audit rounds done by 2026-12-25)
+### Batch 1B: Rooms (built 2026-12-23, eight audit rounds done by 2026-12-25)
 
 Built from the owner's draft (`C:\Users\Beably\Downloads\Relethe Rooms.html`)
 and the Notion page "Rooms: System Architecture & UX Analysis". The draft's
@@ -548,8 +548,23 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - **"Your salons"** beside the list holds the ones you host or co-host.
 - **A room never says who takes over** on Manage: members and seats left only.
 - **Every Settings tab has a Back button.** It returns to the page underneath.
-- **Toasts** have five types, two corners and two buttons (design.md 5.15.4).
+- **Toasts** have two corners and two buttons (design.md 5.15.4).
 - `?rooms=blocked` makes Theo Lark have you blocked, to see that toast.
+
+**The eighth audit (2026-12-25), as rules:**
+- **Synthesizer is now Synth**, in copy, code and file names (`synth*.tsx`).
+  Only Figma frame names and the icon library's own names keep the old word.
+- **Home, For you, Saved**: see Names in design.md 5.15.4. Saved is a tab of
+  Activity. Karma took Bookmarks' place in the rail (`karma.tsx`, `karmaData.ts`).
+- **Rooms have an Activity page** (`roomsActivity.tsx`): Claps, Replies,
+  Dislikes, Saved. It took Create a room's place in the rail. The banner at the
+  right and the foot of Your Rooms still create one.
+- **Six toasts, by the owner's names** (design.md 5.15.4). A map of confirmations
+  against toasts is to be written in Notion with the owner.
+- **Whoever has you blocked can't be replied to or reacted to**, in the feed, in
+  Rooms or on their profile (`BarredContext`). You can still read and save.
+- **The call's grid grows with the people in it**, and a room's roles show in it.
+- **Insights' karma and the Karma page use the same numbers.**
 
 **Not done:**
 - The owner's reference for the Room rules tab never arrived; it was built
@@ -566,7 +581,7 @@ Member; "Host" is whoever opened an Open-house or a salon.
   "This Open-house has ended", "That's a wrap". They need adding there.
 - No back end ([the plan](https://app.notion.com/p/43dc106a400881e09fc9c2c20502c577)).
   A reload starts the sample data over, and mic and camera only change the button.
-- `volleyball-filled`, `mic-off`, `clap`, `clap-filled`, `call-end-filled` and
+- `pin` is a Lucide stand-in, and `volleyball-filled`, `mic-off`, `clap`, `clap-filled`, `call-end-filled` and
   `star-filled` are drawn by us, not the library's.
   `raise-hand`, `video-off`, `captions` and `link-chain` are Lucide stand-ins.
 
@@ -695,7 +710,7 @@ If a page needs an empty state the spec does not list, **flag it rather than
 writing copy**.
 
 **"Coming soon" is its own empty state**, used in PROD for the Subscription
-page, the paid half of the Synthesizer, and the Rooms pages until 30 Jan. The spec
+page, the paid half of Synth, and the Rooms pages until 30 Jan. The spec
 gives the copy ("Paid plans aren't open yet" / "Everything is free while we
 build. We'll tell you before anything changes.") and its mark is
 `coming-soon.tsx` (a rocket that sputters and never launches; it replaced
@@ -729,16 +744,16 @@ Three things in the Figma file have no counterpart in this repo's docs. All
 three are long-standing product architecture, not new scope. Confirmed with the
 product owner 2026-12-01.
 
-### Synthesizer (once called Superconnector), properly fleshed out
+### Synth (once Synthesizer, before that Superconnector), properly fleshed out
 
 The eleven `synthesizer/*` frames are the user-facing surface of **CEP**, the
 Chat Extraction Point, which the canonical roadmap defines as the Beta signal
-layer. The name is SYNTHESIZER everywhere (owner, 2026-12-16): never
-"Superconnector" in copy, labels or comments.
+layer. The name is SYNTH everywhere (owner, 2026-12-25): never
+"Synthesizer" or "Superconnector" in copy, labels or comments.
 
 | Frame | What it is |
 |---|---|
-| synthesizer | the CEP chat interface itself |
+| synthesizer (the frame's name) | the CEP chat interface itself |
 | goals (+ edit) | "Goals settings", where CEP lives. The weekly nudge sits at the top |
 | interests / opened | preference pills by category, the All-time tab |
 | signal log | pills by day, the Log tab, showing how preferences evolved |

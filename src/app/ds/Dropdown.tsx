@@ -60,7 +60,7 @@ const BLUE_DOT = 'bg-[var(--icons-primary-default)]';
  * MODE DROPDOWN: a choice shown as a 4 dot in its own colour, its name in
  * heading ink and the chevron. The open list marks the same choice with the
  * same dot, never a tick. Conversational and Questionnaire on the
- * Synthesizer, and every title row on the Rooms pages (owner, 2026-12-23).
+ * Synth, and every title row on the Rooms pages (owner, 2026-12-23).
  */
 export function ModeDropdown<K extends string>({ items, value, onPick, label, place = 'below', width = 168 }: {
   items: { key: K; label: string; dot?: string }[];

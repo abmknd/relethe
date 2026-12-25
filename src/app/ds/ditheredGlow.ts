@@ -1,5 +1,5 @@
 /** Ordered (Bayer 8 x 8) thresholds, as the pictures are dithered. */
-const BAYER = (() => {
+export const BAYER = (() => {
   let m = [[0]];
   while (m.length < 8) {
     const n = m.length;

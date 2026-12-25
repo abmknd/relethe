@@ -1,5 +1,5 @@
 /**
- * SYNTHESIZER / SIGNAL LOG DATA — `synthesizer / signal log` 1533:28710.
+ * SYNTH / SIGNAL LOG DATA — `synthesizer / signal log` 1533:28710.
  *
  * The page that answers "what does it think it knows about me, and where did
  * that come from". Every string is the frame's, which matters more here than
@@ -91,7 +91,7 @@ export const WHERE_FROM = {
     { link: 'your permission' }, '. Anything worked out is yours to take back, anytime.',
   ] as ProsePart[],
   sources: [
-    { label: 'Synthesizer', count: 14 },
+    { label: 'Synth', count: 14 },
     { label: 'Engagements', count: 21 },
     { label: 'KYC', count: 9 },
     { label: 'Public profiles', count: 10 },

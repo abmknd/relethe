@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import {
   BadgeText, Button, ButtonText, Icon,
-  BODY_4A, BODY_6B, TITLE_1, TITLE_2, undoToast,
+  BODY_4A, BODY_6B, TITLE_1, TITLE_2, blueUpdateToast,
 } from '../ds';
-import { PanelBar } from './synthesizerKit';
+import { PanelBar } from './synthKit';
 import { CardModal, LeavePlusDialog, type Card } from './planDialogs';
 import { downloadText } from './downloadText';
 import {
@@ -13,7 +13,7 @@ import {
 /**
  * SUBSCRIPTION — `synthesizer / subscription` 1545:51381.
  *
- * The one synthesizer page with NO RIGHT COLUMN. Like `settings / availability`
+ * The one synth page with NO RIGHT COLUMN. Like `settings / availability`
  * 1313:44097 it takes the full 764 the shell gives a two-column grid, and for
  * the same reason: there is nothing to recommend beside a page about what you
  * are already paying for.
@@ -24,7 +24,7 @@ import {
  *     plans             714   two 358 plan cards at a 16 gap
  *     billing history   321   a 60 bar, then five 52 rows
  *
- * AND THEY CARRY NO RING. Every other card in the synthesizer kit draws a 1px
+ * AND THEY CARRY NO RING. Every other card in the synth kit draws a 1px
  * `border/neutral/default` inset; these three are plain white on the page's
  * Grey 50 with a 16 radius. Measured at three heights down the left edge
  * and there is no hairline at any of them, so the local `CARD` here is the
@@ -78,7 +78,7 @@ function YourPlan({ ending, onAsk, onKeep }: {
           onSave={(c) => {
             setCard(c);
             setUpdating(false);
-            undoToast('Your card is updated.', () => setCard(card));
+            blueUpdateToast('Your card is updated.', { undo: () => setCard(card) });
           }}
           onClose={() => setUpdating(false)}
         />
@@ -406,7 +406,7 @@ export function SubscriptionView() {
         onAsk={setAsking}
         onKeep={() => {
           setEnding(false);
-          undoToast('You’re staying on Plus.', () => setEnding(true));
+          blueUpdateToast('You’re staying on Plus.', { undo: () => setEnding(true) });
         }}
       />
       <Plans onPick={() => setAsking('switch')} ending={ending} />

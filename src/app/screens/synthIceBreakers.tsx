@@ -1,18 +1,18 @@
 import { useState } from 'react';
-import { Avatar, ConfirmDialog, CountNob, Icon, VerifiedBadge, BODY_4A, BODY_4B, BODY_6, BODY_6B, TITLE_3, TITLE_5, undoToast } from '../ds';
+import { Avatar, ConfirmDialog, CountNob, Icon, VerifiedBadge, BODY_4A, BODY_4B, BODY_6, BODY_6B, TITLE_3, TITLE_5, blueUpdateToast, } from '../ds';
 import { FireIcon, PlusSignIcon, ViewIcon } from '../../assets/system-icons';
-import { BarButton, CARD, EmptyPanel, GoalRow, PanelBar, VisibilityBar } from './synthesizerKit';
+import { BarButton, CARD, EmptyPanel, GoalRow, PanelBar, VisibilityBar } from './synthKit';
 import {
   ICE_BREAKERS, MATCH_PREVIEW, PROMPTS, WRITTEN, type IceBreaker,
-} from './synthesizerIceBreakersData';
+} from './synthIceBreakersData';
 
 /**
- * SYNTHESIZER / ICE BREAKERS — `synthesizer / ice breakers` 1510:35903.
+ * SYNTH / ICE BREAKERS — `synthesizer / ice breakers` 1510:35903.
  *
  *     main           1510:35917   424 x 698   one `ice-breakers` card
  *     right-sidebar  1510:36078   320 x 506   `profile-preview`
  *
- * THE SAME CARD AS `goals`, which is why the pieces are in `synthesizerKit`
+ * THE SAME CARD AS `goals`, which is why the pieces are in `synthKit`
  * rather than written twice. What this frame adds is a header badge, and two
  * EMPTY rows on the end — a dashed number and a placeholder line — so the
  * card shows you the three you have written against the five you may.
@@ -250,7 +250,7 @@ export function IceBreakersView({ empty = false }: { empty?: boolean }) {
               }
               setBreakers((bs) => bs.map((x) => (x.title === b.title ? { ...x, tags, answer: tags[0] } : x)));
               setOpen(null);
-              undoToast('Saved.', () => setBreakers((bs) => bs.map((x) => (x.title === b.title ? b : x))));
+              blueUpdateToast('Saved.', { undo: () => setBreakers((bs) => bs.map((x) => (x.title === b.title ? b : x))) });
             }}
             last={false}
             hint={open === b.title ? `${b.tags.length}/1` : undefined}

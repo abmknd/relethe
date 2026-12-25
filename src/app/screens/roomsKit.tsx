@@ -5,7 +5,7 @@ import {
   type PanelRow, type PostExtras, type PostRecord, type UserMetaSize, BODY_4A, BODY_5A, TITLE_3, TITLE_4B,
 } from '../ds';
 import {
-  Bookmark02Icon, Cancel01Icon, Flag02Icon, HideIcon, MessageAdd01Icon, PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon,
+  Cancel01Icon, Flag02Icon, HideIcon, MessageAdd01Icon, PinIcon, PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon,
   UserAccountIcon, UserAdd02Icon, UserCheck02Icon, UserRemove02Icon,
 } from '../../assets/system-icons';
 import { ME as VIEWER } from './appDemo';
@@ -17,7 +17,7 @@ import {
   acceptInvite, addAnswer, clapHouse, clapPost, clock, commentOnHouse, dayNumber, declineInvite, folded, hidePost, houseLink, houseOpen, invitedTo, isBlocked, leftIn, live, markHouse, markPost, monthOf, mayRemove, num, onNow, orgOf, owns,
   pinPost, removePost, roomBy, roomModal, rooms, runs, runsEvent, seatsLeft, short, showAnyway, sizeOf, startedLine, useRoomsGo, whenOf,
 } from './roomsStore';
-import { crowdOf, facesOf, houseRecord, knownIn, RULED, recordOf, shownRole, useEnterCall, useNow } from './roomsShared';
+import { crowdOf, facesOf, houseRecord, knownIn, RULED, recordOf, shortName, shownRole, useEnterCall, useNow } from './roomsShared';
 
 /** What the Rooms pages share: a room, a person, a salon, a call and a post,
  *  each drawn one way wherever it is listed. */
@@ -347,7 +347,7 @@ export function HouseBar({ h, post, onReply }: { h: House; post: PostRecord; onR
       extras={{
         onClap: () => clapHouse(h.id),
         onToggle: (what, on) => {
-          if (what === 'disliked' || what === 'bookmarked') markHouse(h.id, what, on);
+          if (what === 'disliked' || what === 'saved') markHouse(h.id, what, on);
         },
       }}
       onReply={onReply}
@@ -384,7 +384,7 @@ export function HouseItem({ h }: { h: House }) {
       <PersonHead
         size="big"
         n={h.host}
-        name={h.host.replace(/ (\S)\S*$/, ' $1.')}
+        name={shortName(h.host)}
         tags={<LiveTag />}
         line={<span className="text-[var(--text-primary-default)]">{`${h.people} ${h.people === 1 ? 'person' : 'people'} in`}</span>}
         trailing={<Button size="row" tone={inside ? 'success-subtle' : 'outline'} onClick={() => (inside ? houseOpen.set(true) : enter(h.id, false))}>{inside ? 'YOU’RE IN' : 'JOIN IN'}</Button>}
@@ -401,11 +401,11 @@ export function HouseItem({ h }: { h: House }) {
 }
 
 /** What stands at the end of a salon's row. Whoever runs it is hosting;
- *  everyone else invited is attending, until they say they can't. */
+ *  everyone else invited is attending, until they say they can't. Its tile says
+ *  when it is live, so this never does (owner, 2026-12-25). */
 export function SalonState({ e }: { e: RoomEvent }) {
   if (e.off) return <Tag size="sm" tone="warning">Cancelled</Tag>;
   if (e.past) return <Tag size="sm" tone="neutral">Past</Tag>;
-  if (onNow(e)) return <SalonLive />;
   if (runsEvent(e)) return <Tag size="sm" tone="primary">Hosting</Tag>;
   if (!invitedTo(e)) return <Tag size="sm" tone="neutral">Not invited</Tag>;
   return e.mine ? <Tag size="sm" tone="warning">Attending</Tag> : <Tag size="sm" tone="neutral">Not attending</Tag>;
@@ -419,7 +419,7 @@ export function EventItem({ e }: { e: RoomEvent }) {
   const inside = l?.id === e.id && l.phase !== 'ended' && l.phase !== 'failed';
   return (
     <StretchRow className="!items-start gap-[12px] px-[20px] py-[16px]">
-      {on ? <NowTile inside={inside} /> : <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} />}
+      {on ? <NowTile inside={inside} /> : <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} over={e.past || e.off} />}
       <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
         <button
           type="button"
@@ -433,7 +433,7 @@ export function EventItem({ e }: { e: RoomEvent }) {
           {on ? startedLine(e.start, e.at ?? now, now) : `${clock(e.start)} to ${clock(e.end)} (EST)`}
         </span>
         <span className={'flex w-full items-center gap-[6px] text-[var(--text-default-placeholder)] ' + BODY_5A}>
-          <span className="min-w-0 truncate text-[var(--text-primary-default)]">{orgOf(s, e)}</span>
+          <span className="min-w-0 truncate">{orgOf(s, e)}</span>
           <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />
           <span className="shrink-0">{num(e.going)} {e.past ? 'went' : on ? 'in' : 'going'}</span>
         </span>
@@ -538,8 +538,7 @@ function PosterName({ n }: { n: string }) {
  *  otherwise like the rest (owner, 2026-12-24). */
 export function RoomPostItem({ p, timeline = false, open = false, divided = true, onReply }: {
   p: RoomPost;
-  /** Among posts from several rooms: the room introduces it, and nothing is
-   *  pinned. */
+  /** Among posts from several rooms: the room introduces it. */
   timeline?: boolean;
   /** On its own page already. */
   open?: boolean;
@@ -551,18 +550,16 @@ export function RoomPostItem({ p, timeline = false, open = false, divided = true
   const room = roomBy(s, p.room);
   const record = recordOf(p);
   const role = shownRole(room, p.n);
-  const pinned = Boolean(p.pin && !timeline);
   if (folded(s, p)) return <Hidden id={p.id} what="post" divided={divided} />;
   const toPost = () => go(timeline ? { at: 'post', id: p.id } : { at: 'room', id: p.room, post: p.id });
   const away = () => {
     if (open) go({ at: 'room', id: p.room });
   };
   const rows: PanelRow[] =
-    room && runs(room) ? [{ label: p.pin ? 'Unpin' : 'Pin to the top', glyph: Bookmark02Icon, onSelect: () => pinPost(p) }] : [];
+    room && runs(room) ? [{ label: p.pin ? 'Unpin' : 'Pin', glyph: PinIcon, onSelect: () => pinPost(p) }] : [];
   const extras: PostExtras = {
     room: { tags: p.tags, still: isBlocked(s, p.n) },
-    /* A phone has no room for the name, the role and Pinned on one line. */
-    status: role && <span className={pinned ? 'flex max-[480px]:hidden' : 'flex'}><RoleBadge role={role} /></span>,
+    status: role && <RoleBadge role={role} />,
     head: timeline && room ? (trailing) => (
       <UserMeta
         size="small"
@@ -579,7 +576,9 @@ export function RoomPostItem({ p, timeline = false, open = false, divided = true
         trailing={trailing}
       />
     ) : undefined,
-    mark: pinned ? <BadgeText>Pinned</BadgeText> : undefined,
+    /* Said wherever the post is, the feed too; whoever runs the room can take
+       it down from there (owner, 2026-12-25). */
+    pinned: p.pin && (room && runs(room) ? () => pinPost(p) : true),
     rows,
     link: `${window.location.origin}/prototype#room-post-${p.id}`,
     onClap: () => clapPost(p.id),

@@ -1,18 +1,18 @@
 import { useContext, useState } from 'react';
-import { AppGoContext, ConfirmDialog, Icon, BODY_4A, BODY_4B, BODY_5A, BODY_6, TITLE_2, TITLE_5, undoToast } from '../ds';
+import { AppGoContext, ConfirmDialog, Icon, BODY_4A, BODY_4B, BODY_5A, BODY_6, TITLE_2, TITLE_5, blueUpdateToast, } from '../ds';
 import { CircleLock02Icon, Delete02Icon, Edit02Icon, PlusSignIcon, ViewIcon } from '../../assets/system-icons';
 import {
   BarButton, CARD, DroppedOpen, EmptyPanel, GoalRow, PanelBar, RULE, RowButton, VisibilityBar,
-} from './synthesizerKit';
+} from './synthKit';
 import { CountNob } from '../ds';
 import {
   GOALS, GOAL_DETAILS, GOAL_OPTION_OF, type Goal, type SignalPart,
-} from './synthesizerGoalsData';
+} from './synthGoalsData';
 import { GoalsEditModal } from './goalsEditModal';
-import { goalTags, insights, objectives } from './synthesizerStore';
+import { goalTags, insights, objectives } from './synthStore';
 
 /**
- * SYNTHESIZER / GOALS — `synthesizer / goals` 1449:32091.
+ * SYNTH / GOALS — `synthesizer / goals` 1449:32091.
  *
  *     main           1449:32105   424 x 1245
  *       goals        1449:32169   642
@@ -26,7 +26,7 @@ import { goalTags, insights, objectives } from './synthesizerStore';
  * than two near-identical blocks.
  *
  * THE PANEL BAR IS `py-14`, NOT `p-16`. 14 + 20 + 14 = 48, where the
- * synthesizer's and the settings' bars are 52. The action is a `Button` at
+ * synth's and the settings' bars are 52. The action is a `Button` at
  * `px-12 py-4` on `surface/primary/subtle`, which is 24 tall, so the extra
  * four pixels of a 16 padding would push the bar past what the frame states.
  */
@@ -132,7 +132,7 @@ export function GoalsView({ empty = false }: { empty?: boolean }) {
                 const before = goalTags.get();
                 goalTags.set((t) => ({ ...t, [g.title]: tags }));
                 setOpenGoal(null);
-                undoToast('Saved.', () => goalTags.set(before));
+                blueUpdateToast('Saved.', { undo: () => goalTags.set(before) });
               }}
               last={i === goals.length - 1}
             />
@@ -276,7 +276,7 @@ export function GoalsView({ empty = false }: { empty?: boolean }) {
 // ------------------------------------------------------------ right column
 
 /** One line of a Synthesized insight: text runs and `Badge Text` pills, the
- *  same shape the synthesizer log uses. */
+ *  same shape the synth log uses. */
 function Insight({ parts }: { parts: SignalPart[] }) {
   return (
     <div className="flex w-full flex-wrap content-center items-center gap-[10px] rounded-[8px] bg-[var(--surface-success-subtle)] p-[8px]">
@@ -366,7 +366,7 @@ export function GoalsAside() {
                 type="button"
                 onClick={() => {
                   insights.set(waiting.filter((x) => x !== s));
-                  undoToast('Dismissed.', () => insights.set(waiting));
+                  blueUpdateToast('Dismissed.', { undo: () => insights.set(waiting) });
                 }}
                 className={'text-[var(--text-error-default-hover)] ' + BODY_5A}
               >
@@ -379,10 +379,10 @@ export function GoalsAside() {
                   const before = objectives.get();
                   objectives.set((os) => [o, ...os.filter((x) => x !== o)]);
                   insights.set(waiting.filter((x) => x !== s));
-                  undoToast('Added to your objectives.', () => {
+                  blueUpdateToast('Added to your objectives.', { undo: () => {
                     objectives.set(before);
                     insights.set(waiting);
-                  });
+                  } });
                 }}
                 className={'text-[var(--text-default-heading)] ' + BODY_5A}
               >

@@ -1034,19 +1034,22 @@ handle. Reach for the one whose height the row already implies.
 
 ### 5.15.4 Confirmations, toasts, chat panels (owner, 2026-12-21) — normative
 
+- **Tooltips are 1 to 6 words** saying what the thing is for (owner, 2026-12-25). Never a sentence of explanation.
+- **Names** (owner, 2026-12-25): the top tab is **Home**; **For you** is only the first row of its rail. Keeping a post is **Save** and **Saved**, never bookmark. The AI feature is **Synth**. In Rooms, thumbs down is a **dislike**.
 - **Two confirmations** (`ConfirmDialog`). `compact` (320): words and two stacked buttons, nothing else. `complex` (480): anything more to press or fill in, even one tick box; buttons side by side. Where it asks why, the field's placeholder is "In your own words" with no title. The dialog's children pick the variant. Neither carries an illustration, except Delete for good (the Bin).
 - **The gavel** (`VerdictDialog`) follows any confirmed judgement: disavow, retract, un-endorse, revoke, report, block, and a complaint sent from Support. One button, DONE.
-- **Toast** (`ds/toast.ts`, `ToastCard`; owner, 2026-12-25). The type picks the colour and the corner:
+- **Toast** (`ds/toast.ts`, `ToastCard`; owner, 2026-12-25). The six have the owner's names, and each name is its function. The type picks the fill and the corner:
 
   | Type | Corner | When |
   |---|---|---|
-  | `success`, green | bottom right | you finished something |
-  | `done`, orange | bottom right | something you did earlier arrived or is ready: a reaction to your post, an invite, a call that ended |
-  | `error`, red | top right | you can't do that now |
-  | `message`, blue | top right | news from the app, or Support answering a case |
-  | `match`, yellow | top right | the Synthesizer and matching |
+  | `green-success-toast`, Green 50 | bottom right | you did something that reaches other people: sent an invite, left a room, pinned a room's post |
+  | `orange-done-toast`, Orange 50 | bottom right | what others did or decided reaches you: a reaction to your post, an invite, a call that started or ended |
+  | `blue-update-toast`, Blue 50 | bottom right | something only you are affected by: saved settings, a finished upload, your subscription, a pin on your profile |
+  | `red-error-toast`, Red 50 | top right | you can't do that: you're already in a call, or they have you blocked |
+  | `grey-update-toast`, Grey 50 | top right | news from the app, or Support answering a case |
+  | `yellow-match-toast`, Yellow 100 | top right | Synth and matching |
 
-  One with an `undo` leaves by itself after 6 seconds, with the time bar and UNDO. Any other stays until OKAY. Those are the only two buttons, and there is no cross. All its text is 13 in Grey 900. Give an `undo` only when it really undoes. Call `toast()`, `undoToast()` or `karmaToast(points, reason)`; never `sonner` directly.
+  One with an `undo` leaves by itself after 6 seconds, with the time bar and UNDO. Any other stays until OKAY. Those are the only two buttons, and there is no cross. All its text is 13 in Grey 900. Give an `undo` only when it really undoes. Call `greenSuccessToast(message, { description, undo })` and its five siblings, or `karmaToast(points, reason)`; never `sonner` directly.
 - **Inside an input, an icon is bare** (`FieldAction`, and `FieldCancel` for the cross): the plain 16 glyph for add, edit, copy, send or clear. No circle, ring or tile, ever: the field is already the container. `BadgeButton` and `CompactIcon` never go in one (owner, 2026-12-21).
 - **The toast's tick** is `Check` at `Shape=circle`, as in Privacy settings, in Green 600 with a white tick (owner, 2026-12-22).
 - **A choice list marks the choice the way its trigger does.** Where the trigger carries a coloured 4px dot, the picked row of its `PanelDropdown` carries the same dot (`dot`) instead of the tick: Synth's mode, the Signal log's filter.
@@ -1073,11 +1076,11 @@ is fixed by the file. It is recorded here because it was got wrong once:
 
 ```
 feed          For you home-01 · Following user-multiple · Insights chart-relationship
-              Explore searching · Bookmarks bookmark-01 · Activity clock-03
+              Explore searching · Karma lotus · Activity clock-03
 matches       Matches puzzle · Suggested user-check-02 · Upcoming calendar-03
               Endorsed checkmark-badge-02 · Invited user-add-02 · Disavowed user-remove-02
 rooms         Rooms user-group · Invites mail-open · Open-house volleyball
-              Events calendar-favorite-02 · Manage setting-03 · Create a room plus-sign-circle
+              Salons · Manage setting-03 · Activity clock-03
 ```
 
 Eleven of those eighteen were previously a different glyph, chosen by reading
@@ -1191,6 +1194,11 @@ Added 2026-12-16 on the owner's direction.
   `filled` | `outlined` by tone `primary` (Blue 600) | `neutral` (the
   export's ink) | `on-color` (white, on Blue 600). A Compact Icon tile
   around it is the tile's variant, not the mark's.
+- **The Karma page** (`screens/karma.tsx`; owner's draft, 2026-12-25): `KarmaHero`
+  is a Blue 900 card with the count, the tier, a segmented bar and the tier's
+  body drawn in dither (`KarmaSky`, `karmaBodies.ts`, painted from the tokens).
+  Then how to earn it, where it came from and the history; on the right, the six
+  tiers and what a tier says about you. Under 1000 those two follow the hero.
 - **`DropdownButton`** (`ds/Dropdown.tsx`): a choice among a few options in
   a title row. The blue Button Text with a DOWN chevron (turns up while
   open), labelled with the chosen option ("Week", "All time"); the list is
@@ -1204,11 +1212,12 @@ Added 2026-12-16 on the owner's direction.
 
 - **`RoomMark`**: a person is round, a room is square. 40 at radius 8 in a list, 88 at radius 12 on the room's own card with a 4 white ring over the banner. Without a picture it carries the name's initials, "The" left out.
 - **`SeatField`**: a room's 111 seats as three rows of 37 dots, one dot a member, shown only to its owner and admins. `row` is 4 dots under a name; `banner` is 8 dots on Blue 50, which a room wears until it has a banner. Taken is Blue 600.
-- **`DateTile`**: the month over the day, 48 wide on Grey 50, before a salon's name. **`NowTile`** is the same tile while it runs: Blue 50, NOW, and a Blue 600 play disc of 20, 4 further under the word, so the tile keeps its height. While you're in that salon the disc is four 1 wide bars that move like a voice.
-- **`SalonPass`** (`ds/SalonPass.tsx`): a salon's details as a ticket on Blue 900, at most 488 wide on a Blue 50 ground, lit by a band of fine dithered Blue 700 dots, no lighter so the words stay readable (`ditheredGlow.ts`). The filled salon icon and the room, a picture with its state, the topic in Parkinsans, how many are in, in yellow, the link to copy in Blue 600 on a Yellow 600 highlight, EXCLUSIVE at the picture's bottom right (white, Blue 900 star and ink) for someone not invited, a perforation, the time, and one 32 button. Hovering the barcode draws the invite code across it on Yellow 600; pressing copies it. It leans to the pointer (`Tilt`), and not under reduced motion.
-- **A salon's call** (`screens/salonCall.tsx`): the Open-house widget grown to fill the screen, in the app's light style. White cards on Grey 50: the stage on the left, People and Chat (340) on the right. **Grid-view** is up to nine Grey 50 boxes of 12 radius, each a face, a name and a role, or the person's picture once their camera is on; Blue 600 round whoever speaks. **Spotlight-view** gives one person four fifths of the space and lines the rest up under it: whoever you pressed (a card or a People row), or your screen while you share it, or whoever speaks. The badge beside whose salon it is switches between them. A reaction sits in `button-glass-light`. People shows everyone's mic and camera. The panel's tabs mark the open one in Blue 600, with no line. Mic and camera are 32 tall, green on and red off, beside the 32 round buttons. LEAVE is Red 50 for everyone; a host or co-host also has a Red 600 round button that ends it for all. On a phone the boxes go two across and the second card covers them.
+- **`DateTile`**: the month over the day, 48 wide, before a salon's name: Blue 50 while it is still to come, Grey 50 once it is past. **`NowTile`** is the same tile while it runs: Blue 50, NOW, and a Blue 600 play disc of 20, 4 further under the word, so the tile keeps its height. While you're in that salon the disc is four 2 wide round bars that move like a voice, the Open-house's own. The list shows HOSTING or ATTENDING beside a live salon too, because this tile already says it is live.
+- **`SalonPass`** (`ds/SalonPass.tsx`): a salon's details as a ticket on Blue 900, at most 488 wide on a Blue 50 ground, lit by a band of fine dithered Blue 700 dots, no lighter so the words stay readable (`ditheredGlow.ts`). The filled salon icon and the room, a picture with its state, the topic in Parkinsans, how many are in, in yellow, the link to copy in white, EXCLUSIVE at the picture's bottom right (white, Blue 900 star and ink) for someone not invited, a perforation, the time, and one 32 button. Hovering the barcode draws the invite code across it on Yellow 600; pressing copies it. It leans to the pointer (`Tilt`), and not under reduced motion. A past one is plain Blue 900 and still.
+- **`PassCard`** (`ds/PassCard.tsx`): the card under `SalonPass` and an Open-house's card. `over` drops the dither and the tilt. An Open-house's has its state, the question, a 20 `AvatarStack` with "and 11 others are in" (or "joined", which opens the Attendees list), the perforation, then the time and its host. JOIN IN stays in the pop-up's title bar.
+- **A salon's call** (`screens/salonCall.tsx`): the Open-house widget grown to fill the screen, in the app's light style. White cards on Grey 50: the stage on the left, People and Chat (340) on the right. **Grid-view** grows with the call and never stretches a box over empty space: up to four people 2 by 2, five or six 3 by 2, seven and over 3 by 3. Each is a Grey 50 box of 12 radius, each a face, a name and a role, or the person's picture once their camera is on; Yellow 400 round whoever speaks. **Spotlight-view** gives one person four fifths of the space and lines the rest up under it: whoever you pressed (a card or a People row), or your screen while you share it, or whoever speaks. The badge beside whose salon it is switches between them. A reaction sits in `button-glass-light`. People shows everyone's mic and camera, names as "Anya K.", and Owner, Admin, Member or Guest (came in with a code) under the name. The panel's tabs mark the open one in Blue 600, with no line. Mic and camera are 32 tall, green on and red off, beside the 32 round buttons. LEAVE is Red 50 for everyone; a host or co-host also has a Red 600 round button to its right that ends it for all. On a phone the boxes go two across and the second card covers them.
 - **`PoolBar`** (`ds/PoolBar.tsx`), the pool-bar: "you have x of y", in green, blue or yellow. The count in caps, the segments, one line under. Upcoming's meetings and Rooms created. KYC's progress has the same look.
-- **The Open-house widget** (`screens/openHouse.tsx`): 360 by 560, 24 off the corner, and 60 further left on Support so both discs show. With Support's chat open it crosses to the bottom left, or the top left on a phone. On a phone it otherwise sits above the tab bar. Whoever speaks has a Blue 600 ring and three moving bars. The mic is 32 tall, green on and red off. With captions on, the faces lose their boxes and names, and the name shows on hover.
+- **The Open-house widget** (`screens/openHouse.tsx`): 360 by 560, 24 off the corner, and 60 further left on Support so both discs show. With Support's chat open it crosses to the bottom left, or the top left on a phone. On a phone it otherwise sits above the tab bar. Whoever speaks has a Yellow 400 ring and three moving bars. The mic is 32 tall, green on and red off. With captions on, the faces lose their boxes and names, and the name shows on hover.
 - **The room page** is the profile grid: 320, 480, 320, 20 apart, with the room's card over the last two. Under 1180 it is one column and the rules fold.
 - **`RoomPicker`**: `PeoplePicker` for one room: a 20 picture, the name, a round radio. `CopyTag` is a Blue 50 pill that copies what it says.
 - **`Button` `danger-subtle`** is Red 50 with Red 700 ink, for leaving; **`yellow`** is Yellow 600 with Blue 600 ink, on the Salon pass only. **`fill-off`** is JOIN IN for someone who isn't invited: Blue 50 with Blue 200 ink, always disabled.
@@ -1233,7 +1242,7 @@ Added 2026-12-16 on the owner's direction.
 - **`DateField`, `TimeField`** (`ds/DateTime.tsx`): the 48 settings field as a button, with a calendar (300 wide, 36 round days, today ringed, chosen Blue 600) or three wheels (hour, minutes by 5, AM or PM; the chosen row on Blue 50). Months slide 8 through a 3 blur in 250. Arrows, Page Up and Page Down, Enter and Escape work in both. Never `type="date"` or `type="time"`: the browser paints its own blue in them. `PickField` is the field alone.
 - **`useScrollLock`**: the one way a pop-up holds the page still. Never set `body` overflow by hand: two pop-ups at once left it locked.
 - **`ComposerRow`**: your face and an open line, opening the compose modal.
-- **`Post` in a room** (`extras.room`): clap, comment and thumbs down on the left, each with its own number. A clap can be given again and again and every one counts; yours is filled, in green. A thumbs down you gave is filled; on the right a Blue 50 count of its tags, which is not a button, then save. No echo or share. The tags sit between the words and the actions. `extras.head` replaces the author row: the Rooms feed leads with the room's picture and handle over the poster's 20 face and name. A pinned post has a Pinned badge and no fill. The feed passes none of it.
+- **`Post` in a room** (`extras.room`): clap, comment and thumbs down on the left, each with its own number. A clap can be given again and again and every one counts; yours is filled, in green. A thumbs down you gave is filled; on the right a Blue 50 count of its tags, which is not a button, then save. No echo or share. The tags sit between the words and the actions. `extras.head` replaces the author row: the Rooms feed leads with the room's picture and handle over the poster's 20 face and name. A pinned post has a Blue 50 round pin left of its three dots, which unpins it, and no fill. Your own profile pins one post the same way. The feed passes none of it.
 - **Two ways out of a dialog** (`ConfirmDialog` `actions`, `note`): when there are two actions rather than one and CANCEL, the buttons stack, the title carries the cross, and one line may close the card under a rule. An owner leaving a room is the case.
 - **Under 1000** the right column goes. Anything on it has another way in.
 - **`SwitchButton` on touch** keeps its drawn size and reaches 44 with an invisible margin. The app-wide touch rule had been growing it into a circle.

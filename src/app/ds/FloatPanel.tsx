@@ -4,6 +4,7 @@ import { HelpCircleIcon } from '../../assets/system-icons';
 import type { AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
 import { Check } from './Check';
+import { CountNob } from './CountNob';
 import { Icon } from './Icon';
 import { BODY_4A, TITLE_4B } from './type';
 import { RoomMark } from './Rooms';
@@ -112,28 +113,40 @@ export function HelpPopover({ label, children }: { label: string; children: Reac
 }
 
 /** PEOPLE PICKER: what goes in a `FloatPanel` to tick people in a room. A 20
- *  face, the name, and a round check at the far right. No handle. */
-export function PeoplePicker({ title, people, picked, onChange }: {
+ *  face, the name, and a round check at the far right. No handle. Without
+ *  `onChange` it is only a list, with no checks. */
+export function PeoplePicker({ title, count, people, picked = [], onChange }: {
   title?: string;
+  /** The yellow number beside the title. */
+  count?: number;
   people: { person: string; name?: AvatarName }[];
-  picked: readonly string[];
-  onChange: (picked: string[]) => void;
+  picked?: readonly string[];
+  onChange?: (picked: string[]) => void;
 }) {
   return (
     <div className="flex flex-col">
       {title && (
-        <p className={'border-b border-[var(--border-neutral-default)] px-[20px] py-[12px] text-[var(--text-default-heading)] ' + TITLE_4B}>{title}</p>
+        <p className={'flex items-center gap-[8px] border-b border-[var(--border-neutral-default)] px-[20px] py-[12px] text-[var(--text-default-heading)] ' + TITLE_4B}>
+          {title}
+          {count !== undefined && <CountNob tone="secondary">{count}</CountNob>}
+        </p>
       )}
       <div role="group" aria-label={title ?? 'Members'} className="app-scroll flex max-h-[240px] flex-col gap-[2px] overflow-y-auto overscroll-contain p-[8px]">
         {people.map((p) => {
           const on = picked.includes(p.person);
+          const who = (
+            <>
+              <Avatar name={p.name} person={p.person} size="xs" />
+              <span className={'min-w-0 flex-1 truncate text-[var(--text-default-heading)] ' + BODY_4A}>{p.person}</span>
+            </>
+          );
+          if (!onChange) return <div key={p.person} className="flex w-full shrink-0 items-center gap-[8px] px-[12px] py-[8px]">{who}</div>;
           return (
             <label
               key={p.person}
               className="row-glare flex w-full shrink-0 cursor-pointer items-center gap-[8px] rounded-[var(--border-radius-md)] px-[12px] py-[8px]"
             >
-              <Avatar name={p.name} person={p.person} size="xs" />
-              <span className={'min-w-0 flex-1 truncate text-[var(--text-default-heading)] ' + BODY_4A}>{p.person}</span>
+              {who}
               <Check
                 shape="circle"
                 many

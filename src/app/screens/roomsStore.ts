@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { toast, undoToast } from '../ds';
+import { blueUpdateToast, greenSuccessToast, orangeDoneToast, redErrorToast } from '../ds';
 import type { PostMediaSpec, PostTag } from '../ds';
 import { createStore } from './store';
 import {
@@ -68,7 +68,7 @@ let uid = 10;
 // ------------------------------------------------------------- where you are
 /** A rail row, or something opened inside one. */
 export type RoomPlace =
-  | { at: 'row'; row: 'Rooms' | 'Invites' | 'Open-house' | 'Salons' | 'Manage' }
+  | { at: 'row'; row: 'Rooms' | 'Invites' | 'Open-house' | 'Salons' | 'Manage' | 'Activity' }
   /** `post`: one of its posts, open in the room's own middle column. */
   | { at: 'room'; id: string; sub?: 'people'; post?: string }
   /** A post opened from the Rooms feed, so Back returns there. */
@@ -212,7 +212,7 @@ export function addPost(room: string, body: string, media: PostMediaSpec | null,
     const n = roomBy(s, room)?.m.map((x) => x.n).find((x) => x !== ME && !isBlocked(s, x));
     if (!n || !s.posts.some((p) => p.id === id)) return;
     patchPost(id, (p) => ({ up: (p.up ?? 0) + 1 }));
-    toast(`${firstOf(n)} clapped for your post`, { type: 'done', description: `In ${roomBy(s, room)?.name}.` });
+    orangeDoneToast(`${firstOf(n)} clapped for your post`, { description: `In ${roomBy(s, room)?.name}.` });
   }, 7000);
 }
 export function addAnswer(id: string, body: string, media?: PostMediaSpec | null) {
@@ -220,13 +220,13 @@ export function addAnswer(id: string, body: string, media?: PostMediaSpec | null
 }
 export const dropAnswer = (id: string, answer: string) =>
   patchPost(id, (p) => ({ answers: p.answers.filter((a) => a.id !== answer) }));
-export const markPost = (id: string, what: 'liked' | 'disliked' | 'echoed' | 'bookmarked', on: boolean) =>
+export const markPost = (id: string, what: 'liked' | 'disliked' | 'echoed' | 'saved', on: boolean) =>
   patchPost(id, () => ({ [what]: on }));
 export const clapPost = (id: string) => patchPost(id, (p) => ({ claps: (p.claps ?? 0) + 1 }));
 export const removePost = (id: string) => patch((s) => ({ posts: s.posts.filter((p) => p.id !== id) }));
 export function hidePost(id: string, say: string) {
   patch((s) => ({ gone: [...s.gone, id] }));
-  if (say) undoToast(say, () => patch((s) => ({ gone: s.gone.filter((x) => x !== id) })));
+  if (say) blueUpdateToast(say, { undo: () => patch((s) => ({ gone: s.gone.filter((x) => x !== id) })) });
 }
 /** Blocking is yours alone: they stay in the room, and so do you. */
 export const setBlocked = (handle: string, on: boolean) =>
@@ -241,8 +241,8 @@ export function pinPost(p: RoomPost) {
   const on = !p.pin;
   const before = rooms.get().posts.find((x) => x.room === p.room && x.pin)?.id;
   patch((s) => ({ posts: s.posts.map((x) => (x.room === p.room ? { ...x, pin: on && x.id === p.id } : x)) }));
-  undoToast(on ? 'Pinned to the top of the room' : 'Unpinned', () =>
-    patch((s) => ({ posts: s.posts.map((x) => (x.room === p.room ? { ...x, pin: x.id === before } : x)) })));
+  greenSuccessToast(on ? 'Pinned to the top of the room' : 'Unpinned', { undo: () =>
+    patch((s) => ({ posts: s.posts.map((x) => (x.room === p.room ? { ...x, pin: x.id === before } : x)) })) });
 }
 export function markRead(room?: string) {
   if (!rooms.get().posts.some((p) => p.fresh && (!room || p.room === room))) return;
@@ -256,19 +256,19 @@ export function acceptInvite(id: string): boolean {
   const v = s.invites.find((x) => x.room.id === id);
   if (!v) return false;
   if (s.rooms.length >= JOIN_MAX) {
-    toast('You’re in 111 rooms, the most there is', { type: 'error', description: 'Leave one to join another.' });
+    redErrorToast('You’re in 111 rooms, the most there is', { description: 'Leave one to join another.' });
     return false;
   }
   if (v.nowFull || leftIn(v.room) === 0) {
     patch(() => ({ invites: s.invites.map((x) => (x === v ? { ...v, expired: true } : x)) }));
-    toast('Invite expired', { type: 'error', description: `${v.room.name} is full.` });
+    redErrorToast('Invite expired', { description: `${v.room.name} is full.` });
     return false;
   }
   patch(() => ({
     invites: s.invites.filter((x) => x !== v),
     rooms: [...s.rooms, { ...v.room, by: v.by, m: [...v.room.m, { n: ME, role: 'member' }] }],
   }));
-  toast('You’re in', { description: 'The door’s open. Say hello to the people already inside.' });
+  greenSuccessToast('You’re in', { description: 'The door’s open. Say hello to the people already inside.' });
   return true;
 }
 export function declineInvite(id: string) {
@@ -277,8 +277,8 @@ export function declineInvite(id: string) {
   const v = before[at];
   patch((s) => ({ invites: s.invites.filter((x) => x.room.id !== id), elsewhere: [...s.elsewhere, id] }));
   if (v.expired) return;
-  undoToast(`Declined. ${firstOf(v.by)} isn’t told.`, () =>
-    patch((s) => ({ invites: [...s.invites.slice(0, at), v, ...s.invites.slice(at)] })));
+  blueUpdateToast(`Declined. ${firstOf(v.by)} isn’t told.`, { undo: () =>
+    patch((s) => ({ invites: [...s.invites.slice(0, at), v, ...s.invites.slice(at)] })) });
 }
 export const sendInvites = (room: string, list: string[]) =>
   patch((s) => ({
@@ -289,7 +289,7 @@ export const revokeInvite = (id: number) => patch((s) => ({ sent: s.sent.filter(
 // -------------------------------------------------------------------- rooms
 export function startCreate(from?: string[]) {
   if (ownedCount(rooms.get()) >= OWN_MAX) {
-    toast('You own 11 rooms, the most there is', { type: 'error', description: 'Delete one to start another.' });
+    redErrorToast('You own 11 rooms, the most there is', { description: 'Delete one to start another.' });
     return;
   }
   roomModal.set({ k: 'create', from });
@@ -304,7 +304,7 @@ export const editRoom = (id: string, v: Pick<Room, 'name' | 'about' | 'pic' | 'b
 export const settleRoom = (id: string) => patchRoom(id, () => ({ set: true, handed: undefined }));
 export function muteRoom(r: Room) {
   patchRoom(r.id, () => ({ muted: !r.muted }));
-  undoToast(r.muted ? 'Room unmuted' : 'Room muted', () => patchRoom(r.id, () => ({ muted: r.muted })));
+  blueUpdateToast(r.muted ? 'Room unmuted' : 'Room muted', { undo: () => patchRoom(r.id, () => ({ muted: r.muted })) });
 }
 export const appointAll = (id: string, list: string[]) =>
   patchRoom(id, (r) => {
@@ -317,12 +317,12 @@ export const setRules = (id: string, rules: RoomRule[]) => patchRoom(id, () => (
 export function appoint(id: string, n: string) {
   const before = roomBy(rooms.get(), id)?.m ?? [];
   appointAll(id, [n]);
-  toast(`${n} is an admin`, { undo: () => patchRoom(id, () => ({ m: before })), description: 'They can invite and remove members, edit the room and create salons.' });
+  greenSuccessToast(`${n} is an admin`, { undo: () => patchRoom(id, () => ({ m: before })), description: 'They can invite and remove members, edit the room and create salons.' });
 }
 export function demote(id: string, n: string) {
   const before = roomBy(rooms.get(), id)?.m ?? [];
   patchRoom(id, (r) => ({ m: r.m.map((x) => (x.n === n ? { n, role: 'member' } : x)) }));
-  undoToast(`${n} is a member now`, () => patchRoom(id, () => ({ m: before })));
+  greenSuccessToast(`${n} is a member now`, { undo: () => patchRoom(id, () => ({ m: before })) });
 }
 /** Out of the room, and out of running its salons: those go to the owner. */
 export function kick(id: string, n: string) {
@@ -334,7 +334,7 @@ export function kick(id: string, n: string) {
         e.room !== id ? e : { ...e, by: e.by === n ? owner : e.by, co: e.co.filter((c) => c !== n && !(e.by === n && c === owner)) }),
     };
   });
-  toast(`${n} was removed`);
+  greenSuccessToast(`${n} was removed`);
 }
 /** Leaving takes you out of the room's salons too, and the ones you hosted
  *  pass to the owner. */
@@ -440,23 +440,23 @@ function runDown(id: string) {
 export type NewTime = Pick<RoomEvent, 'date' | 'start' | 'end'>;
 export function postponeEvent(id: string, t: NewTime) {
   patchEvent(id, () => t);
-  toast('Salon postponed', { description: `Everyone attending has been told. It’s now ${dayOf(t.date)}, ${clock(t.start)}.` });
+  greenSuccessToast('Salon postponed', { description: `Everyone attending has been told. It’s now ${dayOf(t.date)}, ${clock(t.start)}.` });
 }
 export const cancelEvent = (id: string) => patchEvent(id, () => ({ off: true }));
 export function toggleGoing(e: RoomEvent) {
   const mine = !e.mine;
   patchEvent(e.id, () => ({ mine, going: e.going + (mine ? 1 : -1) }));
   const undo = () => patchEvent(e.id, () => ({ mine: e.mine, going: e.going }));
-  if (mine) toast('You’re attending', { undo, description: `${dayOf(e.date)}, ${clock(e.start)}.` });
-  else toast('You’re not attending anymore', { undo, description: `${firstOf(e.by)} has been told.` });
+  if (mine) greenSuccessToast('You’re attending', { undo, description: `${dayOf(e.date)}, ${clock(e.start)}.` });
+  else greenSuccessToast('You’re not attending anymore', { undo, description: `${firstOf(e.by)} has been told.` });
 }
 export function addCo(id: string, n: string) {
   patchEvent(id, (e) => ({ co: [...e.co, n] }));
-  undoToast(`${n} is a co-host now`, () => patchEvent(id, (e) => ({ co: e.co.filter((c) => c !== n) })));
+  greenSuccessToast(`${n} is a co-host now`, { undo: () => patchEvent(id, (e) => ({ co: e.co.filter((c) => c !== n) })) });
 }
 export function dropCo(e: RoomEvent, n: string) {
   patchEvent(e.id, (x) => ({ co: x.co.filter((c) => c !== n) }));
-  undoToast(`${n} is no longer a co-host`, () => patchEvent(e.id, () => ({ co: e.co })));
+  greenSuccessToast(`${n} is no longer a co-host`, { undo: () => patchEvent(e.id, () => ({ co: e.co })) });
 }
 // --------------------------------------------------------------- open-house
 /** The call you are in. `h` is a copy: the list keeps its own while you're in.
@@ -532,7 +532,7 @@ export function busy(next: string, id?: string) {
   const l = live.get();
   if (!l || l.id === id || l.phase === 'ended' || l.phase === 'failed') return false;
   const out = l.h.salon ? 'Leave the salon' : l.h.host === ME ? 'End your Open-house' : 'Leave the Open-house';
-  toast(`You’re currently in ${l.h.salon ? 'a salon' : 'an Open-house'}.`, { type: 'error', description: `${out} to ${next}.` });
+  redErrorToast(`You’re currently in ${l.h.salon ? 'a salon' : 'an Open-house'}.`, { description: `${out} to ${next}.` });
   return true;
 }
 export function walkIn(id: string) {
@@ -554,6 +554,7 @@ export function walkIn(id: string) {
     if (!live.get()?.h.on.includes(ME)) arrive(ME);
     floor(0);
     if (h.host === ME && fresh) {
+      if (h.salon) orangeDoneToast('Your salon is on', { description: 'Everyone invited has been told. Its address and invite code are at the top of the call.' });
       const s = rooms.get();
       const e = s.events.find((x) => x.id === id);
       const inRoom = (e && roomBy(s, e.room)?.m.map((x) => x.n).filter((n) => n !== ME && !e.out.includes(n))) ?? GUESTS.map(([n]) => n);
@@ -566,7 +567,7 @@ export function walkIn(id: string) {
       later(() => tuneLive(() => ({ phase: 'lost' })), 4000);
       later(() => {
         tuneLive(() => ({ phase: 'in' }));
-        toast('You’re back', { type: 'done' });
+        blueUpdateToast('You’re back');
       }, 7000);
     }
     if (scene === 'ended' && h.host !== ME) {
@@ -583,7 +584,7 @@ function over() {
   const l = live.get();
   if (l && !houseOpen.get()) {
     live.set(null);
-    toast(l.h.salon ? 'Your salon has ended' : `${firstOf(l.h.host)}’s Open-house has ended`, { type: 'done', description: l.h.title });
+    orangeDoneToast(l.h.salon ? 'Your salon has ended' : `${firstOf(l.h.host)}’s Open-house has ended`, { description: l.h.title });
   } else tuneLive(() => ({ phase: 'ended' }));
 }
 /** Out of whatever call you are in. Your own Open-house ends with you; a salon
@@ -633,7 +634,7 @@ function onHouse(id: string, f: (h: House) => House) {
 }
 /** Your thumbs down or save on one in the list, whether or not you are
  *  in it. */
-export function markHouse(id: string, what: 'disliked' | 'bookmarked', on: boolean) {
+export function markHouse(id: string, what: 'disliked' | 'saved', on: boolean) {
   onHouse(id, (h) => ({ ...h, [what]: on }));
 }
 export const clapHouse = (id: string) => onHouse(id, (h) => ({ ...h, claps: (h.claps ?? 0) + 1 }));
@@ -686,10 +687,10 @@ export function awayFrom(l: Live) {
 /** Asks one of them in. They turn up a moment later. */
 export function callIn(n: string) {
   let asked = true;
-  undoToast(`${n} has been asked in`, () => {
+  greenSuccessToast(`${n} has been asked in`, { undo: () => {
     asked = false;
     if (live.get()?.h.on.includes(n)) sendOff(n);
-  });
+  } });
   later(() => {
     if (asked && !live.get()?.h.on.includes(n)) arrive(n);
   }, 2600);
@@ -706,7 +707,7 @@ export function toggleHand() {
     if (!live.get()?.hand) return;
     tuneHouse((h) => ({ speakers: [...h.speakers, ME] }));
     tuneLive(() => ({ hand: false }));
-    toast('You can speak now', { type: 'done', description: `${firstOf(l.h.host)} gave you the floor. Your mic is off until you turn it on.` });
+    orangeDoneToast('You can speak now', { description: `${firstOf(l.h.host)} gave you the floor. Your mic is off until you turn it on.` });
   }, 3500);
 }
 export function react(emoji: string, n = ME) {
@@ -750,7 +751,7 @@ export function giveFloor(n: string) {
   const l = live.get();
   if (!l) return;
   if (l.h.speakers.length >= SPEAKERS_MAX) {
-    toast(`${SPEAKERS_MAX} people can speak at once`, { type: 'error', description: 'Move someone to the listeners first.' });
+    redErrorToast(`${SPEAKERS_MAX} people can speak at once`, { description: 'Move someone to the listeners first.' });
     return;
   }
   tuneHouse((h) => ({ speakers: [...off(h.speakers, n), n], asks: off(h.asks, n), co: off(h.co, n) }));
@@ -761,12 +762,12 @@ export function makeCoHost(n: string) {
   const l = live.get();
   if (!l) return;
   if (l.h.co.length >= COHOSTS_MAX) {
-    toast(`${COHOSTS_MAX} co-hosts is the most there can be`, { type: 'error', description: 'Remove one to add another.' });
+    redErrorToast(`${COHOSTS_MAX} co-hosts is the most there can be`, { description: 'Remove one to add another.' });
     return;
   }
   const { co, speakers } = l.h;
   tuneHouse((h) => ({ co: [...off(h.co, n), n], speakers: off(h.speakers, n), asks: off(h.asks, n) }));
-  undoToast(`${n} is a co-host now`, () => tuneHouse(() => ({ co, speakers })));
+  greenSuccessToast(`${n} is a co-host now`, { undo: () => tuneHouse(() => ({ co, speakers })) });
 }
 export const dropCoHost = (n: string) => tuneHouse((h) => ({ co: off(h.co, n), speakers: h.salon ? h.speakers : [...off(h.speakers, n), n] }));
 export const muteThem = (n: string, on = true) => tuneHouse((h) => ({ muted: on ? [...off(h.muted, n), n] : off(h.muted, n) }));
@@ -776,7 +777,7 @@ const sendOff = (n: string) =>
   }));
 export function putOut(n: string) {
   sendOff(n);
-  toast(`${n} was removed`, { description: 'They can’t come back into this one.' });
+  greenSuccessToast(`${n} was removed`, { description: 'They can’t come back into this one.' });
 }
 /** Asks people in. The first of them turns up a moment later, with the floor. */
 export function askIn(list: string[], as: 'co' | 'speakers') {
@@ -786,7 +787,7 @@ export function askIn(list: string[], as: 'co' | 'speakers') {
   const away = list.filter((n) => !l.h.on.includes(n));
   here.forEach((n) => (as === 'co' ? makeCoHost(n) : giveFloor(n)));
   if (away.length === 0) return;
-  toast(away.length === 1 ? `${away[0]} has been asked in` : `${away.length} people have been asked in`);
+  greenSuccessToast(away.length === 1 ? `${away[0]} has been asked in` : `${away.length} people have been asked in`);
   later(() => {
     arrive(away[0]);
     if (as === 'co') makeCoHost(away[0]);

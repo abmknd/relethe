@@ -2,7 +2,7 @@ import { useContext, useState } from 'react';
 import { NoUpcoming } from '../../assets/spot-illustrations';
 import {
   AppGoContext, AvatarStack, BadgeButton, BadgeText, ButtonPair, ButtonTextCap, EmptyState, InfoBanner,
-  OptionsMenu, PageBar, Panel, BannerInfo, PoolBar, Tag, karmaToast, undoToast, useMessage, UserHeader, toast,
+  OptionsMenu, PageBar, Panel, BannerInfo, PoolBar, Tag, karmaToast, blueUpdateToast, greenSuccessToast, redErrorToast, useMessage, UserHeader, 
 } from '../ds';
 import {
   Calendar02Icon, CalendarSetting02Icon, CalendarUpload02Icon, Cancel01Icon, CopyIcon, MessageAdd01Icon, Notification01Icon, PauseIcon, PlayIcon,
@@ -126,7 +126,7 @@ function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean 
         <ButtonPair
           quiet={{ label: 'RESCHEDULE', onClick: () => setAsking('move') }}
           main={{ label: 'JOIN CALL', onClick: () => {
-            if (!busy(`join your meeting with ${first}`)) toast(`Your call with ${first} opens at ${meeting.when.time}.`, { type: 'error' });
+            if (!busy(`join your meeting with ${first}`)) redErrorToast(`Your call with ${first} opens at ${meeting.when.time}.`);
           } }}
         />
       )}
@@ -138,7 +138,7 @@ function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean 
           onConfirm={(when) => {
             setAsking(null);
             moveMeeting(meeting.handle, when);
-            toast(`Moved to ${dateOf(when)}. ${first} has been told.`);
+            greenSuccessToast(`Moved to ${dateOf(when)}. ${first} has been told.`);
             karmaToast(3, 'Meeting rescheduled');
           }}
           onCancel={() => setAsking(null)}
@@ -150,7 +150,7 @@ function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean 
           when={dateOf(meeting.when)}
           onConfirm={() => {
             cancelMeeting(meeting.handle);
-            toast(`Cancelled. ${first} has been told.`);
+            greenSuccessToast(`Cancelled. ${first} has been told.`);
           }}
           onCancel={() => setAsking(null)}
         />
@@ -190,7 +190,7 @@ export function UpcomingView({ empty = false }: {
           {
             label: 'Sync to calendar',
             glyph: CalendarUpload02Icon,
-            onSelect: () => toast('Your upcoming matches will show in your calendar.'),
+            onSelect: () => blueUpdateToast('Your upcoming matches will show in your calendar.'),
           },
           { label: 'Edit availability', glyph: CalendarSetting02Icon, onSelect: () => go?.('availability') },
           { label: 'Meeting reminders', glyph: Notification01Icon, onSelect: () => go?.('notifications') },
@@ -266,9 +266,8 @@ function AvailabilityPanel() {
           glyph: paused ? PlayIcon : PauseIcon,
           onSelect: () => {
             setPaused((p) => !p);
-            undoToast(paused ? 'New matches are back on.' : 'Paused. Nobody new is booked until you resume.', () =>
-              setPaused(paused),
-            );
+            blueUpdateToast(paused ? 'New matches are back on.' : 'Paused. Nobody new is booked until you resume.', { undo: () =>
+              setPaused(paused) });
           },
         },
         {
@@ -276,7 +275,7 @@ function AvailabilityPanel() {
           glyph: CopyIcon,
           onSelect: () => {
             void navigator.clipboard?.writeText(`${asText}\nAll times EST.`).catch(() => undefined);
-            toast('Your week is copied.');
+            blueUpdateToast('Your week is copied.');
           },
         },
       ]}

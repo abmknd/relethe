@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import {
   Avatar, AvatarStack, BadgeButton, BadgeText, BannerAnnouncement, Button, ButtonText, Check, ConfirmDialog, CopyTag, copyText, DateField, DiscardDialog, EditAvatarButton, EmailFields, EmptyState, FieldAction, FieldBadgeButton, FieldGroup, FieldLead, FloatPanel, isEmail,
-  Modal, ModalForm, PeoplePicker, PickField, readImage, RecipientsDropdown, RoomMark, RoomPicker, SaveButton, SeatField, SettingsBar, SettingsField, TimeField, toast, undoToast, useLeave, UserMeta, VerdictDialog, BODY_4A,
+  Modal, ModalForm, PeoplePicker, PickField, readImage, RecipientsDropdown, RoomMark, RoomPicker, SaveButton, SeatField, SettingsBar, SettingsField, TimeField, greenSuccessToast, redErrorToast, useLeave, UserMeta, VerdictDialog, BODY_4A,
 } from '../ds';
 import {
   ArrowRight01SharpIcon, Camera02Icon, CopyIcon, Delete02Icon, Edit02Icon, GlobalIcon, Image02Icon, RoomsOutlinedIcon, Tick02Icon, VolleyballIcon,
@@ -178,7 +178,7 @@ function EditRoom({ r, shut }: { r: Room; shut: () => void }) {
     if (!file) return;
     const image = await readImage(file);
     if (image) put(image.src);
-    else toast('That file isn’t a picture we can open.', { type: 'error' });
+    else redErrorToast('That file isn’t a picture we can open.');
   };
   const banner = picOf(bn);
   return (
@@ -196,7 +196,7 @@ function EditRoom({ r, shut }: { r: Room; shut: () => void }) {
               const { name: n, about: a, greeting: g, pic: p, bn: b } = r;
               editRoom(r.id, { name: name.trim(), about: about.trim(), greeting: greeting.trim() || undefined, pic, bn });
               shut();
-              undoToast('Room updated', () => editRoom(r.id, { name: n, about: a, greeting: g, pic: p, bn: b }));
+              greenSuccessToast('Room updated', { undo: () => editRoom(r.id, { name: n, about: a, greeting: g, pic: p, bn: b }) });
             }}
           />
         }
@@ -405,7 +405,7 @@ function EventModal({ start, pick, e, over = false }: { start: string; pick: boo
   const save = () => {
     saveEvent(room, { ...f, name: f.name.trim(), about: f.about.trim() }, id);
     roomModal.set({ k: 'salon', id });
-    toast(e ? 'Salon updated' : 'Salon created', {
+    greenSuccessToast(e ? 'Salon updated' : 'Salon created', {
       description: e
         ? 'Everyone attending has been told.'
         : r && r.m.length > 1 ? `${f.out.length ? 'Everyone you kept on the list' : `Everyone in ${r.name}`} has been invited.` : undefined,
@@ -547,7 +547,7 @@ function handOver(r: Room, home: () => void) {
   shut();
   home();
   leaveRoom(r.id, heirs);
-  toast(`You left ${r.name}`, { description: `${who} ${heirs.length > 1 ? 'have' : 'has'} been told, with what to do next.` });
+  greenSuccessToast(`You left ${r.name}`, { description: `${who} ${heirs.length > 1 ? 'have' : 'has'} been told, with what to do next.` });
 }
 
 /**
@@ -580,7 +580,7 @@ function OwnerExit({ r }: { r: Room }) {
               shut();
               go({ at: 'row', row: 'Rooms' });
               deleteRoom(r.id);
-              toast(`You left, and ${r.name} was deleted`, {
+              greenSuccessToast(`You left, and ${r.name} was deleted`, {
                 description: r.m.length > 1 ? 'Its members have been told, and its salons are off.' : undefined,
               });
             }}
@@ -698,14 +698,14 @@ export function RoomModals() {
       return (
         <Ask
           title="End it for everyone?"
-          body="It closes for everyone in it."
+          body={id || live.get()?.h.salon ? 'This ends the salon permanently.' : 'It closes for everyone in it.'}
           action={id || live.get()?.h.salon ? 'END SALON' : 'END OPEN-HOUSE'}
           cancel="KEEP GOING"
           run={() => {
             if (!id || live.get()?.id === id) endHouse();
             else {
               finishSalon(id);
-              toast('Salon ended', { description: 'It has closed for everyone who was in it.' });
+              greenSuccessToast('Salon ended', { description: 'It has closed for everyone who was in it.' });
             }
           }}
         />
@@ -740,7 +740,7 @@ export function RoomModals() {
           back={() => roomModal.set({ k: 'salon', id: e.id })}
           run={() => {
             cancelEvent(e.id);
-            toast('Salon cancelled', { description: 'Everyone who was attending has been told.' });
+            greenSuccessToast('Salon cancelled', { description: 'Everyone who was attending has been told.' });
           }}
         />
       );
@@ -825,7 +825,7 @@ export function RoomModals() {
           run={() => {
             go({ at: 'row', row: 'Rooms' });
             leaveRoom(r.id);
-            toast(`You left ${r.name}`);
+            greenSuccessToast(`You left ${r.name}`);
           }}
         />
       );
@@ -845,7 +845,7 @@ export function RoomModals() {
         run={() => {
           go({ at: 'row', row: 'Rooms' });
           deleteRoom(r.id);
-          toast(`${r.name} was deleted`, { description: many ? 'Everyone in it has been told.' : undefined });
+          greenSuccessToast(`${r.name} was deleted`, { description: many ? 'Everyone in it has been told.' : undefined });
         }}
       />
     );

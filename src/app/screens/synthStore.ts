@@ -1,10 +1,10 @@
 import { createStore } from './store';
-import { FLASH_INTROS, LOG_STACKS, type FlashIntro, type LogStack } from './synthesizerData';
-import { GOALS, OBJECTIVES, SYNTHESIZED } from './synthesizerGoalsData';
-import { INTERESTS, INTEREST_CAP, allTags, type Interest } from './synthesizerInterestsData';
+import { FLASH_INTROS, LOG_STACKS, type FlashIntro, type LogStack } from './synthData';
+import { GOALS, OBJECTIVES, SYNTHESIZED } from './synthGoalsData';
+import { INTERESTS, INTEREST_CAP, allTags, type Interest } from './synthInterestsData';
 
 /**
- * WHAT YOU CHANGED ON THE SYNTHESIZER THIS SESSION. Each page's middle column
+ * WHAT YOU CHANGED ON THE SYNTH THIS SESSION. Each page's middle column
  * and its aside read the same value here, so a picked interest shows in the
  * log beside it and an insight you keep lands in Objectives.
  */

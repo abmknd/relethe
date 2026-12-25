@@ -1,9 +1,9 @@
 /**
- * SYNTHESIZER / GOALS DATA — the copy on `synthesizer / goals` 1449:32091.
+ * SYNTH / GOALS DATA — the copy on `synthesizer / goals` 1449:32091.
  *
- * Split from `synthesizerGoals.tsx` for the fast-refresh boundary, like the
+ * Split from `synthGoals.tsx` for the fast-refresh boundary, like the
  * other data modules. Every string is the frame's, for the reason given in
- * `synthesizerData.ts`: this surface is a readout of what the system believes
+ * `synthData.ts`: this surface is a readout of what the system believes
  * about you, so copy nobody wrote is a claim the product makes on its own.
  */
 
@@ -59,7 +59,7 @@ export const OBJECTIVES: string[] = [
 ];
 
 /** A run of parts: plain text and `Badge Text` pills, the shape the
- *  synthesizer log uses. */
+ *  synth log uses. */
 export type SignalPart = string | { tag: string };
 
 /**

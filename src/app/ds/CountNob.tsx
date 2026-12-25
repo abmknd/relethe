@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
  *
  * A 16 round carrying a number. NOT `Nob` 799:5376 in `ds/Nob.tsx`, which is
  * the moving part of a Switch Button: same name in the file, different
- * component. This one is the small numeric marker the synthesizer uses
+ * component. This one is the small numeric marker the synth uses
  * everywhere a count sits beside a label — a goal's position, an ice
  * breaker's slot, a month's entry count, the ACTIVE tab's tally.
  *

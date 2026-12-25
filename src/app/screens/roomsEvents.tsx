@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
-  BadgeButton, BadgeText, Button, copyText, EmptyState, IllustratedCard, InfoBanner, Modal, ModeDropdown, OptionsMenu, PageBar, Panel, SalonPass, SectionLabel, SettingsBar, StretchRow, toast, useMessage,
+  BadgeButton, BadgeText, Button, copyText, EmptyState, IllustratedCard, InfoBanner, Modal, ModeDropdown, OptionsMenu, PageBar, Panel, SalonPass, SectionLabel, SettingsBar, StretchRow, blueUpdateToast, redErrorToast, useMessage,
   type PanelRow, BODY_4A, BODY_5A, DateTile, NowTile, TITLE_4B,
 } from '../ds';
 import { ArrowUp02SharpIcon, CallEndFilledIcon, Calendar04Icon, Cancel01Icon, CopyIcon, Edit02Icon, MessageAdd01Icon, RoomsOutlinedIcon, UserAdd02Icon } from '../../assets/system-icons';
@@ -65,7 +65,7 @@ function YourSalons() {
   if (mine.length === 0) return null;
   const list = [...mine].sort((a, b) => Number(Boolean(a.past || a.off)) - Number(Boolean(b.past || b.off))).map((e) => (
     <StretchRow key={e.id} className="gap-[8px] !border-b-0 px-[16px] py-[8px]">
-      {onNow(e) ? <NowTile inside={l?.id === e.id && l.phase === 'in'} /> : <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} />}
+      {onNow(e) ? <NowTile inside={l?.id === e.id && l.phase === 'in'} /> : <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} over={e.past || e.off} />}
       <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
         <button
           type="button"
@@ -184,7 +184,7 @@ export function SalonModal({ id }: { id: string }) {
     {
       label: 'Copy link',
       glyph: CopyIcon,
-      onSelect: () => void copyText(`https://${link}`).then((ok) => toast(ok ? 'Link copied' : 'Couldn’t copy it', ok ? {} : { type: 'error' })),
+      onSelect: () => void copyText(`https://${link}`).then((ok) => (ok ? blueUpdateToast('Link copied') : redErrorToast('Couldn’t copy it'))),
     },
     {
       label: 'Open room',
@@ -237,6 +237,7 @@ export function SalonModal({ id }: { id: string }) {
           room={room.name}
           status={e.off ? 'Cancelled' : e.past ? 'Past' : 'Upcoming'}
           live={on}
+          over={!open}
           label={on ? `Started ${ago(e.at ?? now, now)}` : dayOf(e.date)}
           when={on ? `Ends ${clock(e.end)} (EST)` : `${clock(e.start)} to ${clock(e.end)} (EST)`}
           people={`${num(e.going)} ${e.going === 1 ? 'person' : 'people'} ${e.past ? 'went' : on ? 'in the salon' : 'attending'}`}
@@ -272,7 +273,7 @@ export function SalonModal({ id }: { id: string }) {
               glyph={UserAdd02Icon}
               onClick={() => {
                 if (room.m.some((x) => !helm.includes(x.n) && !e.out.includes(x.n))) roomModal.set({ k: 'coHost', id });
-                else toast('Everyone invited already hosts this', { type: 'error' });
+                else redErrorToast('Everyone invited already hosts this');
               }}
             >
               ADD A CO-HOST

@@ -1,5 +1,5 @@
 /**
- * SYNTHESIZER / INTERESTS — the corpus, read off `synthesizer / interests /
+ * SYNTH / INTERESTS — the corpus, read off `synthesizer / interests /
  * opened` 1477:79990 and its closed sibling 1499:92477.
  *
  * SEVEN CATEGORIES, EACH A PAIR OF TOPICS, EACH TOPIC TEN WORDS. That is the

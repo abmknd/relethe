@@ -45,8 +45,8 @@ export const ROOM_PAGES: Record<RoomRow, { title: string; body: string }> = {
     title: 'Nothing to manage yet.',
     body: 'The rooms you create will be run from here.',
   },
-  'Create a room': {
-    title: 'Create your room.',
-    body: `Set it up now and it will be ready on ${ROOM_LAUNCH}, the day Rooms open.`,
+  Activity: {
+    title: 'No activity yet.',
+    body: 'What you clap for, reply to and save in your rooms will be kept here.',
   },
 };

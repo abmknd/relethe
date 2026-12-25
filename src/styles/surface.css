@@ -303,7 +303,7 @@
 @keyframes house-bar { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .house-bar { animation: none; } }
 
-/* INSIGHTS — the Synthesizer's live dot, and the sieve's rings turning. */
+/* INSIGHTS — Synth's live dot, and the sieve's rings turning. */
 @keyframes rb-pulse {
   0%, 100% { opacity: 1; }
   50%      { opacity: 0.35; }

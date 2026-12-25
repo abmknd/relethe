@@ -55,7 +55,7 @@ import { BODY_4A, BODY_5A } from './type';
  * own `State=active` (872:11683) is what picking it looks like. It is here and
  * not on that page because a chip is a chip; the dash is what UNCHOSEN means,
  * and `GoalTag` already draws the same idea with a neutral dash for a tag the
- * synthesizer inferred and you have not confirmed.
+ * synth inferred and you have not confirmed.
  */
 
 type Status = 'default' | 'disabled' | 'success' | 'error' | 'warning';

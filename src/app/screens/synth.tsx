@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
-  Avatar, BadgeButton, Button, Collapse, Icon, NavItem, OverviewPanel, Sidebar, toast,
+  Avatar, BadgeButton, Button, Collapse, Icon, NavItem, OverviewPanel, Sidebar, greenSuccessToast, yellowMatchToast,
   BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_5,
 } from '../ds';
 import {
@@ -8,21 +8,21 @@ import {
   SynthesizerOutlinedIcon, Target02Icon, ZapIcon,
 } from '../../assets/system-icons';
 import {
-  COHORT, SYNTHESIZER_TABS,
-  type FlashIntro, type IntroPart, type LogTone, type SignalPart, type SynthesizerTab,
-} from './synthesizerData';
-import { GoalsAside, GoalsView } from './synthesizerGoals';
-import { IceBreakersAside, IceBreakersView } from './synthesizerIceBreakers';
-import { InterestsAside, InterestsView } from './synthesizerInterests';
-import { SignalLogAside, SignalLogView } from './synthesizerSignalLog';
+  COHORT, SYNTH_TABS,
+  type FlashIntro, type IntroPart, type LogTone, type SignalPart, type SynthTab,
+} from './synthData';
+import { GoalsAside, GoalsView } from './synthGoals';
+import { IceBreakersAside, IceBreakersView } from './synthIceBreakers';
+import { InterestsAside, InterestsView } from './synthInterests';
+import { SignalLogAside, SignalLogView } from './synthSignalLog';
 import { SubscriptionView } from './subscription';
 import { SynthChat } from './synthChat';
-import { intros, todaysLog } from './synthesizerStore';
+import { intros, todaysLog } from './synthStore';
 import { PassDialog } from './PassDialog';
 import { shouldAskToPass } from './passing';
 
 /**
- * SYNTHESIZER — `synthesizer / synthesizer` 1361:28066, as the owner redrew it
+ * SYNTH — `synthesizer / synth` 1361:28066, as the owner redrew it
  * (2026-12-21).
  *
  * THE NARROW GRID, like settings: the 1080 mainframe.
@@ -183,22 +183,22 @@ function PanelBar({ title, action }: { title: string; action?: ReactNode }) {
   );
 }
 
-export function SynthesizerView({ tab, empty = false, onTab }: {
-  tab: SynthesizerTab;
-  /** Lets an empty state's OPEN SYNTHESIZER move this rail. */
-  onTab?: (t: SynthesizerTab) => void;
-  /** PRODUCTION's new user: Synthesizer, Goals, Ice breakers and Signal log
+export function SynthView({ tab, empty = false, onTab }: {
+  tab: SynthTab;
+  /** Lets an empty state's OPEN SYNTH move this rail. */
+  onTab?: (t: SynthTab) => void;
+  /** PRODUCTION's new user: Synth, Goals, Ice breakers and Signal log
    *  render the copy spec's empty state. */
   empty?: boolean;
 }) {
   if (tab === 'Goals') return <GoalsView empty={empty} />;
   // `synthesizer / subscription` 1545:51381 — 764 wide with no aside, which
-  // `SynthesizerAside` already answers by returning null for this tab.
+  // `SynthAside` already answers by returning null for this tab.
   if (tab === 'Subscription') return <SubscriptionView />;
   if (tab === 'Ice breakers') return <IceBreakersView empty={empty} />;
   if (tab === 'Interests') return <InterestsView />;
   if (tab === 'Signal log') {
-    return <SignalLogView empty={empty} onAction={onTab && (() => onTab('Synthesizer'))} />;
+    return <SignalLogView empty={empty} onAction={onTab && (() => onTab('Synth'))} />;
   }
   return <SynthChat empty={empty} onTab={onTab} />;
 }
@@ -373,9 +373,9 @@ function FlashIntroPanel() {
                   onClick={() => {
                     drop(intro.id);
                     const first = whoIn(intro).split(' ')[0];
-                    toast(`Accepted. We’ll find a time for you and ${first}.`);
-                    /* The Synthesizer’s own news, when it has some. */
-                    window.setTimeout(() => toast(`You and ${first} are a match`, { type: 'match', description: 'Synthesizer is lining up a time that suits you both.' }), 5000);
+                    greenSuccessToast(`Accepted. We’ll find a time for you and ${first}.`);
+                    /* The Synth’s own news, when it has some. */
+                    window.setTimeout(() => yellowMatchToast(`You and ${first} are a match`, { description: 'Synth is lining up a time that suits you both.' }), 5000);
                   }}
                 >
                   ACCEPT
@@ -412,14 +412,14 @@ function IntroPartView({ part }: { part: IntroPart }) {
   );
 }
 
-export function SynthesizerAside({ tab, empty = false }: { tab: SynthesizerTab; empty?: boolean }) {
+export function SynthAside({ tab, empty = false }: { tab: SynthTab; empty?: boolean }) {
   if (tab === 'Goals') return <GoalsAside />;
   if (tab === 'Ice breakers') return <IceBreakersAside />;
   if (tab === 'Interests') return <InterestsAside />;
   if (tab === 'Signal log') return <SignalLogAside />;
   // `subscription` has no right column, like `settings / availability`, so
   // returning null here is what drops the shell's grid to the full 764.
-  if (tab !== 'Synthesizer') return null;
+  if (tab !== 'Synth') return null;
   return (
     <aside
       className="flex w-full max-w-[320px] flex-col gap-[16px] max-[1000px]:max-w-none"
@@ -441,7 +441,7 @@ export function SynthesizerAside({ tab, empty = false }: { tab: SynthesizerTab; 
  * ALL SIX GLYPHS WERE THE ROOMS SET and all six have since been
  * finished in the file. Read live:
  *
- *     Synthesizer   user-group           ->  synthesizer-outlined
+ *     Synth   user-group           ->  synthesizer-outlined
  *     Goals         mail-open            ->  target-02
  *     Interests     volleyball           ->  book-open-02
  *     Ice breakers  calendar-favorite-02 ->  puzzle
@@ -453,8 +453,8 @@ export function SynthesizerAside({ tab, empty = false }: { tab: SynthesizerTab; 
  * placements — the ice-breaker and signal-log count badges — are 16, and one
  * component per glyph is the point of `Icon`'s `grid`.
  */
-const RAIL_ICON: Record<SynthesizerTab, typeof SynthesizerOutlinedIcon> = {
-  Synthesizer: SynthesizerOutlinedIcon,
+const RAIL_ICON: Record<SynthTab, typeof SynthesizerOutlinedIcon> = {
+  Synth: SynthesizerOutlinedIcon,
   Goals: Target02Icon,
   Interests: BookOpen02Icon,
   'Ice breakers': PuzzleIcon,
@@ -462,16 +462,16 @@ const RAIL_ICON: Record<SynthesizerTab, typeof SynthesizerOutlinedIcon> = {
   Subscription: FireIcon,
 };
 
-export function SynthesizerRail({
+export function SynthRail({
   tab,
   onTab,
 }: {
-  tab: SynthesizerTab;
-  onTab: (t: SynthesizerTab) => void;
+  tab: SynthTab;
+  onTab: (t: SynthTab) => void;
 }) {
   return (
     <Sidebar>
-      {SYNTHESIZER_TABS.map((t) => (
+      {SYNTH_TABS.map((t) => (
         <NavItem
           key={t}
           label={t}

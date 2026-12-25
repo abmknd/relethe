@@ -74,7 +74,7 @@ export const ANSWERS: Answer[] = [
     id: 'q6', k: 'signal', p: 'Something wrong in my log', t: 'My signal log says something I never told it',
     body: [
       ['Most entries are inferred from behavior rather than stated outright, so the log will hold things you never typed. That is working as intended, and it is also how it goes wrong.'],
-      ['The log is read only on purpose. To change what it says, change what it reads, in the ', { link: 'Synthesizer' }, '.'],
+      ['The log is read only on purpose. To change what it says, change what it reads, in ', { link: 'Synth' }, '.'],
     ],
   },
   {
@@ -186,7 +186,7 @@ export const COMPLAINTS: Complaint[] = [
     lede: 'A page, a button or a flow that does not work.',
     sel: {
       label: 'Where it happened',
-      opts: ['For you', 'Matches', 'Messages', 'Rooms', 'Profile', 'Synthesizer', 'Settings', 'Signing in', 'Somewhere else'],
+      opts: ['Home', 'Matches', 'Messages', 'Rooms', 'Profile', 'Synth', 'Settings', 'Signing in', 'Somewhere else'],
     },
     pick: { label: 'How bad', opts: ['Blocking me', 'Annoying', 'Minor'], one: true },
     ph: 'What you did, and what happened instead of what you expected.',

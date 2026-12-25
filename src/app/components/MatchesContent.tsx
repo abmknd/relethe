@@ -116,7 +116,7 @@ const suggestions = [
     commonInterests: ['Fintech', 'Inclusive Design', 'Urban Sketching', 'Side Projects'],
     insights: [
       "You both have <strong>side projects focused on financial access</strong> for underserved communities.",
-      "She runs the design blog you've bookmarked — <strong>you never connected the handle to the face</strong>.",
+      "She runs the design blog you've saved — <strong>you never connected the handle to the face</strong>.",
       "Both of you have spoken publicly about <strong>the loneliness of product work</strong> in the last 3 months.",
     ]
   },
@@ -147,7 +147,7 @@ const suggestions = [
     bio: "I sit between art and engineering and refuse to move. Building generative tools for visual artists. Very much a night person.",
     commonInterests: ['Generative Art', 'Creative Coding', 'Tools for Creators', 'Night Owl Hours'],
     insights: [
-      "You both follow the same <strong>generative art community</strong> and bookmarked the same 12 projects.",
+      "You both follow the same <strong>generative art community</strong> and saved the same 12 projects.",
       "She's looking for a <strong>design-thinking collaborator</strong> — your profile matched her brief exactly.",
       "Both of you are most active on Relethe <strong>between midnight and 3am</strong>.",
     ]

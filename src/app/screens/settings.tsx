@@ -2,7 +2,7 @@ import { useContext, useState, type ReactNode } from 'react';
 import {
   AppGoContext, Button, ConfirmDialog, FieldAction, FieldChip, IllustratedCard, Label, NavItem, Panel,
   PillButton, RadioSelection, SaveButton, SettingRow, SettingsBar, SettingsBlock,
-  SettingsBanner, SettingsField, SettingsList, Sidebar, SwitchButton, TagSelection, BODY_4A, toast, undoToast,
+  SettingsBanner, SettingsField, SettingsList, Sidebar, SwitchButton, TagSelection, BODY_4A, blueUpdateToast, 
 } from '../ds';
 import {
   SETTINGS_CARDS, SETTINGS_TABS, SETTINGS_TIPS,
@@ -118,7 +118,7 @@ export function SettingsAside({ tab }: { tab: SettingsTab }) {
       )}
       <Panel
         title="Recommendations"
-        action={<Button size="xs" style="straight" tone="subtle" glyph={ZapIcon} onClick={() => (applyTips(tab) ? toast(tab === 'Account' ? 'Apple is connected.' : 'Applied. Save to keep it.') : toast('You’re already set up this way.', { type: 'message' }))}>Apply</Button>}
+        action={<Button size="xs" style="straight" tone="subtle" glyph={ZapIcon} onClick={() => (applyTips(tab) ? blueUpdateToast(tab === 'Account' ? 'Apple is connected.' : 'Applied. Save to keep it.') : blueUpdateToast('You’re already set up this way.'))}>Apply</Button>}
         pad={0}
       >
         {/* `bar-content` 1330:38122 is 176 around a 140 list at y=16, so the
@@ -161,7 +161,7 @@ export function AccountSettingsView() {
         label={`Connect ${name}`}
         onClick={() => {
           applyNow('Account', { connected: [...v.connected, name] });
-          undoToast(`${name} is connected.`, () => applyNow('Account', { connected: v.connected }));
+          blueUpdateToast(`${name} is connected.`, { undo: () => applyNow('Account', { connected: v.connected }) });
         }}
       >
         Connect
@@ -193,7 +193,7 @@ export function AccountSettingsView() {
           next
           onConfirm={() => {
             close();
-            toast('Your password is changed.');
+            blueUpdateToast('Your password is changed.');
           }}
           onCancel={close}
         />
@@ -646,7 +646,7 @@ export function PreferencesSettingsView() {
  *
  * Only Notifications was right from the start. All six are the 20px draws,
  * because every row is a `Nav Item` at `lg`. `tongue` is mirrored by the
- * file, the way `synthesizer-outlined` is on the synthesizer rail.
+ * file, the way `synthesizer-outlined` is on the synth rail.
  */
 const SETTINGS_RAIL_ICON: Record<SettingsTab, typeof TongueIcon> = {
   Account: TongueIcon,

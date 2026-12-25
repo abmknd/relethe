@@ -69,12 +69,16 @@ export function SeatField({ taken, total = 111, size = 'row' }: { taken: number;
   );
 }
 
-/** DATE TILE: the month over the day, before a salon's name. */
-export function DateTile({ month, day }: { month: string; day: number }) {
+/** DATE TILE: the month over the day, before a salon's name. Blue 50 while it is
+ *  still to come, Grey 50 once it is `over` (owner, 2026-12-25). */
+export function DateTile({ month, day, over = false }: { month: string; day: number; over?: boolean }) {
   return (
     <span
       aria-hidden
-      className="flex w-[48px] shrink-0 flex-col overflow-hidden rounded-[8px] bg-[var(--surface-neutral-subtle)] pb-[6px] pt-[4px] text-center"
+      className={
+        'flex w-[48px] shrink-0 flex-col overflow-hidden rounded-[8px] pb-[6px] pt-[4px] text-center ' +
+        (over ? 'bg-[var(--surface-neutral-subtle)]' : 'bg-[var(--surface-primary-subtle)]')
+      }
     >
       <span className={'uppercase text-[var(--text-default-subtle)] ' + BODY_6B}>{month}</span>
       <span className={'text-[var(--text-default-heading)] ' + TITLE_1}>{day}</span>
@@ -84,7 +88,8 @@ export function DateTile({ month, day }: { month: string; day: number }) {
 
 /** The date tile of a salon that is on: NOW, 4, and a 20 play button, together as
  *  tall as the day is, on Blue 50. While you are in it the button is a moving
- *  waveform the same size, four 1px bars and no disc (owner, 2026-12-25). */
+ *  waveform the same size and no disc: four bars, as thick as the Open-house's
+ *  (owner, 2026-12-25). */
 export function NowTile({ inside = false }: { inside?: boolean }) {
   return (
     <span
@@ -93,9 +98,9 @@ export function NowTile({ inside = false }: { inside?: boolean }) {
     >
       <span className={'uppercase text-[var(--text-default-caption)] ' + BODY_6B}>Now</span>
       {inside ? (
-        <span className="mt-[4px] flex size-[20px] items-center justify-center gap-[3px] text-[var(--icons-primary-default)]">
+        <span className="mt-[4px] flex size-[20px] items-center justify-center gap-[2px] text-[var(--icons-primary-default)]">
           {[10, 18, 14, 8].map((h, i) => (
-            <span key={i} className="house-bar w-px bg-current" style={{ height: h, animationDelay: `${i * -210}ms` }} />
+            <span key={i} className="house-bar w-[2px] rounded-full bg-current" style={{ height: h, animationDelay: `${i * -210}ms` }} />
           ))}
         </span>
       ) : (

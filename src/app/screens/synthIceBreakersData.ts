@@ -1,8 +1,8 @@
 import type { AvatarName } from '../../assets/avatars';
-import type { Goal } from './synthesizerGoalsData';
+import type { Goal } from './synthGoalsData';
 
 /**
- * SYNTHESIZER / ICE BREAKERS DATA — `synthesizer / ice breakers` 1510:35903.
+ * SYNTH / ICE BREAKERS DATA — `synthesizer / ice breakers` 1510:35903.
  *
  * An ice-breaker is a `Goal` with one tag instead of several, which is why it
  * reuses that type: the row component is the same and the only difference is

@@ -3,12 +3,12 @@ import { CountNob, EmptyState, FieldAction, HOVER_GLYPH, HOVER_PRESS, Icon, Ripp
 import {
   Cancel01Icon, Delete02Icon, Edit02Icon, PlusSignIcon, ViewIcon,
 } from '../../assets/system-icons';
-import type { Goal } from './synthesizerGoalsData';
+import type { Goal } from './synthGoalsData';
 import { PeekingCat } from '../../assets/spot-illustrations';
 import type { SpotArt } from '../ds';
 
 /**
- * THE SYNTHESIZER EDITOR KIT — what `goals` and `ice breakers` are both made
+ * THE SYNTH EDITOR KIT — what `goals` and `ice breakers` are both made
  * of, and what `interests` will be.
  *
  * The two frames draw the same card twice: a fixed-52 panel bar with a tinted
@@ -120,7 +120,7 @@ export function BarButton({ children, glyph, onClick }: { children: string; glyp
  * `Badge Text` 1094:13046 at `Type=outlined` — and the border is DASHED.
  *
  * That is the one thing separating it from the plain `Badge Text` the log
- * uses: a goal's tags are things the synthesizer inferred and you have not
+ * uses: a goal's tags are things the synth inferred and you have not
  * confirmed, so the outline is drawn as provisional. Same `px-8 py-4` and
  * radius 8 otherwise.
  */
@@ -449,10 +449,10 @@ export function VisibilityBar({ glyph, label, hint }: { glyph: typeof ViewIcon; 
 }
 
 /**
- * THE PRODUCTION EMPTY STATE of a synthesizer card: the card's own panel bar,
+ * THE PRODUCTION EMPTY STATE of a synth card: the card's own panel bar,
  * then `EmptyState` with the copy `Empty States: Copy Spec` gives that page.
  *
- * Synthesizer, Goals and Ice breakers take `PeekingCat` per the spec's build
+ * Synth, Goals and Ice breakers take `PeekingCat` per the spec's build
  * table (#1), which is the default; Signal log passes `Orbit` (#2). The bar keeps its title and drops its actions, because
  * EDIT and ADD over nothing are two doors into the same room the empty
  * state's own button already opens.

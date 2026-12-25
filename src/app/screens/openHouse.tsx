@@ -47,7 +47,7 @@ function Tile({ l, n, bare }: { l: Live; n: string; bare: boolean }) {
   const face = (
     <span className="relative flex rounded-full" tabIndex={bare ? 0 : undefined}>
       <Avatar name={personOf(n).avatar} person={n} size="xl" />
-      {bare && speaking && <span aria-hidden className="absolute -inset-[3px] rounded-full shadow-[inset_0_0_0_1.5px_var(--border-primary-default)]" />}
+      {bare && speaking && <span aria-hidden className="absolute -inset-[3px] rounded-full shadow-[inset_0_0_0_1.5px_var(--color-yellow-400)]" />}
       {(l.reacts[n] ?? (mine && l.hand)) && (
         <span
           role="img"
@@ -60,7 +60,7 @@ function Tile({ l, n, bare }: { l: Live; n: string; bare: boolean }) {
     </span>
   );
   return (
-    <div className={TILE + (bare ? '' : BOX + (speaking ? 'shadow-[inset_0_0_0_1.5px_var(--border-primary-default)]' : ''))}>
+    <div className={TILE + (bare ? '' : BOX + (speaking ? 'shadow-[inset_0_0_0_1.5px_var(--color-yellow-400)]' : ''))}>
       {bare ? <Tooltip label={name}>{face}</Tooltip> : face}
       {!bare && <span className={'mt-[4px] w-full truncate text-[var(--text-default-heading)] ' + TITLE_5}>{name}</span>}
       <span className={'flex h-[16px] items-center gap-[4px] text-[var(--text-default-subtle)] ' + BODY_6}>

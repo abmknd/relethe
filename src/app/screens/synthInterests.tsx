@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import { Chip, CountNob, FieldAction, Icon, Label, BODY_5A, BODY_6, TITLE_3, toast, undoToast } from '../ds';
+import { Chip, CountNob, FieldAction, Icon, Label, BODY_5A, BODY_6, TITLE_3, blueUpdateToast, redErrorToast,  } from '../ds';
 import { ArrowDown01SharpIcon, PlusSignIcon, ViewIcon } from '../../assets/system-icons';
 import {
   BarButton, CARD, DroppedOpen, EditorChip, EditorField, PanelBar, RULE, VisibilityBar,
-} from './synthesizerKit';
+} from './synthKit';
 import {
   INTEREST_CAP, addedTags, allTags, rowCount, type Interest, type Topic,
-} from './synthesizerInterestsData';
-import { addInterest, dropInterest, interests, interestsLeft, pickInterest, restoreTopic } from './synthesizerStore';
+} from './synthInterestsData';
+import { addInterest, dropInterest, interests, interestsLeft, pickInterest, restoreTopic } from './synthStore';
 
 /**
- * SYNTHESIZER / INTERESTS — `synthesizer / interests / opened` 1477:79990,
+ * SYNTH / INTERESTS — `synthesizer / interests / opened` 1477:79990,
  * with 1499:92477 as the closed state.
  *
  *     main           1477:80044   424 x 5414   panel bar 52, seven rows, a strip
@@ -24,7 +24,7 @@ import { addInterest, dropInterest, interests, interestsLeft, pickInterest, rest
  *
  * IT IS THE GOALS CARD WITH A DIFFERENT ROW IN IT. `PanelBar` at the fixed 52,
  * a stack of rules, `DroppedOpen` for the editor, `VisibilityBar` to close it —
- * every one of those is already in `synthesizerKit`, which was written saying
+ * every one of those is already in `synthKit`, which was written saying
  * it was "what `goals` and `ice breakers` are both made of, and what
  * `interests` will be". The only new drawing on the page is the dashed chip,
  * and that went into `ds/Chip.tsx` as `Style=dashed-fill`, because a chip is a
@@ -39,7 +39,7 @@ import { addInterest, dropInterest, interests, interestsLeft, pickInterest, rest
  *
  * NOT A SINGLE NUMBER ON THIS PAGE IS STORED. Every yellow `Nob` and the
  * aside's `36/40` are `picked + added`, summed per row or over the page, and
- * they reconcile against the frame exactly. See `synthesizerInterestsData.ts`.
+ * they reconcile against the frame exactly. See `synthInterestsData.ts`.
  *
  * ONE ROW IS 40 SHORT AND IT IS FIGMA'S ROUNDING, NOT A MISTAKE HERE.
  * `Literature & Arts` measures 747 against a stated 787, all of it in the Arts
@@ -58,7 +58,7 @@ import { addInterest, dropInterest, interests, interestsLeft, pickInterest, rest
  * width the text does not have.
  *
  * THE CHIPS TOGGLE, and the `Interest log` beside them moves with every pick:
- * both read `synthesizerStore`. CANCEL in an editor puts its topic back.
+ * both read `synthStore`. CANCEL in an editor puts its topic back.
  */
 
 /** `interest-input` 1477:80070 — one topic's editor, which is `dropped-open`
@@ -68,7 +68,7 @@ function TopicEditor({ topic, onClose }: { topic: Topic; onClose: () => void }) 
   /* As it stood when the editor opened: what CANCEL puts back. */
   const [before] = useState(topic);
   const full = interestsLeft(interests.use()) <= 0;
-  const tell = () => toast(`That’s all ${INTEREST_CAP}. Remove one to add another.`, { type: 'error' });
+  const tell = () => redErrorToast(`That’s all ${INTEREST_CAP}. Remove one to add another.`);
   const add = () => {
     const word = text.trim();
     if (!word) return;
@@ -89,7 +89,7 @@ function TopicEditor({ topic, onClose }: { topic: Topic; onClose: () => void }) 
         }}
         onConfirm={() => {
           add();
-          undoToast('Saved.', () => restoreTopic(before));
+          blueUpdateToast('Saved.', { undo: () => restoreTopic(before) });
           onClose();
         }}
       >
@@ -108,7 +108,7 @@ function TopicEditor({ topic, onClose }: { topic: Topic; onClose: () => void }) 
             the row came out 80 short of its stated 787. The two types draw
             identically otherwise, which is why it is invisible until measured.
 
-            Picking, typing and removing all go through `synthesizerStore`, so
+            Picking, typing and removing all go through `synthStore`, so
             the `Interest log` beside this moves with it. */}
         <div className="flex w-full flex-wrap content-start items-start gap-[8px]" data-node="1477:80074">
           {topic.options.map((o) =>

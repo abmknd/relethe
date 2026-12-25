@@ -3,17 +3,17 @@ import { CountNob, DownloadButton, Icon, PanelDropdown, SearchBar, useDismiss, B
 import {
   ArrowDown01SharpIcon, FireIcon, ViewIcon,
 } from '../../assets/system-icons';
-import { CARD, EmptyPanel, PanelBar, RULE } from './synthesizerKit';
+import { CARD, EmptyPanel, PanelBar, RULE } from './synthKit';
 import { Orbit } from '../../assets/spot-illustrations';
 import { createStore } from './store';
 import { downloadText } from './downloadText';
 import {
   LOGGED_TOTAL, LOG_MONTHS, TRACK_RECORD, WHERE_FROM,
   type LogTone, type ProsePart, type SignalPart,
-} from './synthesizerSignalLogData';
+} from './synthSignalLogData';
 
 /**
- * SYNTHESIZER / SIGNAL LOG — `synthesizer / signal log` 1533:28710.
+ * SYNTH / SIGNAL LOG — `synthesizer / signal log` 1533:28710.
  *
  *     main           1533:28724   424 x 1017   one `signal-log-container`
  *     right-sidebar  1533:28846   320 x 1260
@@ -21,7 +21,7 @@ import {
  *       where-from   1537:42483   320 x 360   at y=56
  *       how-connect  1537:42564   320 x 828   at y=432
  *
- * THE AUDIT TRAIL. Every other synthesizer page lets you change something;
+ * THE AUDIT TRAIL. Every other synth page lets you change something;
  * this one only shows you what the system has concluded and where each
  * conclusion came from, which is why every row carries a source and a date
  * and nothing on the page is editable.
@@ -49,7 +49,7 @@ const TONE_DOT = {
   warning: 'bg-[var(--icons-warning-default)]',
 } as const;
 
-/** The same wrapping run of text and pills the synthesizer's own log draws. */
+/** The same wrapping run of text and pills the synth's own log draws. */
 function SignalLine({ parts, tone }: { parts: SignalPart[]; tone: LogTone }) {
   return (
     <div
@@ -123,7 +123,7 @@ const BUCKETS = [
 export function SignalLogView({ empty = false, onAction }: {
   /** PRODUCTION's new user: nothing read yet. */
   empty?: boolean;
-  /** OPEN SYNTHESIZER, which is the Synthesizer tab of this same rail. */
+  /** OPEN SYNTH, which is the Synth tab of this same rail. */
   onAction?: () => void;
 }) {
   const [open, setOpen] = useState<string>(LOG_MONTHS[0].label);
@@ -141,7 +141,7 @@ export function SignalLogView({ empty = false, onAction }: {
         title="Signal log"
         headline="No signals yet"
         line="What the engine reads about you appears here as you use Relethe."
-        action="Open Synthesizer"
+        action="Open Synth"
         onAction={onAction}
         art={Orbit}
       />

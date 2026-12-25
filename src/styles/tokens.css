@@ -124,7 +124,7 @@
      and the 30-segment `bar-bg` 1007:2984. A FOCUS token carrying a resting
      fill, which is the file's own choice, not a substitution made here. */
   --surface-primary-default-focus: var(--color-blue-500);
-  /* Yellow 700, not 600. The Profile Menu's Synthesizer count `Nob`
+  /* Yellow 700, not 600. The Profile Menu's Synth count `Nob`
      1128:13197 reports #efcf00, which is the 700 step; the 600 is #ffdd00.
      The only `secondary` SURFACE the file asks for. */
   --surface-secondary-default-hover: var(--color-yellow-700);
@@ -155,7 +155,7 @@
   --surface-success-on-color-hover: var(--color-green-200);
   --surface-success-default-hover: var(--color-green-700);
 
-  /* THE SYNTHESIZER'S THREE LOG TONES, added for `synthesizer / synthesizer`
+  /* SYNTH'S THREE LOG TONES, added for `synthesizer / synthesizer`
      1361:28066. Each `log-stack` paints its header and its lines with a
      `subtle` fill and the pills inside them with `on-color-hover`, one step up
      the same ramp — the pill has to read as a solid against a tinted card.
@@ -259,7 +259,7 @@
      only. */
   --icons-error-default:     var(--color-red-600);
   --icons-success-default:   var(--color-green-600);
-  /* The DEAL BREAKERS dot on the synthesizer log, and the cohort's negative
+  /* The DEAL BREAKERS dot on Synth's log, and the cohort's negative
      rows. Orange 600, the same step `surface/warning/default` takes. */
   --icons-warning-default:   var(--color-orange-600);
   --icons-secondary-default-hover: var(--color-yellow-700);

@@ -89,7 +89,7 @@ export function useFollowing(handle: string): [boolean, (on: boolean) => void] {
  * knowing the prototype's router; the prototype answers these.
  */
 export type AppPlace =
-  | 'availability' | 'notifications' | 'messages' | 'explore' | 'synthesizer' | 'signal-log'
+  | 'availability' | 'notifications' | 'messages' | 'explore' | 'synth' | 'signal-log'
   | 'matches' | 'upcoming' | 'following' | 'disavowed' | 'privacy'
   /** Out of the app, to the landing: a deactivated or deleted account. */
   | 'signed-out';
@@ -104,6 +104,16 @@ export function useMessage(who: PersonRef): (() => void) | undefined {
   const go = useContext(AppGoContext);
   if (!go) return undefined;
   return () => go('messages', who);
+}
+
+/**
+ * WHO HAS YOU BLOCKED. You can still read what they post, but not answer it or
+ * react to it: the app says so and returns true, and the press goes no further.
+ */
+export const BarredContext = createContext<((who: PersonRef) => boolean) | null>(null);
+export function useBarred(who: PersonRef): () => boolean {
+  const barred = useContext(BarredContext);
+  return () => Boolean(barred?.(who));
 }
 
 /**

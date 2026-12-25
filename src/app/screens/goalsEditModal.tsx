@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { ButtonText, ChoiceTile, DiscardDialog, Modal, useLeave, SaveButton, SettingsBar, BODY_6 } from '../ds';
-import { GOAL_CAP, GOAL_OPTIONS } from './synthesizerGoalsData';
+import { GOAL_CAP, GOAL_OPTIONS } from './synthGoalsData';
 
 /**
- * SYNTHESIZER / GOALS / EDIT — `modal-card` 1475:78817, 560x481, over
+ * SYNTH / GOALS / EDIT — `modal-card` 1475:78817, 560x481, over
  * `synthesizer / goals`.
  *
  * Measured off `figma-screens/synthesizer/goals/edit.png` at 3x:

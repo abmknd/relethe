@@ -14,7 +14,7 @@ import { Icon } from './Icon';
 import { PanelDropdown, type PanelRow } from './PanelDropdown';
 import { useDismiss } from './useDismiss';
 import { Tooltip } from './Tooltip';
-import { undoToast } from './undoToast';
+import { blueUpdateToast } from './toast';
 
 /**
  * POST MENU — what a post's `more-options` opens (owner's reference,
@@ -114,9 +114,8 @@ export function PostMenu({
       return;
     }
     setMuted(!muted);
-    undoToast(muted ? `You’ll see ${handle}’s posts again.` : `You muted ${handle}. Their posts won’t show in your feed.`, () =>
-      setMuted(muted),
-    );
+    blueUpdateToast(muted ? `You’ll see ${handle}’s posts again.` : `You muted ${handle}. Their posts won’t show in your feed.`, { undo: () =>
+      setMuted(muted) });
   };
 
   const copy: Row = {

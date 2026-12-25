@@ -5,6 +5,10 @@ import { PROFILE_MINE, type ProfileRecord } from './profileData';
  *  of `''` is a cover photo taken off; `avatar: undefined` a photo taken off. */
 export const profileEdits = createStore<Partial<ProfileRecord>>({});
 
+/** The one post pinned to the top of your profile, by `postKey`. */
+export const pinnedPost = createStore<string | null>(null);
+export const postKey = (p: { time: string; body?: string }) => `${p.time}|${p.body ?? ''}`;
+
 /** Elena's page as it stands now. */
 export function useMyProfile(): ProfileRecord {
   return { ...PROFILE_MINE, ...profileEdits.use() };

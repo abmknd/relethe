@@ -47,7 +47,7 @@ import {
  * them filed `Release` or `Fix`. `Releases` says what is in it.
  */
 export const NOTIFICATION_FILTERS = [
-  'All', 'Matching', 'Rooms', 'Reactions', 'Messages', 'Releases',
+  'All', 'Home', 'Matching', 'Rooms', 'Messages', 'Releases',
 ] as const;
 
 export type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number];
@@ -80,7 +80,7 @@ export type NotificationLead =
 
 /**
  * One line of a notification, as a run of parts rather than a string with
- * markup in it — the same shape `SETTINGS_TIPS` and the synthesizer log use.
+ * markup in it — the same shape `SETTINGS_TIPS` and the synth log use.
  *
  * A plain string is `text/default/body`; `{ strong }` is the name or the fact
  * the line turns on, in `text/default/heading`; `{ link }` is a destination in
@@ -111,10 +111,10 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Matching',
   },
   {
-    id: 'n4', kind: 'Reactions', day: 'Today', when: '11:05 am', unread: true,
+    id: 'n4', kind: 'Home', day: 'Today', when: '11:05 am', unread: true,
     lead: { person: 'Theo Lark', avatar: 'theo-lark' },
-    text: [{ strong: 'Theo Lark' }, ' echoed your post in ', { link: 'r/updating-priors' }, '.'],
-    from: 'Rooms',
+    text: [{ strong: 'Theo Lark' }, ' echoed your post.'],
+    from: 'For you',
   },
   {
     id: 'n3', kind: 'Rooms', day: 'Today', when: '10:40 am', unread: true,
@@ -160,16 +160,13 @@ export const NOTIFICATIONS: NotificationRecord[] = [
       'Your signal is ', { strong: 'eleven days old' },
       '. A short session sharpens who gets drawn this week.',
     ],
-    from: 'Synthesizer',
+    from: 'Synth',
   },
   {
-    id: 'n8', kind: 'Reactions', day: 'Yesterday', when: '8:15 am', unread: false,
+    id: 'n8', kind: 'Home', day: 'Yesterday', when: '8:15 am', unread: false,
     lead: { person: 'Sofia Mendes', avatar: 'sofia-mendes' },
-    text: [
-      { strong: 'Sofia Mendes' }, ' and four others replied to your post in ',
-      { link: 'r/climate-capital' }, '.',
-    ],
-    from: 'Rooms',
+    text: [{ strong: 'Sofia Mendes' }, ' and four others replied to your post.'],
+    from: 'For you',
   },
   {
     id: 'n9', kind: 'Rooms', day: 'Yesterday', when: '7:00 am', unread: false,
@@ -189,12 +186,12 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Matching',
   },
   {
-    id: 'n11', kind: 'Reactions', day: 'Dec 1', when: '11:20 am', unread: false,
+    id: 'n11', kind: 'Home', day: 'Dec 1', when: '11:20 am', unread: false,
     lead: { person: 'Jeremy Blunt', avatar: 'jeremy-blunt' },
     text: [{ strong: 'Jeremy Blunt' }, ' followed you.'],
     /* `Following` is where it lands — the feed rail's own second row — rather
        than `Profile`, which is a destination and not a surface this row goes
-       to. It stays in `Reactions` because that bucket is what a person did
+       to. It is under `Home` because that bucket is what a person did
        about you, which is the same thing an echo or a reply is. */
     from: 'Following',
   },
@@ -247,7 +244,7 @@ export const UPDATE_NOTIFICATIONS: NotificationRecord[] = [
     lead: { glyph: ZapIcon },
     text: [
       { strong: 'Flash Intros' },
-      ' are live. The synthesizer can now offer you an introduction between weekly draws when it is confident enough.',
+      ' are live. Synth can now offer you an introduction between weekly draws when it is confident enough.',
     ],
     from: 'Release',
   },

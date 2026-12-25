@@ -13,6 +13,8 @@ export const ROOM_CARD =
 export const RULED = 'border-b border-[var(--border-neutral-default)] last:border-b-0';
 
 export const facesOf = (names: string[]) => names.map((n) => ({ name: personOf(n).avatar, person: n }));
+/** Anya Kurosawa -> Anya K. */
+export const shortName = (n: string) => n.replace(/ (\S)\S*$/, ' $1.');
 /** Who in it you know: everyone with a profile you can open. */
 export const knownIn = (r: Room) => peopleOf(r).map((x) => x.n).filter((n) => n !== ME && personOf(n).known);
 export const crowdOf = (r: Room) => facesOf(peopleOf(r).map((x) => x.n).filter((n) => n !== ME));
@@ -23,7 +25,7 @@ export const recordOf = (x: RoomPost | RoomAnswer): PostRecord => {
   return {
     name: x.n, handle: p.handle, avatar: p.avatar, verified: p.verified, time: x.t, body: x.body, media: x.media ?? null,
     likes: (x.up ?? 0) + (kept?.claps ?? 0), dislikes: (x.down ?? 0) + Number(kept?.disliked ?? false), echoes: 0, replies: kept?.answers.length ?? 0,
-    claps: kept?.claps, disliked: kept?.disliked, bookmarked: kept?.bookmarked,
+    claps: kept?.claps, disliked: kept?.disliked, saved: kept?.saved,
   };
 };
 
@@ -33,7 +35,7 @@ export const houseRecord = (h: House, now: number): PostRecord => {
   return {
     name: h.host, handle: p.handle, avatar: p.avatar, verified: p.verified, time: ago(h.at, now), body: h.title,
     likes: (h.up ?? 0) + (h.claps ?? 0), dislikes: (h.down ?? 0) + Number(h.disliked ?? false), echoes: 0, replies: h.chat.length,
-    claps: h.claps, disliked: h.disliked, bookmarked: h.bookmarked,
+    claps: h.claps, disliked: h.disliked, saved: h.saved,
   };
 };
 /** "Abel's Open-house". */

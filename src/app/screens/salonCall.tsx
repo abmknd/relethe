@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Avatar, BadgeText, BannerInfo, BREATHE_BUTTON, BREATHE_SURFACE, Button, Check, CopyTag, CountNob, EmptyState, FieldAction, FieldCancel, FloatPanel, GlassPill, GlassTag, Icon, SearchBar, Tooltip, useCopied,
+  Avatar, BadgeText, BannerInfo, BREATHE_BUTTON, BREATHE_SURFACE, Button, Check, CopyTag, CountNob, EmptyState, FieldAction, FloatPanel, GlassPill, GlassTag, Icon, SearchBar, Tooltip, useCopied,
   type Glyph, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_4B, TITLE_5,
 } from '../ds';
 import {
@@ -16,17 +16,17 @@ import {
   answerKnock, camOn, clock, firstOf, helps, houseOpen, leaveLive, micOn, roomBy, roomModal, rooms, salonCode, salonLink, setDoor, toggleCaptions, toggleHand, toggleShare,
   walkIn, type Live,
 } from './roomsStore';
-import { CallChat, CallPeople, CallSettings, CameraToggle, MicToggle, ReactTray, Tool, VoiceBars, Waiting } from './callParts';
+import { CallChat, CallClock, CallPeople, CallSettings, CameraToggle, MicToggle, ReactTray, Tool, VoiceBars, Waiting } from './callParts';
 import { SalonLive } from './roomsKit';
 
 /**
  * A SALON YOU HAVE JOINED (owner, 2026-12-24): the Open-house's panel, grown to
  * fill the screen. White cards on the page's own Grey 50; Grey 50 boxes for
- * whoever is here, Blue 600 round whoever speaks; People and Chat on a second
+ * whoever is here, Yellow 400 round whoever speaks; People and Chat on a second
  * card at the right; the same mic, round buttons and LEAVE. LIGHT, LIKE THE
  * REST OF THE APP: the reference is dark, and only the salon pass is Blue 900.
  * Its host can leave and come back: it ends when its time is up, or when a host
- * presses the red button. Minimised, it is the same disc in the corner. The prototype never opens a
+ * presses the red button beside LEAVE. Minimised, it is the same disc in the corner. The prototype never opens a
  * real camera, microphone or screen: a camera that is on shows the person's
  * picture.
  */
@@ -35,19 +35,6 @@ const PANEL = 'rounded-[16px] bg-[var(--surface-neutral-default)] shadow-[inset_
 const BOX = 'relative flex min-h-0 min-w-0 flex-col items-center justify-center overflow-hidden rounded-[12px] bg-[var(--surface-neutral-subtle)] ';
 const TILES = 9;
 type Side = 'people' | 'chat' | null;
-
-/** How long it has been on: 2:28, 1:04:09. */
-function Clock({ since }: { since: number }) {
-  const [now, setNow] = useState(Date.now);
-  useEffect(() => {
-    const t = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(t);
-  }, []);
-  const s = Math.max(0, Math.floor((now - since) / 1000));
-  const two = (n: number) => String(n).padStart(2, '0');
-  const h = Math.floor(s / 3600);
-  return <span className="tabular-nums">{h ? `${h}:${two(Math.floor(s / 60) % 60)}` : Math.floor(s / 60)}:{two(s % 60)}</span>;
-}
 
 /** A round button that opens a popover. */
 function PopTool({ glyph, label, width, align = 'left', children }: { glyph: Glyph; label: string; width: number; align?: 'left' | 'right'; children: ReactNode }) {
@@ -119,7 +106,7 @@ function Seat({ l, n, at = 'grid', onPick }: { l: Live; n: string; at?: 'grid' |
           </span>
         </>
       )}
-      {speaking && <span aria-hidden className="absolute inset-0 rounded-[12px] shadow-[inset_0_0_0_2px_var(--border-primary-default)]" />}
+      {speaking && <span aria-hidden className="absolute inset-0 rounded-[12px] shadow-[inset_0_0_0_2px_var(--color-yellow-400)]" />}
       {said && (
         <span
           role="img"
@@ -154,7 +141,9 @@ function Screen({ strip = false, onPick }: { strip?: boolean; onPick?: () => voi
 }
 
 const SCREEN = 'your screen';
-/** GRID-VIEW is nine equal cards. SPOTLIGHT-VIEW gives one of them four fifths of
+/** GRID-VIEW grows with the call (owner, 2026-12-25): up to four people it is two
+ *  by two, five or six are three by two, and from seven it is three by three. A
+ *  card is never stretched to fill what is empty. SPOTLIGHT-VIEW gives one of them four fifths of
  *  the space and lines the rest up under it: whoever you picked, or your screen
  *  while you share it, or whoever is speaking (owner, 2026-12-25). */
 function Stage({ l, spot, pick, onPick, toPeople }: { l: Live; spot: boolean; pick: string | null; onPick: (n: string | null) => void; toPeople: () => void }) {
@@ -183,14 +172,19 @@ function Stage({ l, spot, pick, onPick, toPeople }: { l: Live; spot: boolean; pi
   const seen = order.slice(0, order.length > most ? most - 1 : most);
   const rest = order.length - seen.length;
   const n = seen.length + Number(rest > 0) + Number(l.sharing ?? false);
-  const cols = n === 1 ? 1 : n <= 4 ? 2 : 3;
+  const cols = n <= 4 ? 2 : 3;
+  const rows = n <= 6 ? 2 : 3;
+  const phone = window.innerWidth <= 740;
   return (
     <div
-      className="app-scroll grid min-h-0 flex-1 auto-rows-fr gap-[8px] max-[740px]:auto-rows-min max-[740px]:content-start max-[740px]:overflow-y-auto"
-      style={{ gridTemplateColumns: `repeat(${cols > 2 && window.innerWidth <= 740 ? 2 : cols}, minmax(0, 1fr))` }}
+      className="app-scroll grid min-h-0 flex-1 gap-[8px] max-[740px]:auto-rows-min max-[740px]:content-start max-[740px]:overflow-y-auto"
+      style={{
+        gridTemplateColumns: `repeat(${phone ? 2 : cols}, minmax(0, 1fr))`,
+        gridTemplateRows: phone ? undefined : `repeat(${rows}, minmax(0, 1fr))`,
+      }}
     >
       {l.sharing && <Screen />}
-      {seen.map((x) => <Seat key={x} l={l} n={x} at={n === 1 ? 'big' : 'grid'} onPick={() => onPick(x)} />)}
+      {seen.map((x) => <Seat key={x} l={l} n={x} onPick={() => onPick(x)} />)}
       {rest > 0 && (
         <button type="button" onClick={toPeople} aria-label={`${rest} more. See everyone`} className={BOX + 'row-glare max-[740px]:aspect-[4/3]'}>
           <span className="grid size-[64px] place-items-center rounded-full border-[length:var(--border-width-lg)] border-[var(--border-primary-highlight)] bg-[var(--surface-secondary-subtle-hover)] text-[var(--text-default-heading)]">
@@ -213,7 +207,6 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
   const runs = helps(h);
   const [side, setSide] = useState<Side>(() => (window.innerWidth > 1000 ? 'people' : null));
   const [find, setFind] = useState('');
-  const [ready, setReady] = useState(host && phase === 'joining');
   const [spot, setSpot] = useState(false);
   const [pick, setPick] = useState<string | null>(null);
   const choose = (n: string | null) => {
@@ -239,6 +232,13 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
   };
   const link = e && room ? salonLink(room.id, e.id, e.no) : '';
   const code = e && room ? salonCode(room, e.no) : '';
+  const about = (
+    <div className="flex flex-col gap-[12px] p-[20px]">
+      <p className={'text-[var(--text-default-heading)] ' + TITLE_4B}>{h.title}</p>
+      {e?.about && <p className={'text-[var(--text-default-body)] ' + BODY_4A}>{e.about}</p>}
+      {e && <p className={'text-[var(--text-default-subtle)] ' + BODY_5A}>{`Hosted by ${host ? 'you' : h.host}. Ends ${clock(e.end)} (EST).`}</p>}
+    </div>
+  );
   const joining = (
     <div className="flex flex-col items-start gap-[12px]">
       <CopyLine text={link} />
@@ -287,17 +287,17 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
                   </button>
                 </Tooltip>
                 <SalonLive />
-                <span className="flex min-w-0 overflow-hidden"><BadgeText>{h.salon}</BadgeText></span>
+                <span className="flex min-w-0 overflow-hidden max-[740px]:hidden"><BadgeText>{h.salon}</BadgeText></span>
               </div>
               <div className="flex shrink-0 items-center gap-[8px]">
-                <PopTool glyph={InformationDiamondIcon} label="About this salon" width={320} align="right">
-                  <div className="flex flex-col gap-[12px] p-[20px]">
-                    <p className={'text-[var(--text-default-heading)] ' + TITLE_4B}>{h.title}</p>
-                    {e?.about && <p className={'text-[var(--text-default-body)] ' + BODY_4A}>{e.about}</p>}
-                    {e && <p className={'text-[var(--text-default-subtle)] ' + BODY_5A}>{`Hosted by ${host ? 'you' : h.host}. Ends ${clock(e.end)} (EST).`}</p>}
-                  </div>
+                <span className="flex max-[740px]:hidden">
+                  <PopTool glyph={InformationDiamondIcon} label="About this salon" width={320} align="right">{about}</PopTool>
+                </span>
+                {/* On a phone the bar has no room for About, so it opens over the address. */}
+                <PopTool glyph={LinkChainIcon} label="Address and invite code" width={320} align="right">
+                  <div className="hidden max-[740px]:block">{about}</div>
+                  <div className="p-[20px] max-[740px]:pt-0">{joining}</div>
                 </PopTool>
-                <PopTool glyph={LinkChainIcon} label="Address and invite code" width={320} align="right"><div className="p-[20px]">{joining}</div></PopTool>
                 {runs && (
                   <PopTool glyph={SecurityIcon} label="Who can come in" width={320} align="right">
                     <div className="flex flex-col p-[8px]">
@@ -317,13 +317,26 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
                   </PopTool>
                 )}
                 <Button tone="danger-subtle" onClick={out}>LEAVE</Button>
+                {runs && (
+                  <Tooltip label="End call">
+                    <button
+                      type="button"
+                      aria-label="End the call for everyone"
+                      onClick={() => roomModal.set({ k: 'endHouse' })}
+                      className={BREATHE_BUTTON + ' relative size-[32px] shrink-0 text-[var(--text-neutral-heading)]'}
+                    >
+                      <span aria-hidden className={BREATHE_SURFACE + ' bg-[var(--color-red-600)]'} />
+                      <span className="relative flex"><Icon as={CallEndFilledIcon} size={16} /></span>
+                    </button>
+                  </Tooltip>
+                )}
               </div>
             </header>
             <div className="relative flex min-h-0 flex-1 flex-col gap-[16px] p-[20px] max-[740px]:p-[12px]">
               <div className="flex shrink-0 flex-wrap items-end justify-between gap-[12px]">
                 <div className="flex min-w-0 flex-col gap-[4px]">
                   <h2 className={'break-words text-[var(--text-default-heading)] ' + TITLE_2}>{h.title}</h2>
-                  <p className={'text-[var(--text-default-subtle)] ' + BODY_5A}><Clock since={h.at} /></p>
+                  <p className={'text-[var(--text-default-subtle)] ' + BODY_5A}><CallClock since={h.at} /></p>
                 </div>
                 <div className="flex min-w-0 items-center gap-[8px]">
                   <GlassPill>
@@ -363,36 +376,11 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
                   ) : <p className={'text-[var(--text-default-placeholder)] ' + BODY_4A}>Captions show here when someone speaks.</p>}
                 </div>
               )}
-              {ready && (
-                <div className={'absolute bottom-[32px] left-[32px] z-[3] flex w-[320px] max-w-[calc(100%-48px)] flex-col gap-[12px] rounded-[16px] bg-[var(--surface-neutral-default)] p-[16px] shadow-[inset_0_0_0_1px_var(--border-neutral-default),0_4px_12px_0_rgba(0,0,0,0.08)] max-[740px]:left-[24px]'}>
-                  <div className="flex items-start justify-between gap-[12px]">
-                    <span className="flex min-w-0 flex-col gap-[2px]">
-                      <span className={'text-[var(--text-default-heading)] ' + TITLE_4B}>Your salon is on</span>
-                      <span className={'text-[var(--text-default-subtle)] ' + BODY_5A}>Everyone invited has been told. This gets them in faster.</span>
-                    </span>
-                    <FieldCancel label="Close" onClick={() => setReady(false)} />
-                  </div>
-                  {joining}
-                </div>
-              )}
             </div>
             <footer className="flex w-full shrink-0 flex-wrap items-center justify-between gap-[12px] border-t border-[var(--border-neutral-default)] px-[20px] py-[12px] max-[740px]:justify-center max-[740px]:px-[12px]">
               <div className="flex items-center gap-[8px]">
                 <MicToggle on={l.mic} />
                 <CameraToggle on={l.cam} />
-                {runs && (
-                  <Tooltip label="End call">
-                    <button
-                      type="button"
-                      aria-label="End the call for everyone"
-                      onClick={() => roomModal.set({ k: 'endHouse' })}
-                      className={BREATHE_BUTTON + ' relative size-[32px] text-[var(--text-neutral-heading)]'}
-                    >
-                      <span aria-hidden className={BREATHE_SURFACE + ' bg-[var(--color-red-600)]'} />
-                      <span className="relative flex"><Icon as={CallEndFilledIcon} size={16} /></span>
-                    </button>
-                  </Tooltip>
-                )}
               </div>
               <div className="flex items-center gap-[8px] max-[740px]:gap-[2px]">
                 <Tool glyph={ComputerIcon} label={l.sharing ? 'Stop sharing your screen' : 'Share your screen'} on={l.sharing ?? false} onClick={share} />

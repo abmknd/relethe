@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import {
   AppGoContext, Avatar, Bubble, CHAT_GAP, chatRun, RUN, type Said, DisavowContext, DisavowDialog, EmptyState, FieldCancel, Icon, karmaToast, MessageMeta,
-  ModeDropdown, OptionsMenu, PersonLinkContext, readImage, Tooltip, undoToast,
+  ModeDropdown, OptionsMenu, PersonLinkContext, readImage, Tooltip, blueUpdateToast,
   BODY_4A, BODY_5A, TITLE_3, TITLE_4B, TITLE_6, type Glyph,
 } from '../ds';
 import {
@@ -16,14 +16,14 @@ import { endorse } from './endorsedStore';
 import { FILL_WINDOW } from './fillPanel';
 import { PickTimeDialog } from './meetingDialogs';
 import { dateOf } from './upcomingStore';
-import { QUESTIONS, type SynthesizerTab } from './synthesizerData';
-import { answer } from './synthesizerStore';
+import { QUESTIONS, type SynthTab } from './synthData';
+import { answer } from './synthStore';
 import {
   choose, done, LIKED, restartThread, sayLiked, synthThread, synthWriting, tellSynth, type SynthEntry,
 } from './synthChatStore';
 
 /**
- * THE SYNTHESIZER IS A CHAT (owner's two screens, 2026-12-21).
+ * THE SYNTH IS A CHAT (owner's two screens, 2026-12-21).
  *
  *     bar        54    the filled mark on a 20 Blue 600 disc, SYNTH, the dots
  *     thread           Messages' own bubbles, in a 16 gutter
@@ -42,7 +42,7 @@ type Mode = 'Conversational' | 'Questionnaire';
 
 const DANIEL = { name: 'Daniel Hartmann', handle: '@danielhartmann', avatar: 'daniel-hartmann' } as const;
 
-/** The FILLED Synthesizer mark, white on a 20 Blue 600 disc: the bar's, and
+/** The FILLED Synth mark, white on a 20 Blue 600 disc: the bar's, and
  *  the face Synth signs its messages with. */
 function SynthMark() {
   return (
@@ -553,7 +553,7 @@ function QuestionBox({ at, onNext, onAgain }: { at: number; onNext: () => void; 
 export function SynthChat({ empty = false, onTab }: {
   /** PRODUCTION's new user: nothing said yet. */
   empty?: boolean;
-  onTab?: (t: SynthesizerTab) => void;
+  onTab?: (t: SynthTab) => void;
 }) {
   const go = useContext(AppGoContext);
   const disavow = useContext(DisavowContext);
@@ -593,7 +593,7 @@ export function SynthChat({ empty = false, onTab }: {
               onSelect: () => {
                 const before = synthThread.get();
                 restartThread();
-                undoToast('Started over. What Synth learned stays in your log.', () => synthThread.set(before));
+                blueUpdateToast('Started over. What Synth learned stays in your log.', { undo: () => synthThread.set(before) });
               },
             },
           ]}

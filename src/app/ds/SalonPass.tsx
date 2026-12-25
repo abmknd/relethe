@@ -4,21 +4,16 @@ import { Button } from './Button';
 import { Icon } from './Icon';
 import { GlassTag } from './Media';
 import { Tag } from './Tag';
-import { Tilt } from './Tilt';
+import { PassCard } from './PassCard';
 import { Tooltip } from './Tooltip';
 import { useCopied } from './useCopied';
-import { ditheredGlow } from './ditheredGlow';
 import { BODY_5A, TITLE_4B, TITLE_5, TITLE_6 } from './type';
 
 /**
  * SALON PASS (owner's card, 2026-12-24): a salon as a ticket, on Blue 900. The
  * face says whose it is, what it is about and where; the stub, past the
- * notches, says when and has the way in. It leans a little toward the pointer,
- * and the picture and the light move with it: never on touch, never under
- * reduced motion.
- *
- * THE LIGHT IS DITHERED, like our pictures: square Blue 700 dots that thin out
- * from the middle of the band (`ditheredGlow`).
+ * notches, says when and has the way in. The card itself, its lean and its
+ * light are `PassCard`.
  *
  * THE BARS ARE THE INVITE CODE. Pointing at them, or reaching them with the
  * keyboard, draws the code across them on Yellow 600, and pressing copies it.
@@ -58,12 +53,14 @@ function CodeBars({ code }: { code: string }) {
   );
 }
 
-export function SalonPass({ title, room, status, live = false, label, when, people, link, code, exclusive = false, action }: {
+export function SalonPass({ title, room, status, live = false, over = false, label, when, people, link, code, exclusive = false, action }: {
   title: string;
   room: string;
   /** Upcoming, Past, Cancelled. LIVE is its own tag. */
   status: string;
   live?: boolean;
+  /** Held already, or called off. The card is plain and still. */
+  over?: boolean;
   /** Over the time: the day, or how long it has been on. */
   label: string;
   when: string;
@@ -79,21 +76,7 @@ export function SalonPass({ title, room, status, live = false, label, when, peop
   const [copied, copy] = useCopied();
   const notch = 'absolute top-0 size-[20px] -translate-y-1/2 rounded-full bg-[var(--surface-primary-subtle)] ';
   return (
-    <Tilt maxTilt={2} className="mx-auto w-full max-w-[488px]">
-      <article
-        className="relative w-full overflow-hidden rounded-[20px] bg-[var(--color-blue-900)] text-[var(--text-neutral-heading)]"
-        data-component="salon-pass"
-        data-select="brand"
-      >
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -inset-x-[96px] inset-y-0 [image-rendering:pixelated]"
-          style={{
-            backgroundImage: `url(${ditheredGlow()})`,
-            backgroundSize: '100% 100%',
-            transform: 'translateX(calc(var(--lean-x, 0) * 72px))',
-          }}
-        />
+    <PassCard name="salon-pass" over={over}>
         <div className="relative px-[20px] pb-[18px] pt-[16px] max-[480px]:px-[16px]">
           <div className="mb-[14px] flex h-[20px] items-center gap-[8px]">
             <span className="flex shrink-0 text-[var(--color-yellow-600)]"><Icon as={SalonFilledIcon} size={20} /></span>
@@ -132,9 +115,9 @@ export function SalonPass({ title, room, status, live = false, label, when, peop
             type="button"
             onClick={() => copy(`https://${link}`)}
             aria-label={copied ? 'Link copied' : 'Copy the salon’s link'}
-            className={FOCUS + 'mt-[12px] flex max-w-full items-center gap-[8px] rounded-[4px] text-left text-[var(--color-blue-200)] ' + BODY_5A}
+            className={FOCUS + 'mt-[12px] flex max-w-full items-center gap-[8px] rounded-[4px] text-left ' + BODY_5A}
           >
-            <span className="min-w-0 truncate bg-[var(--color-yellow-600)] px-px text-[var(--text-primary-default)]" aria-live="polite">{copied ? 'Link copied' : link}</span>
+            <span className="min-w-0 truncate" aria-live="polite">{copied ? 'Link copied' : link}</span>
             <span className="flex shrink-0"><Icon as={copied ? Tick02Icon : CopyIcon} size={16} /></span>
           </button>
         </div>
@@ -151,7 +134,6 @@ export function SalonPass({ title, room, status, live = false, label, when, peop
           </div>
           {action && <Button block tone={action.back ? 'yellow' : 'on-color'} onClick={action.onClick}>{action.label}</Button>}
         </div>
-      </article>
-    </Tilt>
+    </PassCard>
   );
 }

@@ -25,9 +25,9 @@ const STATUS = {
   hover: 'shadow-[inset_0_0_0_1px_var(--border-primary-default)]',
   focus: 'shadow-[inset_0_0_0_1px_var(--border-primary-default)] outline outline-2 outline-offset-2 outline-[var(--border-primary-default)]',
   disabled: 'shadow-[inset_0_0_0_1px_var(--border-neutral-subtle)] bg-[var(--surface-neutral-subtle)]',
-  success: 'shadow-[inset_0_0_0_1px_var(--color-success-700)]',
+  success: 'shadow-[inset_0_0_0_1px_var(--color-green-700)]',
   error: 'shadow-[inset_0_0_0_1px_var(--border-error-default)]',
-  warning: 'shadow-[inset_0_0_0_1px_var(--color-warning-600)]',
+  warning: 'shadow-[inset_0_0_0_1px_var(--color-orange-600)]',
 } as const;
 
 export function Check({

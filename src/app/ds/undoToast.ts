@@ -7,5 +7,5 @@ import { toast } from './toast';
  * `ConfirmDialog` instead.
  */
 export function undoToast(message: string, undo: () => void) {
-  toast(message, { duration: 6000, action: { label: 'UNDO', onClick: undo } });
+  toast(message, { undo });
 }

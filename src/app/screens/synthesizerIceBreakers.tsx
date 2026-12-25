@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Avatar, ConfirmDialog, CountNob, Icon, VerifiedBadge, BODY_4A, BODY_4B, BODY_6, BODY_6B, TITLE_3, TITLE_5, toast } from '../ds';
+import { Avatar, ConfirmDialog, CountNob, Icon, VerifiedBadge, BODY_4A, BODY_4B, BODY_6, BODY_6B, TITLE_3, TITLE_5, undoToast } from '../ds';
 import { FireIcon, PlusSignIcon, ViewIcon } from '../../assets/system-icons';
 import { BarButton, CARD, EmptyPanel, GoalRow, PanelBar, VisibilityBar } from './synthesizerKit';
 import {
@@ -250,7 +250,7 @@ export function IceBreakersView({ empty = false }: { empty?: boolean }) {
               }
               setBreakers((bs) => bs.map((x) => (x.title === b.title ? { ...x, tags, answer: tags[0] } : x)));
               setOpen(null);
-              toast('Saved.');
+              undoToast('Saved.', () => setBreakers((bs) => bs.map((x) => (x.title === b.title ? b : x))));
             }}
             last={false}
             hint={open === b.title ? `${b.tags.length}/1` : undefined}

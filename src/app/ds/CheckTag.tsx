@@ -105,7 +105,7 @@ export function CopyTag({ text, label }: { text: string; label: string }) {
 }
 
 /** The tags a post carries, between its words and its actions: `BadgeText`'s
- *  6 radius box in the tag's fill, and one ink for all of them, Neutral 600
+ *  6 radius box in the tag's fill, and one ink for all of them, Grey 600
  *  (owner, 2026-12-24). */
 export function PostTagRow({ tags }: { tags: PostTag[] }) {
   if (tags.length === 0) return null;

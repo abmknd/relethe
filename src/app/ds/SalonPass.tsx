@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react';
-import { CopyIcon, SalonFilledIcon, Tick02Icon } from '../../assets/system-icons';
+import { CopyIcon, SalonFilledIcon, StarFilledIcon, Tick02Icon } from '../../assets/system-icons';
 import art from '../../assets/app/architectural-studio-square.webp';
 import { Button } from './Button';
 import { Icon } from './Icon';
@@ -23,6 +22,9 @@ import { BODY_5A, TITLE_4B, TITLE_5, TITLE_6 } from './type';
  *
  * THE BARS ARE THE INVITE CODE. Pointing at them, or reaching them with the
  * keyboard, draws the code across them on Yellow 600, and pressing copies it.
+ *
+ * EXCLUSIVE, for a salon that isn't open to you: LIVE's twin in the opposite
+ * corner of the picture, white with Blue 900 ink (owner, 2026-12-25).
  *
  * It stands on Blue 50 (`salon` in the pop-up), so its notches are Blue 50.
  */
@@ -56,7 +58,7 @@ function CodeBars({ code }: { code: string }) {
   );
 }
 
-export function SalonPass({ title, room, status, live = false, label, when, people, link, code, note, action }: {
+export function SalonPass({ title, room, status, live = false, label, when, people, link, code, exclusive = false, action }: {
   title: string;
   room: string;
   /** Upcoming, Past, Cancelled. LIVE is its own tag. */
@@ -69,8 +71,8 @@ export function SalonPass({ title, room, status, live = false, label, when, peop
   people: string;
   link: string;
   code: string;
-  /** In place of the button, when there is nothing to press. */
-  note?: ReactNode;
+  /** You aren't one of its attendees. */
+  exclusive?: boolean;
   /** `back`: you are in it already, so the button is Yellow 600. */
   action?: { label: string; onClick: () => void; back?: boolean };
 }) {
@@ -107,6 +109,19 @@ export function SalonPass({ title, room, status, live = false, label, when, peop
             <span className="absolute left-[12px] top-[12px] flex">
               {live ? <Tag size="sm" tone="success-solid" live>Live</Tag> : <GlassTag><span className="uppercase">{status}</span></GlassTag>}
             </span>
+            {exclusive && (
+              <span className="absolute bottom-[12px] right-[12px] flex">
+                <Tooltip label="You’re not an attendee">
+                  <span
+                    tabIndex={0}
+                    className={FOCUS + 'inline-flex items-center gap-[8px] rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] px-[10px] py-[2px] uppercase text-[var(--color-blue-900)] ' + TITLE_6}
+                  >
+                    <Icon as={StarFilledIcon} size={12} />
+                    Exclusive
+                  </span>
+                </Tooltip>
+              </span>
+            )}
           </div>
           <h2 className="type-display mt-[18px] text-balance break-words text-[30px] font-normal leading-[34px] tracking-[-0.3px] text-[var(--text-neutral-heading)]">{title}</h2>
           <p className={'mt-[10px] flex items-center gap-[8px] text-[var(--color-yellow-600)] ' + TITLE_4B}>
@@ -119,7 +134,7 @@ export function SalonPass({ title, room, status, live = false, label, when, peop
             aria-label={copied ? 'Link copied' : 'Copy the salon’s link'}
             className={FOCUS + 'mt-[12px] flex max-w-full items-center gap-[8px] rounded-[4px] text-left text-[var(--color-blue-200)] ' + BODY_5A}
           >
-            <span className="min-w-0 truncate" aria-live="polite">{copied ? 'Link copied' : link}</span>
+            <span className="min-w-0 truncate bg-[var(--color-yellow-600)] px-px text-[var(--text-primary-default)]" aria-live="polite">{copied ? 'Link copied' : link}</span>
             <span className="flex shrink-0"><Icon as={copied ? Tick02Icon : CopyIcon} size={16} /></span>
           </button>
         </div>
@@ -135,7 +150,6 @@ export function SalonPass({ title, room, status, live = false, label, when, peop
             <span className="flex shrink-0"><CodeBars code={code} /></span>
           </div>
           {action && <Button block tone={action.back ? 'yellow' : 'on-color'} onClick={action.onClick}>{action.label}</Button>}
-          {note && <p className={'text-[var(--color-blue-100)] ' + BODY_5A}>{note}</p>}
         </div>
       </article>
     </Tilt>

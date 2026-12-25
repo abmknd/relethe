@@ -83,17 +83,26 @@ export function DateTile({ month, day }: { month: string; day: number }) {
 }
 
 /** The date tile of a salon that is on: NOW, 4, and a 20 play button, together as
- *  tall as the day is, on Yellow 100 (owner, 2026-12-24). */
-export function NowTile() {
+ *  tall as the day is, on Blue 50. While you are in it the button is a moving
+ *  waveform the same size, four 1px bars and no disc (owner, 2026-12-25). */
+export function NowTile({ inside = false }: { inside?: boolean }) {
   return (
     <span
       aria-hidden
-      className="flex w-[48px] shrink-0 flex-col items-center overflow-hidden rounded-[8px] bg-[var(--surface-secondary-subtle-hover)] pb-[6px] pt-[4px] text-center"
+      className="flex w-[48px] shrink-0 flex-col items-center overflow-hidden rounded-[8px] bg-[var(--surface-primary-subtle)] pb-[6px] pt-[4px] text-center"
     >
       <span className={'uppercase text-[var(--text-default-caption)] ' + BODY_6B}>Now</span>
-      <span className="mt-[4px] grid size-[20px] place-items-center rounded-full bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]">
-        <Icon as={PlayMediaIcon} size={10} />
-      </span>
+      {inside ? (
+        <span className="mt-[4px] flex size-[20px] items-center justify-center gap-[3px] text-[var(--icons-primary-default)]">
+          {[10, 18, 14, 8].map((h, i) => (
+            <span key={i} className="house-bar w-px bg-current" style={{ height: h, animationDelay: `${i * -210}ms` }} />
+          ))}
+        </span>
+      ) : (
+        <span className="mt-[4px] grid size-[20px] place-items-center rounded-full bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)]">
+          <Icon as={PlayMediaIcon} size={10} />
+        </span>
+      )}
     </span>
   );
 }

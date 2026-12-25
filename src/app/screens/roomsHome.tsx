@@ -1,16 +1,16 @@
 import { useContext } from 'react';
 import {
   AppGoContext, BannerInfo, Button, ButtonPair, ButtonTextCap, CaughtUp, EmptyState, IllustratedCard, InfoBanner, ModeDropdown, OptionsMenu, OverviewPanel, PageBar, Panel,
-  PoolBar, SearchBar, SeatField, StretchRow, TipLines, BODY_4A,
+  PoolBar, SearchBar, SeatField, StretchRow, TipLines, BODY_4A, BODY_5A,
 } from '../ds';
 import { Delete02Icon, MenuLogoutIcon, PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon, Setting03Icon } from '../../assets/system-icons';
 import { NothingSent } from '../../assets/spot-illustrations';
 import studioArt from '../../assets/app/architectural-studio.webp';
 import { NothingMatches } from './searching';
-import { ME, OWN_MAX, ROOM_MAX, type Room } from './roomsSeed';
+import { OWN_MAX, ROOM_MAX, type Room } from './roomsSeed';
 import {
-  eventsOf, firstOf, heirsOf, isBlocked, leftIn, namesOf, num, onNow, originOf, ownedCount, owns, peopleOf, roomBy, roomModal, roomQuery, rooms, roomTabs, roleIn,
-  runs, saidByMe, seatsLeft, shownPosts, toCome, sizeOf, startCreate, useRoomsGo,
+  eventsOf, isBlocked, leftIn, num, onNow, originOf, ownedCount, owns, roomBy, roomModal, roomQuery, rooms, roomTabs, roleIn,
+  runs, saidByMe, seatsLeft, shownPosts, sinceOf, toCome, sizeOf, startCreate, useRoomsGo,
 } from './roomsStore';
 import { InviteItem, Quiet, RoleBadge, RoomFoot, RoomMeta, RoomPostItem, SalonTag, SentRow } from './roomsKit';
 import { ROOM_CARD, RULED } from './roomsShared';
@@ -245,19 +245,17 @@ export function RoomInvitesAside() {
 // -------------------------------------------------------------------- manage
 function ManageItem({ r }: { r: Room }) {
   const go = useRoomsGo();
-  const s = rooms.use();
   const mine = owns(r);
-  const heirs = heirsOf(r).map((x) => firstOf(x.n));
-  const waiting = s.sent.filter((x) => x.room === r.id && x.state === 'waiting').length;
   return (
     <div className={'flex w-full flex-col gap-[12px] p-[20px] ' + RULED}>
       <RoomMeta
         r={r}
         onOpen={() => go({ at: 'room', id: r.id })}
         tags={<RoleBadge role={roleIn(r)} />}
-        detail={`${sizeOf(r)}, ${seatsLeft(r).toLowerCase()}${waiting ? `, ${waiting} invited` : ''}`}
+        detail={<span className={BODY_5A}>{`Since ${sinceOf(r)}`}</span>}
         trailing={
           <OptionsMenu
+            float
             label={`Options for ${r.name}`}
             rows={[
               { label: 'Open room', glyph: RoomsOutlinedIcon, onSelect: () => go({ at: 'room', id: r.id }) },
@@ -271,13 +269,7 @@ function ManageItem({ r }: { r: Room }) {
       />
       <SeatField taken={r.m.length} total={ROOM_MAX} />
       <BannerInfo
-        parts={
-          !mine
-            ? [{ link: peopleOf(r)[0]?.n ?? ME }, ' owns it. You invite, remove and create salons.']
-            : heirs.length > 0
-              ? [{ link: namesOf(heirs) }, ` ${heirs.length > 1 ? 'take' : 'takes'} over if you leave.`]
-              : ['No successor yet. If you leave, the room is deleted.']
-        }
+        parts={[{ link: sizeOf(r) }, `, ${seatsLeft(r).toLowerCase()}`]}
       />
       <ButtonPair
         quiet={[
@@ -320,7 +312,7 @@ export function RoomsManageAside() {
       </Panel>
       <Panel title="Rooms notification" action={null} pad={0}>
         <div className="flex flex-col items-start gap-[12px] p-[16px]">
-          <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>It’s in Settings, with the rest of your notifications. To quiet one room, mute it from its menu.</p>
+          <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>It’s in Settings, with the rest of your notifications. To stop hearing from just one room, open it and choose Mute room in its 3-dot menu.</p>
           <Button tone="subtle" onClick={() => go?.('notifications')}>OPEN SETTINGS</Button>
         </div>
       </Panel>

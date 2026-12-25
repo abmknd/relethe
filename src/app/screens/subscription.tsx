@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   BadgeText, Button, ButtonText, Icon,
-  BODY_4A, BODY_6B, TITLE_1, TITLE_2, toast,
+  BODY_4A, BODY_6B, TITLE_1, TITLE_2, undoToast,
 } from '../ds';
 import { PanelBar } from './synthesizerKit';
 import { CardModal, LeavePlusDialog, type Card } from './planDialogs';
@@ -26,7 +26,7 @@ import {
  *
  * AND THEY CARRY NO RING. Every other card in the synthesizer kit draws a 1px
  * `border/neutral/default` inset; these three are plain white on the page's
- * Neutral 50 with a 16 radius. Measured at three heights down the left edge
+ * Grey 50 with a 16 radius. Measured at three heights down the left edge
  * and there is no hairline at any of them, so the local `CARD` here is the
  * kit's without its shadow rather than an import of it.
  *
@@ -78,7 +78,7 @@ function YourPlan({ ending, onAsk, onKeep }: {
           onSave={(c) => {
             setCard(c);
             setUpdating(false);
-            toast('Your card is updated.');
+            undoToast('Your card is updated.', () => setCard(card));
           }}
           onClose={() => setUpdating(false)}
         />
@@ -406,7 +406,7 @@ export function SubscriptionView() {
         onAsk={setAsking}
         onKeep={() => {
           setEnding(false);
-          toast('You’re staying on Plus.');
+          undoToast('You’re staying on Plus.', () => setEnding(true));
         }}
       />
       <Plans onPick={() => setAsking('switch')} ending={ending} />

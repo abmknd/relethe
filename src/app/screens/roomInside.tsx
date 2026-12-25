@@ -244,12 +244,12 @@ function RoomWords({ r }: { r: Room }) {
   const [open, setOpen] = useState(false);
   const owner = peopleOf(r)[0]?.n ?? '';
   const rules = r.rules ?? [];
-  const YET = 'You haven’t made one yet';
+  const YET = runs(r) ? 'You haven’t made one yet.' : 'None has been made yet.';
   return (
     <>
       <div className="flex w-full flex-col gap-[8px] border-b border-[var(--border-neutral-default)] bg-[var(--surface-primary-subtle)] p-[20px]">
         <p className={CAPS}>Greeting card</p>
-        {!r.greeting ? <p className={HOLDS + 'bg-[var(--surface-neutral-default)]'}>{owns(r) ? YET : `${firstOf(owner)} hasn’t made one yet`}</p> : <div className="flex w-full flex-col gap-[12px] rounded-[8px] bg-[var(--surface-neutral-default)] p-[12px]">
+        {!r.greeting ? <p className={HOLDS + 'bg-[var(--surface-neutral-default)]'}>{YET}</p> : <div className="flex w-full flex-col gap-[12px] rounded-[8px] bg-[var(--surface-neutral-default)] p-[12px]">
           <p className={'whitespace-pre-line text-[var(--text-default-heading)] ' + BODY_4A}>{r.greeting}</p>
           <span className="flex items-center gap-[6px]">
             <Avatar name={personOf(owner).avatar} person={owner} size="xs" />
@@ -262,12 +262,12 @@ function RoomWords({ r }: { r: Room }) {
           <p className={CAPS}>Rules</p>
           {rules.length > 0 && <span className="flex min-[1181px]:hidden"><ButtonText onClick={() => setOpen(!open)}>{open ? 'Hide' : `Show ${rules.length}`}</ButtonText></span>}
         </div>
-        {rules.length === 0 && <p className={HOLDS + 'bg-[var(--surface-neutral-subtle)]'}>{runs(r) ? YET : 'No rules yet'}</p>}
+        {rules.length === 0 && <p className={HOLDS + 'bg-[var(--surface-neutral-subtle)]'}>{YET}</p>}
         <ol className={'flex w-full flex-col gap-[8px] ' + (open ? '' : 'max-[1180px]:hidden')}>
           {rules.map((x) => (
             <li key={x.title} className="flex w-full flex-col gap-[4px] rounded-[8px] bg-[var(--surface-neutral-subtle)] p-[12px]">
               <span className={'text-[var(--text-default-heading)] ' + TITLE_4B}>{x.title}</span>
-              {x.detail && <span className={'text-[var(--color-neutral-700)] ' + BODY_4A}>{x.detail}</span>}
+              {x.detail && <span className={'text-[var(--color-grey-700)] ' + BODY_4A}>{x.detail}</span>}
             </li>
           ))}
         </ol>

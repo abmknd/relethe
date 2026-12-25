@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Chip, CountNob, FieldAction, Icon, Label, BODY_5A, BODY_6, TITLE_3, toast } from '../ds';
+import { Chip, CountNob, FieldAction, Icon, Label, BODY_5A, BODY_6, TITLE_3, toast, undoToast } from '../ds';
 import { ArrowDown01SharpIcon, PlusSignIcon, ViewIcon } from '../../assets/system-icons';
 import {
   BarButton, CARD, DroppedOpen, EditorChip, EditorField, PanelBar, RULE, VisibilityBar,
@@ -68,7 +68,7 @@ function TopicEditor({ topic, onClose }: { topic: Topic; onClose: () => void }) 
   /* As it stood when the editor opened: what CANCEL puts back. */
   const [before] = useState(topic);
   const full = interestsLeft(interests.use()) <= 0;
-  const tell = () => toast(`That’s all ${INTEREST_CAP}. Remove one to add another.`, { type: 'warning' });
+  const tell = () => toast(`That’s all ${INTEREST_CAP}. Remove one to add another.`, { type: 'error' });
   const add = () => {
     const word = text.trim();
     if (!word) return;
@@ -89,7 +89,7 @@ function TopicEditor({ topic, onClose }: { topic: Topic; onClose: () => void }) 
         }}
         onConfirm={() => {
           add();
-          toast('Saved.');
+          undoToast('Saved.', () => restoreTopic(before));
           onClose();
         }}
       >

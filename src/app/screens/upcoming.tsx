@@ -13,6 +13,7 @@ import {
   type Meeting, type WeekRow,
 } from './upcomingData';
 import { cancelMeeting, dateOf, meetings, moveMeeting, weekWith } from './upcomingStore';
+import { busy } from './roomsStore';
 import { CancelMeetingDialog, PickTimeDialog } from './meetingDialogs';
 
 /**
@@ -124,7 +125,9 @@ function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean 
       {meeting.actions && (
         <ButtonPair
           quiet={{ label: 'RESCHEDULE', onClick: () => setAsking('move') }}
-          main={{ label: 'JOIN CALL', onClick: () => toast(`Your call with ${first} opens at ${meeting.when.time}.`, { type: 'info' }) }}
+          main={{ label: 'JOIN CALL', onClick: () => {
+            if (!busy(`join your meeting with ${first}`)) toast(`Your call with ${first} opens at ${meeting.when.time}.`, { type: 'error' });
+          } }}
         />
       )}
       {asking === 'move' && (

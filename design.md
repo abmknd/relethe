@@ -89,6 +89,15 @@ The line-heights are the substantive change: the paragraph scale is `P4 20`,
 at 16. Body 5B is also **Light (300)**, not Regular — which is why 300 had to be
 in the font import.
 
+#### Added 2026-12-25
+
+Every named style is a constant in `ds/type.ts`.
+
+| Style | Value | Where from |
+|---|---|---|
+| Title 6B | Archivo Regular 12 / 16, uppercase labels | used for a while, never written down |
+| Button 4A | Archivo Medium 12 / 16, uppercase | derived from the Button scale; the owner still has to confirm it |
+
 ### How styles are actually applied
 
 | Role | Style |
@@ -107,98 +116,71 @@ in the font import.
 
 ## 2. Color
 
-Six 8-step ramps, `700 → 50` (darkest to lightest).
+**This is the whole colour system (the owner's official sheet, 2026-12-25).**
+Six ramps of ten steps, plus black and white. Nothing else exists, and every
+step below is a `--color-<hue>-<step>` in `tokens.css`.
 
 ```
-Blue      0000B8  0000F2  3333F5  6666F7  9999FA  CCCCFC  E6E6FE  F2F2FE
-Yellow    EFCF00  FFDD00  FFE433  FFEB66  FFF199  FFF8CC  FFFCE6  FFFDF2
-Black     000000  333333  666666  999999  CCCCCC  E6E6E6  F2F2F2  FAFAFA
-Success   00C310  00F314  33F643  66F872  99FAA1  CCFDD0  E6FEE8  F2FEF3
-Error     CC0003  FF0004  FF3336  FF6668  FF999B  FFCCCD  FFE6E6  FFF2F2
-Warning   CC4400  FF5500  FF7733  FF9966  FFBB99  FFDDCC  FFEEE6  FFF6F2
-          700     600     500     400     300     200     100     50
+        900     800     700     600     500     400     300     200     100     50
+Blue    000061  000091  0000B8  0000F2  3333F5  6666F7  9999FA  CCCCFC  E6E6FE  F2F2FE
+Yellow  998500  CCB100  EFCF00  FFDD00  FFE433  FFEB66  FFF199  FFF8CC  FFFCE6  FFFDF2
+Grey    100A0A  282323  403B3B  585454  706C6C  9C9C9C  C3C1C1  DBDADA  F2F2F2  FAFAFA
+Red     660002  990002  CC0003  FF0004  FF3336  FF6668  FF999B  FFCCCD  FFE6E6  FFF2F2
+Green   006108  00920C  00C310  00F314  33F643  66F872  99FAA1  CCFDD0  E6FEE8  F2FEF3
+Orange  662A00  994000  CC5500  FF6A00  FF8833  FFA666  FFC399  FFE1CC  FFF1E6  FFF7F2
+Black   000000
+White   FFFFFF
 ```
 
-### 2.1 The Neutral ramp, and Figma's semantic layer
+**"Dark" means Grey 900, 800 or 700.** When the owner says "dark" or "dark
+color", pick whichever of the three suits the text.
 
-**Correction, 2026-08-23.** The ramps above were extracted before the Figma file
-grew a variable system. It has two things this document did not:
+### 2.1 Figma's semantic layer
 
-**A NEUTRAL ramp, which is warm and is not Black.** Every step carries slightly
-more red than blue. Ink on a Relethe surface is Neutral; Black stays for the
-places that want a true grey — hairlines, scrim, the daylight band's off state.
-
-```
-Neutral   100A0A  282323  403B3B  585454  706C6C  888585  9C9C9C  C3C1C1  DBDADA  F2F2F2  FAFAFA
-          900     800     700     600     500     400     300     250     200     100     50
-```
-
-**Extension, 2026-08-30.** Five steps were added after reading the app frames
-with `get_design_context`: `585454`, `706C6C`, `9C9C9C`, `C3C1C1` and `DBDADA`
-all arrive as Figma variables (`icons/disabled/default`, `text/default/subtle`,
-`text/default/placeholder`, `icons/neutral/subtle`, `border/neutral/subtle`), so
-by the rule below they are ramp steps, not drift.
-
-**The step NUMBERS are ours, the hexes are Figma's.** Figma exposes these by
-role, not by a numbered neutral scale — `search_design_system` returns no
-`Neutral` variable at all — so the numbering is inferred from luminance
-position. `250` exists because the observed ramp has one more step between 300
-and 200 than a decade scale has room for. When the two disagree, **the semantic
-name and the hex are the authority; the number is a filing label.**
-
-**And one repoint that changes pixels:** `text-default-placeholder` was on
-Neutral 400 (`#888585`). The file now resolves it to `#9C9C9C`, so it moves to
-Neutral 300. Every label, handle, meta line and input placeholder on a rebrand
-surface lightens by one step.
-
-This retracts an earlier mistake worth naming: `#403b3b` and `#888585` arrived
-from a frame, were not in the Black ramp, and got snapped to Black 600 and
-Black 400 under the reconciliation rule. They were never drift — they are named
-steps in a ramp the token file did not have. **The reconciliation rule only
-applies to a hex with no variable behind it.** If Figma names it, it is a token,
-and the answer is to add the ramp rather than round the value.
+Earlier versions of this file had a "Black" ramp, a "Neutral" ramp numbered by
+guesswork, and orange steps that weren't the owner's. All are retired.
 
 **A semantic layer.** Figma names colour by ROLE, and the frames reference those
 names. The code uses the same vocabulary — `/` becomes `-` — so a frame and a
 component describe one thing rather than two:
 
 ```
-surface-page-beta         Neutral 50    the page ground
+surface-page-beta         Grey 50    the page ground
 surface-neutral-default   White         cards, bars
-surface-neutral-subtle    Neutral 50    tags, inset rows
+surface-neutral-subtle    Grey 50    tags, inset rows
 surface-primary-subtle    Blue 50       primary-tinted fills
 surface-primary-default   Blue 600
 
-surface-success-subtle    Success 50
+surface-success-subtle    Green 50
 
-text-default-heading      Neutral 900   a name, a card title, body copy in a
+text-default-heading      Grey 900   a name, a card title, body copy in a
                                         card — heavier than `body`
-text-default-body         Neutral 800   body copy
-text-default-caption      Neutral 700   tag and secondary text
-text-default-subtle       Neutral 500   avatar initials, DAILY GOAL, the right
+text-default-body         Grey 800   body copy
+text-default-caption      Grey 700   tag and secondary text
+text-default-subtle       Grey 500   avatar initials, DAILY GOAL, the right
                                         half of a two-part label row
-text-default-placeholder  Neutral 300   labels, meta, hints
+text-default-placeholder  Grey 400   labels, meta, hints
 text-default-highlight-blue  Blue 600
 text-primary-default      Blue 600      a Button label, a Button Text link
 text-neutral-heading      White         a heading ON Blue 600
 text-neutral-hover        Blue 200      body copy ON Blue 600
-text-neutral-deep         Neutral 100   the Badge Button hairline
-text-success-deep         Success 800
+text-neutral-deep         Grey 100   the Badge Button hairline
+text-success-deep         Green 800
 text-primary-on-color     Blue 50       label ON Blue 600 — not White
 text-on-color-heading     White
 
-border-neutral-default    Neutral 100   every divider and card edge
-border-neutral-subtle     Neutral 200   the quiet outline on a list-row Button
-border-disabled-deep      Neutral 100
+border-neutral-default    Grey 100   every divider and card edge
+border-neutral-subtle     Grey 200   the quiet outline on a list-row Button
+border-disabled-deep      Grey 100
 border-primary-default    Blue 600
 border-primary-highlight  White         the ring around an Avatar
 border-page-alpha         White         the ring that separates a badge
 
-icons-neutral-default     Neutral 900
-icons-neutral-subtle      Neutral 250   the post separation dot
+icons-neutral-default     Grey 900
+icons-neutral-subtle      Grey 300   the post separation dot
 icons-primary-default     Blue 600
-icons-disabled-default    Neutral 600   an action-bar count
-icons-disabled-on-color   Neutral 300
+icons-disabled-default    Grey 600   an action-bar count
+icons-disabled-on-color   Grey 400
 ```
 
 Figma also carries its border scale as variables, and the code takes them
@@ -234,7 +216,7 @@ tokens; none may be reintroduced.
 #EEEEF7  ->  White (title-pill) or Blue 50 (descriptive-pill), by surface
 #8F8FFF  ->  Blue 300          input placeholder
 #3A3AFF  ->  Blue 500          border on a Blue 600 surface
-#EBEBFA  ->  Black 100         inactive scroll segment
+#EBEBFA  ->  Grey 100         inactive scroll segment
 ```
 
 ### Usage rules
@@ -243,14 +225,14 @@ tokens; none may be reintroduced.
 - **Yellow 50 `#FFFDF2`** is the light section canvas: "Who is this for?" and
   "How it works".
 - **Blue 100 / Blue 50** are light card fills; White is a card fill in-app.
-- **The blue ramp stops at 700.** `--color-blue-900` in `tokens.css` is not one of the saved steps: it is Blue 600 taken toward black, for the Salon pass and nothing else. There is no Blue 800. An ended Open-house's card is Blue 700.
+- **Blue 900 `#000061`** is the Salon pass's card and its EXCLUSIVE tag, nowhere else yet. An ended Open-house's card is Blue 700.
 - **Blue 700 `#0000B8`** is the recessed level: title-pills on blue, inset wells.
 - **Emphasis is surface-dependent and never mixed:**
 
 | Surface | Heading | Emphasis |
 |---|---|---|
 | Blue 600 | White | **Yellow 600** |
-| White / Blue 50 / Blue 100 | Black 700 | **Blue 600** |
+| White / Blue 50 / Blue 100 | Black | **Blue 600** |
 
   Yellow never appears on a light surface.
 - Borders are one ramp step lighter than the surface they sit on.
@@ -262,12 +244,13 @@ ramps are defined on `:root` in [src/styles/tokens.css](src/styles/tokens.css):
 
 ```
 --color-white
---color-blue-700 … --color-blue-50      (0000B8 … F2F2FE)
---color-yellow-700 … --color-yellow-50  (EFCF00 … FFFDF2)
---color-black-700 … --color-black-50    (000000 … FAFAFA)
---color-success-700 … --color-success-50
---color-error-700 … --color-error-50
---color-warning-700 … --color-warning-50
+--color-black
+--color-blue-900 … --color-blue-50      (000061 … F2F2FE)
+--color-yellow-900 … --color-yellow-50  (998500 … FFFDF2)
+--color-grey-900 … --color-grey-50      (100A0A … FAFAFA)
+--color-red-900 … --color-red-50        (660002 … FFF2F2)
+--color-green-900 … --color-green-50    (006108 … F2FEF3)
+--color-orange-900 … --color-orange-50  (662A00 … FFF7F2)
 ```
 
 Semantic aliases are permitted, but each must resolve to a ramp token and
@@ -278,7 +261,7 @@ never to a new hex:
 --color-surface-recessed  -> --color-blue-700    inset wells, title-pills on blue
 --color-surface-raised    -> --color-blue-500    inputs, borders on base
 --color-placeholder       -> --color-blue-300    on blue surfaces
---color-scroll-off        -> --color-black-100   inactive indicator segment
+--color-scroll-off        -> --color-grey-100   inactive indicator segment
 ```
 
 The four earlier `--color-tag-neutral` / `--color-card-border` style aliases
@@ -297,13 +280,13 @@ Values reconciled from the in-app spec:
 
 | Figma | Snaps to | | Figma | Snaps to |
 |---|---|---|---|---|
-| `#3A3AFF` | Blue 500 | | `#696969` | Black 500 |
-| `#5B5BFF` | Blue 400 | | `#A4A4AC` | Black 400 |
+| `#3A3AFF` | Blue 500 | | `#696969` | Grey 500 |
+| `#5B5BFF` | Blue 400 | | `#A4A4AC` | Grey 400 |
 | `#9090FF` | Blue 300 | | `#FFE101` | **Yellow 600** |
-| `#CCCCFF` | Blue 200 | | `#00C103` | Success 700 |
-| `#EEEEF7` | Black 100 | | `#E7FDE5` | Success 100 |
-| `#4646FF` | Blue 500 | | `#F20000` | Error 600 |
-| `#2323FF` | see elevation, below | | `#FFEFEF` | Error 50 |
+| `#CCCCFF` | Blue 200 | | `#00C103` | Green 700 |
+| `#EEEEF7` | Grey 100 | | `#E7FDE5` | Green 100 |
+| `#4646FF` | Blue 500 | | `#F20000` | Red 600 |
+| `#2323FF` | see elevation, below | | `#FFEFEF` | Red 50 |
 
 **Blue elevation.** `#2323FF` and `#3A3AFF` both snap to Blue 500, which would
 make a card's fill and its border the same colour. They are really one idea
@@ -514,7 +497,7 @@ where it sits on white or Yellow 50.
 | Hero | Blue 600 | `sanctuary_of_lethe` art, full-bleed, anchored `object-bottom` so the fountain holds the lower frame and the headline sits in clear field above; H1 white + "never alone…" Yellow 600; nav pill with SIGN IN (secondary) + JOIN NOW (primary); bottom email capture (radius 48, 1px White border, padding 4 / left 24). |
 | Story | Blue 600 | `WHY DO I NEED THIS?` depth tag; H2 with yellow second line. |
 | Who is this for | **Yellow 50** | Blue 100 card, image left + quote right (Heading 3, `#0000F2` lead-in + black); title-pill `WHO NEEDS THIS?` (White) / descriptive-pill `CREATORS` (Blue 600); scroller indicates the rotating audience. |
-| How it works | **Yellow 50** | 4 cards. Steps 1 & 4 Blue 100 (Black 700 text, White title-pill + Blue 600 descriptive-pill). Steps 2 & 3 Blue 600 with 1.25px Blue 500 border (White text, Blue 700 title-pill + Blue 50 descriptive-pill). |
+| How it works | **Yellow 50** | 4 cards. Steps 1 & 4 Blue 100 (Black text, White title-pill + Blue 600 descriptive-pill). Steps 2 & 3 Blue 600 with 1.25px Blue 500 border (White text, Blue 700 title-pill + Blue 50 descriptive-pill). |
 | Survey | Blue 600 | Spirograph flower; `NETWORK DIAGNOSTIC` depth tag; H2 (no yellow highlight); `RUN DIAGNOSTIC` primary pill. |
 | Footer | Blue 600 | `RELETHE, INC · 2026` / centered logomark / `NETWORKING WITHOUT PERFORMANCE`, Archivo 13. |
 
@@ -557,9 +540,9 @@ contrast; it is never chosen independently.
 
 | Category | On light surface (Blue 50 / Blue 100 / White) | On Blue 600 |
 |---|---|---|
-| **title-pill** | fill `--color-white` · text `--color-black-700` | fill `--color-blue-700` · text `--color-white` |
+| **title-pill** | fill `--color-white` · text `--color-black` | fill `--color-blue-700` · text `--color-white` |
 | **descriptive-pill** | fill `--color-blue-600` · text `--color-white` | fill `--color-blue-50` · text `--color-blue-600` |
-| **signal-pill** (neutral) | fill `--color-black-100` · text `--color-black-700` | no fill · 1px Blue 500 border · White text |
+| **signal-pill** (neutral) | fill `--color-grey-100` · text `--color-black` | no fill · 1px Blue 500 border · White text |
 
 This retires the `#EEEEF7` one-off entirely: it was standing in for pure white
 under title-pills and for Blue 50 under descriptive-pills.
@@ -588,7 +571,7 @@ The old *TBD* on blue is closed:
 ```
 on blue    unselected  no fill, 1px Blue 500 border, White text
            selected    White fill, Blue 600 text      (the primary-button pair)
-on light   unselected  Black 100 fill, Black 700 text
+on light   unselected  Grey 100 fill, Black text
            selected    Blue 600 fill, White text      (the primary-button pair)
 ```
 
@@ -615,12 +598,12 @@ Radius is always `40px`. Never rendered with opacity; disabled has its own fill.
 |---|---|---|
 | **primary** | fill Blue 600 · text White | fill White · text Blue 600 |
 | **secondary** | 1px Blue 600 border · text Blue 600 · no fill | 1px White border · text White · no fill |
-| **tertiary** | text Black 500 · no fill, no border | text Blue 200 · no fill, no border |
+| **tertiary** | text Grey 500 · no fill, no border | text Blue 200 · no fill, no border |
 
 `tertiary` is the **deferral slot**: SKIP, LATER, dismiss. It exists so a
 sidestep can sit directly under a primary without competing with it, and it is
 the only variant whose default state draws no boundary at all. Hover follows
-the same text-only rule — the label steps to Black 700 / White.
+the same text-only rule — the label steps to Black / White.
 
 ```
 sm   padding 8 / 16    Button 3  (Archivo Medium 13 / 120% / 1px)
@@ -643,7 +626,7 @@ placeholder   Archivo Regular 14 / 100%
 | | Fill | Border | Text | Placeholder | Icon |
 |---|---|---|---|---|---|
 | On blue | Blue 500 | 1px Blue 500 | White | Blue 300 | Blue 300 |
-| On light | White | 1px Black 200 | Black 700 | Black 400 | Black 500 |
+| On light | White | 1px Grey 200 | Black | Grey 400 | Grey 500 |
 
 ### 5.4 Card
 
@@ -654,8 +637,8 @@ width    560px on the in-app grid; fluid on marketing
 
 | Variant | Fill | Border | Text |
 |---|---|---|---|
-| light | Blue 50 | none | Black 700 |
-| white | White | 1px Black 100 | Black 700 |
+| light | Blue 50 | none | Black |
+| white | White | 1px Grey 100 | Black |
 | blue | Blue 600 | 1.25px Blue 500 | White |
 
 Padding is per-composition, not per-card: feature `16 / 16 / 24`, KYC `16` all
@@ -783,31 +766,31 @@ a different property and are unchanged.
 
 | Intent | Fill | Icon |
 |---|---|---|
-| neutral | Black 100 | Blue 600 |
-| positive | Success 100 | Success 700 |
-| destructive | Error 50 | Error 600 |
+| neutral | Grey 100 | Blue 600 |
+| positive | Green 100 | Green 700 |
+| destructive | Red 50 | Red 600 |
 
 ### 5.6 Segmented toggle
 
-Track padding `4px`, radius `40px`, fill Black 100. Segments fill width,
+Track padding `4px`, radius `40px`, fill Grey 100. Segments fill width,
 padding `8 / 12`, radius `40px`, Button 3 type.
 
 ```
 active     fill White        text Blue 600
-inactive   transparent       text Black 400
+inactive   transparent       text Grey 400
 ```
 
 ### 5.7 Compact list, and the list container rule
 
-Container radius `16px`, 1px Black 200 border. Items padding `12px`, gap
-`28px`, space-between, 1px Black 200 bottom border (last item none).
+Container radius `16px`, 1px Grey 200 border. Items padding `12px`, gap
+`28px`, space-between, 1px Grey 200 bottom border (last item none).
 
 ```
-complete     fill Black 100   icon tile Blue 200   check Blue 600 20px
-incomplete   no fill          icon tile Black 100  no check
+complete     fill Grey 100   icon tile Blue 200   check Blue 600 20px
+incomplete   no fill          icon tile Grey 100  no check
 icon tile    48 x 48, padding 14, radius 12
-title        Body 4   Archivo Medium 14 / 16px / Black 700
-description  Body 5A  Archivo Regular 13 / 18px / Black 500
+title        Body 4   Archivo Medium 14 / 16px / Black
+description  Body 5A  Archivo Regular 13 / 18px / Grey 500
 ```
 
 **The container owns the boundary.** Rows inside a bordered list draw no border
@@ -831,7 +814,7 @@ first rounds left `8px`, last rounds right `8px`.
 | | Track | Complete / active | Remaining |
 |---|---|---|---|
 | On blue | Blue 700 | **Yellow 600** | Blue 500 |
-| On light | Black 100 | **Blue 600** | Black 200 |
+| On light | Grey 100 | **Blue 600** | Grey 200 |
 
 Yellow is absent from the light flow entirely, so on a light surface progress
 fills blue. Non-interactive, and `aria-hidden` when it is a read-out: the step
@@ -853,11 +836,11 @@ Owned by the `CardImage` primitive so no caller has to remember either rule.
 
 ### 5.10 Avatar
 
-Circle. `48px` inline, `120px` profile header. Placeholder fill Black 200 on
+Circle. `48px` inline, `120px` profile header. Placeholder fill Grey 200 on
 white surfaces, Blue 100 on Blue 50 surfaces, so it never matches its own
 container.
 
-An EMPTY avatar is a 135° hatch of Black 50 / Black 100 with the word it is
+An EMPTY avatar is a 135° hatch of Grey 50 / Grey 100 with the word it is
 waiting for set in a chip on top ("portrait"). A flat grey disc reads as a photo
 that failed to load; a hatch reads as nothing here yet.
 
@@ -871,9 +854,9 @@ sit under yours says it immediately.
 ```
 height 16 · radius 4 · track spans the full 24h
                         on blue        on light
---s-bandTrack           Blue 700       Black 100
+--s-bandTrack           Blue 700       Grey 100
 --s-bandFill            Blue 400       Blue 300     overlaps you
---s-bandOff             Blue 500       Black 300    does not overlap
+--s-bandOff             Blue 500       Grey 300    does not overlap
 --s-bandMe              White          Blue 600     the user's own window
 ```
 
@@ -901,17 +884,17 @@ is no `surface` prop to flip, so a step *cannot* accidentally be built on blue.
 
 | Component | What it is |
 |---|---|
-| **SectionLabel** | Title 4A, uppercase, Black 500. The label above a heading or a group. |
-| **StepHeader** | label → heading → body, carrying the 6 / 4 / 24 rhythm and the 44ch cap. Heading 4, Black 700, with Blue 600 emphasis inside it. |
+| **SectionLabel** | Title 4A, uppercase, Grey 500. The label above a heading or a group. |
+| **StepHeader** | label → heading → body, carrying the 6 / 4 / 24 rhythm and the 44ch cap. Heading 4, Black, with Blue 600 emphasis inside it. |
 | **StepSection** | A labelled group: 8 to its content, 24 from the group above. Optional right-hand counter ("1 of 3"). |
-| **Well** | Recessed container: Black 50 fill, Black 200 border, radius 12, padding 16. The light-surface equivalent of a Blue 700 well. |
-| **ListContainer** / **ListBand** | The bordered list of 5.7, and the divided strip (search, column header) that lives inside it. `recessed` gives the strip a Black 50 fill. |
+| **Well** | Recessed container: Grey 50 fill, Grey 200 border, radius 12, padding 16. The light-surface equivalent of a Blue 700 well. |
+| **ListContainer** / **ListBand** | The bordered list of 5.7, and the divided strip (search, column header) that lives inside it. `recessed` gives the strip a Grey 50 fill. |
 | **IconTile** | 48 (radius 12) in a list row, 28 (radius 8) inline in a field. Blue 100 fill, Blue 600 mark. |
-| **CheckDot** | 20px. On: Blue 600 fill, white check. Off: an empty Black 200 ring. Never an opacity change. |
+| **CheckDot** | 20px. On: Blue 600 fill, white check. Off: an empty Grey 200 ring. Never an opacity change. |
 | **SelectRow** | One selectable row. Selection is a surface change (Blue 100 fill, Blue 600 border) plus the dot. `bare` drops its border for use inside a ListContainer. |
-| **Chip** | The interactive pill. Unselected Black 100 / Black 700; selected Blue 600 / White. |
+| **Chip** | The interactive pill. Unselected Grey 100 / Black; selected Blue 600 / White. |
 | **FieldShell** / **FieldInput** | A field that carries more than its input — a mark, a fixed label, a hint. The border and focus ring belong to the shell so the composite lights up as one control. |
-| **Textarea** | White fill, Black 200 border, radius 8, Body 3. |
+| **Textarea** | White fill, Grey 200 border, radius 8, Body 3. |
 | **Accordion** | A disclosure with a count, where the count answers "did I do this one?". |
 
 **A country is its flag (owner, 2026-12-21).** It was a two-letter code. The
@@ -1021,15 +1004,15 @@ What each axis actually changes, for the next set:
 | Size | `sm` py-4 + Body 5A → 24; `md` py-6 + Body 4A → 32. **The type size moves with it** — md is not sm with more padding. |
 | Type | `choice`/`tag` px-8 radius 8; `input`/`meta` px-12 radius 240. `meta` adds a leading 4px Badge Icon; `input` overrides the fill. |
 | State | `active` swaps to `surface/{status}/default` with a white label, drops the border, and tightens the gap 8 → 4. `tag`/`input`/`meta` gain a trailing 12px `cancel-01` — the +16 those variants show in the file. |
-| Style | `grey-fill` is the same drawing with the hue removed: Neutral 50 behind `border/disabled/deep`, body ink. |
+| Style | `grey-fill` is the same drawing with the hue removed: Grey 50 behind `border/disabled/deep`, body ink. |
 
 | Component | Figma | What it is |
 |---|---|---|
 | **Button** | 767:3012 | `md` px-12 py-8 → 32 tall, Button 2A; `sm` px-12 py-2 → 20 tall, Body 5C. Tones: `outline`, `outline-on-color`, `fill`, `subtle`, `neutral`. **Weight is per tone, not per size** — PASS is Medium and MATCH beside it is Regular. |
 | **ButtonText** | 893:19211 | A label-only action. "See all". |
 | **BadgeButton** | 865:5792 | 32 round, a 16 glyph, p-8. `outline` = white with a 1px `text/neutral/deep` ring; `subtle` = Blue 50, no ring. **Ink is a separate axis from fill** — the glyph's `Color` variant is `Neutral` in both right sidebars and `Primary` only in the socials row, so a `subtle` fill does NOT imply blue ink. Optional 6px Blue 600 dot pinned 1.5 from the top right. |
-| **Tag** | 863:3673 | px-12 py-8, radius 8, Body 4B in `text/default/caption` → 32 tall. `default` = Blue 50, `neutral` = Neutral 50. |
-| **BadgeText** | 863:3236 / 860:2688 | px-8 py-2, radius 6, Title 6 → 20 tall. NOT a small Tag: different padding, radius and type. Statuses: `neutral` (Neutral 50 / caption), `default` (Blue 50 / Blue 600), `success`. **It HUGS its label** — every `follow-profile` sets `items-start` on the column that holds it, and a flex column's default `align-items: stretch` will otherwise pull it to full width. |
+| **Tag** | 863:3673 | px-12 py-8, radius 8, Body 4B in `text/default/caption` → 32 tall. `default` = Blue 50, `neutral` = Grey 50. |
+| **BadgeText** | 863:3236 / 860:2688 | px-8 py-2, radius 6, Title 6 → 20 tall. NOT a small Tag: different padding, radius and type. Statuses: `neutral` (Grey 50 / caption), `default` (Blue 50 / Blue 600), `success`. **It HUGS its label** — every `follow-profile` sets `items-start` on the column that holds it, and a flex column's default `align-items: stretch` will otherwise pull it to full width. |
 | **NavItem** | 791:2951 / 792:3042 | p-14, radius 12, a 20 glyph and a 16/20 label → 48 tall, which is what makes a six-item `Sidebar` exactly 324. |
 | **SectionLabel** | — | 12/16 **Regular** in `text/default/placeholder`. Not 13/16 Medium with a 1px tracking, which is what four sections were carrying. |
 | **Divider** | — | 1px of `border/neutral/default`. |
@@ -1053,7 +1036,17 @@ handle. Reach for the one whose height the row already implies.
 
 - **Two confirmations** (`ConfirmDialog`). `compact` (320): words and two stacked buttons, nothing else. `complex` (480): anything more to press or fill in, even one tick box; buttons side by side. Where it asks why, the field's placeholder is "In your own words" with no title. The dialog's children pick the variant. Neither carries an illustration, except Delete for good (the Bin).
 - **The gavel** (`VerdictDialog`) follows any confirmed judgement: disavow, retract, un-endorse, revoke, report, block, and a complaint sent from Support. One button, DONE.
-- **Toast** (`ds/toast.ts`, `ToastCard`): bottom right, white card, a typed icon, title over a subtext, a cross and a draining time bar. Call `toast()`, `undoToast()` or `karmaToast(points, reason)`; never `sonner` directly.
+- **Toast** (`ds/toast.ts`, `ToastCard`; owner, 2026-12-25). The type picks the colour and the corner:
+
+  | Type | Corner | When |
+  |---|---|---|
+  | `success`, green | bottom right | you finished something |
+  | `done`, orange | bottom right | something you did earlier arrived or is ready: a reaction to your post, an invite, a call that ended |
+  | `error`, red | top right | you can't do that now |
+  | `message`, blue | top right | news from the app, or Support answering a case |
+  | `match`, yellow | top right | the Synthesizer and matching |
+
+  One with an `undo` leaves by itself after 6 seconds, with the time bar and UNDO. Any other stays until OKAY. Those are the only two buttons, and there is no cross. All its text is 13 in Grey 900. Give an `undo` only when it really undoes. Call `toast()`, `undoToast()` or `karmaToast(points, reason)`; never `sonner` directly.
 - **Inside an input, an icon is bare** (`FieldAction`, and `FieldCancel` for the cross): the plain 16 glyph for add, edit, copy, send or clear. No circle, ring or tile, ever: the field is already the container. `BadgeButton` and `CompactIcon` never go in one (owner, 2026-12-21).
 - **The toast's tick** is `Check` at `Shape=circle`, as in Privacy settings, in Green 600 with a white tick (owner, 2026-12-22).
 - **A choice list marks the choice the way its trigger does.** Where the trigger carries a coloured 4px dot, the picked row of its `PanelDropdown` carries the same dot (`dot`) instead of the tick: Synth's mode, the Signal log's filter.
@@ -1211,11 +1204,11 @@ Added 2026-12-16 on the owner's direction.
 
 - **`RoomMark`**: a person is round, a room is square. 40 at radius 8 in a list, 88 at radius 12 on the room's own card with a 4 white ring over the banner. Without a picture it carries the name's initials, "The" left out.
 - **`SeatField`**: a room's 111 seats as three rows of 37 dots, one dot a member, shown only to its owner and admins. `row` is 4 dots under a name; `banner` is 8 dots on Blue 50, which a room wears until it has a banner. Taken is Blue 600.
-- **`DateTile`**: the month over the day, 48 wide on Neutral 50, before a salon's name. **`NowTile`** is the same tile while it runs: Yellow 100, NOW, and a Blue 600 play disc of 20, 4 further under the word, so the tile keeps its height.
-- **`SalonPass`** (`ds/SalonPass.tsx`): a salon's details as a ticket on Blue 900, at most 488 wide on a Blue 50 ground, lit by a band of fine dithered Blue 700 dots, no lighter so the words stay readable (`ditheredGlow.ts`). The filled salon icon and the room, a picture with its state, the topic in Parkinsans, how many are in, in yellow, the link to copy, a perforation, the time, and one 32 button. Hovering the barcode draws the invite code across it on Yellow 600; pressing copies it. It leans to the pointer (`Tilt`), and not under reduced motion.
-- **A salon's call** (`screens/salonCall.tsx`): the Open-house widget grown to fill the screen, in the app's light style. White cards on Grey 50: the stage on the left, People and Chat (340) on the right. Up to nine Grey 50 boxes of 12 radius, each a face, a name and a role, or the person's picture once their camera is on; Blue 600 round whoever speaks. Mic and camera are 32 tall, green on and red off, beside the 32 round buttons. LEAVE is Red 50, END is red. On a phone the boxes go two across and the second card covers them.
+- **`DateTile`**: the month over the day, 48 wide on Grey 50, before a salon's name. **`NowTile`** is the same tile while it runs: Blue 50, NOW, and a Blue 600 play disc of 20, 4 further under the word, so the tile keeps its height. While you're in that salon the disc is four 1 wide bars that move like a voice.
+- **`SalonPass`** (`ds/SalonPass.tsx`): a salon's details as a ticket on Blue 900, at most 488 wide on a Blue 50 ground, lit by a band of fine dithered Blue 700 dots, no lighter so the words stay readable (`ditheredGlow.ts`). The filled salon icon and the room, a picture with its state, the topic in Parkinsans, how many are in, in yellow, the link to copy in Blue 600 on a Yellow 600 highlight, EXCLUSIVE at the picture's bottom right (white, Blue 900 star and ink) for someone not invited, a perforation, the time, and one 32 button. Hovering the barcode draws the invite code across it on Yellow 600; pressing copies it. It leans to the pointer (`Tilt`), and not under reduced motion.
+- **A salon's call** (`screens/salonCall.tsx`): the Open-house widget grown to fill the screen, in the app's light style. White cards on Grey 50: the stage on the left, People and Chat (340) on the right. **Grid-view** is up to nine Grey 50 boxes of 12 radius, each a face, a name and a role, or the person's picture once their camera is on; Blue 600 round whoever speaks. **Spotlight-view** gives one person four fifths of the space and lines the rest up under it: whoever you pressed (a card or a People row), or your screen while you share it, or whoever speaks. The badge beside whose salon it is switches between them. A reaction sits in `button-glass-light`. People shows everyone's mic and camera. The panel's tabs mark the open one in Blue 600, with no line. Mic and camera are 32 tall, green on and red off, beside the 32 round buttons. LEAVE is Red 50 for everyone; a host or co-host also has a Red 600 round button that ends it for all. On a phone the boxes go two across and the second card covers them.
 - **`PoolBar`** (`ds/PoolBar.tsx`), the pool-bar: "you have x of y", in green, blue or yellow. The count in caps, the segments, one line under. Upcoming's meetings and Rooms created. KYC's progress has the same look.
-- **The Open-house widget** (`screens/openHouse.tsx`): 360 by 560, 24 off the corner, and 60 further left on Support so both discs show. On a phone it sits above the tab bar. Whoever speaks has a Blue 600 ring and three moving bars. The mic is 32 tall, green on and red off. With captions on, the faces lose their boxes and names, and the name shows on hover.
+- **The Open-house widget** (`screens/openHouse.tsx`): 360 by 560, 24 off the corner, and 60 further left on Support so both discs show. With Support's chat open it crosses to the bottom left, or the top left on a phone. On a phone it otherwise sits above the tab bar. Whoever speaks has a Blue 600 ring and three moving bars. The mic is 32 tall, green on and red off. With captions on, the faces lose their boxes and names, and the name shows on hover.
 - **The room page** is the profile grid: 320, 480, 320, 20 apart, with the room's card over the last two. Under 1180 it is one column and the rules fold.
 - **`RoomPicker`**: `PeoplePicker` for one room: a 20 picture, the name, a round radio. `CopyTag` is a Blue 50 pill that copies what it says.
 - **`Button` `danger-subtle`** is Red 50 with Red 700 ink, for leaving; **`yellow`** is Yellow 600 with Blue 600 ink, on the Salon pass only. **`fill-off`** is JOIN IN for someone who isn't invited: Blue 50 with Blue 200 ink, always disabled.
@@ -1225,7 +1218,7 @@ Added 2026-12-16 on the owner's direction.
 - **`HoverCard`** (`ds/HoverCard.tsx`): the surface and timing under `PersonPeek` and `RoomPeek`. A room's card has its banner, square picture, invite badge (owner and admins), LEAVE ROOM, description, and members, discourses and salons, each number 2 over its word.
 - **`OverviewPanel`** (`ds/Overview.tsx`): a right-column panel of counts: a round total, one tinted sentence, then dot, name and tinted number per row. The Rooms page and `CohortPanel`.
 - **`ModeDropdown`** (`ds/Dropdown.tsx`): a 4 dot, the choice in dark ink and a chevron; the list marks the choice with the same dot, not a tick. Synth and every Rooms title row. Insights keeps `DropdownButton`.
-- **`CheckTag`, `TagPicker`, `PostTagRow`** (`ds/CheckTag.tsx`): a 28 pill with a round 16 check, in one colour. NSFW is Warning. A room post's tags (`ds/postTags.ts`): Discourse blue, Salon Yellow 100 with Blue 600, Offer green, Ask neutral, Tea orange, Admin and Urgent red. On a post they are `BadgeText`'s 6 radius box in the tag's fill, all in Neutral 600 ink; the pills are for picking.
+- **`CheckTag`, `TagPicker`, `PostTagRow`** (`ds/CheckTag.tsx`): a 28 pill with a round 16 check, in one colour. NSFW is Warning. A room post's tags (`ds/postTags.ts`): Discourse blue, Salon Yellow 100 with Blue 600, Offer green, Ask neutral, Tea orange, Admin and Urgent red. On a post they are `BadgeText`'s 6 radius box in the tag's fill, all in Grey 600 ink; the pills are for picking.
 - **LIVE**: `Tag` `success-solid` for a salon, `success` for an Open-house. Always the word Live.
 - **`GlassTag`** (`ds/Media.tsx`): `tag-glass-dark` with white ink, on words you only read. No border. A room's "Since", on its banner.
 - **`EditAvatarButton`**: EDIT AVATAR and its menu, on your profile and on a room.
@@ -1240,7 +1233,7 @@ Added 2026-12-16 on the owner's direction.
 - **`DateField`, `TimeField`** (`ds/DateTime.tsx`): the 48 settings field as a button, with a calendar (300 wide, 36 round days, today ringed, chosen Blue 600) or three wheels (hour, minutes by 5, AM or PM; the chosen row on Blue 50). Months slide 8 through a 3 blur in 250. Arrows, Page Up and Page Down, Enter and Escape work in both. Never `type="date"` or `type="time"`: the browser paints its own blue in them. `PickField` is the field alone.
 - **`useScrollLock`**: the one way a pop-up holds the page still. Never set `body` overflow by hand: two pop-ups at once left it locked.
 - **`ComposerRow`**: your face and an open line, opening the compose modal.
-- **`Post` in a room** (`extras.room`): like, comment and thumbs down on the left (each with its own number; like and thumbs down undo each other; a thumbs down you gave is filled); on the right a Blue 50 count of its tags, which is not a button, then save. No echo or share. The tags sit between the words and the actions. `extras.head` replaces the author row: the Rooms feed leads with the room's picture and handle over the poster's 20 face and name. A pinned post has a Pinned badge and no fill. The feed passes none of it.
+- **`Post` in a room** (`extras.room`): clap, comment and thumbs down on the left, each with its own number. A clap can be given again and again and every one counts; yours is filled, in green. A thumbs down you gave is filled; on the right a Blue 50 count of its tags, which is not a button, then save. No echo or share. The tags sit between the words and the actions. `extras.head` replaces the author row: the Rooms feed leads with the room's picture and handle over the poster's 20 face and name. A pinned post has a Pinned badge and no fill. The feed passes none of it.
 - **Two ways out of a dialog** (`ConfirmDialog` `actions`, `note`): when there are two actions rather than one and CANCEL, the buttons stack, the title carries the cross, and one line may close the card under a rule. An owner leaving a room is the case.
 - **Under 1000** the right column goes. Anything on it has another way in.
 - **`SwitchButton` on touch** keeps its drawn size and reaches 44 with an invisible margin. The app-wide touch rule had been growing it into a circle.
@@ -1308,9 +1301,9 @@ visible in the Figma frames.
 | hover | **THE LABEL RIPPLES.** Each letter rises 2px and settles, one after the next (`RippleLabel`, `ds/Hover.tsx`); fill, border and ink hold. A button must not restate itself as a different object on hover. Never opacity. Website and app alike since 2026-12-16; the website's old colour step along the ramp is retired. |
 | pressed | the control eases to **0.98** while held, on the sine in-out (`HOVER_PRESS`); no fill change. App-wide by one rule in `surface.css` (2026-12-16), which a control's own `HOVER_PRESS` overrides. |
 | focus-visible | 2px Blue 600 outline, 2px offset. On blue surfaces, White. Never removed. App-wide by one rule in `surface.css` (2026-12-16). A text field shows focus as its own border stepping to `border/primary/default` while typed in (`Field` 771:5115 Status=focus). |
-| disabled | its own fill, chosen by surface — **Black 100** on light, **White** on blue — text Black 400, no border, `cursor: not-allowed`. The fill must differ from the surface: a white disabled button on a white card does not read as inert, it reads as absent. |
+| disabled | its own fill, chosen by surface — **Grey 100** on light, **White** on blue — text Grey 400, no border, `cursor: not-allowed`. The fill must differ from the surface: a white disabled button on a white card does not read as inert, it reads as absent. |
 | loading | label swaps to progressive text, control stays sized, pointer events off |
-| error | 1px Error 600 border, message below in Body 5A / Error 600 |
+| error | 1px Red 600 border, message below in Body 5A / Red 600 |
 | selected | descriptive-pill fill for that surface |
 
 Non-interactive by definition: title-pill, descriptive-pill, progress bar.
@@ -1331,7 +1324,7 @@ system is chosen by the surface beneath it.
 
 ### Onboarding is the app, and the app is light — decision
 
-Steps 1–10 and Done are **White cards on Black 100 lines with Blue 600
+Steps 1–10 and Done are **White cards on Grey 100 lines with Blue 600
 emphasis**. Blue 600 is spent only where nothing is known: the **Paused** state,
 and the blind match card. The all-blue alternative was built, compared and
 dropped. This is **normative, not a preference**.
@@ -1359,7 +1352,7 @@ Consequences, all of which follow from the one decision:
 - **Correction, 2026-08-30.** The rule below is now the opt-IN, not the default.
   It applies where a scroll region genuinely needs to advertise itself.
 - Where a track is drawn, it gets a **reserved gutter**
-  (`scrollbar-gutter: stable`, 8px thumb inset 2px, Black 100 on light / Blue
+  (`scrollbar-gutter: stable`, 8px thumb inset 2px, Grey 100 on light / Blue
   500 on blue, no arrow buttons) via `.app-scroll`. A track never overlays content, so a row
   does not reflow the moment a list gets one item longer.
 - A card's header and footer are **fixed**; only the body scrolls. Progress and
@@ -1499,7 +1492,7 @@ machinist — and an incomplete list does not read as "we missed one", it reads 
   different interaction, unspecified anywhere, and is not invented here. The
   band currently reads out what the rows chose.
 - **Unselected control contrast.** An unselected CheckDot ring and an unselected
-  row border are Black 100/200 on White, which is below the 3:1 non-text
+  row border are Grey 100/200 on White, which is below the 3:1 non-text
   contrast guideline. It is what the reference specifies and it is applied as
-  specified; whether the ring should step to Black 300 is a real decision, not a
+  specified; whether the ring should step to Grey 300 is a real decision, not a
   detail.

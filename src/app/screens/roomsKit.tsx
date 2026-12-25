@@ -14,7 +14,7 @@ import {
   type House, type Role, type Room, type RoomEvent, type RoomInvite, type RoomMember, type RoomPost, type SentInvite,
 } from './roomsSeed';
 import {
-  acceptInvite, addAnswer, clock, commentOnHouse, dayNumber, declineInvite, folded, hidePost, houseLink, houseOpen, invitedTo, isBlocked, leftIn, live, markHouse, markPost, monthOf, mayRemove, num, onNow, orgOf, owns,
+  acceptInvite, addAnswer, clapHouse, clapPost, clock, commentOnHouse, dayNumber, declineInvite, folded, hidePost, houseLink, houseOpen, invitedTo, isBlocked, leftIn, live, markHouse, markPost, monthOf, mayRemove, num, onNow, orgOf, owns,
   pinPost, removePost, roomBy, roomModal, rooms, runs, runsEvent, seatsLeft, short, showAnyway, sizeOf, startedLine, useRoomsGo, whenOf,
 } from './roomsStore';
 import { crowdOf, facesOf, houseRecord, knownIn, RULED, recordOf, shownRole, useEnterCall, useNow } from './roomsShared';
@@ -233,8 +233,12 @@ function MemberMenu({ r, x }: { r: Room; x: RoomMember }) {
 
 /** Someone, and their handle. Their name opens their profile when they have
  *  one. */
-export function PersonHead({ n, tags, line, trailing, size = 'small' }: {
+export function PersonHead({ n, name = n, tags, line, trailing, size = 'small', onOpen }: {
   n: string;
+  /** How it is written here: Anya K. */
+  name?: string;
+  /** What the name does instead of opening their profile. */
+  onOpen?: () => void;
   tags?: ReactNode;
   line?: ReactNode;
   trailing?: ReactNode;
@@ -248,11 +252,11 @@ export function PersonHead({ n, tags, line, trailing, size = 'small' }: {
     <UserMeta
       size={size}
       art={p.known ? <PersonPeek who={who}>{art}</PersonPeek> : art}
-      name={n}
+      name={name}
       tags={tags}
       detail={line ?? p.handle}
       trailing={trailing}
-      onOpen={p.known ? open : undefined}
+      onOpen={onOpen ?? (p.known ? open : undefined)}
     />
   );
 }
@@ -335,14 +339,15 @@ export function InviteItem({ v }: { v: RoomInvite }) {
   );
 }
 
-/** An Open-house's like, comment, thumbs down, save and share. */
+/** An Open-house's clap, comment, thumbs down, save and share. */
 export function HouseBar({ h, post, onReply }: { h: House; post: PostRecord; onReply: () => void }) {
   return (
     <RoomBar
       post={post}
       extras={{
+        onClap: () => clapHouse(h.id),
         onToggle: (what, on) => {
-          if (what !== 'echoed') markHouse(h.id, what, on);
+          if (what === 'disliked' || what === 'bookmarked') markHouse(h.id, what, on);
         },
       }}
       onReply={onReply}
@@ -357,7 +362,7 @@ export function HouseReply({ h, post, onClose }: { h: House; post: PostRecord; o
 }
 
 /** An Open-house someone has running (owner, 2026-12-24): what it is about, the
- *  way in and how long it has been on, on Blue 50; then a post's actions. The
+ *  way in beside its host, and how long it has been on; then a post's actions. The
  *  item opens it; while you're in, its button takes you to the widget. */
 export function HouseItem({ h }: { h: House }) {
   const enter = useEnterCall();
@@ -379,17 +384,16 @@ export function HouseItem({ h }: { h: House }) {
       <PersonHead
         size="big"
         n={h.host}
+        name={h.host.replace(/ (\S)\S*$/, ' $1.')}
         tags={<LiveTag />}
         line={<span className="text-[var(--text-primary-default)]">{`${h.people} ${h.people === 1 ? 'person' : 'people'} in`}</span>}
+        trailing={<Button size="row" tone={inside ? 'success-subtle' : 'outline'} onClick={() => (inside ? houseOpen.set(true) : enter(h.id, false))}>{inside ? 'YOU’RE IN' : 'JOIN IN'}</Button>}
       />
-      <div className="flex w-full flex-col gap-[12px] rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px]">
+      <div className="flex w-full flex-col gap-[4px] rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px]">
         <button type="button" onClick={open} className={'rb-hit-exempt text-left text-[var(--text-default-heading)] ' + BODY_4A}>{h.title}</button>
-        <span className="flex w-full items-center justify-between gap-[12px]">
-          <Button size="row" tone={inside ? 'success-subtle' : 'outline'} onClick={() => (inside ? houseOpen.set(true) : enter(h.id, false))}>{inside ? 'YOU’RE IN' : 'JOIN IN'}</Button>
-          <span className={'min-w-0 text-right text-[var(--text-default-subtle)] ' + BODY_5A}>{startedLine(hourOf(h.at), h.at, now, false)}</span>
-        </span>
+        <span className={'text-[var(--text-default-subtle)] ' + BODY_5A}>{startedLine(hourOf(h.at), h.at, now, false)}</span>
       </div>
-      {/* It holds its own like, so it starts over once the pop-up closes. */}
+      {/* It holds its own claps, so it starts over once the pop-up closes. */}
       <HouseBar key={String(modal?.k === 'openHouse')} h={h} post={post} onReply={() => setWriting(true)} />
       {writing && <HouseReply h={h} post={post} onClose={() => setWriting(false)} />}
     </div>
@@ -411,9 +415,11 @@ export function EventItem({ e }: { e: RoomEvent }) {
   const s = rooms.use();
   const now = useNow();
   const on = onNow(e);
+  const l = live.use();
+  const inside = l?.id === e.id && l.phase !== 'ended' && l.phase !== 'failed';
   return (
     <StretchRow className="!items-start gap-[12px] px-[20px] py-[16px]">
-      {on ? <NowTile /> : <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} />}
+      {on ? <NowTile inside={inside} /> : <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} />}
       <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
         <button
           type="button"
@@ -576,6 +582,7 @@ export function RoomPostItem({ p, timeline = false, open = false, divided = true
     mark: pinned ? <BadgeText>Pinned</BadgeText> : undefined,
     rows,
     link: `${window.location.origin}/prototype#room-post-${p.id}`,
+    onClap: () => clapPost(p.id),
     onToggle: (what, on) => markPost(p.id, what, on),
     onOutcome: (o) => {
       away();

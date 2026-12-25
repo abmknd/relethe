@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 /**
  * HOVER CARD: the surface and the manners `PersonPeek` and `RoomPeek` share.
  *
- * The surface is the dropdowns' own: white, the 16 radius, the Neutral 100
+ * The surface is the dropdowns' own: white, the 16 radius, the Grey 100
  * hairline and `dropdown-shadow-01`, 320 wide, grown from the corner nearest
  * its trigger (`rb-tip-in`).
  *

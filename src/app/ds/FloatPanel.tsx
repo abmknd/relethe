@@ -15,7 +15,7 @@ const OUT_MS = 120;
 /**
  * FLOAT PANEL: a popover with anything in it (a calendar, a time wheel, a list
  * of people), over the page rather than in it, so a modal that scrolls can't
- * cut it. The dropdowns' surface: white, radius 16, the Neutral 100 hairline.
+ * cut it. The dropdowns' surface: white, radius 16, the Grey 100 hairline.
  * It opens under its anchor, or over it when the window ends first, and fades
  * and scales from 95% (150 in, 120 out).
  */

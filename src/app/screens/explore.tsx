@@ -63,7 +63,7 @@ function CategoryRail({ picked, onPick }: { picked: string | null; onPick: (titl
              rail's 20 padding is the room its corners lean into. */
           <Tilt key={c.title} className="w-[200px] shrink-0">
           {/* SELECTED IS THE FRAME'S FIRST CARD: Blue 50 behind a Blue 600
-              ring. The rest are white on the Neutral 100 hairline. Picking
+              ring. The rest are white on the Grey 100 hairline. Picking
               one names the timeline; picking it again goes back to
               Featured. */}
           <button

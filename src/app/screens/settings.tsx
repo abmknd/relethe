@@ -2,13 +2,13 @@ import { useContext, useState, type ReactNode } from 'react';
 import {
   AppGoContext, Button, ConfirmDialog, FieldAction, FieldChip, IllustratedCard, Label, NavItem, Panel,
   PillButton, RadioSelection, SaveButton, SettingRow, SettingsBar, SettingsBlock,
-  SettingsBanner, SettingsField, SettingsList, Sidebar, SwitchButton, TagSelection, BODY_4A, toast,
+  SettingsBanner, SettingsField, SettingsList, Sidebar, SwitchButton, TagSelection, BODY_4A, toast, undoToast,
 } from '../ds';
 import {
   SETTINGS_CARDS, SETTINGS_TABS, SETTINGS_TIPS,
   type SettingsTab, type TipPart,
 } from './settingsData';
-import { applyNow, applyTips, saveSettings, useSettings } from './settingsStore';
+import { applyNow, applyTips, saveSettings, SettingsBack, useSettings } from './settingsStore';
 import { DeleteAccountDialog, PasswordDialog } from './accountDialogs';
 import cityLights from '../../assets/app/networked-city-lights.webp';
 import { AvailabilitySettingsView } from './settingsAvailability';
@@ -45,13 +45,10 @@ function SettingsShell({ tab, title, onSave, children }: {
   children: ReactNode;
 }) {
   const { dirty } = useSettings(tab);
-  const save = () => {
-    saveSettings(tab);
-    toast('Saved.');
-  };
+  const back = useContext(SettingsBack);
   return (
     <div className={CARD}>
-      <SettingsBar title={title} action={<SaveButton disabled={!dirty} onClick={onSave ?? save} />} />
+      <SettingsBar title={title} onBack={back} action={<SaveButton disabled={!dirty} onClick={onSave ?? (() => saveSettings(tab))} />} />
       {children}
     </div>
   );
@@ -121,7 +118,7 @@ export function SettingsAside({ tab }: { tab: SettingsTab }) {
       )}
       <Panel
         title="Recommendations"
-        action={<Button size="xs" style="straight" tone="subtle" glyph={ZapIcon} onClick={() => toast(applyTips(tab) ? (tab === 'Account' ? 'Apple is connected.' : 'Applied. Save to keep it.') : 'You’re already set up this way.')}>Apply</Button>}
+        action={<Button size="xs" style="straight" tone="subtle" glyph={ZapIcon} onClick={() => (applyTips(tab) ? toast(tab === 'Account' ? 'Apple is connected.' : 'Applied. Save to keep it.') : toast('You’re already set up this way.', { type: 'message' }))}>Apply</Button>}
         pad={0}
       >
         {/* `bar-content` 1330:38122 is 176 around a 140 list at y=16, so the
@@ -152,10 +149,7 @@ export function AccountSettingsView() {
   const [asking, setAsking] = useState<null | 'email' | 'password' | 'deactivate' | 'delete'>(null);
   const [disconnecting, setDisconnecting] = useState<string | null>(null);
   const close = () => setAsking(null);
-  const keep = () => {
-    saveSettings('Account');
-    toast('Saved.');
-  };
+  const keep = () => saveSettings('Account');
   /** The pill at the end of a connected-account row: green asks before it
    *  disconnects, blue connects at once. */
   const pill = (name: string) =>
@@ -167,7 +161,7 @@ export function AccountSettingsView() {
         label={`Connect ${name}`}
         onClick={() => {
           applyNow('Account', { connected: [...v.connected, name] });
-          toast(`${name} is connected.`);
+          undoToast(`${name} is connected.`, () => applyNow('Account', { connected: v.connected }));
         }}
       >
         Connect

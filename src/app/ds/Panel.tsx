@@ -56,11 +56,11 @@ const CARD = 'rounded-[16px] bg-[var(--surface-neutral-default)]';
  *   - it is the only one that works on BOTH surfaces. A white pill with no
  *     edge on a white panel is not a field, it is a gap with text in it.
  *   - its glyph is `icons/disabled/on-color`, which resolves to the same
- *     Neutral 300 as `text/default/placeholder`. The mark and the word
+ *     Grey 400 as `text/default/placeholder`. The mark and the word
  *     "Search" are one piece of placeholder, at one weight of grey, and they
  *     stop competing with the value once there is one.
  *
- * `icons/neutral/default` is Neutral 900 — full-strength ink on a control
+ * `icons/neutral/default` is Grey 900 — full-strength ink on a control
  * holding nothing. That is what the other half of the call sites were drawing.
  */
 export function SearchBar({

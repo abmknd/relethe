@@ -317,7 +317,7 @@ export function EndorsedView() {
           label: 'How endorsing works',
           glyph: HelpCircleIcon,
           onSelect: () =>
-            toast('An endorsement vouches for someone in their matches. You can quietly un-endorse without them being notified.', { type: 'info', duration: 8000 }),
+            toast('An endorsement vouches for someone in their matches. You can quietly un-endorse without them being notified.', { type: 'message' }),
         },
       ]}
     />
@@ -435,7 +435,7 @@ export function DisavowedView({ rows: list = DISAVOWED, onRetract }: {
             label: 'How disavowing works',
             glyph: HelpCircleIcon,
             onSelect: () =>
-              toast('Relethe stops suggesting someone you disavow, and learns from why. RETRACT brings them back.', { type: 'info', duration: 8000 }),
+              toast('Relethe stops suggesting someone you disavow, and learns from why. RETRACT brings them back.', { type: 'message' }),
           },
         ]}
       />

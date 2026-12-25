@@ -372,7 +372,10 @@ function FlashIntroPanel() {
                   tone="subtle"
                   onClick={() => {
                     drop(intro.id);
-                    toast(`Accepted. We’ll find a time for you and ${whoIn(intro).split(' ')[0]}.`);
+                    const first = whoIn(intro).split(' ')[0];
+                    toast(`Accepted. We’ll find a time for you and ${first}.`);
+                    /* The Synthesizer’s own news, when it has some. */
+                    window.setTimeout(() => toast(`You and ${first} are a match`, { type: 'match', description: 'Synthesizer is lining up a time that suits you both.' }), 5000);
                   }}
                 >
                   ACCEPT

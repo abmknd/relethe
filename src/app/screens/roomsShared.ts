@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { PostRecord } from '../ds';
 import { ME, personOf, type House, type Room, type RoomAnswer, type RoomPost } from './roomsSeed';
-import { houseOpen, live, ago, peopleOf, roleIn, roomModal, walkIn } from './roomsStore';
+import { ago, busy, houseOpen, peopleOf, roleIn, rooms, walkIn } from './roomsStore';
 
 /** The Rooms pages' shared values, beside `roomsKit`'s components. */
 
@@ -22,8 +22,8 @@ export const recordOf = (x: RoomPost | RoomAnswer): PostRecord => {
   const kept = 'answers' in x ? x : null;
   return {
     name: x.n, handle: p.handle, avatar: p.avatar, verified: p.verified, time: x.t, body: x.body, media: x.media ?? null,
-    likes: (x.up ?? 0) + Number(kept?.liked ?? false), dislikes: (x.down ?? 0) + Number(kept?.disliked ?? false), echoes: 0, replies: kept?.answers.length ?? 0,
-    liked: kept?.liked, disliked: kept?.disliked, bookmarked: kept?.bookmarked,
+    likes: (x.up ?? 0) + (kept?.claps ?? 0), dislikes: (x.down ?? 0) + Number(kept?.disliked ?? false), echoes: 0, replies: kept?.answers.length ?? 0,
+    claps: kept?.claps, disliked: kept?.disliked, bookmarked: kept?.bookmarked,
   };
 };
 
@@ -32,8 +32,8 @@ export const houseRecord = (h: House, now: number): PostRecord => {
   const p = personOf(h.host);
   return {
     name: h.host, handle: p.handle, avatar: p.avatar, verified: p.verified, time: ago(h.at, now), body: h.title,
-    likes: (h.up ?? 0) + Number(h.liked ?? false), dislikes: (h.down ?? 0) + Number(h.disliked ?? false), echoes: 0, replies: h.chat.length,
-    liked: h.liked, disliked: h.disliked, bookmarked: h.bookmarked,
+    likes: (h.up ?? 0) + (h.claps ?? 0), dislikes: (h.down ?? 0) + Number(h.disliked ?? false), echoes: 0, replies: h.chat.length,
+    claps: h.claps, disliked: h.disliked, bookmarked: h.bookmarked,
   };
 };
 /** "Abel's Open-house". */
@@ -56,15 +56,13 @@ export function useNow() {
   return now;
 }
 
-/** Into a call: a salon fills the screen, an Open-house floats. If you are
- *  hosting another, that one ends, so it asks first. */
+/** Into a call: a salon fills the screen, an Open-house floats. In another
+ *  already, you are told to leave that one first. */
 export function useEnterCall() {
   return (id: string, salon: boolean) => {
-    const l = live.get();
-    if (l && l.id !== id && l.h.host === ME && l.phase !== 'ended' && l.phase !== 'failed') {
-      roomModal.set({ k: 'switch', id, salon });
-      return;
-    }
+    const s = rooms.get();
+    const h = s.houses.find((x) => x.id === id);
+    if (busy(`join “${salon || !h ? s.events.find((e) => e.id === id)?.name : houseName(h)}”`, id)) return;
     walkIn(id);
     houseOpen.set(true);
   };

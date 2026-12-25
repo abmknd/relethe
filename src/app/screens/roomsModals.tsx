@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import {
   Avatar, AvatarStack, BadgeButton, BadgeText, BannerAnnouncement, Button, ButtonText, Check, ConfirmDialog, CopyTag, copyText, DateField, DiscardDialog, EditAvatarButton, EmailFields, EmptyState, FieldAction, FieldBadgeButton, FieldGroup, FieldLead, FloatPanel, isEmail,
-  Modal, ModalForm, PeoplePicker, PickField, readImage, RecipientsDropdown, RoomMark, RoomPicker, SaveButton, SeatField, SettingsBar, SettingsField, TimeField, toast, useLeave, UserMeta, VerdictDialog, BODY_4A,
+  Modal, ModalForm, PeoplePicker, PickField, readImage, RecipientsDropdown, RoomMark, RoomPicker, SaveButton, SeatField, SettingsBar, SettingsField, TimeField, toast, undoToast, useLeave, UserMeta, VerdictDialog, BODY_4A,
 } from '../ds';
 import {
   ArrowRight01SharpIcon, Camera02Icon, CopyIcon, Delete02Icon, Edit02Icon, GlobalIcon, Image02Icon, RoomsOutlinedIcon, Tick02Icon, VolleyballIcon,
@@ -11,9 +11,9 @@ import { CreateRoomModal } from './rooms';
 import { ROOM_NAME_MAX } from './roomsData';
 import { ABOUT_MAX, GREETING_MAX, HOUSE_TITLE_MAX, ME, personOf, picOf, ROOM_MAX, type Room, type RoomEvent, type WhoSpeaks } from './roomsSeed';
 import {
-  addCo, appoint, cancelEvent, createRoom, deleteRoom, demote, editRoom, endHouse, eventsOf, firstOf, handleTaken, heirsOf, houseOpen, isoToday, kick, leaveLive, leaveRoom, leftIn,
+  addCo, appoint, cancelEvent, clock, dayOf, createRoom, deleteRoom, demote, editRoom, endHouse, eventsOf, finishSalon, firstOf, handleTaken, heirsOf, isoToday, kick, leaveLive, leaveRoom, leftIn,
   live, namesOf, newSalonId, nextSalon, num, openHouse, owns, revokeInvite, roomBy, roomModal, rooms, runs, salonCode, salonLink, saveEvent, sendInvites, sizeOf, useRoomsGo,
-  startSalon, walkIn, type EventForm, type RoomModalSpec,
+  postponeEvent, type EventForm, type NewTime, type RoomModalSpec,
 } from './roomsStore';
 import { setFollows } from './followStore';
 import { SalonModal } from './roomsEvents';
@@ -193,9 +193,10 @@ function EditRoom({ r, shut }: { r: Room; shut: () => void }) {
           <SaveButton
             disabled={!dirty || name.trim().length < 2}
             onClick={() => {
+              const { name: n, about: a, greeting: g, pic: p, bn: b } = r;
               editRoom(r.id, { name: name.trim(), about: about.trim(), greeting: greeting.trim() || undefined, pic, bn });
               shut();
-              toast('Room updated');
+              undoToast('Room updated', () => editRoom(r.id, { name: n, about: a, greeting: g, pic: p, bn: b }));
             }}
           />
         }
@@ -282,6 +283,100 @@ function Invited({ r, keep, out, onChange }: { r: Room; keep: string[]; out: str
         </div>
       )}
     </FieldGroup>
+  );
+}
+
+/** A field that says what was set and can't be changed here. */
+function Fixed({ label, children }: { label: string; children: string }) {
+  return (
+    <FieldGroup label={label}>
+      <p className={'w-full whitespace-pre-line rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-subtle)] px-[16px] py-[14px] text-[var(--text-default-caption)] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' + BODY_4A}>{children}</p>
+    </FieldGroup>
+  );
+}
+
+/** POSTPONE (owner, 2026-12-25): the salon as it stands, all of it fixed, then a
+ *  new date under a rule. The old one stays in view above it. */
+function PostponeModal({ e }: { e: RoomEvent }) {
+  const shut = () => roomModal.set({ k: 'salon', id: e.id });
+  const [t, setT] = useState<NewTime | null>(null);
+  const [kept, setKept] = useState(false);
+  const guard = useLeave(t !== null, shut);
+  const r = roomBy(rooms.use(), e.room);
+  const put = (v: Partial<NewTime>) => setT((x) => x && { ...x, ...v });
+  const late = Boolean(t?.start && t.end && t.end <= t.start);
+  const early = Boolean(t?.date && t.start && t.date + t.start <= e.date + e.start);
+  const ready = Boolean(t?.date && t.start && t.end) && !late && !early;
+  return (
+    <Modal open onClose={guard.leave} label="Edit salon" top="tall">
+      <DiscardDialog guard={guard} />
+      <SettingsBar
+        title="Edit salon"
+        onBack={guard.leave}
+        action={
+          <Button
+            tone="fill"
+            disabled={!kept || !ready}
+            onClick={() => {
+              if (!t) return;
+              postponeEvent(e.id, t);
+              shut();
+            }}
+          >
+            POSTPONE
+          </Button>
+        }
+      />
+      <ModalForm>
+        {r && <Fixed label="Room">{r.name}</Fixed>}
+        <Fixed label="Salon topic">{e.name}</Fixed>
+        {e.about && <Fixed label="Salon details">{e.about}</Fixed>}
+        <div className="flex w-full flex-col gap-[24px] border-b border-[var(--border-neutral-default)] pb-[24px]">
+          <Fixed label="Date">{dayOf(e.date)}</Fixed>
+          <div className="grid w-full grid-cols-2 items-start gap-[12px]">
+            <Fixed label="Starts">{clock(e.start)}</Fixed>
+            <Fixed label="Ends">{clock(e.end)}</Fixed>
+          </div>
+        </div>
+        {t && kept && (
+          <>
+            <Fixed label="New date">{dayOf(t.date)}</Fixed>
+            <div className="grid w-full grid-cols-2 items-start gap-[12px]">
+              <Fixed label="Starts">{clock(t.start)}</Fixed>
+              <Fixed label="Ends">{clock(t.end)}</Fixed>
+            </div>
+          </>
+        )}
+        {t && !kept && (
+          <>
+            <FieldGroup label="New date" htmlFor="new-date">
+              <DateField id="new-date" label="New date" value={t.date} min={e.date} onChange={(date) => put({ date })} />
+            </FieldGroup>
+            <div className="grid w-full grid-cols-2 items-start gap-[12px]">
+              <FieldGroup label="Starts" htmlFor="new-start" error={early ? 'Pick a time after the old one.' : undefined} errorId="new-start-error">
+                <TimeField id="new-start" label="Starts" value={t.start} invalid={early} describedBy={early ? 'new-start-error' : undefined} onChange={(start) => put({ start })} />
+              </FieldGroup>
+              <FieldGroup label="Ends" htmlFor="new-end" error={late ? 'It has to end after it starts.' : undefined} errorId="new-end-error">
+                <TimeField id="new-end" label="Ends" value={t.end} invalid={late} describedBy={late ? 'new-end-error' : undefined} onChange={(end) => put({ end })} />
+              </FieldGroup>
+            </div>
+          </>
+        )}
+        <div className="flex">
+          <Button
+            size="row"
+            tone="subtle"
+            disabled={Boolean(t) && !kept && !ready}
+            onClick={() => {
+              if (!t) setT({ date: '', start: e.start, end: e.end });
+              else setKept(!kept);
+            }}
+          >
+            {!t ? 'NEW DATE' : kept ? 'CHANGE NEW DATE' : 'SAVE NEW DATE'}
+          </Button>
+        </div>
+      </ModalForm>
+    </Modal>
   );
 }
 
@@ -588,23 +683,6 @@ export function RoomModals() {
     if (m.k === 'house') return <StartHouse />;
     if (m.k === 'openHouse') return <OpenHouseModal key={m.id} id={m.id} />;
     if (m.k === 'salon') return <SalonModal key={m.id} id={m.id} />;
-    if (m.k === 'switch') {
-      const { id, salon } = m;
-      const l = live.get();
-      return (
-        <Ask
-          title={`End your ${l?.h.salon ? 'salon' : 'Open-house'} first?`}
-          body="You’re hosting it, so it closes for everyone when you go into another one."
-          action="END IT AND GO"
-          cancel="STAY HERE"
-          run={() => {
-            if (salon && s.events.find((e) => e.id === id)?.now !== true) startSalon(id);
-            else walkIn(id);
-            houseOpen.set(true);
-          }}
-        />
-      );
-    }
     if (m.k === 'reportHouse') {
       return (
         <Ask
@@ -616,7 +694,22 @@ export function RoomModals() {
       );
     }
     if (m.k === 'endHouse') {
-      return <Ask title="End it for everyone?" body="It closes for everyone in it." action={live.get()?.h.salon ? 'END SALON' : 'END OPEN-HOUSE'} cancel="KEEP GOING" run={endHouse} />;
+      const { id } = m;
+      return (
+        <Ask
+          title="End it for everyone?"
+          body="It closes for everyone in it."
+          action={id || live.get()?.h.salon ? 'END SALON' : 'END OPEN-HOUSE'}
+          cancel="KEEP GOING"
+          run={() => {
+            if (!id || live.get()?.id === id) endHouse();
+            else {
+              finishSalon(id);
+              toast('Salon ended', { description: 'It has closed for everyone who was in it.' });
+            }
+          }}
+        />
+      );
     }
     if (m.k === 'revoke') {
       const x = s.sent.find((y) => y.id === m.id);
@@ -670,6 +763,10 @@ export function RoomModals() {
           run={() => setVerdict({ title: 'Thanks for reporting', body: `We’ll review this profile. ${firstOf(n)} won’t be told it was you.` })}
         />
       );
+    }
+    if (m.k === 'postpone') {
+      const e = s.events.find((x) => x.id === m.id);
+      return e ? <PostponeModal key={e.id} e={e} /> : null;
     }
     const r = roomBy(s, m.room);
     if (!r) return null;

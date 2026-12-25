@@ -82,6 +82,9 @@ export function Bubble({
  * `meta-data` 1163:16040 — a 20 mark and the time at a 4 gap, Body 6 in the
  * placeholder ink. Incoming reads mark-then-time; outgoing reads time-then-mark.
  *
+ * IN A GROUP CALL `name` says whose line it is: the time takes a comma and the
+ * first name follows it in dark ink (owner, 2026-12-25).
+ *
  * The mark is passed in rather than resolved here: a thread puts an `Avatar`
  * or the `Brandmark` in it, and which one is the caller's fact, not the
  * component's.
@@ -90,13 +93,17 @@ export function MessageMeta({
   side,
   time,
   mark,
+  name,
 }: {
   side: 'in' | 'out';
   time: string;
+  name?: string;
   mark: ReactNode;
 }) {
   const stamp = (
-    <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_6}>{time}</span>
+    <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_6}>
+      {name ? <>{time}, <span className="text-[var(--text-default-heading)]">{name}</span></> : time}
+    </span>
   );
   return (
     <span

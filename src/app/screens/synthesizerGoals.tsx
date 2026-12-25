@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { AppGoContext, ConfirmDialog, Icon, BODY_4A, BODY_4B, BODY_5A, BODY_6, TITLE_2, TITLE_5, undoToast, toast } from '../ds';
+import { AppGoContext, ConfirmDialog, Icon, BODY_4A, BODY_4B, BODY_5A, BODY_6, TITLE_2, TITLE_5, undoToast } from '../ds';
 import { CircleLock02Icon, Delete02Icon, Edit02Icon, PlusSignIcon, ViewIcon } from '../../assets/system-icons';
 import {
   BarButton, CARD, DroppedOpen, EmptyPanel, GoalRow, PanelBar, RULE, RowButton, VisibilityBar,
@@ -129,9 +129,10 @@ export function GoalsView({ empty = false }: { empty?: boolean }) {
               onToggle={() => setOpenGoal(openGoal === g.title ? null : g.title)}
               onDelete={() => setDeleting({ kind: 'goal', what: g.title })}
               onSave={(tags) => {
+                const before = goalTags.get();
                 goalTags.set((t) => ({ ...t, [g.title]: tags }));
                 setOpenGoal(null);
-                toast('Saved.');
+                undoToast('Saved.', () => goalTags.set(before));
               }}
               last={i === goals.length - 1}
             />
@@ -375,9 +376,13 @@ export function GoalsAside() {
                 type="button"
                 onClick={() => {
                   const o = asText(s.parts);
+                  const before = objectives.get();
                   objectives.set((os) => [o, ...os.filter((x) => x !== o)]);
                   insights.set(waiting.filter((x) => x !== s));
-                  toast('Added to your objectives.');
+                  undoToast('Added to your objectives.', () => {
+                    objectives.set(before);
+                    insights.set(waiting);
+                  });
                 }}
                 className={'text-[var(--text-default-heading)] ' + BODY_5A}
               >

@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
-  BadgeButton, BadgeText, Button, copyText, EmptyState, IllustratedCard, InfoBanner, Modal, ModeDropdown, OptionsMenu, PageBar, SalonPass, SectionLabel, SettingsBar, toast,
-  type PanelRow, BODY_4A,
+  BadgeButton, BadgeText, Button, copyText, EmptyState, IllustratedCard, InfoBanner, Modal, ModeDropdown, OptionsMenu, PageBar, Panel, SalonPass, SectionLabel, SettingsBar, StretchRow, toast, useMessage,
+  type PanelRow, BODY_4A, BODY_5A, DateTile, NowTile, TITLE_4B,
 } from '../ds';
-import { ArrowUp02SharpIcon, Cancel01Icon, CopyIcon, Edit02Icon, RoomsOutlinedIcon, UserAdd02Icon } from '../../assets/system-icons';
+import { ArrowUp02SharpIcon, CallEndFilledIcon, Calendar04Icon, Cancel01Icon, CopyIcon, Edit02Icon, MessageAdd01Icon, RoomsOutlinedIcon, UserAdd02Icon } from '../../assets/system-icons';
 import cafeArt from '../../assets/app/cafe-illustration.webp';
 import { NoUpcoming } from '../../assets/spot-illustrations';
-import { ME } from './roomsSeed';
+import { ME, personOf } from './roomsSeed';
 import {
-  ago, clock, dayOf, dropCo, eventsOf, firstOf, houseOpen, invitedTo, live, num, onNow, roomBy, roomModal, rooms, roomTabs, runs, runsEvent, salonCode, salonLink, startSalon,
-  toggleGoing, useRoomsGo,
+  ago, busy, clock, dayNumber, dayOf, dropCo, eventsOf, houseOpen, invitedTo, live, monthOf, num, onNow, roomBy, roomModal, rooms, roomTabs, runs, runsEvent, salonCode, salonLink, startSalon,
+  toCome, toggleGoing, useRoomsGo, whenOf,
 } from './roomsStore';
 import { Band, EventItem, PersonHead } from './roomsKit';
 import { ROOM_CARD, RULED, useEnterCall, useNow } from './roomsShared';
@@ -56,14 +56,50 @@ export function RoomEventsView() {
   );
 }
 
+/** The ones you host or co-host, on now first, then to come, then over (owner,
+ *  2026-12-25). Creating one makes you its host. */
+function YourSalons() {
+  const s = rooms.use();
+  const l = live.use();
+  const mine = eventsOf(s).filter(runsEvent);
+  if (mine.length === 0) return null;
+  const list = [...mine].sort((a, b) => Number(Boolean(a.past || a.off)) - Number(Boolean(b.past || b.off))).map((e) => (
+    <StretchRow key={e.id} className="gap-[8px] !border-b-0 px-[16px] py-[8px]">
+      {onNow(e) ? <NowTile inside={l?.id === e.id && l.phase === 'in'} /> : <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} />}
+      <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+        <button
+          type="button"
+          data-part="open"
+          onClick={() => roomModal.set({ k: 'salon', id: e.id })}
+          className={'rb-hit-exempt max-w-full truncate text-left text-[var(--text-default-heading)] focus-visible:underline focus-visible:outline-none ' + TITLE_4B}
+        >
+          {e.name}
+        </button>
+        <span className={'truncate text-[var(--text-default-subtle)] ' + BODY_5A}>
+          {`${e.by === ME ? 'Host' : 'Co-host'}, ${e.off ? 'cancelled' : e.past ? `${num(e.going)} went` : onNow(e) ? 'live now' : whenOf(e)}`}
+        </span>
+      </div>
+    </StretchRow>
+  ));
+  return (
+    <Panel title="Your salons" count={list.length} action={list.length > 5 ? 'see-all' : null} seeAll={list}>
+      {list.slice(0, 5)}
+    </Panel>
+  );
+}
+
 export function RoomEventsAside() {
   const plan = usePlan();
   if (!plan) {
     return (
-      <InfoBanner title="What a salon is" body="A call a room holds on one topic. Everyone in the room is invited, unless the host takes someone off the list." />
+      <>
+        <InfoBanner title="What a salon is" body="A call a room holds on one topic. Everyone in the room is invited, unless the host takes someone off the list." />
+        <YourSalons />
+      </>
     );
   }
   return (
+    <>
     <IllustratedCard
       variant="light"
       art={cafeArt}
@@ -73,6 +109,8 @@ export function RoomEventsAside() {
       action="CREATE"
       onAction={plan}
     />
+    <YourSalons />
+    </>
   );
 }
 
@@ -116,6 +154,8 @@ export function SalonModal({ id }: { id: string }) {
   const shut = () => roomModal.set(null);
   const e = eventsOf(s).find((x) => x.id === id);
   const room = roomBy(s, e?.room ?? null);
+  const lead = personOf(e?.by ?? ME);
+  const message = useMessage({ name: lead.name, handle: lead.handle, avatar: lead.avatar });
   if (!e || !room) {
     return (
       <Modal open onClose={shut} label="Salon" top="tall">
@@ -127,11 +167,20 @@ export function SalonModal({ id }: { id: string }) {
   const open = !e.off && !e.past;
   const on = onNow(e);
   const mayEdit = runsEvent(e) && open;
+  const say = !runsEvent(e) && message;
   const link = salonLink(e.room, e.id, e.no);
   /* Hosts stand in their own list. */
   const helm = [e.by, ...e.co];
   const guests = [...(e.mine ? [ME] : []), ...e.list.filter((n) => n !== ME)].filter((n) => !helm.includes(n));
   const rows: PanelRow[] = [
+    ...(say ? [{
+      label: 'Message host',
+      glyph: MessageAdd01Icon,
+      onSelect: () => {
+        shut();
+        say();
+      },
+    }] : []),
     {
       label: 'Copy link',
       glyph: CopyIcon,
@@ -148,7 +197,12 @@ export function SalonModal({ id }: { id: string }) {
     ...(mayEdit
       ? [
           { label: 'Edit salon', glyph: Edit02Icon, onSelect: () => roomModal.set({ k: 'event', room: e.room, id, over: 'salon' }) },
-          { label: 'Cancel salon', glyph: Cancel01Icon, danger: true, onSelect: () => roomModal.set({ k: 'cancelEvent', id }) },
+          ...(toCome(e)
+            ? [
+                { label: 'Postpone salon', glyph: Calendar04Icon, onSelect: () => roomModal.set({ k: 'postpone' as const, id }) },
+                { label: 'Cancel salon', glyph: Cancel01Icon, danger: true, onSelect: () => roomModal.set({ k: 'cancelEvent' as const, id }) },
+              ]
+            : [{ label: 'End salon', glyph: CallEndFilledIcon, danger: true, onSelect: () => roomModal.set({ k: 'endHouse' as const, id }) }]),
         ]
       : []),
   ];
@@ -164,11 +218,7 @@ export function SalonModal({ id }: { id: string }) {
         ? {
             label: 'START SALON',
             onClick: () => {
-              const l = live.get();
-              if (l && l.h.host === ME && l.phase !== 'ended' && l.phase !== 'failed') {
-                roomModal.set({ k: 'switch', id, salon: true });
-                return;
-              }
+              if (busy(`start “${e.name}”`, id)) return;
               shut();
               startSalon(id);
               houseOpen.set(true);
@@ -177,9 +227,6 @@ export function SalonModal({ id }: { id: string }) {
         : runsEvent(e)
           ? undefined
           : { label: e.mine ? 'CAN’T MAKE IT' : 'COUNT ME IN', onClick: () => toggleGoing(e) };
-  const note = e.off
-    ? 'Everyone who was attending has been told.'
-    : open && !invitedTo(e) ? `${firstOf(e.by)} kept this one to some of the room, so you can read about it but not join.` : undefined;
   const row = 'flex w-full px-[20px] py-[12px] ' + RULED;
   return (
     <Modal open onClose={shut} label={e.name} top="tall">
@@ -195,7 +242,7 @@ export function SalonModal({ id }: { id: string }) {
           people={`${num(e.going)} ${e.going === 1 ? 'person' : 'people'} ${e.past ? 'went' : on ? 'in the salon' : 'attending'}`}
           link={link}
           code={salonCode(room, e.no)}
-          note={note}
+          exclusive={open && !invitedTo(e)}
           action={action}
         />
       </div>
@@ -225,7 +272,7 @@ export function SalonModal({ id }: { id: string }) {
               glyph={UserAdd02Icon}
               onClick={() => {
                 if (room.m.some((x) => !helm.includes(x.n) && !e.out.includes(x.n))) roomModal.set({ k: 'coHost', id });
-                else toast('Everyone invited already hosts this', { type: 'info' });
+                else toast('Everyone invited already hosts this', { type: 'error' });
               }}
             >
               ADD A CO-HOST

@@ -1043,6 +1043,48 @@
       "size": 16,
       "file": "scripts/icons/link-chain.svg",
       "note": "STAND-IN, Lucide (ISC) scaled to the 16 grid. A salon's joining details. Replace with the library's own."
+    },
+    {
+      "name": "grid-view",
+      "nodeId": "0:0",
+      "size": 32,
+      "file": "scripts/icons/grid-view.svg",
+      "note": "The owner's own export (2026-12-25). A salon's grid-view, on the button beside whose salon it is."
+    },
+    {
+      "name": "spotlight-view",
+      "nodeId": "0:0",
+      "size": 32,
+      "file": "scripts/icons/spotlight-view.svg",
+      "note": "The owner's own export (2026-12-25). A salon's spotlight-view, on the same button."
+    },
+    {
+      "name": "clap",
+      "nodeId": "0:0",
+      "size": 16,
+      "file": "scripts/icons/clap.svg",
+      "note": "STAND-IN, drawn from Lucide's hand (ISC). A room's clap, where the feed has a like. Replace with the library's own."
+    },
+    {
+      "name": "clap-filled",
+      "nodeId": "0:0",
+      "size": 16,
+      "file": "scripts/icons/clap-filled.svg",
+      "note": "STAND-IN, clap with the hand filled and the fingers left as clear gaps. Replace both together."
+    },
+    {
+      "name": "call-end-filled",
+      "nodeId": "0:0",
+      "size": 16,
+      "file": "scripts/icons/call-end-filled.svg",
+      "note": "STAND-IN, Material's CallEnd (Apache 2.0) on the 16 grid. End a salon for everyone. Replace with the library's own."
+    },
+    {
+      "name": "star-filled",
+      "nodeId": "0:0",
+      "size": 16,
+      "file": "scripts/icons/star-filled.svg",
+      "note": "STAND-IN, Lucide's star (ISC), filled. A salon that isn't open to you. Replace with the library's own."
     }
   ]
 }

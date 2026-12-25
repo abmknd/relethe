@@ -62,11 +62,11 @@ export type NotificationKind = Exclude<NotificationFilter, 'All'>;
  * A notification that came from somebody shows their avatar, because the face
  * is the fastest thing to recognise in a list. One that came from the system
  * shows `Compact Icon` at `tone="neutral"` — the standard 32 grey tile with a
- * Neutral 900 glyph — which is the one tile the kit draws for an icon in a
+ * Grey 900 glyph — which is the one tile the kit draws for an icon in a
  * row, on every settings surface and in every compact item.
  *
  * IT USED TO CARRY A `tone` AND FOUR TINTS. That was this page's own
- * invention: Blue 50 behind a calendar, Success 50 behind a bulb, Warning 50
+ * invention: Blue 50 behind a calendar, Green 50 behind a bulb, Orange 50
  * behind a reschedule, and so on, so the bucket could be read before the line
  * was. It is the same thing the blue-filled compact icon was in settings —
  * a quiet tile given a job it was not drawn for — and a list of them puts

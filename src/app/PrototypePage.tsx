@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { exploreQuery } from './screens/exploreData';
-import { resetSettings, settingsDirty } from './screens/settingsStore';
+import { resetSettings, SettingsBack, settingsDirty } from './screens/settingsStore';
 import { PassDialog } from './screens/PassDialog';
 import { shouldAskToPass } from './screens/passing';
 import { warmPosters } from '../assets/spot-illustrations';
 import { OpenHouseWidget } from './screens/openHouse';
 import { RoomModals } from './screens/roomsModals';
 import { roomsScreenFor } from './screens/roomsScreen';
-import { roomFrom, roomPlace, roomQuery, rooms, RoomsGoContext, rowOf, setBlocked, startCreate, type RoomPlace } from './screens/roomsStore';
+import { blocksMe, roomFrom, roomPlace, roomQuery, rooms, RoomsGoContext, rowOf, setBlocked, startCreate, type RoomPlace } from './screens/roomsStore';
 import { RoomsComingSoon, CreateRoomModal } from './screens/rooms';
 import type { RoomRow } from './screens/roomsData';
 import { useLocation, useNavigate } from 'react-router';
@@ -51,7 +51,7 @@ import { type SynthesizerTab } from './screens/synthesizerData';
 import { type SettingsTab } from './screens/settingsData';
 import { DISAVOWED, FEED_RAIL, MATCH_PAGES, ME, PROFILES, RAILS, ROOM_RAIL, type DisavowedRow } from './screens/appDemo';
 import {
-  AppGoContext, BlockContext, ConfirmDialog, DiscardDialog, DisavowContext, FollowContext, useLeave, PersonLinkContext, PersonPeekContext, ReplyContext, ViewerHandleContext,
+  AppGoContext, BlockContext, ConfirmDialog, DiscardDialog, DisavowContext, FollowContext, useLeave, PersonLinkContext, PersonPeekContext, ReplyContext, toast, ViewerHandleContext,
   type AppPlace, type PersonRef, type PostRecord,
 } from './ds';
 import { follows, setFollows } from './screens/followStore';
@@ -77,6 +77,13 @@ import { follows, setFollows } from './screens/followStore';
  */
 
 type Screen = { view: ReactNode; aside?: ReactNode };
+
+/** Someone who has you blocked can't be messaged, and it says so. */
+const refused = (who?: PersonRef) => {
+  if (!who || !blocksMe(who.handle)) return false;
+  toast(`You can’t message ${who.name?.split(' ')[0] ?? who.handle}.`, { type: 'error', description: 'They aren’t taking messages from you.' });
+  return true;
+};
 
 export default function PrototypePage() {
   const [nav, setNav] = useState(0);
@@ -116,11 +123,16 @@ export default function PrototypePage() {
    */
   const [assistant, setAssistant] = useState<'ask' | 'human' | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>(TICKETS);
-  const fileTicket = (text: string, d: string, m: string) =>
-    setTickets((xs) => [
-      { ref: Math.max(...xs.map((t) => t.ref)) + 1, t: text.length > 54 ? text.slice(0, 54) + '...' : text, st: 'open', d, m },
-      ...xs,
-    ]);
+  const fileTicket = (text: string, d: string, m: string) => {
+    const t = text.length > 54 ? text.slice(0, 54) + '...' : text;
+    const ref = Math.max(...tickets.map((x) => x.ref)) + 1;
+    setTickets((xs) => [{ ref, t, st: 'open', d, m }, ...xs]);
+    /* Someone on the team picks it up a little later. */
+    window.setTimeout(() => {
+      setTickets((xs) => xs.map((x) => (x.ref === ref ? { ...x, st: 'review' } : x)));
+      toast('Support has replied', { type: 'message', description: `We’re looking into “${t}”. The reply is at your sign-in address.` });
+    }, 8000);
+  };
   const notifications = useNotifications();
   // `home / post` 1045:15072 opens OVER whatever is underneath, the same way a
   // menu pick does, and Back returns to it. Holding the record rather than an
@@ -171,6 +183,7 @@ export default function PrototypePage() {
   /* A page's menu row or link, to the page that owns it (audit item 19). */
   const appGo = useMemo(
     () => (to: AppPlace, who?: PersonRef) => {
+      if (to === 'messages' && refused(who)) return;
       closeOverlays();
       if (to === 'messages') {
         // A fresh object each time, so asking for the same person twice
@@ -256,6 +269,7 @@ export default function PrototypePage() {
         };
       },
       message: (who: PersonRef) => {
+        if (refused(who)) return;
         closeOverlays();
         setMessageTo({ ...who });
         setMessages(true);
@@ -331,6 +345,8 @@ export default function PrototypePage() {
     if (!mine && !openProfile) trail.current = [];
     trail.current.push({ nav, rail, menu, post: openPost, profile: openProfile, messages, top: document.body.scrollTop });
   };
+  /** Settings opens over the section you were in, and Back uncovers it. */
+  const backFromSettings = () => guarded(() => setMenu(null));
   const backFromProfile = () => {
     const to = trail.current.pop();
     closeOverlays();
@@ -514,7 +530,7 @@ export default function PrototypePage() {
   const menuScreen: Screen | undefined =
     menu === 'Settings'
       ? {
-          view: <SettingsView tab={settingsTab} />,
+          view: <SettingsBack.Provider value={backFromSettings}><SettingsView tab={settingsTab} /></SettingsBack.Provider>,
           /* UNDEFINED, NOT A COMPONENT THAT RENDERS NULL. `settings /
              availability` is the one settings frame with no right sidebar,
              and `SettingsAside` already returns null for it — but `AppShell`
@@ -809,7 +825,7 @@ export default function PrototypePage() {
     {creatingRoom && <CreateRoomModal onClose={() => setCreatingRoom(false)} />}
     </ViewerHandleContext.Provider>
     {!prodEmpty && <RoomModals />}
-    {!prodEmpty && <OpenHouseWidget beside={menu !== 'Support' ? 0 : assistant ? 332 : 60} />}
+    {!prodEmpty && <OpenHouseWidget beside={menu === 'Support' ? 60 : 0} away={menu === 'Support' && assistant !== null} />}
     </RoomsGoContext.Provider>
     </ReplyContext.Provider>
     </AppGoContext.Provider>

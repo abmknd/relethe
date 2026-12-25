@@ -41,7 +41,7 @@ import { BODY_4A, BODY_5A } from './type';
  *           active    `surface/{status}/default`, white label, NO border, gap 4
  *
  *   Style   subtle-fill  the Status ramp below
- *           grey-fill    Neutral 50 behind `border/disabled/deep`, body ink —
+ *           grey-fill    Grey 50 behind `border/disabled/deep`, body ink —
  *                        the same drawing with the hue taken out
  *           dashed-fill  WHITE behind a DASHED `border/primary/deep`, in
  *                        `text/default/highlight-blue`

@@ -129,7 +129,7 @@ export function SaveButton({ onClick, disabled = true, tone = 'neutral', childre
       className={
         'shrink-0 rounded-[var(--border-radius-round)] px-[16px] py-[8px] ' +
         (red ? 'bg-[var(--surface-error-subtle)] ' : 'bg-[var(--surface-neutral-subtle-hover)] ') +
-        (red ? 'text-[var(--color-error-700)]' : disabled ? 'text-[var(--text-default-placeholder)]' : 'text-[var(--text-default-heading)]') + ' ' + BUTTON_2A
+        (red ? 'text-[var(--color-red-700)]' : disabled ? 'text-[var(--text-default-placeholder)]' : 'text-[var(--text-default-heading)]') + ' ' + BUTTON_2A
       }
     >
       {children}
@@ -636,7 +636,7 @@ export function SettingsField({
   /** Names the input where no `Label` stands over it (a dialog's field). */
   label?: string;
   onChange?: (v: string) => void;
-  /** ERROR: the ring goes `border/error/default` (Error 600), and Error 500
+  /** ERROR: the ring goes `border/error/default` (Red 600), and Red 500
    *  while typed in; the message is `FieldGroup`'s `error`. */
   invalid?: boolean;
   onBlur?: () => void;
@@ -804,7 +804,7 @@ export function FieldCancel({ label, onClick }: { label: string; onClick?: () =>
  * a ring or a hover ends up on one and not the other.
  *
  * The ring is `text/neutral/deep`, a TEXT token used as a border. Both it and
- * `border/neutral/default` resolve to Neutral 100, so this is almost certainly
+ * `border/neutral/default` resolve to Grey 100, so this is almost certainly
  * the wrong token picked off a list with the right value; it is reproduced as
  * the file has it rather than quietly corrected, and flagged instead.
  */

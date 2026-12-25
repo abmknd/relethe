@@ -74,7 +74,7 @@ function RadioRow({ on, fill, onPick, children }: { on: boolean; fill: 'blue' | 
           'grid size-[16px] shrink-0 place-items-center rounded-full transition-colors ' +
           (on
             ? 'bg-[var(--surface-primary-default)]'
-            : 'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--color-neutral-300)]')
+            : 'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--color-grey-400)]')
         }
       >
         {on && <span className="size-[6px] rounded-full bg-[var(--surface-neutral-default)]" />}
@@ -248,7 +248,7 @@ function Writing() {
         <span
           key={i}
           style={{ animationDelay: `${i * 180}ms` }}
-          className="size-[6px] rounded-full bg-[var(--color-neutral-300)] motion-safe:animate-pulse"
+          className="size-[6px] rounded-full bg-[var(--color-grey-400)] motion-safe:animate-pulse"
         />
       ))}
     </span>
@@ -384,7 +384,7 @@ function ModeStrip({ mode, onMode, at, none }: { mode: Mode; onMode: (m: Mode) =
               {QUESTIONS.map((q, i) => (
                 <span
                   key={q.question}
-                  className={'size-[4px] rounded-full ' + (i <= at ? 'bg-[var(--icons-primary-default)]' : 'bg-[var(--color-neutral-300)]')}
+                  className={'size-[4px] rounded-full ' + (i <= at ? 'bg-[var(--icons-primary-default)]' : 'bg-[var(--color-grey-400)]')}
                 />
               ))}
             </span>

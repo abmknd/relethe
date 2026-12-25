@@ -23,7 +23,7 @@ import { useScrollLock } from './useScrollLock';
  *                volume, expand and more 12 in from the right on a 10 gap
  *     time       "00:00 / 00:00" beside play, white
  *     progress   3 tall, 12 from each side and 8 from the bottom; played in
- *                Neutral 500 (`text/default/subtle`, read 112,108,108), the
+ *                Grey 500 (`text/default/subtle`, read 112,108,108), the
  *                rest Blue 50 (`surface/primary/subtle`, read 242,242,254)
  *
  * GLYPHS. All from the icon set, exported by hand by the owner on the media
@@ -116,7 +116,7 @@ export function GlassButton({
  *     glass    74 x 20, round, the media material above
  *     track    6 in from the left, 46 long, 3 tall, white, round
  *     level    from the track's start to 3 past the thumb's centre, in
- *              Neutral 200 (`border/neutral/subtle`, #dbdada)
+ *              Grey 200 (`border/neutral/subtle`, #dbdada)
  *     thumb    a 6 white disc whose centre runs from 3 to 43 along the track
  *     speaker  a 12 box, 4 after the track and 6 in from the right (4 when
  *              closed, which is what centres it in the disc)

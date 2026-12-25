@@ -62,7 +62,7 @@ export function GoalsEditModal({
             greyed-out tiles have a reason beside them. Owner's copy. */}
         <p
           className={
-            (full ? 'text-[var(--color-error-700)] ' : 'text-[var(--text-default-caption)] ') + BODY_6
+            (full ? 'text-[var(--color-red-700)] ' : 'text-[var(--text-default-caption)] ') + BODY_6
           }
           aria-live="polite"
         >

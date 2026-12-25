@@ -23,12 +23,17 @@
  */
 
 :root {
-  /* ---- Color styles (named exactly as in Figma) ---- */
+  /* ---- THE COLOUR SYSTEM ---------------------------------------------------
+   *
+   * The owner's sheet, 2026-12-25: six hues, ten steps each, plus black and
+   * white. This is all of it. Names and hexes are the sheet's own; nothing
+   * else in the code carries a hex. "Dark" in the owner's notes means Grey
+   * 900, 800 or 700. */
+  --color-black: #000000;
   --color-white: #ffffff;
 
-  /* NOT ON THE OWNER'S SAVED RAMP, which stops at 700. The salon pass, and only
-     the salon pass: Blue 600 taken down to black. */
-  --color-blue-900: color-mix(in srgb, var(--color-blue-600) 28%, black);
+  --color-blue-900: #000061;
+  --color-blue-800: #000091;
   --color-blue-700: #0000b8;
   --color-blue-600: #0000f2;
   --color-blue-500: #3333f5;
@@ -36,8 +41,10 @@
   --color-blue-300: #9999fa;
   --color-blue-200: #ccccfc;
   --color-blue-100: #e6e6fe;
-  --color-blue-50:  #f2f2fe;
+  --color-blue-50: #f2f2fe;
 
+  --color-yellow-900: #998500;
+  --color-yellow-800: #ccb100;
   --color-yellow-700: #efcf00;
   --color-yellow-600: #ffdd00;
   --color-yellow-500: #ffe433;
@@ -45,73 +52,51 @@
   --color-yellow-300: #fff199;
   --color-yellow-200: #fff8cc;
   --color-yellow-100: #fffce6;
-  --color-yellow-50:  #fffdf2;
+  --color-yellow-50: #fffdf2;
 
-  --color-black-700: #000000;
-  --color-black-600: #333333;
-  --color-black-500: #666666;
-  --color-black-400: #999999;
-  --color-black-300: #cccccc;
-  --color-black-200: #e6e6e6;
-  --color-black-100: #f2f2f2;
-  --color-black-50:  #fafafa;
+  --color-grey-900: #100a0a;
+  --color-grey-800: #282323;
+  --color-grey-700: #403b3b;
+  --color-grey-600: #585454;
+  --color-grey-500: #706c6c;
+  --color-grey-400: #9c9c9c;
+  --color-grey-300: #c3c1c1;
+  --color-grey-200: #dbdada;
+  --color-grey-100: #f2f2f2;
+  --color-grey-50: #fafafa;
 
-  --color-success-800: #00920c;  /* text/success/deep */
-  --color-success-700: #00c310;
-  --color-success-600: #00f314;
-  --color-success-500: #33f643;
-  --color-success-400: #66f872;
-  --color-success-300: #99faa1;
-  --color-success-200: #ccfdd0;
-  --color-success-100: #e6fee8;
-  --color-success-50:  #f2fef3;
+  --color-red-900: #660002;
+  --color-red-800: #990002;
+  --color-red-700: #cc0003;
+  --color-red-600: #ff0004;
+  --color-red-500: #ff3336;
+  --color-red-400: #ff6668;
+  --color-red-300: #ff999b;
+  --color-red-200: #ffcccd;
+  --color-red-100: #ffe6e6;
+  --color-red-50: #fff2f2;
 
-  /* Error / Warning: confirmed against the shared palette sheet. All 48 ramp
-     values across the six hues are verified, so nothing here is derived. */
-  --color-error-700: #cc0003;
-  --color-error-600: #ff0004;
-  --color-error-500: #ff3336;
-  --color-error-400: #ff6668;
-  --color-error-300: #ff999b;
-  --color-error-200: #ffcccd;
-  --color-error-100: #ffe6e6;
-  --color-error-50:  #fff2f2;
+  --color-green-900: #006108;
+  --color-green-800: #00920c;
+  --color-green-700: #00c310;
+  --color-green-600: #00f314;
+  --color-green-500: #33f643;
+  --color-green-400: #66f872;
+  --color-green-300: #99faa1;
+  --color-green-200: #ccfdd0;
+  --color-green-100: #e6fee8;
+  --color-green-50: #f2fef3;
 
-  /* #ff6a00 is NOT a step on this ramp — the 600 is #ff5500. It is what
-     `text/warning/default` reports on `settings / security` 1328:33401 ("Idle"),
-     so it is recorded as its own value rather than snapped to the nearest step
-     and quietly shifted. */
-  --color-warning-650: #ff6a00;
-  --color-warning-700: #cc4400;
-  --color-warning-600: #ff5500;
-  --color-warning-500: #ff7733;
-  --color-warning-400: #ff9966;
-  --color-warning-300: #ffbb99;
-  --color-warning-200: #ffddcc;
-  --color-warning-100: #ffeee6;
-  --color-warning-50:  #fff6f2;
-
-  /* ---- Neutral ramp (Figma `Neutral`) ------------------------------------
-   *
-   * NOT the same as the Black ramp above, and that is the point. Figma's
-   * neutrals are WARM — every step carries slightly more red than blue —
-   * whereas Black is a pure grey ramp. Reading #403b3b as "nearly #333333" and
-   * snapping it was wrong: these are named steps in a real ramp, not drift.
-   *
-   * Ink on a Relethe surface is Neutral. Black stays for the places that want
-   * a true grey: hairlines, scrim, the daylight band's off state.
-   */
-  --color-neutral-900: #100a0a;  /* icons/neutral/default, text/default/heading */
-  --color-neutral-800: #282323;  /* text/default/body     */
-  --color-neutral-700: #403b3b;  /* text/default/caption  */
-  --color-neutral-600: #585454;  /* icons/disabled/default */
-  --color-neutral-500: #706c6c;  /* text/default/subtle   */
-  --color-neutral-400: #888585;
-  --color-neutral-300: #9c9c9c;  /* text/default/placeholder */
-  --color-neutral-250: #c3c1c1;  /* icons/neutral/subtle  */
-  --color-neutral-200: #dbdada;  /* border/neutral/subtle */
-  --color-neutral-100: #f2f2f2;  /* border/neutral/default */
-  --color-neutral-50:  #fafafa;  /* surface/page/beta     */
+  --color-orange-900: #662a00;
+  --color-orange-800: #994000;
+  --color-orange-700: #cc5500;
+  --color-orange-600: #ff6a00;
+  --color-orange-500: #ff8833;
+  --color-orange-400: #ffa666;
+  --color-orange-300: #ffc399;
+  --color-orange-200: #ffe1cc;
+  --color-orange-100: #fff1e6;
+  --color-orange-50: #fff7f2;
 
   /* ---- Figma semantic layer ----------------------------------------------
    *
@@ -120,18 +105,18 @@
    * translation exercise. Each resolves to a ramp step; none carries its own
    * hex. Names match the Figma variables exactly, `/` becoming `-`.
    */
-  --surface-page-beta:       var(--color-neutral-50);
+  --surface-page-beta:       var(--color-grey-50);
   --surface-neutral-default: var(--color-white);
-  --surface-neutral-subtle:  var(--color-neutral-50);
-  /* Neutral 100. The grey tile behind a settings `Compact Icon` 1299:43404,
+  --surface-neutral-subtle:  var(--color-grey-50);
+  /* Grey 100. The grey tile behind a settings `Compact Icon` 1299:43404,
      and the SAVE button's rest fill on every `modal-bar`. */
-  --surface-neutral-subtle-hover: var(--color-neutral-100);
-  /* Neutral 100 again, under the name the disabled `Check` on
+  --surface-neutral-subtle-hover: var(--color-grey-100);
+  /* Grey 100 again, under the name the disabled `Check` on
      `settings / security` 1328:33236 uses. */
-  --surface-disabled-deep:   var(--color-neutral-100);
-  /* Black 700, not Neutral 900. The one place the file asks for a true black
+  --surface-disabled-deep:   var(--color-grey-100);
+  /* Black, not Grey 900. The one place the file asks for a true black
      surface rather than warm ink, so it does NOT snap to the neutral ramp. */
-  --surface-neutral-deep:    var(--color-black-700);
+  --surface-neutral-deep:    var(--color-black);
   --surface-primary-default: var(--color-blue-600);
   --surface-primary-subtle:  var(--color-blue-50);
   --surface-primary-subtle-hover: var(--color-blue-100); /* a Switch Button track */
@@ -152,23 +137,23 @@
      are interchangeable on screen; this exists so the chip can name the token
      the file names rather than quietly swapping to the surface one. */
   --border-primary-subtle: var(--color-blue-50);
-  --surface-success-subtle:  var(--color-success-50);
-  --surface-error-subtle:    var(--color-error-50);
-  /* Error 100. The "Turn off all" field on `settings / notifications` uses it
+  --surface-success-subtle:  var(--color-green-50);
+  --surface-error-subtle:    var(--color-red-50);
+  /* Red 100. The "Turn off all" field on `settings / notifications` uses it
      as a BORDER (I1328:34126;1280:24527;874:4290) — a surface token on a
      stroke, which is the file's own and is named as the file names it rather
      than swapped for `border/error/subtle-hover`, which holds the same value
      but is not what the node points at. */
-  --surface-error-subtle-hover: var(--color-error-100);
-  --surface-warning-subtle:  var(--color-warning-50);
-  --surface-success-default: var(--color-success-600);
-  --surface-error-default:   var(--color-error-600);
-  --surface-warning-default: var(--color-warning-600);
-  /* The availability meter on `matches / upcoming` 1101:15947: Success 200 is
-     the TRACK and Success 700 is a filled segment, so the two sit on top of
+  --surface-error-subtle-hover: var(--color-red-100);
+  --surface-warning-subtle:  var(--color-orange-50);
+  --surface-success-default: var(--color-green-600);
+  --surface-error-default:   var(--color-red-600);
+  --surface-warning-default: var(--color-orange-600);
+  /* The availability meter on `matches / upcoming` 1101:15947: Green 200 is
+     the TRACK and Green 700 is a filled segment, so the two sit on top of
      each other and neither is `surface/success/default`. */
-  --surface-success-on-color-hover: var(--color-success-200);
-  --surface-success-default-hover: var(--color-success-700);
+  --surface-success-on-color-hover: var(--color-green-200);
+  --surface-success-default-hover: var(--color-green-700);
 
   /* THE SYNTHESIZER'S THREE LOG TONES, added for `synthesizer / synthesizer`
      1361:28066. Each `log-stack` paints its header and its lines with a
@@ -177,70 +162,70 @@
      Success already had both; secondary and warning had only one each.
 
          secondary  subtle Yellow 50     on-color-hover Yellow 200
-         warning    subtle Warning 50    on-color-hover Warning 200
+         warning    subtle Orange 50    on-color-hover Orange 200
 
      `surface/secondary/subtle` is NOT `surface-secondary-subtle-hover` above,
      which is Yellow 100 and is a hover step the Insights tile borrows as a
      resting fill. Two different values for two different jobs. */
   --surface-secondary-subtle: var(--color-yellow-50);
   --surface-secondary-on-color-hover: var(--color-yellow-200);
-  --surface-warning-on-color-hover: var(--color-warning-200);
+  --surface-warning-on-color-hover: var(--color-orange-200);
 
-  --text-default-heading:     var(--color-neutral-900);
-  /* Success 600 and Blue 300. The CONNECTED and CONNECT pill labels on
-     `settings / account`. Success 600 on Success 50 is a weak contrast and is
+  --text-default-heading:     var(--color-grey-900);
+  /* Green 600 and Blue 300. The CONNECTED and CONNECT pill labels on
+     `settings / account`. Green 600 on Green 50 is a weak contrast and is
      the file's own choice, not a substitution made here. */
-  --text-success-default:     var(--color-success-600);
+  --text-success-default:     var(--color-green-600);
   --text-primary-subtle:      var(--color-blue-300);
-  --text-warning-default:     var(--color-warning-650);
-  --text-default-body:        var(--color-neutral-800);
-  --text-default-caption:     var(--color-neutral-700);
-  --text-default-subtle:      var(--color-neutral-500);
-  --text-default-placeholder: var(--color-neutral-300);
+  --text-warning-default:     var(--color-orange-600);
+  --text-default-body:        var(--color-grey-800);
+  --text-default-caption:     var(--color-grey-700);
+  --text-default-subtle:      var(--color-grey-500);
+  --text-default-placeholder: var(--color-grey-400);
   --text-default-highlight-blue: var(--color-blue-600);
   --text-primary-default:     var(--color-blue-600);
   --text-neutral-heading:     var(--color-white);
   --text-neutral-hover:       var(--color-blue-200);
-  --text-neutral-deep:        var(--color-neutral-100);
-  --text-success-deep:        var(--color-success-800);
-  --text-error-default:       var(--color-error-600); /* the Label required mark */
+  --text-neutral-deep:        var(--color-grey-100);
+  --text-success-deep:        var(--color-green-800);
+  --text-error-default:       var(--color-red-600); /* the Label required mark */
   /* Chip's Status ramp. Note the steps are NOT uniform across the four hues —
-     `border/success/subtle-hover` is Success 200 where error and warning use
+     `border/success/subtle-hover` is Green 200 where error and warning use
      their 100. That asymmetry is the file's, read from four variants, and it is
      recorded rather than smoothed. */
   --text-primary-default-hover: var(--color-blue-700);
-  --text-error-default-hover:   var(--color-error-700);
-  --text-warning-default-hover: var(--color-warning-700);
-  /* Success 700. Chip never places it, which is why it was missing — RETRACT
+  --text-error-default-hover:   var(--color-red-700);
+  --text-warning-default-hover: var(--color-orange-700);
+  /* Green 700. Chip never places it, which is why it was missing — RETRACT
      on a `disavowed-card` (I1211:52376;1211:47481) is the first thing in the
      file that does, at #00c310. */
-  --text-success-default-hover: var(--color-success-700);
+  --text-success-default-hover: var(--color-green-700);
   --border-primary-subtle-focus:  var(--color-blue-200);
   /* Blue 200, same value as `border/primary/subtle-focus`. The ring on an
      Explore `category-sport` card 1019:8123; named as the frame names it. */
   --border-primary-on-color-focus: var(--color-blue-200);
-  --border-success-subtle-hover:  var(--color-success-200);
+  --border-success-subtle-hover:  var(--color-green-200);
   /* The ring on a CONNECTED pill, `settings / account` 1308:43709. */
-  --border-success-subtle-focus:  var(--color-success-300);
+  --border-success-subtle-focus:  var(--color-green-300);
   /* The ring on a DEACTIVATE / DELETE pill, `settings / account` 1309:43924. */
-  --border-error-highlight:       var(--color-error-400);
-  /* Error 500. The unchecked Check inside that same field. */
-  --border-error-default-focus:   var(--color-error-500);
-  --border-error-subtle-hover:    var(--color-error-100);
-  --border-warning-subtle-hover:  var(--color-warning-100);
+  --border-error-highlight:       var(--color-red-400);
+  /* Red 500. The unchecked Check inside that same field. */
+  --border-error-default-focus:   var(--color-red-500);
+  --border-error-subtle-hover:    var(--color-red-100);
+  --border-warning-subtle-hover:  var(--color-orange-100);
   --text-on-color-heading:    var(--color-white);
   --text-primary-on-color:    var(--color-blue-50);
 
-  --border-neutral-default: var(--color-neutral-100);
-  --border-neutral-subtle:  var(--color-neutral-200);
-  --border-neutral-deep:    var(--color-neutral-300); /* an unchecked Check box */
-  --border-error-default:   var(--color-error-600);
+  --border-neutral-default: var(--color-grey-100);
+  --border-neutral-subtle:  var(--color-grey-200);
+  --border-neutral-deep:    var(--color-grey-400); /* an unchecked Check box */
+  --border-error-default:   var(--color-red-600);
   /* The DASHED rules on the availability Badge Texts, 1094:12898 / 12938 /
      12948. Blue 400 is a step lighter than `border/primary/default`, which is
      what keeps an open window quieter than a booked one. */
   --border-primary-deep:    var(--color-blue-400);
-  --border-success-default: var(--color-success-600);
-  --border-disabled-deep:   var(--color-neutral-100);
+  --border-success-default: var(--color-green-600);
+  --border-disabled-deep:   var(--color-grey-100);
   --border-primary-default: var(--color-blue-600);
   --border-primary-highlight: var(--color-white);
   --border-page-alpha:      var(--color-white);
@@ -257,35 +242,35 @@
   --border-radius-xxl: 32px;
   --border-radius-round: 240px;
 
-  --icons-neutral-default:   var(--color-neutral-900);
-  --icons-neutral-subtle:    var(--color-neutral-250); /* the post separation dot */
-  --icons-neutral-placeholder: var(--color-neutral-300); /* a field's lead glyph, in the placeholder's grey (2026-12-17) */
+  --icons-neutral-default:   var(--color-grey-900);
+  --icons-neutral-subtle:    var(--color-grey-300); /* the post separation dot */
+  --icons-neutral-placeholder: var(--color-grey-400); /* a field's lead glyph, in the placeholder's grey (2026-12-17) */
   --icons-neutral-on-color:  var(--color-white);       /* an icon on a blue fill */
   --icons-primary-default:   var(--color-blue-600);
   --icons-primary-default-hover: var(--color-blue-700);
   --icons-secondary-default: var(--color-yellow-600);
-  --icons-error-default-hover:   var(--color-error-700);
-  --icons-success-default-hover: var(--color-success-700);
+  --icons-error-default-hover:   var(--color-red-700);
+  --icons-success-default-hover: var(--color-green-700);
   /* `Action Icon` 1054:5152 at Status=active. Read off the component set: like
      takes icons/error/default AND surface/error/default, which is why the
      active heart is solid rather than a red outline; bookmark the same with
      secondary, and echo the same with success — its pin fills, though the two
      signal arcs above it stay strokes. Comment is the one that is outline
      only. */
-  --icons-error-default:     var(--color-error-600);
-  --icons-success-default:   var(--color-success-600);
+  --icons-error-default:     var(--color-red-600);
+  --icons-success-default:   var(--color-green-600);
   /* The DEAL BREAKERS dot on the synthesizer log, and the cohort's negative
-     rows. Warning 600, the same step `surface/warning/default` takes. */
-  --icons-warning-default:   var(--color-warning-600);
+     rows. Orange 600, the same step `surface/warning/default` takes. */
+  --icons-warning-default:   var(--color-orange-600);
   --icons-secondary-default-hover: var(--color-yellow-700);
-  --icons-disabled-default:  var(--color-neutral-600); /* an action-bar count */
-  --icons-disabled-on-color: var(--color-neutral-300);
+  --icons-disabled-default:  var(--color-grey-600); /* an action-bar count */
+  --icons-disabled-on-color: var(--color-grey-400);
 
   /* ---- Data -------------------------------------------------------------- */
   /* THE CHART MARKS (Insights redesign, 2026-12-16). A chart's marks are the
      one place colour carries a value rather than a role, so they get their own
      names instead of borrowing a surface or a border token for its hex. Every
-     one is a ramp step; the redesign drew them from the Blue and Black ramps
+     one is a ramp step; the redesign drew them from the Blue and Grey ramps
      and these are exactly those steps. The rule the redesign states: a BLUE
      FILL on a container means a control. Blue lives in the marks, the links
      and an active control, and data containers stay white or neutral. */
@@ -297,11 +282,11 @@
   --data-faint:         var(--color-blue-200);
   --data-wash:          var(--color-blue-100);
   --data-highlight:     var(--color-yellow-600); /* "asked for", "booked" */
-  --data-negative:      var(--color-warning-600); /* points lost */
-  --data-positive:      var(--color-success-700); /* points gained */
-  --data-empty:         var(--color-black-100); /* an empty cell, a track */
-  --data-muted:         var(--color-black-200); /* an unlit tick, filtered out */
-  --data-quiet:         var(--color-black-300); /* the grey series */
+  --data-negative:      var(--color-orange-600); /* points lost */
+  --data-positive:      var(--color-green-700); /* points gained */
+  --data-empty:         var(--color-grey-100); /* an empty cell, a track */
+  --data-muted:         var(--color-grey-200); /* an unlit tick, filtered out */
+  --data-quiet:         var(--color-grey-300); /* the grey series */
   /* MOBILE GLASS. The floating tab bar's material: white at 76% over a 24px
      blur, a hairline from two 5% inset shadows, and 5% black behind the
      current tab. Raised UI over moving content is the one place a fill takes
@@ -319,7 +304,7 @@
   --color-surface-raised:   var(--color-blue-500);
   --color-placeholder:      var(--color-blue-300);
   --color-card-border:      var(--color-blue-500);
-  --color-scroll-off:       var(--color-black-100);
+  --color-scroll-off:       var(--color-grey-100);
 
   /* ---- Type ---- */
   --font-display: 'Parkinsans', sans-serif;

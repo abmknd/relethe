@@ -377,7 +377,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 consent has not been tried with a real account. Sign-up saves only the
 LinkedIn link.
 
-### Batch 1B: Rooms (built 2026-12-23, five audit rounds done by 2026-12-24)
+### Batch 1B: Rooms (built 2026-12-23, seven audit rounds done by 2026-12-25)
 
 Built from the owner's draft (`C:\Users\Beably\Downloads\Relethe Rooms.html`)
 and the Notion page "Rooms: System Architecture & UX Analysis". The draft's
@@ -534,9 +534,28 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - **"Salon details"** is what the host wrote, under the pass and in the form.
 - **The rule flash** is Blue 200, three pulses, then gone.
 
+**The seventh audit (2026-12-25), as rules:**
+- **The colours are complete**: six ramps from 900 to 50, black and white, in
+  design.md 2 and `tokens.css`. Never tell the owner a step is missing.
+- **One call at a time.** A salon, an Open-house and a meeting are all calls.
+  Joining a second one is refused with a red toast (`busy` in `roomsStore.ts`).
+- **A host can leave and come back.** The call ends when its time is up, or
+  when a host or co-host presses the red button or End call.
+- **Spotlight-view and grid-view** are the call's two layouts (design.md 5.20).
+- **Rooms and Open-houses are clapped, not liked.** Each clap counts.
+- **Postpone salon** keeps everything fixed and adds a new date under the old
+  one. Only a host or co-host, and only before it starts.
+- **"Your salons"** beside the list holds the ones you host or co-host.
+- **A room never says who takes over** on Manage: members and seats left only.
+- **Every Settings tab has a Back button.** It returns to the page underneath.
+- **Toasts** have five types, two corners and two buttons (design.md 5.15.4).
+- `?rooms=blocked` makes Theo Lark have you blocked, to see that toast.
+
 **Not done:**
 - The owner's reference for the Room rules tab never arrived; it was built
   without one.
+- There is no screen for a match's own call, so refusing a salon because you're
+  in a meeting can't be shown yet. JOIN CALL is refused while you're in a salon.
 - Group chats in Messages, which still says they arrive with Rooms.
 - Illustrations for "You're not in any rooms" and "No Open-house running". Both
   use the empty box for now.
@@ -547,7 +566,8 @@ Member; "Host" is whoever opened an Open-house or a salon.
   "This Open-house has ended", "That's a wrap". They need adding there.
 - No back end ([the plan](https://app.notion.com/p/43dc106a400881e09fc9c2c20502c577)).
   A reload starts the sample data over, and mic and camera only change the button.
-- `volleyball-filled` and `mic-off` are drawn by us, not the library's.
+- `volleyball-filled`, `mic-off`, `clap`, `clap-filled`, `call-end-filled` and
+  `star-filled` are drawn by us, not the library's.
   `raise-hand`, `video-off`, `captions` and `link-chain` are Lucide stand-ins.
 
 - `thumbs-down` is a stand-in (Lucide, scaled to 16). The library's own is
@@ -781,8 +801,8 @@ against `src/styles/tokens.css`, `src/app/ds/type.ts` and `ds/index.ts`.
 Every colour variable Figma reports resolves to the correct step of the local
 ramp. Checked one by one: the five surfaces, six text roles, three borders, six
 icon roles, and the error surface. `Blue 600` is `#0000F2` on both sides, and
-the awkward ones match too (`text/default/subtle` `#706c6c` = Neutral 500,
-`icons/neutral/subtle` `#c3c1c1` = Neutral 250). The ramps are right. Do not
+the awkward ones match too (`text/default/subtle` `#706c6c` = Grey 500,
+`icons/neutral/subtle` `#c3c1c1` = Grey 300). The ramps are right. Do not
 re-derive them.
 
 ### Type: one real gap — CLOSED 2026-12-04
@@ -807,15 +827,15 @@ alias lines, not new colours.
 
 | Figma variable | value | ramp step | in use |
 |---|---|---|---|
-| `surface/neutral/deep` | `#000000` | Black 700 | `Link Media`'s subject chip |
+| `surface/neutral/deep` | `#000000` | Black | `Link Media`'s subject chip |
 | `icons/neutral/on-color` | `#ffffff` | White | |
 | `icons/primary/default-hover` | `#0000b8` | Blue 700 | a Post action's on state |
 | `icons/secondary/default` | `#ffdd00` | Yellow 600 | `Verified Badge` |
-| `icons/error/default-hover` | `#cc0003` | Error 700 | a Post action's liked state |
-| `icons/success/default-hover` | `#00c310` | Success 700 | |
+| `icons/error/default-hover` | `#cc0003` | Red 700 | a Post action's liked state |
+| `icons/success/default-hover` | `#00c310` | Green 700 | |
 | `Border/Radius/no` | `0` | n/a | |
 
-`surface/neutral/deep` is Black 700 and must NOT snap to Neutral 900. It is the
+`surface/neutral/deep` is Black and must NOT snap to Grey 900. It is the
 one place the file asks for a true black surface rather than warm ink.
 
 ### `action-glass` — ANSWERED 2026-12-04, by the frame rather than by a decision
@@ -879,7 +899,7 @@ These came from the user directly. Violating one is a defect, not a preference.
 5. **Two fonts only:** Parkinsans display, Archivo everything else. Any "Inter"
    in a Figma export means Archivo.
 6. **Emphasis is surface-dependent.** On blue: white heading, Yellow 600
-   emphasis. On light: Black 700 heading, **Blue 600** emphasis. Yellow never
+   emphasis. On light: Black heading, **Blue 600** emphasis. Yellow never
    appears on a light surface.
 7. **Missing screens get built in-phase**, not deferred. If a screen we are
    rebranding links to one that does not exist yet, build it then.
@@ -939,7 +959,7 @@ Two more of the same class, both found by measuring rather than looking:
 
 - `.app-root` was **unlayered**, so its `background: Blue 600` beat the
   `bg-*` utility on the same element and the onboarding scrim rendered blue
-  instead of Black 700 at 80%. It now sits in `@layer base`.
+  instead of Black at 80%. It now sits in `@layer base`.
 - Moving `.type-display` into `base` alongside it then broke every heading:
   the element reset `.app-root :is(h1…h6, p…)` is `(0,2,0)` and
   `.type-display` is `(0,1,0)`, so `font: inherit` won and Parkinsans

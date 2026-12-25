@@ -20,10 +20,10 @@ import { BODY_4B, BODY_5A, TITLE_6 } from './type';
 const TAG_TONE = {
   default: 'bg-[var(--surface-primary-subtle)] text-[var(--text-default-caption)]',
   neutral: 'bg-[var(--surface-neutral-subtle)] text-[var(--text-default-caption)]',
-  /** `next up` on `matches / upcoming` 1094:11844 — Success 50 behind
+  /** `next up` on `matches / upcoming` 1094:11844 — Green 50 behind
    *  `text/success/deep`. The one tone whose INK changes with the fill. */
   success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-deep)]',
-  /** `upcoming` on the same page 1094:11919 — Warning 50 behind
+  /** `upcoming` on the same page 1094:11919 — Orange 50 behind
    *  `text/warning/default`. Two tags side by side on one screen is how the
    *  file says which meeting is next. */
   warning: 'bg-[var(--surface-warning-subtle)] text-[var(--text-warning-default)]',
@@ -127,8 +127,8 @@ export function Tag({
  * tone's ink, and the booked one carries a leading 12px `tick-01`.
  *
  *     open     Blue 50 / Blue 400 dashed / text-default-highlight-blue
- *     booked   Success 50 / Success 600 dashed / text-default-heading + tick
- *     blocked  Error 50 / Error 600 dashed / text-default-heading
+ *     booked   Green 50 / Green 600 dashed / text-default-heading + tick
+ *     blocked  Red 50 / Red 600 dashed / text-default-heading
  *
  * The ink on booked and blocked is BLACK, not the status colour. A green time
  * on a green chip inside a green rule reads as decoration; the file keeps the

@@ -279,7 +279,7 @@ function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
             {/* A SEPARATOR, not a badge: a plain 4px Grey 300 dot (owner's
                 correction, 2026-12-14). It was `BadgeIcon`, the blue unread
                 mark, which read as something to act on. */}
-            <span aria-hidden className="size-[4px] shrink-0 rounded-[var(--border-radius-round)] bg-[var(--color-neutral-300)]" />
+            <span aria-hidden className="size-[4px] shrink-0 rounded-[var(--border-radius-round)] bg-[var(--color-grey-400)]" />
             <GenderMeta type={person.gender}>{person.pronouns}</GenderMeta>
           </div>
         </div>

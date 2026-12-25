@@ -467,7 +467,7 @@ function ComposerToolbar({
  *                                                     = 333  ✓ 1075:6821
  *
  * The header row is `Reply`'s 1183:5471 construction (one line, gap 6) and
- * the body ink is Neutral 800, read off the export (40,35,35), not heading.
+ * the body ink is Grey 800, read off the export (40,35,35), not heading.
  */
 export function ComposeReply({
   open,

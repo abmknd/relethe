@@ -177,7 +177,7 @@ function Foot({ l, view, setView, unread }: { l: Live; view: View; setView: (v: 
     <div className="flex w-full shrink-0 items-center justify-between gap-[12px] border-t border-[var(--border-neutral-default)] px-[16px] py-[12px]">
       {maySpeak(l.h)
         ? <MicToggle on={l.mic} />
-        : <Button tone={l.hand ? 'neutral' : 'fill'} onClick={toggleHand}>{l.hand ? 'ASKED TO SPEAK' : 'ASK TO SPEAK'}</Button>}
+        : <Button tone={l.hand ? 'neutral' : 'subtle'} onClick={toggleHand}>{l.hand ? 'ASKED TO SPEAK' : 'ASK TO SPEAK'}</Button>}
       <div className="flex items-center gap-[8px]">
         <Tool glyph={UserMultipleIcon} label={`People, ${l.h.people}`} on={view === 'people'} dot={helps(l.h) && l.h.asks.length > 0} onClick={() => flip('people')} />
         <ReactTray l={l} button={(on, press) => <Tool glyph={SmileIcon} label="React" on={on} onClick={press} />} />
@@ -189,7 +189,9 @@ function Foot({ l, view, setView, unread }: { l: Live; view: View; setView: (v: 
 
 const NAMES: Record<Exclude<View, 'main'>, string> = { people: 'People', chat: 'Chat', settings: 'Settings' };
 
-export function OpenHouseWidget({ beside }: { beside: number }) {
+/** `beside`: how far it stands clear of Support's own disc. `away`: Support's
+ *  chat is open, so the disc crosses to the left (the top left on a phone). */
+export function OpenHouseWidget({ beside, away }: { beside: number; away: boolean }) {
   const l = live.use();
   const open = houseOpen.use();
   const [view, setView] = useState<View>('main');
@@ -211,11 +213,12 @@ export function OpenHouseWidget({ beside }: { beside: number }) {
   const host = h.host === ME;
   const unread = !chatting && lines > read;
   const place = 'fixed bottom-[24px] right-[calc(24px+var(--beside))] z-[50] max-[640px]:bottom-[calc(env(safe-area-inset-bottom)+96px)] max-[640px]:right-[16px] ';
+  const crossed = 'fixed bottom-[24px] left-[24px] z-[50] ';
   const style = { '--beside': `${beside}px` } as CSSProperties;
 
   if (!open) {
     return createPortal(
-      <div className={'app-root !bg-transparent ' + place} style={style}>
+      <div className={'app-root !bg-transparent ' + (away ? crossed + 'max-[640px]:bottom-auto max-[640px]:left-[16px] max-[640px]:top-[calc(env(safe-area-inset-top)+80px)]' : place)} style={style}>
         <button
           type="button"
           onClick={() => houseOpen.set(true)}
@@ -254,7 +257,7 @@ export function OpenHouseWidget({ beside }: { beside: number }) {
       style={style}
       className={
         'app-root flex h-[560px] max-h-[calc(100vh-112px)] w-[360px] flex-col overflow-hidden rounded-[16px] !bg-[var(--surface-neutral-default)] ' +
-        'text-[var(--text-default-body)] max-[640px]:max-h-[calc(100vh-176px)] max-[640px]:w-[calc(100vw-32px)] ' + PANEL_SHADOW + ' ' + place
+        'text-[var(--text-default-body)] max-[640px]:max-h-[calc(100vh-176px)] max-[640px]:w-[calc(100vw-32px)] ' + PANEL_SHADOW + ' ' + (away ? crossed + 'max-[640px]:bottom-[calc(env(safe-area-inset-bottom)+96px)] max-[640px]:left-[16px]' : place)
       }
     >
       <div className="flex h-[52px] w-full shrink-0 items-center justify-between gap-[12px] border-b border-[var(--border-neutral-default)] px-[16px]">
@@ -287,8 +290,8 @@ export function OpenHouseWidget({ beside }: { beside: number }) {
             </Tooltip>
             <OptionsMenu float label="Open-house options" rows={rows} />
             {host
-              ? <Button size="row" tone="danger" onClick={() => roomModal.set({ k: 'endHouse' })}>END</Button>
-              : <Button size="row" tone="quiet" onClick={leave}>LEAVE</Button>}
+              ? <Button tone="danger" onClick={() => roomModal.set({ k: 'endHouse' })}>END</Button>
+              : <Button tone="danger-subtle" onClick={leave}>LEAVE</Button>}
           </div>
         ) : (
           <FieldCancel label="Close" onClick={leave} />

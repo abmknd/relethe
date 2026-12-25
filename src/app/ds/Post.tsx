@@ -18,7 +18,7 @@ import { VerifiedBadge } from './VerifiedBadge';
 import { PostTagRow } from './CheckTag';
 import type { PostTag } from './postTags';
 import {
-  Bookmark02Icon, FavouriteIcon, FileAttachmentIcon, MessageMultiple02Icon,
+  Bookmark02Icon, ClapFilledIcon, ClapIcon, FavouriteIcon, FileAttachmentIcon, MessageMultiple02Icon,
   MoreHorizontalCircle01Icon, Share05Icon, Tag01Icon, ThumbsDownFilledIcon, ThumbsDownIcon, WifiLocationIcon,
 } from '../../assets/system-icons';
 import { BODY_3A, BODY_4A, BODY_5B, TITLE_4B, TITLE_6, USER_META_NAME, type UserMetaSize } from './type';
@@ -106,6 +106,9 @@ export type PostRecord = {
   liked?: boolean;
   echoed?: boolean;
   bookmarked?: boolean;
+  /** Your own claps, which `likes` counts already. A room's posts have claps
+   *  where the feed has likes. */
+  claps?: number;
   /** Thumbs down, which only a room's posts have. The count includes yours. */
   dislikes?: number;
   disliked?: boolean;
@@ -443,6 +446,13 @@ const ACTION_TONE = {
     off: 'hover:text-[var(--icons-error-default-hover)]',
     fill: 'hover:bg-[var(--surface-error-subtle)]',
   },
+  /** A room's applause, where the feed has a like (owner, 2026-12-25). Every
+   *  press is one more, so it only ever turns on. */
+  clap: {
+    on: 'text-[var(--icons-success-default-hover)]',
+    off: 'hover:text-[var(--icons-success-default-hover)]',
+    fill: 'hover:bg-[var(--surface-success-subtle)]',
+  },
   comment: {
     on: 'text-[var(--icons-primary-default)]',
     off: 'hover:text-[var(--icons-primary-default-hover)]',
@@ -506,7 +516,7 @@ export type ActionType = keyof typeof ACTION_TONE;
  */
 export type PostExtras = {
   /**
-   * A ROOM'S ACTIONS (owner, 2026-12-23): like, comment and thumbs down; then
+   * A ROOM'S ACTIONS (owner, 2026-12-23): clap, comment and thumbs down; then
    * how many tags the post carries, which is not a button, and save. No echo,
    * no share, and a menu of Hide and Report. `tags` is left out of a comment.
    */
@@ -527,6 +537,8 @@ export type PostExtras = {
   /** The place's own answer to Hide, Mute, Report or Delete. A `Post` then
    *  leaves its one-line notice to the place. */
   onOutcome?: (o: PostOutcome) => void;
+  /** One more clap from you. */
+  onClap?: () => void;
   /** Keeps a press after the post leaves the screen. */
   onToggle?: (what: 'liked' | 'disliked' | 'echoed' | 'bookmarked', on: boolean) => void;
 };
@@ -583,15 +595,15 @@ function Action({
   /* Which press this is, and which way it went. 0 is "never pressed", which
      is what keeps a post that loads liked from bursting on arrival. */
   const [press, setPress] = useState<{ n: number; on: boolean }>({ n: 0, on: false });
-  const toggles = type === 'like' || type === 'echo' || type === 'bookmark' || type === 'dislike';
+  const toggles = type === 'like' || type === 'echo' || type === 'bookmark' || type === 'dislike' || type === 'clap';
   return (
     <Tooltip label={label}>
       <button
         type="button"
         aria-label={label}
-        aria-pressed={type === 'share' ? undefined : active}
+        aria-pressed={type === 'share' || type === 'clap' ? undefined : active}
         onClick={() => {
-          if (toggles) setPress((p) => ({ n: p.n + 1, on: !active }));
+          if (toggles) setPress((p) => ({ n: p.n + 1, on: type === 'clap' || !active }));
           onClick?.();
         }}
         className={
@@ -648,14 +660,10 @@ export function RoomBar({ post, extras, onReply, share }: {
   onReply?: () => void;
   share?: { link: string; title: string; what: string };
 }) {
-  const [liked, setLiked] = useState(post.liked ?? false);
+  const [claps, setClaps] = useState(post.claps ?? 0);
   const [disliked, setDisliked] = useState(post.disliked ?? false);
   const [saved, setSaved] = useState(post.bookmarked ?? false);
   const tags = extras.room?.tags;
-  const like = (on: boolean) => {
-    setLiked(on);
-    extras.onToggle?.('liked', on);
-  };
   const dislike = (on: boolean) => {
     setDisliked(on);
     extras.onToggle?.('disliked', on);
@@ -667,16 +675,17 @@ export function RoomBar({ post, extras, onReply, share }: {
   return (
     <div className="flex w-full items-center justify-between">
       <div className="flex shrink-0 items-start gap-[8px]">
-        {/* You can't think both, so each press takes the other off. */}
+        {/* Clapping takes your thumbs down off. Claps already given stay. */}
         <Action
-          type="like"
-          glyph={FavouriteIcon}
-          count={post.likes + (liked ? 1 : 0) - (post.liked ? 1 : 0)}
-          label={liked ? 'Unlike' : 'Like'}
-          active={liked}
+          type="clap"
+          glyph={claps > 0 ? ClapFilledIcon : ClapIcon}
+          count={post.likes + claps - (post.claps ?? 0)}
+          label={claps > 0 ? `Clap again. You’ve clapped ${claps} ${claps === 1 ? 'time' : 'times'}` : 'Clap'}
+          active={claps > 0}
           onClick={() => {
             if (disliked) dislike(false);
-            like(!liked);
+            setClaps(claps + 1);
+            extras.onClap?.();
           }}
         />
         <Action type="comment" glyph={MessageMultiple02Icon} count={post.replies} label="Comment" onClick={onReply} />
@@ -686,10 +695,7 @@ export function RoomBar({ post, extras, onReply, share }: {
           count={(post.dislikes ?? 0) + (disliked ? 1 : 0) - (post.disliked ? 1 : 0)}
           label={disliked ? 'Undo thumbs down' : 'Thumbs down'}
           active={disliked}
-          onClick={() => {
-            if (liked) like(false);
-            dislike(!disliked);
-          }}
+          onClick={() => dislike(!disliked)}
         />
       </div>
       <div className="flex shrink-0 items-center gap-[8px]">

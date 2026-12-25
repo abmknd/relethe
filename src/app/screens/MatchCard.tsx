@@ -170,10 +170,10 @@ export function RevealedMatchCard({
       <div className="flex items-center gap-[12px] bg-[var(--color-blue-100)] px-[16px] py-[24px]">
         <Avatar src={match.avatarSrc} alt={match.displayName} size={64} onLight />
         <div className="min-w-0 flex-1">
-          <p className="text-[20px] font-medium leading-[100%] text-[var(--color-black-700)]">
+          <p className="text-[20px] font-medium leading-[100%] text-[var(--color-black)]">
             {match.displayName}
           </p>
-          <p className="mt-[4px] text-[14px] leading-[16px] text-[var(--color-black-500)]">
+          <p className="mt-[4px] text-[14px] leading-[16px] text-[var(--color-grey-500)]">
             @{match.handle}
           </p>
         </div>
@@ -181,12 +181,12 @@ export function RevealedMatchCard({
       </div>
 
       <div className="flex flex-col gap-[24px] p-[16px]">
-        <p className="text-[16px] leading-[120%] text-[var(--color-black-700)]">{match.summary}</p>
+        <p className="text-[16px] leading-[120%] text-[var(--color-black)]">{match.summary}</p>
 
         <SignalGroup label={`WHAT YOU AND ${match.displayName.split(' ')[0].toUpperCase()} HAVE IN COMMON`}>
           <ul className="flex flex-col gap-[8px]">
             {match.commonGround.map((line) => (
-              <li key={line} className="flex gap-[8px] text-[14px] leading-[16px] text-[var(--color-black-700)]">
+              <li key={line} className="flex gap-[8px] text-[14px] leading-[16px] text-[var(--color-black)]">
                 <span aria-hidden className="text-[var(--color-blue-600)]">
                   •
                 </span>
@@ -208,7 +208,7 @@ export function RevealedMatchCard({
           <SignalGroup label="MUTUALS">
             <span className="flex items-center gap-[12px]">
               <AvatarStack people={match.mutuals} />
-              <span className="text-[14px] leading-[16px] text-[var(--color-black-700)]">
+              <span className="text-[14px] leading-[16px] text-[var(--color-black)]">
                 {match.mutualsSentence}
               </span>
             </span>

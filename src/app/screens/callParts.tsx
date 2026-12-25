@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   Avatar, BadgeButton, BadgeText, BREATHE_BUTTON, BREATHE_SURFACE, Bubble, Button, ButtonText, chatRun, Check, DotField, FieldAction, FloatPanel, Icon, MessageField, MessageMeta,
-  OptionsMenu, PeoplePicker, RUN, SectionLabel, SwitchButton, type Glyph, type PanelRow, BODY_4A, BODY_5A, BODY_6, TITLE_4B, TITLE_5,
+  OptionsMenu, PeoplePicker, RUN, SectionLabel, StretchRow, SwitchButton, toast, useMessage, usePersonLink, type Glyph, type PanelRow, BODY_4A, BODY_5A, TITLE_4B, TITLE_5,
 } from '../ds';
-import { Flag02Icon, Mic02Icon, MicOffIcon, PlusSignIcon, SentIcon, UserMultipleIcon, Video02Icon, VideoOffIcon } from '../../assets/system-icons';
+import {
+  CallEndFilledIcon, Flag02Icon, MessageAdd01Icon, Mic02Icon, MicOffIcon, PlusSignIcon, SentIcon, UserAccountIcon, UserMultipleIcon, UserRemove02Icon, Video02Icon, VideoOffIcon,
+} from '../../assets/system-icons';
 import { COHOSTS_MAX, ME, personOf, SPEAKERS_MAX, type WhoSpeaks } from './roomsSeed';
 import {
-  answerKnock, askIn, awayFrom, callIn, firstOf, giveFloor, helps, live, makeCoHost, muteThem, onStage, putOut, react, rooms, sayInHouse, setWhoSpeaks, toggleCam, toggleCaptions, toggleHand,
+  answerKnock, askIn, awayFrom, callIn, camOn, dropCoHost, firstOf, giveFloor, helps, houseOpen, live, makeCoHost, micOn, muteThem, onStage, putOut, react, roomModal, rooms, sayInHouse, setWhoSpeaks, toggleCam, toggleCaptions, toggleHand,
   toggleMic, toListeners, type Live,
 } from './roomsStore';
 import { PersonHead } from './roomsKit';
@@ -72,12 +74,20 @@ function InviteTo({ l, as }: { l: Live; as: 'co' | 'speakers' }) {
   const s = rooms.use();
   const left = as === 'co' ? COHOSTS_MAX - l.h.co.length : SPEAKERS_MAX - l.h.speakers.length;
   const list = [...new Set([...l.h.on, ...s.rooms.flatMap(knownIn)])].filter((n) => n !== ME && !helps(l.h, n) && (as === 'co' || !onStage(l.h, n)));
-  if (left <= 0 || list.length === 0) return null;
+  if (list.length === 0) return null;
+  const full = () =>
+    toast(as === 'co' ? `${COHOSTS_MAX} co-hosts is the most there can be` : `${SPEAKERS_MAX} people can speak at once`, {
+      type: 'error', description: as === 'co' ? 'Remove one to add another.' : 'Move someone to the listeners first.',
+    });
   const what = as === 'co' ? 'Invite co-hosts' : 'Invite speakers';
   return (
     <span ref={anchor} className="flex">
       <ButtonText
         onClick={() => {
+          if (left <= 0) {
+            full();
+            return;
+          }
           if (open && picked.length > 0) askIn(picked, as);
           setPicked([]);
           setOpen(!open);
@@ -92,14 +102,11 @@ function InviteTo({ l, as }: { l: Live; as: 'co' | 'speakers' }) {
   );
 }
 
-function Group({ title, note, action, children }: { title: string; note?: string; action?: ReactNode; children?: ReactNode }) {
+function Group({ title, action, children }: { title: string; action?: ReactNode; children?: ReactNode }) {
   return (
     <section className="flex w-full flex-col gap-[4px] border-b border-[var(--border-neutral-default)] px-[16px] py-[12px] last:border-b-0">
       <div className="flex min-h-[20px] items-center justify-between gap-[8px]">
-        <span className="flex items-baseline gap-[8px]">
-          <SectionLabel>{title.toUpperCase()}</SectionLabel>
-          {note && <span className={'text-[var(--text-default-placeholder)] ' + BODY_6}>{note}</span>}
-        </span>
+        <SectionLabel>{title.toUpperCase()}</SectionLabel>
         {action}
       </div>
       {children}
@@ -107,50 +114,83 @@ function Group({ title, note, action, children }: { title: string; note?: string
   );
 }
 
+/** On or off, to read and not to press. */
+function Device({ on, name, glyph, offGlyph }: { on: boolean; name: string; glyph: Glyph; offGlyph: Glyph }) {
+  return (
+    <span role="img" aria-label={`${name} ${on ? 'on' : 'off'}`} className={'flex ' + (on ? 'text-[var(--icons-neutral-default)]' : 'text-[var(--text-error-default)]')}>
+      <Icon as={on ? glyph : offGlyph} size={16} />
+    </span>
+  );
+}
+
+/** Someone in the call: their mic, their camera in a salon, and what can be done
+ *  about them. In a salon the row puts them in the spotlight. */
+function CallRow({ l, n, onSpot }: { l: Live; n: string; onSpot?: (n: string) => void }) {
+  const { h } = l;
+  const salon = Boolean(h.salon);
+  const runs = helps(h);
+  const mine = n === ME;
+  const p = personOf(n);
+  const who = { name: n, handle: p.handle, avatar: p.avatar };
+  const profile = usePersonLink(who);
+  const message = useMessage(who);
+  const speaks = salon || onStage(h, n);
+  const rows: PanelRow[] = [];
+  /* Anywhere else in the app is behind a salon, so it folds into its disc. */
+  const away = (f: () => void) => () => {
+    houseOpen.set(false);
+    f();
+  };
+  if (p.known && profile) rows.push({ label: 'View profile', glyph: UserAccountIcon, onSelect: away(profile) });
+  if (!mine && message) rows.push({ label: 'Message', glyph: MessageAdd01Icon, onSelect: away(message) });
+  if (runs && !mine && n !== h.host) {
+    if (h.host === ME) {
+      rows.push(h.co.includes(n)
+        ? { label: 'Remove as co-host', onSelect: () => dropCoHost(n), glyph: UserMultipleIcon }
+        : { label: 'Make co-host', onSelect: () => makeCoHost(n), glyph: PlusSignIcon });
+    }
+    if (speaks) {
+      const quiet = h.muted.includes(n);
+      rows.push({ label: quiet ? 'Unmute' : 'Mute', onSelect: () => muteThem(n, !quiet), glyph: quiet ? Mic02Icon : MicOffIcon });
+      if (!salon) rows.push({ label: 'Move to listeners', onSelect: () => toListeners(n), glyph: UserMultipleIcon });
+    } else rows.push({ label: 'Let them speak', onSelect: () => giveFloor(n), glyph: Mic02Icon });
+    rows.push({ label: 'Remove', danger: true, onSelect: () => putOut(n), glyph: UserRemove02Icon });
+  }
+  if (!mine && !runs) rows.push({ label: 'Report', danger: true, onSelect: () => roomModal.set({ k: 'report', n }), glyph: Flag02Icon });
+  if (runs && mine) rows.push({ label: 'End call', danger: true, onSelect: () => roomModal.set({ k: 'endHouse' }), glyph: CallEndFilledIcon });
+  return (
+    <StretchRow className="!border-b-0 py-[6px]">
+      <PersonHead
+        n={n}
+        onOpen={onSpot && (() => onSpot(n))}
+        tags={mine ? <BadgeText>You</BadgeText> : undefined}
+        trailing={
+          <span className="relative z-[1] flex shrink-0 items-center gap-[12px]">
+            {h.asks.includes(n) && runs && <Button size="row" tone="subtle" onClick={() => giveFloor(n)}>LET SPEAK</Button>}
+            {speaks && <Device on={micOn(l, n)} name="Mic" glyph={Mic02Icon} offGlyph={MicOffIcon} />}
+            {salon && <Device on={camOn(l, n)} name="Camera" glyph={Video02Icon} offGlyph={VideoOffIcon} />}
+            {rows.length > 0 && <OptionsMenu float label={`Options for ${mine ? 'you' : n}`} rows={rows} />}
+          </span>
+        }
+      />
+    </StretchRow>
+  );
+}
+
 /** EVERYONE IN IT, whatever the size, and what whoever runs it can do about each
  *  of them. A salon has no listeners: anyone in it may speak. `find` narrows
  *  the list. */
-export function CallPeople({ l, find = '' }: { l: Live; find?: string }) {
+export function CallPeople({ l, find = '', onSpot }: { l: Live; find?: string; onSpot?: (n: string) => void }) {
   const { h } = l;
   const runs = helps(h);
   const salon = Boolean(h.salon);
   const q = find.trim().toLowerCase();
   const seen = (n: string) => !q || (n + ' ' + personOf(n).handle).toLowerCase().includes(q);
-  const row = (n: string) => {
-    const rows: PanelRow[] = [];
-    if (runs && n !== ME && n !== h.host) {
-      if (h.host === ME && !h.co.includes(n) && h.co.length < COHOSTS_MAX) rows.push({ label: 'Make co-host', onSelect: () => makeCoHost(n), glyph: PlusSignIcon });
-      if (salon || onStage(h, n)) {
-        if (!h.muted.includes(n)) rows.push({ label: 'Mute', onSelect: () => muteThem(n), glyph: MicOffIcon });
-        if (!salon) rows.push({ label: 'Move to listeners', onSelect: () => toListeners(n), glyph: UserMultipleIcon });
-      } else rows.push({ label: 'Let them speak', onSelect: () => giveFloor(n), glyph: Mic02Icon });
-      rows.push({ label: 'Remove', danger: true, onSelect: () => putOut(n), glyph: Flag02Icon });
-    }
-    const quiet = n === ME ? !l.mic && (salon || onStage(h, n)) : h.muted.includes(n);
-    return (
-      <div key={n} className="py-[6px]">
-        <PersonHead
-          n={n}
-          tags={n === ME ? <BadgeText>You</BadgeText> : undefined}
-          trailing={
-            h.asks.includes(n) && runs
-              ? <Button size="row" tone="subtle" onClick={() => giveFloor(n)}>LET SPEAK</Button>
-              : quiet || rows.length > 0 ? (
-                <>
-                  {quiet && <span role="img" aria-label="Muted" className="flex text-[var(--text-error-default)]"><Icon as={MicOffIcon} size={16} /></span>}
-                  {rows.length > 0 && <OptionsMenu float label={`Options for ${n}`} rows={rows} />}
-                </>
-              ) : undefined
-          }
-        />
-      </div>
-    );
-  };
+  const row = (n: string) => <CallRow key={n} l={l} n={n} onSpot={onSpot} />;
   const listeners = h.on.filter((n) => (salon ? !helps(h, n) : !onStage(h, n)) && !h.asks.includes(n) && seen(n));
   const away = salon ? awayFrom(l).filter(seen) : [];
   const knocks = (l.knocks ?? []).filter(seen);
   const hosts = h.on.filter((n) => n === h.host && seen(n));
-  const open = (n: number) => `${n} open ${n === 1 ? 'spot' : 'spots'}`;
   const co = h.co.filter((n) => (!salon || h.on.includes(n)) && seen(n));
   return (
     <div className="app-scroll min-h-0 flex-1 overflow-y-auto">
@@ -170,17 +210,17 @@ export function CallPeople({ l, find = '' }: { l: Live; find?: string }) {
       )}
       {hosts.length > 0 && <Group title="Host">{hosts.map(row)}</Group>}
       {(co.length > 0 || (runs && !q)) && (
-        <Group title="Co-hosts" note={runs ? open(COHOSTS_MAX - h.co.length) : undefined} action={h.host === ME && <InviteTo l={l} as="co" />}>{co.map(row)}</Group>
+        <Group title="Co-hosts" action={h.host === ME && <InviteTo l={l} as="co" />}>{co.map(row)}</Group>
       )}
       {!salon && (
-        <Group title="Speakers" note={runs ? open(SPEAKERS_MAX - h.speakers.length) : undefined} action={runs && <InviteTo l={l} as="speakers" />}>
+        <Group title="Speakers" action={runs && <InviteTo l={l} as="speakers" />}>
           {h.speakers.filter(seen).map(row)}
         </Group>
       )}
       {runs && h.asks.length > 0 && <Group title="Asking to speak">{h.asks.filter(seen).map(row)}</Group>}
-      {listeners.length > 0 && <Group title={salon ? 'In the salon' : 'Listeners'} note={String(listeners.length)}>{listeners.map(row)}</Group>}
+      {listeners.length > 0 && <Group title={salon ? 'Attendees' : 'Listeners'}>{listeners.map(row)}</Group>}
       {away.length > 0 && (
-        <Group title="Invited, not here" note={String(away.length)}>
+        <Group title="Invited, not here">
           {away.map((n) => (
             <div key={n} className="py-[6px]">
               <PersonHead n={n} trailing={<Button size="row" tone="subtle" onClick={() => callIn(n)}>ASK IN</Button>} />
@@ -239,7 +279,7 @@ function DeviceToggle({ on, name, glyph, offGlyph, onClick }: { on: boolean; nam
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={BREATHE_BUTTON + ' relative h-[32px] !flex items-center gap-[8px] px-[12px] ' + (on ? 'text-[var(--color-success-700)]' : 'text-[var(--color-error-600)]')}
+      className={BREATHE_BUTTON + ' relative h-[32px] !flex items-center gap-[8px] px-[12px] ' + (on ? 'text-[var(--color-green-700)]' : 'text-[var(--color-red-600)]')}
     >
       <span aria-hidden className={BREATHE_SURFACE + ' ' + (on ? 'bg-[var(--surface-success-subtle)]' : 'bg-[var(--surface-error-subtle)]')} />
       <span className="relative flex"><Icon as={on ? glyph : offGlyph} size={16} /></span>
@@ -277,7 +317,7 @@ export function ReactTray({ l, hand = true, button }: { l: Live; hand?: boolean;
           </div>
           {hand && (
             <Button
-              tone={l.hand ? 'neutral' : 'subtle'}
+              tone="grey"
               block
               onClick={() => {
                 toggleHand();
@@ -322,7 +362,8 @@ export function CallChat({ className }: { className: string }) {
               {signs && (
                 <MessageMeta
                   side={mine ? 'out' : 'in'}
-                  time={mine ? c.time : `${firstOf(c.who)}, ${c.time}`}
+                  time={c.time}
+                  name={mine ? 'You' : firstOf(c.who)}
                   mark={<Avatar name={personOf(c.who).avatar} person={c.who} size="xxs" />}
                 />
               )}

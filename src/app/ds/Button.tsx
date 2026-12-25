@@ -79,7 +79,9 @@ const BUTTON_TONE = {
   danger: 'font-normal bg-[var(--surface-error-default)] text-[var(--text-neutral-heading)]',
   /** LEAVE ROOM: Red 50 behind Red 700 (owner, 2026-12-24). A way out, where
    *  `danger` is for what can't come back. */
-  'danger-subtle': 'font-medium bg-[var(--surface-error-subtle)] text-[var(--color-error-700)]',
+  'danger-subtle': 'font-medium bg-[var(--surface-error-subtle)] text-[var(--color-red-700)]',
+  /** RAISE YOUR HAND: Grey 50 behind dark ink, and no ring. */
+  grey: 'font-medium bg-[var(--surface-neutral-subtle)] text-[var(--text-default-heading)]',
   /** GO BACK IN on a salon pass: Yellow 600 behind Blue 600. */
   yellow: 'font-medium bg-[var(--color-yellow-600)] text-[var(--text-primary-default)]',
   /** A `fill` you can see but not press: Blue 50 behind Blue 200, for a salon
@@ -137,7 +139,7 @@ const BUTTON_DISABLED =
  *
  * It stays on the blue ramp: `surface/primary/subtle` behind
  * `text/primary/subtle`, Blue 50 on Blue 300. The grey pair above is correct
- * on white and wrong here — a Neutral 100 slab on a Blue 600 card reads as a
+ * on white and wrong here — a Grey 100 slab on a Blue 600 card reads as a
  * rendering fault, not as a disabled button, and it is the only grey on the
  * card. Dropping the ink one ramp step says the same thing in the card's own
  * colour.

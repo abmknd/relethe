@@ -70,7 +70,7 @@ function Parts({ parts, dim }: { parts: NotificationPart[]; dim?: boolean }) {
  * `Compact Icon` when the system did.
  *
  * THE TILE IS THE KIT'S OWN, at `tone="neutral"` — the 32 grey square with a
- * Neutral 900 glyph that every settings row and every compact item draws. It
+ * Grey 900 glyph that every settings row and every compact item draws. It
  * is called rather than redrawn, which is the whole point: this page had its
  * own copy of the tile so it could tint it four ways, and the copy is what let
  * it drift.

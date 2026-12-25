@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import {
   Avatar, BadgeButton, ConfirmDialog, DiscardDialog, FieldAction, EditAvatarButton, FieldBadgeButton, readImage, useLeave, FieldGroup, Modal, ModalForm,
-  SaveButton, SettingsBar, SettingsField, SettingsList, SocialRow, toast,
+  SaveButton, SettingsBar, SettingsField, SettingsList, SocialRow, toast, undoToast,
 } from '../ds';
 import {
   ArrowDown01SharpIcon, Camera02Icon, Delete02Icon, Edit02Icon, Image02Icon,
@@ -64,7 +64,7 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
   const me = useMyProfile();
   /**
    * EVERY FIELD OPENS EMPTY, which is what the frame draws: all five values
-   * and both label notes sample at Neutral 300, the placeholder grey, and
+   * and both label notes sample at Grey 400, the placeholder grey, and
    * the counter reads 0/200. It would be easy to assume a settings form
    * prefills from the record it edits — the page behind it already shows
    * Elena Voss, Systems Architect, She/Her/Hers — and the file says
@@ -116,8 +116,9 @@ export function EditProfileModal({ onClose }: { onClose: () => void }) {
       ...(cover !== null && { banner: cover }),
       ...(photo !== null && { avatarSrc: photo || undefined, ...(photo === '' && { avatar: undefined }) }),
     };
+    const before = profileEdits.get();
     profileEdits.set((e) => ({ ...e, ...typed }));
-    toast('Saved.');
+    undoToast('Saved.', () => profileEdits.set(before));
     onClose();
   };
 

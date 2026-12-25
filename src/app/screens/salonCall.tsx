@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Avatar, BannerInfo, Button, Check, CopyTag, EmptyState, FieldAction, FieldCancel, FloatPanel, GlassPill, GlassTag, Icon, SearchBar, Tooltip, useCopied,
+  Avatar, BadgeText, BannerInfo, BREATHE_BUTTON, BREATHE_SURFACE, Button, Check, CopyTag, CountNob, EmptyState, FieldAction, FieldCancel, FloatPanel, GlassPill, GlassTag, Icon, SearchBar, Tooltip, useCopied,
   type Glyph, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_4B, TITLE_5,
 } from '../ds';
 import {
-  ArrowDown01SharpIcon, ArrowExpandRoundIcon, ArrowShrinkRoundIcon, CaptionsIcon, ComputerIcon, CopyIcon, InformationDiamondIcon, LinkChainIcon, Message01Icon,
-  MicOffIcon, RaiseHandIcon, SecurityIcon, Setting03Icon, SmileIcon, Tick02Icon, UserMultipleIcon,
+  ArrowDown01SharpIcon, CallEndFilledIcon, CaptionsIcon, ComputerIcon, CopyIcon, GridViewIcon, InformationDiamondIcon, LinkChainIcon, Message01Icon,
+  MicOffIcon, RaiseHandIcon, SecurityIcon, Setting03Icon, SmileIcon, SpotlightViewIcon, Tick02Icon, UserGroupIcon, UserMultipleIcon,
 } from '../../assets/system-icons';
+import { BUTTON_GLASS_LIGHT } from '../ds/glass';
 import { AVATARS } from '../../assets/avatars';
 import { SuccessFlutter } from '../../assets/spot-illustrations';
 import { ME, personOf } from './roomsSeed';
 import {
-  answerKnock, clock, firstOf, helps, houseOpen, leaveLive, roomBy, roomModal, rooms, salonCode, salonLink, setDoor, toggleCaptions, toggleHand, toggleShare,
+  answerKnock, camOn, clock, firstOf, helps, houseOpen, leaveLive, micOn, roomBy, roomModal, rooms, salonCode, salonLink, setDoor, toggleCaptions, toggleHand, toggleShare,
   walkIn, type Live,
 } from './roomsStore';
 import { CallChat, CallPeople, CallSettings, CameraToggle, MicToggle, ReactTray, Tool, VoiceBars, Waiting } from './callParts';
@@ -24,7 +25,8 @@ import { SalonLive } from './roomsKit';
  * whoever is here, Blue 600 round whoever speaks; People and Chat on a second
  * card at the right; the same mic, round buttons and LEAVE. LIGHT, LIKE THE
  * REST OF THE APP: the reference is dark, and only the salon pass is Blue 900.
- * Minimised, it is the same disc in the corner. The prototype never opens a
+ * Its host can leave and come back: it ends when its time is up, or when a host
+ * presses the red button. Minimised, it is the same disc in the corner. The prototype never opens a
  * real camera, microphone or screen: a camera that is on shows the person's
  * picture.
  */
@@ -69,97 +71,135 @@ function CopyLine({ text }: { text: string }) {
   );
 }
 
-/** One person on the stage: an Open-house's box, or their picture across it
- *  while their camera is on. */
-function Seat({ l, n, wide }: { l: Live; n: string; wide: boolean }) {
+/** One person on the stage: their picture across the card while their camera is
+ *  on, and their avatar while it is off. Pressing it puts them in the
+ *  spotlight. `at`: `big` in it, `strip` along the foot of it. */
+function Seat({ l, n, at = 'grid', onPick }: { l: Live; n: string; at?: 'grid' | 'big' | 'strip'; onPick: () => void }) {
   const mine = n === ME;
   const { avatar } = personOf(n);
   const speaking = l.talking === n;
-  const quiet = mine ? !l.mic : l.h.muted.includes(n);
+  const quiet = !micOn(l, n);
   const src = avatar && AVATARS[avatar];
-  const cam = Boolean(src) && (mine ? l.cam : !quiet);
+  const cam = Boolean(src) && camOn(l, n);
   const said = l.reacts[n] ?? (mine && l.hand ? '✋' : '');
   const name = mine ? 'You' : firstOf(n);
-  const role = n === l.h.host ? 'Host' : l.h.co.includes(n) ? 'Co-host' : 'In the salon';
+  const role = n === l.h.host ? 'Host' : l.h.co.includes(n) ? 'Co-host' : 'Attendee';
+  const big = at === 'big';
+  const strip = at === 'strip';
+  const edge = strip ? '8px' : '12px';
   return (
-    <div className={BOX + (wide ? '' : 'max-[740px]:aspect-[4/3]')}>
+    <button
+      type="button"
+      onClick={onPick}
+      aria-label={`${name}, ${role.toLowerCase()}${quiet ? ', muted' : ''}. ${big ? 'Back to grid view' : 'Put in the spotlight'}`}
+      className={BOX + (big ? 'size-full' : strip ? 'h-full w-[136px] shrink-0' : 'max-[740px]:aspect-[4/3]')}
+    >
       {cam && src ? (
         <>
           {/* The library's pictures are round, so each fades into itself, blurred, in the corners. */}
           <img src={src} alt="" aria-hidden className="absolute inset-0 size-full scale-[2.4] object-cover blur-[20px]" />
           <img src={src} alt="" className="absolute left-1/2 top-[-18%] aspect-square h-[170%] max-w-none -translate-x-1/2 [mask-image:radial-gradient(circle_closest-side,black_80%,transparent)]" />
-          <span className="absolute bottom-[12px] left-[12px] flex max-w-[calc(100%-24px)] overflow-hidden">
+          <span className="absolute flex overflow-hidden" style={{ bottom: edge, left: edge, maxWidth: `calc(100% - 2 * ${edge})` }}>
             <GlassTag>
               <span className="flex min-w-0 items-center gap-[6px]">
                 {speaking && <span className="flex [&>*]:text-[var(--text-neutral-heading)]"><VoiceBars /></span>}
-                {name}{role === 'In the salon' ? '' : `, ${role.toLowerCase()}`}
-                {quiet && <><Icon as={MicOffIcon} size={12} /><span className="sr-only">, muted</span></>}
+                {name}{role === 'Attendee' || strip ? '' : `, ${role.toLowerCase()}`}
+                {quiet && <Icon as={MicOffIcon} size={12} />}
               </span>
             </GlassTag>
           </span>
         </>
       ) : (
         <>
-          <Avatar name={avatar} person={n} size={wide ? 'xxxl' : 'xl'} />
-          <span className={'mt-[8px] max-w-full truncate px-[12px] text-[var(--text-default-heading)] ' + TITLE_5}>{name}</span>
+          <Avatar name={avatar} person={n} size={big ? 'xxxl' : strip ? 'lg' : 'xl'} />
+          <span className={'max-w-full truncate px-[12px] text-[var(--text-default-heading)] ' + (strip ? 'mt-[4px] ' : 'mt-[8px] ') + TITLE_5}>{name}</span>
           <span className={'flex h-[16px] items-center gap-[4px] text-[var(--text-default-subtle)] ' + BODY_6}>
             {speaking ? <VoiceBars /> : quiet ? <Icon as={MicOffIcon} size={12} /> : null}
             {role}
-            {quiet && <span className="sr-only">, muted</span>}
           </span>
         </>
       )}
       {speaking && <span aria-hidden className="absolute inset-0 rounded-[12px] shadow-[inset_0_0_0_2px_var(--border-primary-default)]" />}
       {said && (
-        <span role="img" aria-label={l.reacts[n] ? 'Reacted' : 'Hand up'} className="absolute right-[12px] top-[12px] grid size-[32px] place-items-center rounded-full bg-[var(--surface-neutral-default)] text-[18px] leading-none">{said}</span>
+        <span
+          role="img"
+          aria-label={l.reacts[n] ? 'Reacted' : 'Hand up'}
+          className={'absolute grid place-items-center rounded-full leading-none ' + (strip ? 'size-[24px] text-[14px] ' : 'size-[32px] text-[18px] ') + BUTTON_GLASS_LIGHT}
+          style={{ top: edge, right: edge }}
+        >
+          {said}
+        </span>
       )}
+    </button>
+  );
+}
+
+/** Your screen, while everyone sees it. It takes the spotlight. */
+function Screen({ strip = false, onPick }: { strip?: boolean; onPick?: () => void }) {
+  if (strip) {
+    return (
+      <button type="button" onClick={onPick} aria-label="Your screen. Put in the spotlight" className={BOX + 'h-full w-[136px] shrink-0 gap-[8px]'}>
+        <span className="flex text-[var(--icons-primary-default)]"><Icon as={ComputerIcon} size={24} /></span>
+        <span className={'text-[var(--text-default-heading)] ' + TITLE_5}>Your screen</span>
+      </button>
+    );
+  }
+  return (
+    <div className={BOX + 'size-full min-h-[180px] gap-[16px] p-[24px] text-center max-[740px]:min-h-0'}>
+      <span className="flex text-[var(--icons-primary-default)]"><Icon as={ComputerIcon} size={24} /></span>
+      <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>Everyone sees your screen</span>
+      <Button tone="subtle" onClick={toggleShare}>STOP SHARING</Button>
     </div>
   );
 }
 
-function Stage({ l, toPeople }: { l: Live; toPeople: () => void }) {
-  /* Whoever is speaking is on the stage, wherever they are in the list. */
+const SCREEN = 'your screen';
+/** GRID-VIEW is nine equal cards. SPOTLIGHT-VIEW gives one of them four fifths of
+ *  the space and lines the rest up under it: whoever you picked, or your screen
+ *  while you share it, or whoever is speaking (owner, 2026-12-25). */
+function Stage({ l, spot, pick, onPick, toPeople }: { l: Live; spot: boolean; pick: string | null; onPick: (n: string | null) => void; toPeople: () => void }) {
+  /* Between two people speaking, the last one keeps it. */
+  const [spoke, setSpoke] = useState(l.h.host);
+  if (l.talking && l.talking !== spoke) setSpoke(l.talking);
   const rank = (n: string) => (n === l.h.host ? 0 : n === ME ? 1 : l.h.co.includes(n) ? 2 : l.h.muted.includes(n) ? 4 : 3);
   const order = [...l.h.on].sort((a, b) => rank(a) - rank(b));
-  const most = l.sharing ? 4 : TILES;
-  const seen = order.slice(0, order.length > most ? most - 1 : most);
-  const rest = order.length - seen.length;
-  const n = seen.length + Number(rest > 0);
-  const cols = l.sharing ? 1 : n === 1 ? 1 : n <= 4 ? 2 : 3;
-  const seats = (
-    <>
-      {seen.map((x) => <Seat key={x} l={l} n={x} wide={n === 1} />)}
-      {rest > 0 && (
-        <button
-          type="button"
-          onClick={toPeople}
-          aria-label={`${rest} more. See everyone`}
-          className={BOX + 'row-glare gap-[8px] max-[740px]:aspect-[4/3]'}
-        >
-          <span className={'grid size-[64px] place-items-center rounded-full bg-[var(--surface-secondary-subtle-hover)] text-[var(--text-default-heading)] ' + TITLE_5}>+{rest}</span>
-          <span className={'text-[var(--text-default-subtle)] ' + BODY_6}>In the salon</span>
-        </button>
-      )}
-    </>
-  );
-  if (l.sharing) {
+  if (spot) {
+    const here = (n: string | null) => (n && (n === SCREEN ? l.sharing : order.includes(n)) ? n : undefined);
+    const one = here(pick) ?? (l.sharing ? SCREEN : here(spoke) ?? order[0]);
+    const rest = order.filter((n) => n !== one);
     return (
-      <div className="flex min-h-0 flex-1 gap-[8px] max-[740px]:flex-col max-[740px]:overflow-y-auto">
-        <div className={BOX + 'min-h-[220px] flex-1 gap-[16px] p-[24px] text-center'}>
-          <span className="flex text-[var(--icons-primary-default)]"><Icon as={ComputerIcon} size={24} /></span>
-          <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>Everyone sees your screen</span>
-          <Button tone="subtle" onClick={toggleShare}>STOP SHARING</Button>
-        </div>
-        <div className="grid w-[200px] shrink-0 auto-rows-fr gap-[8px] max-[740px]:w-full max-[740px]:grid-cols-2">{seats}</div>
+      <div className="flex min-h-0 flex-1 flex-col gap-[8px]">
+        <div className="min-h-0 flex-[4]">{one === SCREEN ? <Screen /> : one && <Seat l={l} n={one} at="big" onPick={() => onPick(null)} />}</div>
+        {(rest.length > 0 || (l.sharing && one !== SCREEN)) && (
+          <div className="app-scroll flex min-h-[96px] flex-1 gap-[8px] overflow-x-auto overflow-y-hidden">
+            {l.sharing && one !== SCREEN && <Screen strip onPick={() => onPick(SCREEN)} />}
+            {rest.map((n) => <Seat key={n} l={l} n={n} at="strip" onPick={() => onPick(n)} />)}
+          </div>
+        )}
       </div>
     );
   }
+  const most = TILES - Number(l.sharing ?? false);
+  const seen = order.slice(0, order.length > most ? most - 1 : most);
+  const rest = order.length - seen.length;
+  const n = seen.length + Number(rest > 0) + Number(l.sharing ?? false);
+  const cols = n === 1 ? 1 : n <= 4 ? 2 : 3;
   return (
     <div
       className="app-scroll grid min-h-0 flex-1 auto-rows-fr gap-[8px] max-[740px]:auto-rows-min max-[740px]:content-start max-[740px]:overflow-y-auto"
       style={{ gridTemplateColumns: `repeat(${cols > 2 && window.innerWidth <= 740 ? 2 : cols}, minmax(0, 1fr))` }}
     >
-      {seats}
+      {l.sharing && <Screen />}
+      {seen.map((x) => <Seat key={x} l={l} n={x} at={n === 1 ? 'big' : 'grid'} onPick={() => onPick(x)} />)}
+      {rest > 0 && (
+        <button type="button" onClick={toPeople} aria-label={`${rest} more. See everyone`} className={BOX + 'row-glare max-[740px]:aspect-[4/3]'}>
+          <span className="grid size-[64px] place-items-center rounded-full border-[length:var(--border-width-lg)] border-[var(--border-primary-highlight)] bg-[var(--surface-secondary-subtle-hover)] text-[var(--text-default-heading)]">
+            <Icon as={UserGroupIcon} size={24} />
+          </span>
+          <span className={'mt-[8px] text-[var(--text-default-heading)] ' + TITLE_5}>{`+${rest} ${rest === 1 ? 'other' : 'others'}`}</span>
+          <span className={'text-[var(--text-default-subtle)] ' + BODY_6}>Attendees</span>
+        </button>
+      )}
     </div>
   );
 }
@@ -174,22 +214,23 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
   const [side, setSide] = useState<Side>(() => (window.innerWidth > 1000 ? 'people' : null));
   const [find, setFind] = useState('');
   const [ready, setReady] = useState(host && phase === 'joining');
-  const [full, setFull] = useState(false);
+  const [spot, setSpot] = useState(false);
+  const [pick, setPick] = useState<string | null>(null);
+  const choose = (n: string | null) => {
+    setPick(n);
+    setSpot(n !== null);
+  };
   const inIt = phase === 'in';
   const chatting = side === 'chat';
   useEffect(() => {
     if (chatting && unread > 0) onRead();
   });
   useEffect(() => {
-    const sync = () => setFull(Boolean(document.fullscreenElement));
-    document.addEventListener('fullscreenchange', sync);
     /* The page behind stays put. */
     const was = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener('fullscreenchange', sync);
       document.body.style.overflow = was;
-      if (document.fullscreenElement) void document.exitFullscreen();
     };
   }, []);
   const out = () => {
@@ -207,19 +248,22 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
   const door = l.door ?? 'open';
   const walked = Math.max(0, h.on.length - 1);
   const knock = runs ? l.knocks?.[0] : undefined;
-  const tab = (k: Exclude<Side, null>, name: string) => (
+  const tab = (k: Exclude<Side, null>, name: ReactNode) => (
     <button
       type="button"
       role="tab"
       aria-selected={side === k}
       onClick={() => setSide(k)}
-      className={'rb-hit-exempt relative h-[52px] px-[4px] ' + TITLE_4B + (side === k ? ' text-[var(--text-default-heading)]' : ' text-[var(--text-default-placeholder)]')}
+      className={'rb-hit-exempt flex h-[52px] items-center gap-[8px] ' + TITLE_4B + (side === k ? ' text-[var(--text-primary-default)]' : ' text-[var(--text-default-placeholder)]')}
     >
       {name}
-      {side === k && <span aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[var(--surface-primary-default)]" />}
     </button>
   );
 
+  const share = () => {
+    choose(l.sharing ? null : SCREEN);
+    toggleShare();
+  };
   const flip = (k: Exclude<Side, null>) => setSide(side === k ? null : k);
   return createPortal(
     <section
@@ -243,7 +287,7 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
                   </button>
                 </Tooltip>
                 <SalonLive />
-                <span className={'ml-[4px] min-w-0 truncate text-[var(--text-default-subtle)] ' + BODY_5A}>{h.salon}</span>
+                <span className="flex min-w-0 overflow-hidden"><BadgeText>{h.salon}</BadgeText></span>
               </div>
               <div className="flex shrink-0 items-center gap-[8px]">
                 <PopTool glyph={InformationDiamondIcon} label="About this salon" width={320} align="right">
@@ -272,21 +316,30 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
                     </div>
                   </PopTool>
                 )}
-                {host
-                  ? <Button tone="danger" onClick={() => roomModal.set({ k: 'endHouse' })}>END</Button>
-                  : <Button tone="danger-subtle" onClick={out}>LEAVE</Button>}
+                <Button tone="danger-subtle" onClick={out}>LEAVE</Button>
               </div>
             </header>
             <div className="relative flex min-h-0 flex-1 flex-col gap-[16px] p-[20px] max-[740px]:p-[12px]">
               <div className="flex shrink-0 flex-wrap items-end justify-between gap-[12px]">
                 <div className="flex min-w-0 flex-col gap-[4px]">
                   <h2 className={'break-words text-[var(--text-default-heading)] ' + TITLE_2}>{h.title}</h2>
-                  <p className={'text-[var(--text-default-subtle)] ' + BODY_5A}>On for <Clock since={h.at} /></p>
+                  <p className={'text-[var(--text-default-subtle)] ' + BODY_5A}><Clock since={h.at} /></p>
                 </div>
-                <GlassPill>
-                  <Avatar name={personOf(h.host).avatar} person={h.host} size="xs" />
-                  <span className="min-w-0 truncate">{host ? 'Your salon' : `${firstOf(h.host)}’s salon`}</span>
-                </GlassPill>
+                <div className="flex min-w-0 items-center gap-[8px]">
+                  <GlassPill>
+                    <Avatar name={personOf(h.host).avatar} person={h.host} size="xs" />
+                    <span className="min-w-0 truncate">{host ? 'Your salon' : `${firstOf(h.host)}’s salon`}</span>
+                  </GlassPill>
+                  <Tool
+                    glyph={spot ? SpotlightViewIcon : GridViewIcon}
+                    label={spot ? 'Spotlight view. Switch to grid view' : 'Grid view. Switch to spotlight view'}
+                    on={spot}
+                    onClick={() => {
+                      setPick(null);
+                      setSpot(!spot);
+                    }}
+                  />
+                </div>
               </div>
               {knock && (
                 <BannerInfo
@@ -299,7 +352,7 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
                   }
                 />
               )}
-              <Stage l={l} toPeople={() => setSide('people')} />
+              <Stage l={l} spot={spot} pick={pick} onPick={choose} toPeople={() => setSide('people')} />
               {l.captions && (
                 <div aria-live="polite" className="min-h-[60px] shrink-0 rounded-[12px] bg-[var(--surface-neutral-subtle)] px-[14px] py-[12px]">
                   {l.line && l.talking ? (
@@ -327,21 +380,26 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
               <div className="flex items-center gap-[8px]">
                 <MicToggle on={l.mic} />
                 <CameraToggle on={l.cam} />
+                {runs && (
+                  <Tooltip label="End call">
+                    <button
+                      type="button"
+                      aria-label="End the call for everyone"
+                      onClick={() => roomModal.set({ k: 'endHouse' })}
+                      className={BREATHE_BUTTON + ' relative size-[32px] text-[var(--text-neutral-heading)]'}
+                    >
+                      <span aria-hidden className={BREATHE_SURFACE + ' bg-[var(--color-red-600)]'} />
+                      <span className="relative flex"><Icon as={CallEndFilledIcon} size={16} /></span>
+                    </button>
+                  </Tooltip>
+                )}
               </div>
               <div className="flex items-center gap-[8px] max-[740px]:gap-[2px]">
-                <Tool glyph={ComputerIcon} label={l.sharing ? 'Stop sharing your screen' : 'Share your screen'} on={l.sharing ?? false} onClick={toggleShare} />
+                <Tool glyph={ComputerIcon} label={l.sharing ? 'Stop sharing your screen' : 'Share your screen'} on={l.sharing ?? false} onClick={share} />
                 <Tool glyph={RaiseHandIcon} label={l.hand ? 'Lower your hand' : 'Raise your hand'} on={l.hand} onClick={toggleHand} />
                 <ReactTray l={l} hand={false} button={(on, press) => <Tool glyph={SmileIcon} label="React" on={on} onClick={press} />} />
                 <Tool glyph={CaptionsIcon} label={l.captions ? 'Hide captions' : 'Show captions'} on={l.captions} onClick={toggleCaptions} />
                 <PopTool glyph={Setting03Icon} label="Settings" width={320} align="right"><CallSettings l={l} /></PopTool>
-                <span className="flex max-[740px]:hidden">
-                  <Tool
-                    glyph={full ? ArrowShrinkRoundIcon : ArrowExpandRoundIcon}
-                    label={full ? 'Leave full screen' : 'Full screen'}
-                    on={full}
-                    onClick={() => void (full ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => undefined)}
-                  />
-                </span>
                 <Tool glyph={UserMultipleIcon} label={`People, ${h.people}`} on={side === 'people'} dot={runs && Boolean(l.knocks?.length)} onClick={() => flip('people')} />
                 <Tool glyph={Message01Icon} label={unread > 0 ? 'Chat, new messages' : 'Chat'} on={chatting} dot={unread > 0 && !chatting} onClick={() => flip('chat')} />
               </div>
@@ -356,15 +414,24 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
             >
               <div className="flex h-[52px] shrink-0 items-center justify-between border-b border-[var(--border-neutral-default)] px-[16px]">
                 <div role="tablist" aria-label="Beside the salon" className="flex gap-[16px]">
-                  {tab('people', `People ${h.people}`)}
+                  {tab('people', <>People <CountNob tone="secondary">{h.people}</CountNob></>)}
                   {tab('chat', 'Chat')}
                 </div>
-                <FieldCancel label="Close" onClick={() => setSide(null)} />
+                <Tooltip label="Close">
+                  <button
+                    type="button"
+                    aria-label="Close this panel"
+                    onClick={() => setSide(null)}
+                    className="rb-hit-exempt relative flex size-[20px] items-center justify-center text-[var(--icons-neutral-default)] before:absolute before:-inset-[10px] before:content-['']"
+                  >
+                    <Icon as={ArrowDown01SharpIcon} size={20} />
+                  </button>
+                </Tooltip>
               </div>
               {side === 'people' ? (
                 <>
                   <div className="shrink-0 border-b border-[var(--border-neutral-default)] p-[12px]"><SearchBar placeholder="Search people" value={find} onChange={setFind} /></div>
-                  <CallPeople l={l} find={find} />
+                  <CallPeople l={l} find={find} onSpot={choose} />
                 </>
               ) : <CallChat className="min-h-0 flex-1" />}
             </aside>
@@ -384,10 +451,10 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
             {phase === 'ended' && (
               <EmptyState
                 small
-                kind={host ? 'success' : 'empty'}
-                art={host ? SuccessFlutter : undefined}
-                title={host ? 'That’s a wrap' : 'This salon has ended'}
-                body={!host ? `${firstOf(h.host)} closed it. Thanks for joining in.` : walked > 0 ? `${walked} ${walked === 1 ? 'person' : 'people'} joined in.` : 'Nobody joined in this time.'}
+                kind={runs ? 'success' : 'empty'}
+                art={runs ? SuccessFlutter : undefined}
+                title={runs ? 'That’s a wrap' : 'This salon has ended'}
+                body={!runs ? `${firstOf(h.host)} closed it. Thanks for joining in.` : walked > 0 ? `${walked} ${walked === 1 ? 'person' : 'people'} joined in.` : 'Nobody joined in this time.'}
                 action="DONE"
                 onAction={out}
               />

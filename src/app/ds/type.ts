@@ -42,6 +42,10 @@ export const TITLE_5B = TITLE_5;
 /** Title 6 — 12/16 Regular. Section labels, Badge Text. */
 export const TITLE_6 = 'text-[12px] font-normal leading-[16px]';
 
+/** Title 6B: 12/16 Regular, uppercase where it heads a list (YOUR ROOMS,
+ *  ATTENDEES). The same drawing as Title 6; aliased so the name survives. */
+export const TITLE_6B = TITLE_6;
+
 /** Body 3A — 16/20 Regular. Body copy, nav items, a search placeholder. */
 export const BODY_3A = 'text-[16px] font-normal leading-[20px]';
 /** Body 4A — 14/20 Regular. A handle, a signal bullet, a post caption's meta. */
@@ -90,6 +94,10 @@ export const BUTTON_2A = 'text-[14px] font-medium uppercase leading-[16px] track
 
 /** Button 3A: 13/16 Medium, uppercase. A settings row's button. */
 export const BUTTON_3A = 'text-[13px] font-medium uppercase leading-[16px] tracking-[0px]';
+
+/** Button 4A: 12/16 Medium, uppercase. DERIVED, one step under 3A the way 3A
+ *  is one under 2A; the owner has named it and no frame places it yet. */
+export const BUTTON_4A = 'text-[12px] font-medium uppercase leading-[16px] tracking-[0px]';
 
 /** The name in a `UserMeta`: big in Upcoming and on the Rooms page, small in
  *  For You, in a room and in the 320 column. */

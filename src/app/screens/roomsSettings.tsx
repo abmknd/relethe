@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import {
   AvatarStack, BadgeText, BannerAnnouncement, Button, ButtonTextCap, Collapse, ConfirmDialog, DiscardDialog, FieldGroup, FloatPanel, HelpPopover, Icon, Modal, PeoplePicker,
-  PillButton, SaveButton, SettingRow, SettingsBar, SettingsBlock, SettingsField, SettingsList, toast, Tooltip, useLeave, UserMeta,
+  PillButton, SaveButton, SettingRow, SettingsBar, SettingsBlock, SettingsField, SettingsList, Tooltip, undoToast, useLeave, UserMeta,
   BODY_4A, BODY_5A, TITLE_4B,
 } from '../ds';
 import {
@@ -342,7 +342,7 @@ export function RoomRules({ r, back }: { r: Room; back: () => void }) {
             onClick={() => {
               setRules(r.id, kept);
               back();
-              toast('Room rules updated');
+              undoToast('Room rules updated', () => setRules(r.id, r.rules ?? []));
             }}
           />
         )}

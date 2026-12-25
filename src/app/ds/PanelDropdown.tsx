@@ -24,7 +24,7 @@ import { BODY_4A } from './type';
  * the error ink and an error tint on hover; a `checked` row carries the
  * blue tick (a choice, as a dropdown button's list is), or its own coloured
  * `dot` where the trigger shows one (owner, 2026-12-22). Surface: white, the
- * 16 radius, the Neutral 100 hairline, `dropdown-shadow-01`, grown from the
+ * 16 radius, the Grey 100 hairline, `dropdown-shadow-01`, grown from the
  * corner it hangs from.
  */
 

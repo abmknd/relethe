@@ -24,7 +24,7 @@
    Unlayered declarations outrank every cascade layer, including utilities. With
    `background` unlayered here, `.app-root` painted Blue 600 over any bg-*
    utility on the same element — which is why the onboarding scrim was blue
-   instead of the Black 700 it asked for. In `base` the canvas still applies
+   instead of the Black it asked for. In `base` the canvas still applies
    wherever nothing overrides it, and a utility on the element wins. */
 @layer base {
   .app-root {
@@ -170,14 +170,14 @@
 @supports not selector(::-webkit-scrollbar) {
   .app-root .app-scroll {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-black-100) transparent;
+    scrollbar-color: var(--color-grey-100) transparent;
   }
 }
 .app-root .app-scroll::-webkit-scrollbar { display: block; width: 8px; height: 8px; }
 .app-root .app-scroll::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 .app-root .app-scroll::-webkit-scrollbar-track { background: transparent; }
 .app-root .app-scroll::-webkit-scrollbar-thumb {
-  background: var(--color-black-100);
+  background: var(--color-grey-100);
   border-radius: 8px;
   border: 2px solid transparent;
   background-clip: content-box;
@@ -396,7 +396,7 @@
 :root {
   --select-fill: var(--color-blue-500);
   --select-ink: var(--color-white);
-  --select-on-dark: var(--color-neutral-900);
+  --select-on-dark: var(--color-grey-900);
 }
 ::selection { background-color: var(--select-fill); color: var(--select-ink); }
 /* A picture caught in a selection keeps its colours. */
@@ -413,7 +413,7 @@
 ):not([data-select='brand'], [data-select='brand'] *) {
   --select-fill: var(--color-blue-500);
   --select-ink: var(--color-white);
-  --select-on-dark: var(--color-neutral-900);
+  --select-on-dark: var(--color-grey-900);
 }
 /* Blue 400 and up. */
 :is(
@@ -428,8 +428,8 @@
 /* Dark greys. */
 :is([class~='bg-[var(--surface-neutral-deep)]'], [class~='bg-[var(--surface-neutral-deep)]/90']):not([data-select='brand'], [data-select='brand'] *) {
   --select-fill: var(--color-white);
-  --select-ink: var(--color-neutral-900);
-  --select-on-dark: var(--color-neutral-900);
+  --select-ink: var(--color-grey-900);
+  --select-on-dark: var(--color-grey-900);
 }
 /* White text is always on something dark, a photo included. */
 [class~='text-[var(--text-neutral-heading)]']:not([data-select='brand'], [data-select='brand'] *) {
@@ -439,9 +439,9 @@
 
 [data-select='brand'] {
   --select-fill: var(--color-yellow-500);
-  --select-ink: var(--color-neutral-900);
+  --select-ink: var(--color-grey-900);
 }
-[data-select='brand'] [class*='text-[var(--'] { --select-ink: var(--color-neutral-900); }
+[data-select='brand'] [class*='text-[var(--'] { --select-ink: var(--color-grey-900); }
 [data-select='brand'] :is(
   [class~='text-[var(--color-blue-200)]'], [class~='text-[var(--color-blue-300)]'],
   [class~='text-[var(--color-blue-400)]'], [class~='text-[var(--color-blue-600)]'],

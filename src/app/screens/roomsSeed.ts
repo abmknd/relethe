@@ -90,7 +90,8 @@ export type RoomPost = {
   media?: PostMediaSpec | null;
   up?: number;
   down?: number;
-  liked?: boolean;
+  /** Your own claps. Each press is one more (owner, 2026-12-25). */
+  claps?: number;
   disliked?: boolean;
   bookmarked?: boolean;
 };
@@ -120,6 +121,9 @@ export type RoomEvent = {
   at?: number;
   past?: boolean;
   off?: boolean;
+  /** The call as you left it. It goes on without you until its time is up or a
+   *  host ends it. */
+  call?: House;
 };
 export type HouseLine = { who: string; time: string; text: string };
 export type House = {
@@ -142,11 +146,14 @@ export type House = {
   speakers: string[];
   asks: string[];
   muted: string[];
+  /** Whose camera is off, in a salon. */
+  dark?: string[];
   who: WhoSpeaks;
   /** What people did to it in the list, before you. */
   up?: number;
   down?: number;
-  liked?: boolean;
+  /** Your own claps. Each press is one more (owner, 2026-12-25). */
+  claps?: number;
   disliked?: boolean;
   bookmarked?: boolean;
 };

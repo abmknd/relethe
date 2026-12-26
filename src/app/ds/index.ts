@@ -65,7 +65,7 @@ export { FloatPanel, HelpPopover, PeoplePicker, RoomPicker } from './FloatPanel'
 export { DateField, PickField, TimeField } from './DateTime';
 export { KarmaHero } from './KarmaHero';
 export { KarmaSky } from './KarmaSky';
-export { KarmaMark, type KarmaShape, type KarmaTone } from './KarmaMark';
+export { KarmaCount, KarmaMark, type KarmaShape, type KarmaTone } from './KarmaMark';
 export { Tilt } from './Tilt';
 export { BREATHE_BUTTON, BREATHE_GLYPH, BREATHE_SURFACE } from './breathe';
 
@@ -93,6 +93,7 @@ export { CountNob } from './CountNob';
 export { Chip } from './Chip';
 export { BannerAnnouncement, BannerFyi, BannerInfo, type BannerPart } from './Banner';
 export { BannerBadge, CompactIcon, CompactItem } from './Compact';
+export { GreetingCard } from './GreetingCard';
 export { EnterButton } from './EnterButton';
 export { FieldNormal, FieldButtoned, type FieldStatus } from './Field';
 export { Hint, InfoText } from './Hint';

@@ -990,59 +990,59 @@
     },
     {
       "name": "thumbs-down",
-      "nodeId": "671:210",
-      "size": 16,
+      "nodeId": "owner export",
+      "size": 32,
       "file": "scripts/icons/thumbs-down.svg",
-      "note": "STAND-IN. The library has its own at 671:210, but the Figma plan was out of calls on 2026-12-23. This is Lucide (ISC) scaled to the 16 grid. Replace the file with the export and rerun."
+      "note": "A room's thumbs down. Exported by hand by the owner, 2026-12-26."
     },
     {
       "name": "thumbs-down-filled",
-      "nodeId": "671:210",
-      "size": 16,
+      "nodeId": "owner export",
+      "size": 32,
       "file": "scripts/icons/thumbs-down-filled.svg",
-      "note": "STAND-IN, like thumbs-down, and drawn from it: the hand and the cuff filled, with a 1px gap at the wrist where the line was. Replace both together."
+      "note": "A room's thumbs down. Exported by hand by the owner, 2026-12-26."
     },
     {
       "name": "volleyball-filled",
       "nodeId": "695:11982",
       "size": 20,
       "file": "scripts/icons/volleyball-filled.svg",
-      "note": "STAND-IN, drawn from volleyball: the ball filled, its lines left as clear gaps. The Open-house widget. Replace with the library's filled one if there is one."
+      "note": "Drawn from volleyball: the ball filled, its lines left as clear gaps. The Open-house widget. Filled versions of icons the owner has provided outlined are ours to draw."
     },
     {
       "name": "mic-off",
-      "nodeId": "679:44604",
-      "size": 16,
+      "nodeId": "owner export",
+      "size": 32,
       "file": "scripts/icons/mic-off.svg",
-      "note": "STAND-IN, drawn from mic-02 with a stroke through it. Your mic off, and anyone muted, in an Open-house. Replace with the library's own."
+      "note": "A mic that is off, in any call. Exported by hand by the owner, 2026-12-26."
     },
     {
       "name": "raise-hand",
-      "nodeId": "0:0",
-      "size": 16,
+      "nodeId": "owner export",
+      "size": 32,
       "file": "scripts/icons/raise-hand.svg",
-      "note": "STAND-IN, Lucide (ISC) scaled to the 16 grid. Raise your hand, in a salon. Replace with the library's own."
+      "note": "The button that raises your hand in a call. The hand itself, once up, is the emoji. Exported by hand by the owner, 2026-12-26 (as hand-raise-outline)."
     },
     {
       "name": "video-off",
-      "nodeId": "0:0",
-      "size": 16,
+      "nodeId": "owner export",
+      "size": 32,
       "file": "scripts/icons/video-off.svg",
-      "note": "STAND-IN, Lucide (ISC) scaled to the 16 grid. Your camera off, in a salon. Replace with the library's own."
+      "note": "A camera that is off, in a call. Exported by hand by the owner, 2026-12-26."
     },
     {
       "name": "captions",
-      "nodeId": "0:0",
-      "size": 16,
+      "nodeId": "owner export",
+      "size": 32,
       "file": "scripts/icons/captions.svg",
-      "note": "STAND-IN, Lucide (ISC) scaled to the 16 grid. Captions, in a salon. Replace with the library's own."
+      "note": "Captions, in a call. Exported by hand by the owner, 2026-12-26 (as caption-on-outline)."
     },
     {
       "name": "link-chain",
-      "nodeId": "0:0",
-      "size": 16,
+      "nodeId": "owner export",
+      "size": 32,
       "file": "scripts/icons/link-chain.svg",
-      "note": "STAND-IN, Lucide (ISC) scaled to the 16 grid. A salon's joining details. Replace with the library's own."
+      "note": "A salon's joining details. Exported by hand by the owner, 2026-12-26."
     },
     {
       "name": "grid-view",
@@ -1060,38 +1060,185 @@
     },
     {
       "name": "clap",
-      "nodeId": "0:0",
-      "size": 16,
+      "nodeId": "owner export",
+      "size": 32,
       "file": "scripts/icons/clap.svg",
-      "note": "STAND-IN, drawn from Lucide's hand (ISC). A room's clap, where the feed has a like. Replace with the library's own."
+      "note": "A room's clap, where the feed has a like. Exported by hand by the owner, 2026-12-26."
     },
     {
       "name": "clap-filled",
-      "nodeId": "0:0",
-      "size": 16,
+      "nodeId": "owner export",
+      "size": 32,
       "file": "scripts/icons/clap-filled.svg",
-      "note": "STAND-IN, clap with the hand filled and the fingers left as clear gaps. Replace both together."
+      "note": "A room's clap, where the feed has a like. Exported by hand by the owner, 2026-12-26."
     },
     {
       "name": "call-end-filled",
-      "nodeId": "0:0",
-      "size": 16,
+      "nodeId": "owner export",
+      "size": 32,
       "file": "scripts/icons/call-end-filled.svg",
-      "note": "STAND-IN, Material's CallEnd (Apache 2.0) on the 16 grid. End a salon for everyone. Replace with the library's own."
+      "note": "End a call for everyone. Exported by hand by the owner, 2026-12-26 (as end-call-filled)."
     },
     {
       "name": "star-filled",
-      "nodeId": "0:0",
-      "size": 16,
+      "nodeId": "owner export",
+      "size": 32,
       "file": "scripts/icons/star-filled.svg",
-      "note": "STAND-IN, Lucide's star (ISC), filled. A salon that isn't open to you. Replace with the library's own."
+      "note": "A salon that isn't open to you. Exported by hand by the owner, 2026-12-26."
     },
     {
       "name": "pin",
-      "nodeId": "0:0",
-      "size": 16,
+      "nodeId": "owner export",
+      "size": 32,
       "file": "scripts/icons/pin.svg",
-      "note": "STAND-IN, Lucide (ISC) scaled to the 16 grid. A pinned post. Replace with the library's own."
+      "note": "Pin a post, and the badge on a pinned one. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "call-off-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/call-off-filled.svg",
+      "note": "Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "call-off",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/call-off.svg",
+      "note": "Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "call-on-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/call-on-filled.svg",
+      "note": "Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "call-on",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/call-on.svg",
+      "note": "Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "captions-off-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/captions-off-filled.svg",
+      "note": "Hide captions. Exported by hand by the owner, 2026-12-26 (as caption-off-filled)."
+    },
+    {
+      "name": "captions-off",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/captions-off.svg",
+      "note": "Hide captions. Exported by hand by the owner, 2026-12-26 (as caption-off-outline)."
+    },
+    {
+      "name": "captions-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/captions-filled.svg",
+      "note": "Captions, in a call. Exported by hand by the owner, 2026-12-26 (as caption-on-filled)."
+    },
+    {
+      "name": "call-end",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/call-end.svg",
+      "note": "End a call for everyone. Exported by hand by the owner, 2026-12-26 (as end-call-outline)."
+    },
+    {
+      "name": "raise-hand-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/raise-hand-filled.svg",
+      "note": "The button that raises your hand in a call. The hand itself, once up, is the emoji. Exported by hand by the owner, 2026-12-26 (as hand-raise-filled)."
+    },
+    {
+      "name": "mic-off-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/mic-off-filled.svg",
+      "note": "A mic that is off, in any call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "mic-on-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/mic-on-filled.svg",
+      "note": "A mic that is on, in any call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "mic-on",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/mic-on.svg",
+      "note": "A mic that is on, in any call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "pin-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/pin-filled.svg",
+      "note": "Pin a post, and the badge on a pinned one. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "pin-off-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/pin-off-filled.svg",
+      "note": "Unpin a post. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "pin-off",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/pin-off.svg",
+      "note": "Unpin a post. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "star-off-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/star-off-filled.svg",
+      "note": "Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "star-off",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/star-off.svg",
+      "note": "Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "star",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/star.svg",
+      "note": "A salon that isn't open to you. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "video-off-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/video-off-filled.svg",
+      "note": "A camera that is off, in a call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "video-on-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/video-on-filled.svg",
+      "note": "A camera that is on, in a call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "video-on",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/video-on.svg",
+      "note": "A camera that is on, in a call. Exported by hand by the owner, 2026-12-26."
     }
   ]
 }

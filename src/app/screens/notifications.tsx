@@ -360,7 +360,7 @@ export function NotificationsAside({
  *  the rooms rail's, `message-02` the header's chat mark. */
 const FILTER_ICON: Record<NotificationFilter, typeof Notification01Icon> = {
   All: Notification01Icon,
-  Home: Home01Icon,
+  Feed: Home01Icon,
   Matching: PuzzleIcon,
   Rooms: RoomsOutlinedIcon,
   Messages: Message02Icon,

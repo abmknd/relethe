@@ -1,11 +1,11 @@
 /**
- * star-filled — GENERATED from Figma node 0:0. Do not edit.
+ * star-filled — GENERATED from Figma node owner export. Do not edit.
  *
- * STAND-IN, Lucide's star (ISC), filled. A salon that isn't open to you. Replace with the library's own.
+ * A salon that isn't open to you. Exported by hand by the owner, 2026-12-26.
  *
  * Regenerate: node scripts/import-figma-icons.mjs
  */
-export function StarFilledIcon({ size = 16, strokeWidth, className }: {
+export function StarFilledIcon({ size = 32, strokeWidth, className }: {
   size?: number;
   strokeWidth?: number;
   className?: string;
@@ -14,7 +14,7 @@ export function StarFilledIcon({ size = 16, strokeWidth, className }: {
     <svg
       width={size}
       height={size}
-      viewBox="0 0 16 16"
+      viewBox="0 0 32 32"
       fill="none"
       strokeWidth={strokeWidth}
       strokeLinecap="round"
@@ -22,7 +22,7 @@ export function StarFilledIcon({ size = 16, strokeWidth, className }: {
       className={className}
       aria-hidden
     >
-      <path d="M7.683 1.53A0.353 0.353 0 0 1 8.317 1.53L9.857 4.649A1.415 1.415 0 0 0 10.92 5.423L14.364 5.927A0.353 0.353 0 0 1 14.56 6.529L12.069 8.955A1.415 1.415 0 0 0 11.662 10.207L12.25 13.633A0.353 0.353 0 0 1 11.736 14.007L8.657 12.388A1.415 1.415 0 0 0 7.342 12.388L4.264 14.007A0.353 0.353 0 0 1 3.751 13.633L4.338 10.207A1.415 1.415 0 0 0 3.931 8.955L1.44 6.53A0.353 0.353 0 0 1 1.636 5.926L5.079 5.423A1.415 1.415 0 0 0 6.144 4.649Z" fill="currentColor"/>
+      <path d="M18.3038 4.59159L20.6502 9.32318C20.9702 9.98184 21.8235 10.6136 22.5434 10.7346L26.7962 11.447C29.5159 11.9041 30.1559 13.8935 28.1961 15.856L24.8898 19.1896C24.3298 19.7542 24.0232 20.843 24.1965 21.6226L25.1431 25.7493C25.8897 29.0158 24.1699 30.2793 21.3035 28.5722L17.3173 26.1929C16.5974 25.7628 15.4108 25.7628 14.6776 26.1929L10.6913 28.5722C7.83833 30.2793 6.10519 29.0023 6.85177 25.7493L7.79833 21.6226C7.97165 20.843 7.66502 19.7542 7.10508 19.1896L3.79878 15.856C1.85233 13.8935 2.47892 11.9041 5.19862 11.447L9.45149 10.7346C10.1581 10.6136 11.0113 9.98184 11.3313 9.32318L13.6777 4.59159C14.9575 2.02416 17.0373 2.02416 18.3038 4.59159Z" fill="currentColor"/>
     </svg>
   );
 }
@@ -30,7 +30,7 @@ export function StarFilledIcon({ size = 16, strokeWidth, className }: {
 /** The size this icon is DRAWN at in Figma — 16, 20 or 32. One viewBox unit is
  *  one pixel at this size, so Icon only has to rescale when a caller asks for
  *  something else. */
-StarFilledIcon.grid = 16;
+StarFilledIcon.grid = 32;
 
 /** Figma's Weight variant, in pixels. The library ships 1px and 2px; this is
  *  the drawn weight, not a target we compute. */

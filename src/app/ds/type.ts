@@ -100,6 +100,6 @@ export const BUTTON_3A = 'text-[13px] font-medium uppercase leading-[16px] track
 export const BUTTON_4A = 'text-[12px] font-medium uppercase leading-[16px] tracking-[0px]';
 
 /** The name in a `UserMeta`: big in Upcoming and on the Rooms page, small in
- *  For You, in a room and in the 320 column. */
+ *  Feed, in a room and in the 320 column. */
 export type UserMetaSize = 'big' | 'small';
 export const USER_META_NAME: Record<UserMetaSize, string> = { big: TITLE_3, small: TITLE_4B };

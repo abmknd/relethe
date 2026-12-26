@@ -12,7 +12,7 @@ import { BODY_4A, USER_META_NAME, type UserMetaSize } from './type';
  * and the picture 40 in both.
  *
  *     big     Title 3, 16/20    Upcoming, Matches, the Rooms page
- *     small   Title 4B, 14/20   For You, a room's posts, a members list, any
+ *     small   Title 4B, 14/20   Feed, a room's posts, a members list, any
  *                               320 panel
  *
  * `UserHeader` is this for a person with a profile: it brings the picture, the

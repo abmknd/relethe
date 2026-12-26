@@ -1,5 +1,6 @@
 import { KarmaFilledIcon, KarmaOutlinedIcon } from '../../assets/system-icons';
 import { Icon } from './Icon';
+import { TITLE_4B } from './type';
 
 /**
  * KARMA MARK — the owner's karma glyph (exported 2026-12-16), and the only
@@ -46,6 +47,21 @@ export function KarmaMark({
       aria-hidden={label ? undefined : true}
     >
       <Icon as={shape === 'filled' ? KarmaFilledIcon : KarmaOutlinedIcon} size={size} />
+    </span>
+  );
+}
+
+/**
+ * KARMA COUNT: a number of karma, wherever one stands on its own (owner,
+ * 2026-12-26). The filled mark and the figure, both dark, on Yellow 50. `plus`:
+ * what something earns, "+3".
+ */
+export function KarmaCount({ value, plus = false }: { value: number; plus?: boolean }) {
+  return (
+    <span className="inline-flex h-[24px] shrink-0 items-center gap-[4px] rounded-[var(--border-radius-md)] bg-[var(--surface-secondary-subtle)] px-[8px] text-[var(--text-default-heading)]" data-component="karma-count">
+      <KarmaMark tone="neutral" size={16} />
+      <span className={'tabular-nums ' + TITLE_4B}>{plus ? '+' : ''}{value.toLocaleString('en-US')}</span>
+      <span className="sr-only">karma</span>
     </span>
   );
 }

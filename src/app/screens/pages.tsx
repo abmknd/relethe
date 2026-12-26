@@ -56,7 +56,7 @@ const CARD = 'rounded-[16px] bg-[var(--surface-neutral-default)]';
 // ---------------------------------------------------------------- home
 
 /**
- * HOME / FOLLOWING — `home / following` 1001:3001.
+ * FEED / FOLLOWING — `home / following` 1001:3001.
  *
  * The feed's own shape with a different right column: `card-playful-illustrated`
  * comes FIRST here at y=60 and `who-to-follow` after it, which is the reverse of
@@ -131,7 +131,7 @@ function Saved() {
 }
 
 /**
- * HOME / ACTIVITY — `activity-likes` 1034:4714, `activity-replies` 1043:8535,
+ * FEED / ACTIVITY — `activity-likes` 1034:4714, `activity-replies` 1043:8535,
  * `activity-echoes` 1043:8825.
  *
  * SAVED IS THE FOURTH TAB, and the page the rail's Bookmarks opened before.

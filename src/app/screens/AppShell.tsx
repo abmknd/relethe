@@ -24,7 +24,9 @@ import {
   FAVES, FAVES_MORE, FEED_RAIL, FOLLOW, FOLLOW_MORE, MATCHES, ME, NAV, POSTS, RAILS,
   type Profile,
 } from './appDemo';
+import { myPosts, postKey } from './profileStore';
 import { useInvite } from './useInvite';
+import { useProfilePin } from './useProfilePin';
 import { PageSearch } from './searching';
 
 /**
@@ -149,7 +151,7 @@ function Header({
 
 const RAIL_ICON: Record<string, typeof Home01Icon> = {
   // Type=feed, 795:3285
-  'For you': Home01Icon,
+  Feed: Home01Icon,
   Following: UserMultipleIcon,
   Insights: ChartRelationshipIcon,
   Explore: SearchingIcon,
@@ -226,7 +228,8 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
   onFinishProfile?: () => void;
 }) {
   const [composing, setComposing] = useState(false);
-  const [drafts, setDrafts] = useState<PostRecord[]>([]);
+  const drafts = myPosts.use();
+  const pinning = useProfilePin();
 
   return (
     <div className={'overflow-hidden ' + CARD}>
@@ -270,8 +273,9 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
       )}
       {[...drafts, ...(empty ? [] : POSTS)].map((post) => (
         <Post
-          key={post.handle + post.time}
+          key={post.handle + postKey(post)}
           post={post}
+          extras={pinning(post)}
           onOpen={onOpenPost && (() => onOpenPost(post))}
           onProfile={onOpenProfile && (() => onOpenProfile(post))}
         />
@@ -288,7 +292,7 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
            column and lives for the session. That is what a pitch build needs
            it to do; nothing here pretends to persist. */
         onPost={(body, _nsfw, media) =>
-          setDrafts((d) => [
+          myPosts.set((d) => [
             {
               name: ME.name, handle: ME.handle, time: 'now', body, media,
               avatar: ME.avatar, verified: true,
@@ -350,9 +354,7 @@ function MatchesView({ empty = false }: {
   }
   return (
     <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
-      {/* The plus IS the invite action — the bar is titled "Invite
-          someone" and the frame gives it nothing else to do. */}
-      <PageBar title="Invite someone" trailing="plus" onAction={invite} />
+      <PageBar title="Your invites" menu={[{ label: 'Invite someone', glyph: UserAdd02Icon, onSelect: invite }]} />
       {MATCHES.map((m, i) => (
         <PersonCard key={m.handle} person={m} divided={i < MATCHES.length - 1}>
           <BannerInfo pre={m.signal.pre} link={m.signal.link} post={m.signal.post} tone={m.signal.tone} />
@@ -952,7 +954,7 @@ export function AppShell({
       {assistant}
       <FloatingTabBar
         tabs={[
-          { label: 'Home', glyph: Home01Icon, active: nav === 0, onClick: () => onNav(0) },
+          { label: 'Feed', glyph: Home01Icon, active: nav === 0, onClick: () => onNav(0) },
           { label: 'Matches', glyph: PuzzleIcon, active: nav === 1, onClick: () => onNav(1) },
           { label: 'Rooms', glyph: RoomsOutlinedIcon, active: nav === 2, onClick: () => onNav(2) },
           { label: 'Messages', glyph: Message01Icon, dot: true, onClick: onChat },

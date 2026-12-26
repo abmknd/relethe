@@ -4,7 +4,7 @@ import {
   OptionsMenu, PeoplePicker, RUN, SectionLabel, StretchRow, SwitchButton, redErrorToast, useMessage, usePersonLink, type Glyph, type PanelRow, BODY_4A, BODY_5A, TITLE_4B, TITLE_5,
 } from '../ds';
 import {
-  CallEndFilledIcon, Flag02Icon, MessageAdd01Icon, Mic02Icon, MicOffIcon, PlusSignIcon, SentIcon, UserAccountIcon, UserMultipleIcon, UserRemove02Icon, Video02Icon, VideoOffIcon,
+  CallEndFilledIcon, Flag02Icon, MessageAdd01Icon, MicOffIcon, MicOnIcon, PlusSignIcon, SentIcon, UserAccountIcon, UserMultipleIcon, UserRemove02Icon, VideoOffIcon, VideoOnIcon,
 } from '../../assets/system-icons';
 import { COHOSTS_MAX, ME, personOf, SPEAKERS_MAX, type WhoSpeaks } from './roomsSeed';
 import {
@@ -179,9 +179,9 @@ function CallRow({ l, n, onSpot }: { l: Live; n: string; onSpot?: (n: string) =>
     }
     if (speaks) {
       const quiet = h.muted.includes(n);
-      rows.push({ label: quiet ? 'Unmute' : 'Mute', onSelect: () => muteThem(n, !quiet), glyph: quiet ? Mic02Icon : MicOffIcon });
+      rows.push({ label: quiet ? 'Unmute' : 'Mute', onSelect: () => muteThem(n, !quiet), glyph: quiet ? MicOnIcon : MicOffIcon });
       if (!salon) rows.push({ label: 'Move to listeners', onSelect: () => toListeners(n), glyph: UserMultipleIcon });
-    } else rows.push({ label: 'Let them speak', onSelect: () => giveFloor(n), glyph: Mic02Icon });
+    } else rows.push({ label: 'Let them speak', onSelect: () => giveFloor(n), glyph: MicOnIcon });
     rows.push({ label: 'Remove', danger: true, onSelect: () => putOut(n), glyph: UserRemove02Icon });
   }
   if (!mine && !runs) rows.push({ label: 'Report', danger: true, onSelect: () => roomModal.set({ k: 'report', n }), glyph: Flag02Icon });
@@ -196,8 +196,8 @@ function CallRow({ l, n, onSpot }: { l: Live; n: string; onSpot?: (n: string) =>
         trailing={
           <span className="relative z-[1] flex shrink-0 items-center gap-[12px]">
             {h.asks.includes(n) && runs && <Button size="row" tone="subtle" onClick={() => giveFloor(n)}>LET SPEAK</Button>}
-            {speaks && <Device on={micOn(l, n)} name="Mic" glyph={Mic02Icon} offGlyph={MicOffIcon} />}
-            {salon && <Device on={camOn(l, n)} name="Camera" glyph={Video02Icon} offGlyph={VideoOffIcon} />}
+            {speaks && <Device on={micOn(l, n)} name="Mic" glyph={MicOnIcon} offGlyph={MicOffIcon} />}
+            {salon && <Device on={camOn(l, n)} name="Camera" glyph={VideoOnIcon} offGlyph={VideoOffIcon} />}
             {rows.length > 0 && <OptionsMenu float label={`Options for ${mine ? 'you' : n}`} rows={rows} />}
           </span>
         }
@@ -317,8 +317,8 @@ function DeviceToggle({ on, name, glyph, offGlyph, onClick }: { on: boolean; nam
     </button>
   );
 }
-export const MicToggle = ({ on }: { on: boolean }) => <DeviceToggle on={on} name="Mic" glyph={Mic02Icon} offGlyph={MicOffIcon} onClick={toggleMic} />;
-export const CameraToggle = ({ on }: { on: boolean }) => <DeviceToggle on={on} name="Camera" glyph={Video02Icon} offGlyph={VideoOffIcon} onClick={toggleCam} />;
+export const MicToggle = ({ on }: { on: boolean }) => <DeviceToggle on={on} name="Mic" glyph={MicOnIcon} offGlyph={MicOffIcon} onClick={toggleMic} />;
+export const CameraToggle = ({ on }: { on: boolean }) => <DeviceToggle on={on} name="Camera" glyph={VideoOnIcon} offGlyph={VideoOffIcon} onClick={toggleCam} />;
 
 /** The reactions, off a button. `hand`: raising yours is in here too. */
 export function ReactTray({ l, hand = true, button }: { l: Live; hand?: boolean; button: (open: boolean, flip: () => void) => ReactNode }) {

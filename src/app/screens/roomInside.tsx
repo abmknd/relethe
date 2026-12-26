@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  Avatar, AvatarStack, BadgeText, Button, ButtonText, CaughtUp, CompactIcon, ComposePost, ComposeReply, copyText, EmptyState, GlassTag, Icon, InfoBanner, OptionsMenu, Panel, PanelCount, Reply,
+  AvatarStack, BadgeText, Button, ButtonText, CaughtUp, CompactIcon, ComposePost, ComposeReply, copyText, EmptyState, GlassTag, GreetingCard, Icon, InfoBanner, OptionsMenu, Panel, PanelCount, Reply,
   ReplyContext, SearchBar, SeatField, SectionLabel, SeeAllModal, SettingsBar, StretchRow, blueUpdateToast, redErrorToast,
   type Glyph, type PanelRow, type PostExtras, type PostTag, BODY_3A, BODY_4A, BODY_5A, POST_TAGS, TITLE_1, TITLE_2, TITLE_4B, TITLE_6,
 } from '../ds';
@@ -226,7 +226,7 @@ function RoomAside({ r }: { r: Room }) {
 
 /**
  * THE LEFT PANEL (owner, 2026-12-24): a profile's left column, for a room. The
- * way back to where you came from, the owner's greeting on Blue 50, then the
+ * way back to where you came from, the owner's greeting card on Blue 50, then the
  * rules, each on Grey 50. Under 1180 the page is one column: the way back stays
  * on top and the rest comes after the room's card, its rules folded.
  *
@@ -247,19 +247,26 @@ function RoomWords({ r }: { r: Room }) {
   const YET = runs(r) ? 'You haven’t made one yet.' : 'None has been made yet.';
   return (
     <>
-      <div className="flex w-full flex-col gap-[8px] border-b border-[var(--border-neutral-default)] bg-[var(--surface-primary-subtle)] p-[20px]">
-        <p className={CAPS}>Greeting card</p>
-        {!r.greeting ? <p className={HOLDS + 'bg-[var(--surface-neutral-default)]'}>{YET}</p> : <div className="flex w-full flex-col gap-[12px] rounded-[8px] bg-[var(--surface-neutral-default)] p-[12px]">
-          <p className={'whitespace-pre-line text-[var(--text-default-heading)] ' + BODY_4A}>{r.greeting}</p>
-          <span className="flex items-center gap-[6px]">
-            <Avatar name={personOf(owner).avatar} person={owner} size="xs" />
-            <span className={'min-w-0 truncate text-[var(--text-default-subtle)] ' + BODY_5A}>{owner}</span>
-          </span>
-        </div>}
-      </div>
-      <div className="flex w-full flex-col gap-[8px] p-[20px]">
+      {r.greeting ? (
+        /* The card stands past its band, over the bar above and the rules below. */
+        <div className="relative z-[1] w-full bg-[var(--surface-primary-subtle)]">
+          <GreetingCard
+            key={r.id}
+            from={owner}
+            avatar={personOf(owner).avatar}
+            message={r.greeting}
+            people={peopleOf(r).flatMap((x) => personOf(x.n).avatar ?? [])}
+          />
+        </div>
+      ) : (
+        <div className="flex w-full flex-col gap-[8px] border-b border-[var(--border-neutral-default)] bg-[var(--surface-primary-subtle)] p-[20px]">
+          <p className={CAPS}>Greeting card</p>
+          <p className={HOLDS + 'bg-[var(--surface-neutral-default)]'}>{YET}</p>
+        </div>
+      )}
+      <div className={'flex w-full flex-col gap-[8px] p-[20px]' + (r.greeting ? ' pt-[28px]' : '')}>
         <div className="flex items-center justify-between gap-[8px]">
-          <p className={CAPS}>Rules</p>
+          <p className={CAPS}>Room rules</p>
           {rules.length > 0 && <span className="flex min-[1181px]:hidden"><ButtonText onClick={() => setOpen(!open)}>{open ? 'Hide' : `Show ${rules.length}`}</ButtonText></span>}
         </div>
         {rules.length === 0 && <p className={HOLDS + 'bg-[var(--surface-neutral-subtle)]'}>{YET}</p>}
@@ -445,7 +452,7 @@ const answerExtras = (post: RoomPost, a: RoomAnswer, still: boolean, role?: Role
 });
 
 
-/** One post, opened: the For You post's parts, with a room's own actions. */
+/** One post, opened: the feed post's parts, with a room's own actions. */
 function OpenedPost({ id, title, onBack, timeline = false }: { id: string; title: string; onBack: () => void; timeline?: boolean }) {
   const s = rooms.use();
   const [replying, setReplying] = useState(false);

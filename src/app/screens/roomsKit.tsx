@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeText, BannerInfo, Button, ButtonPair, ButtonText, CompactIcon, ComposeReply, ComposerRow, DateTile, HoverCard, Icon, NowTile, OptionsMenu,
+  Avatar, AvatarStack, BadgeButton, BadgeText, BannerInfo, Button, ButtonPair, ButtonText, CompactIcon, ComposeReply, ComposerRow, DateTile, HoverCard, NowTile, OptionsMenu,
   PeekCounts, PersonPeek, Post, ReplyContext, RoomBar, RoomMark, SeatField, SectionLabel, StretchRow, Tag, useFollowing, useMessage, usePersonLink, UserMeta,
   type PanelRow, type PostExtras, type PostRecord, type UserMetaSize, BODY_4A, BODY_5A, TITLE_3, TITLE_4B,
 } from '../ds';
 import {
-  Cancel01Icon, Flag02Icon, HideIcon, MessageAdd01Icon, PinIcon, PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon,
+  Cancel01Icon, Flag02Icon, HideIcon, MessageAdd01Icon, PinIcon, PinOffIcon, PlusSignIcon, RoomsOutlinedIcon,
   UserAccountIcon, UserAdd02Icon, UserCheck02Icon, UserRemove02Icon,
 } from '../../assets/system-icons';
 import { ME as VIEWER } from './appDemo';
@@ -15,7 +15,7 @@ import {
 } from './roomsSeed';
 import {
   acceptInvite, addAnswer, clapHouse, clapPost, clock, commentOnHouse, dayNumber, declineInvite, folded, hidePost, houseLink, houseOpen, invitedTo, isBlocked, leftIn, live, markHouse, markPost, monthOf, mayRemove, num, onNow, orgOf, owns,
-  pinPost, removePost, roomBy, roomModal, rooms, runs, runsEvent, seatsLeft, short, showAnyway, sizeOf, startedLine, useRoomsGo, whenOf,
+  pinPost, removePost, roomBy, roomModal, rooms, runs, runsEvent, seatsLeft, short, showAnyway, sizeOf, startedLine, useRoomsGo,
 } from './roomsStore';
 import { crowdOf, facesOf, houseRecord, knownIn, RULED, recordOf, shortName, shownRole, useEnterCall, useNow } from './roomsShared';
 
@@ -402,24 +402,34 @@ export function HouseItem({ h }: { h: House }) {
 
 /** What stands at the end of a salon's row. Whoever runs it is hosting;
  *  everyone else invited is attending, until they say they can't. Its tile says
- *  when it is live, so this never does (owner, 2026-12-25). */
+ *  when it is live, so this never does (owner, 2026-12-25). Someone the host left
+ *  out reads EXCLUSIVE, never that they weren't invited (2026-12-26). */
 export function SalonState({ e }: { e: RoomEvent }) {
   if (e.off) return <Tag size="sm" tone="warning">Cancelled</Tag>;
   if (e.past) return <Tag size="sm" tone="neutral">Past</Tag>;
   if (runsEvent(e)) return <Tag size="sm" tone="primary">Hosting</Tag>;
-  if (!invitedTo(e)) return <Tag size="sm" tone="neutral">Not invited</Tag>;
+  if (!invitedTo(e)) return <Tag size="sm" tone="neutral">Exclusive</Tag>;
   return e.mine ? <Tag size="sm" tone="warning">Attending</Tag> : <Tag size="sm" tone="neutral">Not attending</Tag>;
+}
+
+/** "7:00 PM to 8:00 PM (EST)", or once it is on, "7:20 AM (EST), started 48 mins
+ *  ago". */
+const salonTime = (e: RoomEvent, now: number) =>
+  onNow(e) ? startedLine(e.start, e.at ?? now, now) : `${clock(e.start)} to ${clock(e.end)} (EST)`;
+/** Its tile: the day, or while it is on, NOW. */
+function SalonTile({ e }: { e: RoomEvent }) {
+  const l = live.use();
+  const inside = l?.id === e.id && l.phase !== 'ended' && l.phase !== 'failed';
+  return onNow(e) ? <NowTile inside={inside} /> : <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} over={e.past || e.off} />;
 }
 
 export function EventItem({ e }: { e: RoomEvent }) {
   const s = rooms.use();
   const now = useNow();
   const on = onNow(e);
-  const l = live.use();
-  const inside = l?.id === e.id && l.phase !== 'ended' && l.phase !== 'failed';
   return (
     <StretchRow className="!items-start gap-[12px] px-[20px] py-[16px]">
-      {on ? <NowTile inside={inside} /> : <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} over={e.past || e.off} />}
+      <SalonTile e={e} />
       <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
         <button
           type="button"
@@ -429,9 +439,7 @@ export function EventItem({ e }: { e: RoomEvent }) {
         >
           {e.name}
         </button>
-        <span className={'text-[var(--text-default-caption)] ' + BODY_5A}>
-          {on ? startedLine(e.start, e.at ?? now, now) : `${clock(e.start)} to ${clock(e.end)} (EST)`}
-        </span>
+        <span className={'text-[var(--text-default-caption)] ' + BODY_5A}>{salonTime(e, now)}</span>
         <span className={'flex w-full items-center gap-[6px] text-[var(--text-default-placeholder)] ' + BODY_5A}>
           <span className="min-w-0 truncate">{orgOf(s, e)}</span>
           <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />
@@ -443,64 +451,33 @@ export function EventItem({ e }: { e: RoomEvent }) {
   );
 }
 
-/** A salon in its room's right column (owner's reference, 2026-12-23): its
- *  topic on a tint, then who is in and the way in on Yellow 50. The topic is
- *  Yellow 100 while it is on, Blue 100 before. */
+/** A salon in its room's right column, all of it on Yellow 50 (owner,
+ *  2026-12-26): its tile, topic and time, then under the dashes who is in it and
+ *  where you stand. Pressing it opens the salon's card. */
 export function SalonCard({ e }: { e: RoomEvent }) {
-  const enter = useEnterCall();
-  const on = onNow(e);
-  const inside = live.use()?.id === e.id;
+  const now = useNow();
   const faces = facesOf(e.list.length > 0 ? e.list : [e.by]);
   const more = e.going - Math.min(3, faces.length);
   return (
-    <div className="relative flex w-full flex-col gap-px [&_[data-part=open]]:before:absolute [&_[data-part=open]]:before:inset-0 [&_[data-part=open]]:before:content-['']">
-      <div
-        className={
-          'flex items-center gap-[8px] rounded-t-[12px] px-[12px] py-[16px] ' +
-          (on ? 'bg-[var(--surface-secondary-subtle-hover)]' : 'bg-[var(--surface-primary-subtle-hover)]')
-        }
-      >
-        <span
-          className={
-            'grid size-[32px] shrink-0 place-items-center rounded-[4px] ' +
-            (on
-              ? 'bg-[var(--color-yellow-400)] text-[var(--icons-primary-default)]'
-              : 'bg-[var(--surface-neutral-subtle)] text-[var(--icons-neutral-default)]')
-          }
-        >
-          <Icon as={SalonOutlinedIcon} size={16} />
-        </span>
-        <button
-          type="button"
-          data-part="open"
-          onClick={() => roomModal.set({ k: 'salon', id: e.id })}
-          className={'rb-hit-exempt line-clamp-2 min-w-0 text-left text-[var(--text-default-heading)] focus-visible:underline focus-visible:outline-none ' + BODY_4A}
-        >
-          {e.name}
-        </button>
+    <div className="row-glare relative flex w-full flex-col rounded-[12px] bg-[var(--surface-secondary-subtle)] [&_[data-part=open]]:before:absolute [&_[data-part=open]]:before:inset-0 [&_[data-part=open]]:before:content-['']">
+      <div className="flex items-center gap-[8px] py-[12px] pl-[12px] pr-[8px]">
+        <SalonTile e={e} />
+        <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+          <button
+            type="button"
+            data-part="open"
+            onClick={() => roomModal.set({ k: 'salon', id: e.id })}
+            className={'rb-hit-exempt line-clamp-2 text-left text-[var(--text-default-heading)] focus-visible:underline focus-visible:outline-none ' + TITLE_4B}
+          >
+            {e.name}
+          </button>
+          <span className={'text-[var(--text-default-caption)] ' + BODY_5A}>{salonTime(e, now)}</span>
+        </div>
       </div>
-      <div
-        className="flex min-h-[48px] items-center gap-[6px] rounded-b-[12px] bg-[var(--surface-secondary-subtle)] px-[12px] py-[12px]"
-      >
-        {on && <SalonLive />}
+      <span aria-hidden className="block w-full border-t-2 border-dashed border-[var(--surface-neutral-default)]" />
+      <div className="flex min-h-[44px] items-center justify-between gap-[8px] p-[12px]">
         <span className="relative z-[1] flex"><AvatarStack size="sm" people={faces} more={more} moreTone="on-color" /></span>
-        <span className="relative z-[1] ml-auto flex">
-          {on ? (
-            invitedTo(e) ? (
-              <Button
-                size="row"
-                tone={inside ? 'success-subtle' : 'fill'}
-                onClick={() => (inside ? houseOpen.set(true) : enter(e.id, true))}
-              >
-                {inside ? 'YOU’RE IN' : 'JOIN IN'}
-              </Button>
-            ) : (
-              <Button size="row" tone="fill-off" disabled>JOIN IN</Button>
-            )
-          ) : (
-            <span className={'text-[var(--text-default-subtle)] ' + BODY_5A}>{whenOf(e)}</span>
-          )}
-        </span>
+        <SalonState e={e} />
       </div>
     </div>
   );
@@ -556,7 +533,7 @@ export function RoomPostItem({ p, timeline = false, open = false, divided = true
     if (open) go({ at: 'room', id: p.room });
   };
   const rows: PanelRow[] =
-    room && runs(room) ? [{ label: p.pin ? 'Unpin' : 'Pin', glyph: PinIcon, onSelect: () => pinPost(p) }] : [];
+    room && runs(room) ? [{ label: p.pin ? 'Unpin' : 'Pin to your room', glyph: p.pin ? PinOffIcon : PinIcon, onSelect: () => pinPost(p) }] : [];
   const extras: PostExtras = {
     room: { tags: p.tags, still: isBlocked(s, p.n) },
     status: role && <RoleBadge role={role} />,

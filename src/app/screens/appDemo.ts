@@ -35,14 +35,14 @@ export const ME = {
 
 /** The `Tab Bar` labels as PLACED (972:13317), not as the component draws
  *  them — the component itself carries FIRST/SECOND/THIRD placeholders.
- *  The first tab is HOME, the section; "For you" is its first page
- *  in the rail (owner, 2026-12-25). Nothing keys on these
+ *  The first tab is FEED, and so is the first page in its rail (owner,
+ *  2026-12-26; they were HOME and "For you"). Nothing keys on these
  *  strings; the rails are indexed by position. */
-export const NAV = ['HOME', 'MATCHES', 'ROOMS'] as const;
+export const NAV = ['FEED', 'MATCHES', 'ROOMS'] as const;
 export type NavTab = (typeof NAV)[number];
 
 /** The three `Sidebar` types, 907:22811. Labels are the file's, in its order. */
-export const FEED_RAIL = ['For you', 'Following', 'Insights', 'Explore', 'Karma', 'Activity'] as const;
+export const FEED_RAIL = ['Feed', 'Following', 'Insights', 'Explore', 'Karma', 'Activity'] as const;
 export const MATCH_RAIL = ['Matches', 'Suggested', 'Upcoming', 'Endorsed', 'Invited', 'Disavowed'] as const;
 export const ROOM_RAIL = [
   'Rooms', 'Invites', 'Open-house', 'Salons', 'Manage', 'Activity',

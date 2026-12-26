@@ -47,7 +47,7 @@ import {
  * them filed `Release` or `Fix`. `Releases` says what is in it.
  */
 export const NOTIFICATION_FILTERS = [
-  'All', 'Home', 'Matching', 'Rooms', 'Messages', 'Releases',
+  'All', 'Feed', 'Matching', 'Rooms', 'Messages', 'Releases',
 ] as const;
 
 export type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number];
@@ -111,10 +111,10 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Matching',
   },
   {
-    id: 'n4', kind: 'Home', day: 'Today', when: '11:05 am', unread: true,
+    id: 'n4', kind: 'Feed', day: 'Today', when: '11:05 am', unread: true,
     lead: { person: 'Theo Lark', avatar: 'theo-lark' },
     text: [{ strong: 'Theo Lark' }, ' echoed your post.'],
-    from: 'For you',
+    from: 'Feed',
   },
   {
     id: 'n3', kind: 'Rooms', day: 'Today', when: '10:40 am', unread: true,
@@ -163,10 +163,10 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Synth',
   },
   {
-    id: 'n8', kind: 'Home', day: 'Yesterday', when: '8:15 am', unread: false,
+    id: 'n8', kind: 'Feed', day: 'Yesterday', when: '8:15 am', unread: false,
     lead: { person: 'Sofia Mendes', avatar: 'sofia-mendes' },
     text: [{ strong: 'Sofia Mendes' }, ' and four others replied to your post.'],
-    from: 'For you',
+    from: 'Feed',
   },
   {
     id: 'n9', kind: 'Rooms', day: 'Yesterday', when: '7:00 am', unread: false,
@@ -186,7 +186,7 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Matching',
   },
   {
-    id: 'n11', kind: 'Home', day: 'Dec 1', when: '11:20 am', unread: false,
+    id: 'n11', kind: 'Feed', day: 'Dec 1', when: '11:20 am', unread: false,
     lead: { person: 'Jeremy Blunt', avatar: 'jeremy-blunt' },
     text: [{ strong: 'Jeremy Blunt' }, ' followed you.'],
     /* `Following` is where it lands — the feed rail's own second row — rather

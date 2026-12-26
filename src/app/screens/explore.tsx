@@ -11,7 +11,7 @@ import { NothingMatches } from './searching';
 import { Magnifier } from '../../assets/spot-illustrations';
 
 /**
- * HOME / EXPLORE — `home / explore` 1019:3421.
+ * FEED / EXPLORE — `home / explore` 1019:3421.
  *
  * THE ONLY PAGE WITH A DIFFERENT GRID. Every other surface is a 424 middle
  * column beside a 320 right one. Explore's `main-frame` 1019:8691 is 764 wide
@@ -161,7 +161,7 @@ export function ExploreView() {
               `Badge Text` on the right rather than a glyph. */}
           <div className="flex w-full items-center justify-between p-[16px] shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]">
             <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>Curated Timeline</span>
-            {/* "Featured", not "For you" (owner, audit item 9): the curated
+            {/* "Featured", not the feed (owner, audit item 9): the curated
                 timeline is the featured one until a category is picked. */}
             <BadgeText>{picked ?? (query.trim() ? 'Search' : 'Featured')}</BadgeText>
           </div>

@@ -194,7 +194,7 @@ export function RoomInvitesView() {
   return (
     <div className={ROOM_CARD}>
       <PageBar
-        title="Invites"
+        title="Room invites"
         trailing={
           <ModeDropdown
             label="Which invites"

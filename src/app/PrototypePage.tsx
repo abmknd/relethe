@@ -445,8 +445,8 @@ export default function PrototypePage() {
   };
 
   const SCREENS: Record<string, Screen> = {
-    // home
-    'For you': {
+    // feed
+    Feed: {
       view: (
         <FeedView
           onOpenPost={setOpenPost}
@@ -465,7 +465,7 @@ export default function PrototypePage() {
     // `1019:8691` is 764 wide and nests its own right column, so it owns the
     // whole grid area and the shell is handed no aside. See `bare` below.
     Explore: { view: <ExploreView /> },
-    Karma: { view: <KarmaView empty={prodEmpty} />, aside: <KarmaAside /> },
+    Karma: { view: <KarmaView empty={prodEmpty} />, aside: <KarmaAside empty={prodEmpty} /> },
     Activity: { view: <ActivityView />, aside: <HomeAside /> },
     // matches
     Matches: { view: <MatchesView empty={prodEmpty} />, aside: prodEmpty ? undefined : <MatchesAside /> },
@@ -665,7 +665,7 @@ export default function PrototypePage() {
     <AppShell
       /* NO SECTION IS LIT OFF THE THREE SECTIONS. Profiles, messages and the
          Profile Menu's pages (settings, synth, notifications, support)
-         belong to none of HOME, MATCHES or ROOMS, so the header shows
+         belong to none of FEED, MATCHES or ROOMS, so the header shows
          none selected there. `nav` itself is kept, so the rail underneath
          still comes back where it was. A post stays lit: it opens from a
          section's feed and Back returns to it. */

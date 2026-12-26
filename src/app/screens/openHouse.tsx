@@ -5,9 +5,10 @@ import {
   type PanelRow, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_5,
 } from '../ds';
 import {
-  ArrowDown01SharpIcon, ArrowLeft02RoundIcon, Comment01Icon, CopyIcon, Edit02Icon, Flag02Icon, Message01Icon, MicOffIcon, SalonFilledIcon, Setting03Icon, SmileIcon,
-  Tick02Icon, UserMultipleIcon, VolleyballFilledIcon, VolleyballIcon,
+  ArrowDown01SharpIcon, ArrowLeft02RoundIcon, CaptionsIcon, CaptionsOffIcon, CopyIcon, Edit02Icon, Flag02Icon, Message01Icon, MicOffIcon, RaiseHandIcon, SalonFilledIcon, Setting03Icon, SmileIcon,
+  Tick02Icon, UserGroupIcon, UserMultipleIcon, VolleyballFilledIcon, VolleyballIcon,
 } from '../../assets/system-icons';
+import { BUTTON_GLASS_LIGHT } from '../ds/glass';
 import { SuccessFlutter } from '../../assets/spot-illustrations';
 import { HOUSE_TITLE_MAX, ME, personOf, type House } from './roomsSeed';
 import {
@@ -52,7 +53,7 @@ function Tile({ l, n, bare }: { l: Live; n: string; bare: boolean }) {
         <span
           role="img"
           aria-label={l.reacts[n] ? 'Reacted' : 'Hand up'}
-          className="absolute -bottom-[4px] -right-[8px] grid size-[24px] place-items-center rounded-full bg-[var(--surface-neutral-default)] text-[14px] leading-none"
+          className={'absolute -bottom-[4px] -right-[8px] grid size-[24px] place-items-center rounded-full text-[14px] leading-none ' + BUTTON_GLASS_LIGHT}
         >
           {l.reacts[n] ?? '✋'}
         </span>
@@ -122,8 +123,10 @@ const TILES = 6;
 function Main({ l, toPeople }: { l: Live; toPeople: () => void }) {
   const { h } = l;
   const bare = l.captions;
-  /* The stage first, then whoever is listening. */
-  const order = [...h.on].sort((a, b) => Number(b === h.host) - Number(a === h.host) || Number(onStage(h, b)) - Number(onStage(h, a)));
+  /* The host, then you, so your raised hand and reactions always show; then the
+     stage and whoever is listening. */
+  const rank = (n: string) => (n === h.host ? 0 : n === ME ? 1 : onStage(h, n) ? 2 : 3);
+  const order = [...h.on].sort((a, b) => rank(a) - rank(b));
   const seen = order.slice(0, order.length > TILES ? TILES - 1 : TILES);
   const rest = order.length - seen.length;
   return (
@@ -132,9 +135,12 @@ function Main({ l, toPeople }: { l: Live; toPeople: () => void }) {
       <div className={'grid grid-cols-3 gap-[8px] ' + (bare ? 'gap-y-[12px]' : '')}>
         {seen.map((n) => <Tile key={n} l={l} n={n} bare={bare} />)}
         {rest > 0 && (
-          <button type="button" onClick={toPeople} aria-label={`${rest} more. See everyone`} className={TILE + (bare ? '' : BOX + 'row-glare justify-between')}>
-            <span className={'grid size-[64px] place-items-center rounded-full bg-[var(--surface-secondary-subtle-hover)] text-[var(--text-default-heading)] ' + TITLE_5}>+{rest}</span>
-            <span className={'h-[16px] text-[var(--text-default-subtle)] ' + BODY_6}>Listening</span>
+          <button type="button" onClick={toPeople} aria-label={`${rest} more. See everyone`} className={TILE + (bare ? '' : BOX + 'row-glare')}>
+            <span className="grid size-[64px] place-items-center rounded-full border-[length:var(--border-width-lg)] border-[var(--border-primary-highlight)] bg-[var(--surface-secondary-subtle-hover)] text-[var(--text-default-heading)]">
+              <Icon as={UserGroupIcon} size={24} />
+            </span>
+            {!bare && <span className={'mt-[4px] w-full truncate text-[var(--text-default-heading)] ' + TITLE_5}>+{rest}</span>}
+            <span className={'h-[16px] text-[var(--text-default-subtle)] ' + BODY_6}>{bare ? `+${rest} listening` : 'Listening'}</span>
           </button>
         )}
       </div>
@@ -179,6 +185,8 @@ function Foot({ l, view, setView, unread }: { l: Live; view: View; setView: (v: 
         ? <MicToggle on={l.mic} />
         : <Button tone={l.hand ? 'neutral' : 'subtle'} onClick={toggleHand}>{l.hand ? 'ASKED TO SPEAK' : 'ASK TO SPEAK'}</Button>}
       <div className="flex items-center gap-[8px]">
+        {/* Whoever may speak has no ASK TO SPEAK to show their hand is up. */}
+        {l.hand && maySpeak(l.h) && <Tool glyph={RaiseHandIcon} label="Lower your hand" on onClick={toggleHand} />}
         <Tool glyph={UserMultipleIcon} label={`People, ${l.h.people}`} on={view === 'people'} dot={helps(l.h) && l.h.asks.length > 0} onClick={() => flip('people')} />
         <ReactTray l={l} button={(on, press) => <Tool glyph={SmileIcon} label="React" on={on} onClick={press} />} />
         <Tool glyph={Message01Icon} label={unread ? 'Chat, new messages' : 'Chat'} on={view === 'chat'} dot={unread} onClick={() => flip('chat')} />
@@ -244,7 +252,7 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
   const rows: PanelRow[] = [
     { label: 'Other Open-houses', glyph: VolleyballIcon, onSelect: () => go({ at: 'row', row: 'Open-house' }) },
     { label: 'Settings', glyph: Setting03Icon, onSelect: () => setView('settings') },
-    { label: l.captions ? 'Hide captions' : 'Show captions', glyph: Comment01Icon, onSelect: () => {
+    { label: l.captions ? 'Hide captions' : 'Show captions', glyph: l.captions ? CaptionsOffIcon : CaptionsIcon, onSelect: () => {
       toggleCaptions();
       setView('main');
     } },

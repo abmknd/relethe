@@ -377,7 +377,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 consent has not been tried with a real account. Sign-up saves only the
 LinkedIn link.
 
-### Batch 1B: Rooms (built 2026-12-23, eight audit rounds done by 2026-12-25)
+### Batch 1B: Rooms (built 2026-12-23, nine audit rounds done by 2026-12-26)
 
 Built from the owner's draft (`C:\Users\Beably\Downloads\Relethe Rooms.html`)
 and the Notion page "Rooms: System Architecture & UX Analysis". The draft's
@@ -424,7 +424,7 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - **Members** and **seats**, never people and places. **Join in**, never walk in.
 - **"Rooms page"** is the tab; **"room page"** or **"room"** is inside one.
 - **User-meta big** (Title 3) is Upcoming and the Rooms page; **small** (Title
-  4B) is For You, posts and member lists. Both are `ds/UserMeta.tsx`.
+  4B) is Feed, posts and member lists. Both are `ds/UserMeta.tsx`.
 - The pair of buttons in a panel's list row is `ButtonPair`, 24 tall. Nowhere else.
 - The seat dots show only to an owner or admin.
 - The Rooms feed is one list by time, never split into New and Earlier.
@@ -512,7 +512,7 @@ Member; "Host" is whoever opened an Open-house or a salon.
   wakes ADD RULE, which needs both fields. SAVE keeps added rules only. NEW RULE
   again flashes the one not added. Leaving with added rules unsaved asks first.
 - **A room's posts open inside the room**, as "Room post", with the same reply
-  box as For You.
+  box as Feed.
 - **The room page has no app sidebar.** Its left panel has Back (to wherever
   you came from), the owner's greeting card, and the rules. Only the owner
   edits the greeting. The grid is the profile page's.
@@ -530,7 +530,7 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - **A profile has the same Back bar** on its left panel. It returns to wherever
   you opened the profile from, at the same scroll.
 - **Not invited to a running salon:** the room's card keeps JOIN IN, faded and
-  off, in place of a "Not invited" tag.
+  off, in place of a "Not invited" tag. In a list the tag is EXCLUSIVE.
 - **"Salon details"** is what the host wrote, under the pass and in the form.
 - **The rule flash** is Blue 200, three pulses, then gone.
 
@@ -554,7 +554,7 @@ Member; "Host" is whoever opened an Open-house or a salon.
 **The eighth audit (2026-12-25), as rules:**
 - **Synthesizer is now Synth**, in copy, code and file names (`synth*.tsx`).
   Only Figma frame names and the icon library's own names keep the old word.
-- **Home, For you, Saved**: see Names in design.md 5.15.4. Saved is a tab of
+- **Saved**: see Names in design.md 5.15.4. Saved is a tab of
   Activity. Karma took Bookmarks' place in the rail (`karma.tsx`, `karmaData.ts`).
 - **Rooms have an Activity page** (`roomsActivity.tsx`): Claps, Replies,
   Dislikes, Saved. It took Create a room's place in the rail. The banner at the
@@ -569,6 +569,21 @@ Member; "Host" is whoever opened an Open-house or a salon.
   can't make a match meeting, you message them, they pick a new time and the new
   call is set. It is pending in the Notion page "Karmic system", section 3.
 - **Phones wait.** Desktop first until batches 1A to 1D are done, then 1E.
+
+**The ninth audit (2026-12-26), as rules:**
+- **Home and For you are both Feed**, in the top bar, the rail, notifications and
+  Support (Names in design.md 5.15.4). The icon stays the house.
+- **Pinning says where.** "Pin to your room" on a room's post, for its owner and
+  admins; "Pin to your profile" on a post you wrote, on Feed or your profile
+  (`useProfilePin.ts`). The post then shows its pin and goes first there. What you
+  post is one list, `myPosts` in `profileStore.ts`, so both pages have it.
+- **Exclusive**, never "Not invited", on a salon someone was left out of.
+- **In an Open-house you come right after the host**, so your raised hand and
+  reactions always show. The hand on a face is the emoji; the button is the icon.
+- **Icons:** the owner supplies outlined ones and we take the filled from them.
+  Never ask for the filled version of an icon we already have outlined.
+- "Room invites", "Room rules", "Your invites" (Matches) and "Ledger" (Karma) are
+  the titles.
 
 **Not done:**
 - The owner's reference for the Room rules tab never arrived; it was built
@@ -585,13 +600,9 @@ Member; "Host" is whoever opened an Open-house or a salon.
   "This Open-house has ended", "That's a wrap". They need adding there.
 - No back end ([the plan](https://app.notion.com/p/43dc106a400881e09fc9c2c20502c577)).
   A reload starts the sample data over, and mic and camera only change the button.
-- `pin` is a Lucide stand-in, and `volleyball-filled`, `mic-off`, `clap`, `clap-filled`, `call-end-filled` and
-  `star-filled` are drawn by us, not the library's.
-  `raise-hand`, `video-off`, `captions` and `link-chain` are Lucide stand-ins.
-
-- `thumbs-down` is a stand-in (Lucide, scaled to 16). The library's own is
-  `671:210`; the Figma plan was out of calls. `thumbs-down-filled` is drawn
-  from it. Replace both files in `scripts/icons/` and rerun the import.
+- `volleyball-filled` is drawn by us, from the library's outline. The other
+  stand-ins were replaced with the owner's own exports on 2026-12-26. Still owed:
+  the two sort icons and the theme switch's half circle.
 
 **For the owner to decide:** filled Rooms by default with coming-soon behind
 `?empty`; whether an Open-house can be replayed.

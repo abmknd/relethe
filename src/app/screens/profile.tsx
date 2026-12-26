@@ -1,16 +1,17 @@
 import { useContext, useState } from 'react';
 import {
   AppGoContext, Avatar, AvatarStack, BadgeButton, Button, CaughtUp, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
-  PersonLinkContext, Post, PostMenu, Reply, Tag, TabBar, ToggleButton, useFollowing, VerifiedBadge, blueUpdateToast, type PersonRef,
+  PersonLinkContext, Post, PostMenu, Reply, Tag, TabBar, ToggleButton, useFollowing, VerifiedBadge, type PersonRef,
   BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6, SettingsBar,
 } from '../ds';
-import { MessageAdd01Icon, PinIcon } from '../../assets/system-icons';
+import { MessageAdd01Icon } from '../../assets/system-icons';
 import { NothingHere } from '../../assets/spot-illustrations';
-import type { PostExtras, PostRecord } from '../ds';
+import type { PostRecord } from '../ds';
 import {
   MY_FEED, PROFILE_FEED, PROFILE_OTHER, type ProfileRecord,
 } from './profileData';
-import { pinnedPost, postKey, useMyProfile } from './profileStore';
+import { myPosts, pinnedPost, postKey, useMyProfile } from './profileStore';
+import { useProfilePin } from './useProfilePin';
 import { ME } from './appDemo';
 import { echoesOf, repliesOf } from './personaActivity';
 
@@ -535,20 +536,13 @@ export function ProfileYoursView({
   const mine = useMyProfile();
   const person = given ?? mine;
   const [composing, setComposing] = useState(false);
-  const [drafts, setDrafts] = useState<PostRecord[]>([]);
+  const drafts = myPosts.use();
   /* ONE POST CAN BE PINNED (owner, 2026-12-25). It goes first, and only what
      you wrote can be. */
   const top = pinnedPost.use();
   const all = [...drafts, ...(empty ? [] : posts)];
   const shown = [...all.filter((p) => postKey(p) === top), ...all.filter((p) => postKey(p) !== top)];
-  const pinning = (p: PostRecord): PostExtras => {
-    const on = postKey(p) === top;
-    const press = () => {
-      pinnedPost.set(on ? null : postKey(p));
-      blueUpdateToast(on ? 'Unpinned' : 'Pinned to the top of your profile', { undo: () => pinnedPost.set(top) });
-    };
-    return { rows: [{ label: on ? 'Unpin' : 'Pin to your profile', glyph: PinIcon, onSelect: press }], pinned: on && press };
-  };
+  const pinning = useProfilePin();
   return (
     <div
       className={
@@ -564,7 +558,7 @@ export function ProfileYoursView({
         handle={ME.handle}
         avatar={ME.avatar}
         onPost={(body, _nsfw, media) =>
-          setDrafts((d) => [{ ...ME, time: 'now', body, media, likes: 0, replies: 0, echoes: 0 }, ...d])
+          myPosts.set((d) => [{ ...ME, time: 'now', body, media, likes: 0, replies: 0, echoes: 0 }, ...d])
         }
       />
       <ProfileLeft person={person} onBack={onBack} />
@@ -589,7 +583,7 @@ export function ProfileYoursView({
         ) : (
           <>
             {shown.map((p) => (
-              <Post key={p.handle + postKey(p)} post={p} onOpen={onOpenPost && (() => onOpenPost(p))} extras={p.handle === ME.handle ? pinning(p) : undefined} />
+              <Post key={p.handle + postKey(p)} post={p} onOpen={onOpenPost && (() => onOpenPost(p))} extras={pinning(p)} />
             ))}
             <CaughtUp />
           </>

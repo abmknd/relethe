@@ -186,7 +186,7 @@ export const COMPLAINTS: Complaint[] = [
     lede: 'A page, a button or a flow that does not work.',
     sel: {
       label: 'Where it happened',
-      opts: ['Home', 'Matches', 'Messages', 'Rooms', 'Profile', 'Synth', 'Settings', 'Signing in', 'Somewhere else'],
+      opts: ['Feed', 'Matches', 'Messages', 'Rooms', 'Profile', 'Synth', 'Settings', 'Signing in', 'Somewhere else'],
     },
     pick: { label: 'How bad', opts: ['Blocking me', 'Annoying', 'Minor'], one: true },
     ph: 'What you did, and what happened instead of what you expected.',

@@ -5,7 +5,7 @@ import type { PostRecord } from '../ds';
 import { ME, REPLIES } from './appDemo';
 
 /**
- * HOME / POST — `home / post` 1045:15072, the surface a post opens into.
+ * FEED / POST — `home / post` 1045:15072, the surface a post opens into.
  *
  *     top-bar          52    back arrow, "Post", and a views stat on the right
  *

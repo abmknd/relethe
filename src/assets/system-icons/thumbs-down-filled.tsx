@@ -1,11 +1,11 @@
 /**
- * thumbs-down-filled — GENERATED from Figma node 671:210. Do not edit.
+ * thumbs-down-filled — GENERATED from Figma node owner export. Do not edit.
  *
- * STAND-IN, like thumbs-down, and drawn from it: the hand and the cuff filled, with a 1px gap at the wrist where the line was. Replace both together.
+ * A room's thumbs down. Exported by hand by the owner, 2026-12-26.
  *
  * Regenerate: node scripts/import-figma-icons.mjs
  */
-export function ThumbsDownFilledIcon({ size = 16, strokeWidth, className }: {
+export function ThumbsDownFilledIcon({ size = 32, strokeWidth, className }: {
   size?: number;
   strokeWidth?: number;
   className?: string;
@@ -14,7 +14,7 @@ export function ThumbsDownFilledIcon({ size = 16, strokeWidth, className }: {
     <svg
       width={size}
       height={size}
-      viewBox="0 0 16 16"
+      viewBox="0 0 32 32"
       fill="none"
       strokeWidth={strokeWidth}
       strokeLinecap="round"
@@ -22,8 +22,7 @@ export function ThumbsDownFilledIcon({ size = 16, strokeWidth, className }: {
       className={className}
       aria-hidden
     >
-      <path d="M12.3333 1.3333H13.3333a1.3333 1.3333 0 0 1 1.3333 1.3333v5.3333a1.3333 1.3333 0 0 1 -1.3333 1.3333H12.3333Z" fill="currentColor" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
-      <path d="M6 12.08 6.6667 9.3333H2.78a1.3333 1.3333 0 0 1 -1.28 -1.7067l1.5533 -5.3333A1.3333 1.3333 0 0 1 4.3333 1.3333H10.3V10.0733L8 14.6667a2.0867 2.0867 0 0 1 -2 -2.5867Z" fill="currentColor" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round"/>
+      <path d="M13.0142 19.5167C12.6057 19.3903 11.6419 19.4894 11.172 19.4894C9.85501 19.4894 8.53807 19.4894 7.22045 19.4894C5.63096 19.4894 4.33725 19.5734 3.1856 18.2995C1.53601 16.473 2.702 13.4135 3.16921 11.3322C3.65077 9.18538 4.08383 6.94426 5.77236 5.38688C6.7102 4.52144 7.92127 3.90942 9.18083 3.70313C10.2949 3.52076 11.4657 3.61434 12.5907 3.61434C14.7034 3.61434 16.383 3.69904 18.4356 4.22909C19.0169 4.37936 19.6467 4.5392 20.187 4.81106C21.3489 5.39576 21.3926 6.55696 21.3926 7.69563C21.3926 8.9791 21.3926 10.2626 21.3926 11.546C21.3926 13.2797 21.3926 15.0139 21.3926 16.7476C21.3926 17.6178 21.536 18.628 21.1815 19.4443C20.952 19.973 20.4807 20.4074 20.0955 20.8247C19.2512 21.7387 18.3564 22.5665 17.8038 23.7011C17.4151 24.4982 17.2444 25.3357 17.1009 26.2045C16.9848 26.9129 16.9998 27.544 16.3912 28.029C15.09 29.0645 13.187 27.792 12.549 26.5679C11.715 24.9696 11.6658 22.9409 12.2464 21.2469C12.3639 20.9033 12.4944 20.5652 12.6556 20.24C12.771 20.0064 12.9438 19.7653 13.0142 19.5167ZM25.1624 3.64029C25.5859 3.56857 26.0436 3.61434 26.4718 3.61434C27.4985 3.61434 28.4814 3.5877 29.1747 4.46885C29.8359 5.30901 29.6419 6.49344 29.6419 7.49344C29.6419 9.73388 29.6419 11.9743 29.6419 14.2141C29.6419 14.8787 29.6419 15.5426 29.6419 16.2072C29.6419 16.7113 29.7007 17.2633 29.5921 17.7592C29.3988 18.6424 28.6371 19.32 27.7553 19.4661C27.3407 19.5351 26.8906 19.4894 26.4718 19.4894C25.5422 19.4894 24.5866 19.5426 23.9035 18.7926C23.1173 17.9299 23.2949 16.7476 23.2949 15.6669C23.2949 13.404 23.2949 11.141 23.2949 8.878C23.2949 8.225 23.2949 7.57199 23.2949 6.91899C23.2949 6.40396 23.2328 5.83838 23.3489 5.33223C23.5483 4.46338 24.2929 3.78715 25.1624 3.64029Z" fillRule="evenodd" clipRule="evenodd" fill="currentColor"/>
     </svg>
   );
 }
@@ -31,7 +30,7 @@ export function ThumbsDownFilledIcon({ size = 16, strokeWidth, className }: {
 /** The size this icon is DRAWN at in Figma — 16, 20 or 32. One viewBox unit is
  *  one pixel at this size, so Icon only has to rescale when a caller asks for
  *  something else. */
-ThumbsDownFilledIcon.grid = 16;
+ThumbsDownFilledIcon.grid = 32;
 
 /** Figma's Weight variant, in pixels. The library ships 1px and 2px; this is
  *  the drawn weight, not a target we compute. */

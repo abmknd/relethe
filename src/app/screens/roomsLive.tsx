@@ -122,27 +122,25 @@ function Crowd({ h, past }: { h: House; past: boolean }) {
 }
 
 /** ITS CARD (owner, 2026-12-25): the salon's Blue 900, with what it is about and
- *  who is in it over the dashed line, and under it how long it has run and whose
- *  it is. Over, it is plain and still. The way in is in the title bar. */
+ *  who is in it over the dashed line, and under it whose it
+ *  is and how long it has run. Over, it is Blue 800 and still. The way in is in the title bar. */
 function HouseCard({ h, past }: { h: House; past: boolean }) {
   const host = personOf(h.host);
   return (
-    <PassCard name="open-house-card" over={past}>
+    <PassCard name="open-house-card" over={past} soft={past}>
       <div className="relative flex flex-col items-start gap-[16px] p-[20px] max-[480px]:p-[16px]">
         {past ? <GlassTag><span className="uppercase">Ended</span></GlassTag> : <LiveTag />}
         <h2 className="type-display text-balance break-words text-[30px] font-normal leading-[34px] tracking-[-0.3px] text-[var(--text-neutral-heading)]">{h.title}</h2>
         <Crowd h={h} past={past} />
       </div>
       <span aria-hidden className="relative mx-[18px] block border-t-2 border-dashed border-[var(--color-blue-200)]" />
-      <div className="relative flex flex-col gap-[20px] p-[20px] max-[480px]:p-[16px]">
-        <div className="flex flex-col gap-[8px]">
-          <span className={TITLE_4B}>{past ? `${h.mins ?? 1} ${h.mins === 1 ? 'minute' : 'minutes'}` : <CallClock since={h.at} />}</span>
-          <span className="flex min-w-0 items-center gap-[8px]">
-            <Avatar name={host.avatar} person={h.host} size="xs" />
-            <span className={'min-w-0 truncate ' + BODY_4A}>{h.host}</span>
-            <BadgeText tone="on-color">Host</BadgeText>
-          </span>
-        </div>
+      <div className="relative flex items-center justify-between gap-[16px] p-[20px] max-[480px]:p-[16px]">
+        <span className="flex min-w-0 items-center gap-[8px]">
+          <Avatar name={host.avatar} person={h.host} size="xs" />
+          <span className={'min-w-0 truncate ' + BODY_4A}>{h.host}</span>
+          <BadgeText tone="on-color">Host</BadgeText>
+        </span>
+        <span className={'shrink-0 ' + TITLE_4B}>{past ? `${h.mins ?? 1} ${h.mins === 1 ? 'minute' : 'minutes'}` : <CallClock since={h.at} />}</span>
       </div>
     </PassCard>
   );

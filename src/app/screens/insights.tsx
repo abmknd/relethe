@@ -17,7 +17,7 @@ import {
 import { EndorsedList } from './pages';
 
 /**
- * HOME / INSIGHTS — rebuilt 2026-12-16 to the owner's Insights redesign
+ * FEED / INSIGHTS — rebuilt 2026-12-16 to the owner's Insights redesign
  * (`Relethe Insights redesign.html`), which replaces `home / insights`
  * 1001:4623.
  *

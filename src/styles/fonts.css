@@ -2,7 +2,7 @@
    components (onboarding, match card) inside the real app, not only under
    the landing page. Archivo 300 is included: design.md 8 specifies it for Body 6 and
    the timezone label. */
-@import url('https://fonts.googleapis.com/css2?family=Parkinsans:wght@400;600&family=Archivo:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Parkinsans:wght@400;600&family=Archivo:wght@300;400;500&family=Kristi&display=swap');
 
 /* The outgoing three-font system. Goes when the last legacy surface does. */
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&display=swap');

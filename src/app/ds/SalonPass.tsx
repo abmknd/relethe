@@ -94,7 +94,7 @@ export function SalonPass({ title, room, status, live = false, over = false, lab
             </span>
             {exclusive && (
               <span className="absolute bottom-[12px] right-[12px] flex">
-                <Tooltip label="You’re not an attendee">
+                <Tooltip label="Only for its attendees">
                   <span
                     tabIndex={0}
                     className={FOCUS + 'inline-flex items-center gap-[8px] rounded-[var(--border-radius-md)] bg-[var(--surface-neutral-default)] px-[10px] py-[2px] uppercase text-[var(--color-blue-900)] ' + TITLE_6}

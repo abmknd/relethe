@@ -9,10 +9,11 @@ export const TIERS = [
   { name: 'Singularity', from: 10000, line: 'Exceptional contribution, over the long run.' },
 ] as const;
 
-export type KarmaLine = { on: string; who?: string; what: string; points: number };
+/** `name`: what stands in for the person, when there is nobody to name. */
+export type KarmaLine = { on: string; who?: string; name?: string; what: string; points: number };
 
-const joined = (on: string, who: string): KarmaLine => ({ on, who, what: 'signed up from your invite', points: 3 });
-const met = (on: string, who: string): KarmaLine => ({ on, who, what: 'took a first meeting', points: 6 });
+const joined = (on: string, who: string): KarmaLine => ({ on, who, what: 'Signed up from your invite', points: 3 });
+const met = (on: string, who: string): KarmaLine => ({ on, who, what: 'Took a first meeting', points: 6 });
 
 /** Newest first. */
 export const KARMA_LOG: KarmaLine[] = [
@@ -22,8 +23,8 @@ export const KARMA_LOG: KarmaLine[] = [
   joined('2026-12-04', 'Nadia El-Amin'),
   joined('2026-11-27', 'Anika Sharma'),
   met('2026-11-24', 'Eleanor Hughes'),
-  { on: '2026-11-16', what: 'A sign-up was reversed. It was a second account for someone already here.', points: -3 },
-  { on: '2026-11-14', what: 'A new account signed up from your invite', points: 3 },
+  { on: '2026-11-16', name: 'Sign-up reversed', what: 'A second account for someone already here', points: -3 },
+  { on: '2026-11-14', name: 'New account', what: 'Signed up from your invite', points: 3 },
   joined('2026-11-09', 'Kai Shore'),
   joined('2026-10-21', 'Eleanor Hughes'),
   met('2026-10-06', 'Ana Duarte'),

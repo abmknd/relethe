@@ -176,7 +176,7 @@ function Says({ e, gap, signs, onChoice }: {
         </Bubble>
       ))}
       {c && (
-        <div className="flex w-full gap-[4px]">
+        <div className="flex w-full gap-[8px]">
           {([0, 1] as const).map((i) => (
             <ChoiceButton
               key={i}

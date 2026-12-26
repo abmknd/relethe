@@ -54,7 +54,7 @@ function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean 
         status={<Tag size="sm" tone={meeting.tag.tone}>{meeting.tag.label}</Tag>}
         trailing={<BadgeButton label={`Message ${meeting.name}`} glyph={MessageAdd01Icon} tone="subtle" onClick={message} />}
       />
-      <SubCard line={`${dateOf(meeting.when)} (EST)`}>
+      <SubCard ruled line={`${dateOf(meeting.when)} (EST)`}>
         {meeting.signal.map((x, i) => (typeof x === 'string' ? x : <span key={i} className="text-[var(--text-default-highlight-blue)]">{x.link}</span>))}
       </SubCard>
       <ButtonPair

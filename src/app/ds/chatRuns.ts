@@ -8,20 +8,21 @@
  *
  * THE RHYTHM says the same thing in space, and only these three gaps exist:
  *
- *     4    bubble to bubble inside a run
+ *     8    bubble to bubble inside a run, and to a pair of answers under them
  *     6    the last bubble to its avatar and time
  *     24   one run to the next, and around a date or a notice
  *
- * The outer gap is six times the inner one, because the avatar row sits
+ * The inner gap is the one between a question's answers (owner, 2026-12-26; it
+ * was 4). The outer is three times it, because the avatar row sits
  * between two runs and has to read as the end of the first, not the start of
  * the second.
  */
 export const RUN_MINUTES = 3;
 
-export const CHAT_GAP = { inside: 'mt-[4px]', between: 'mt-[24px]' } as const;
+export const CHAT_GAP = { inside: 'mt-[8px]', between: 'mt-[24px]' } as const;
 
-/** The two halves of one run: 4 between bubbles, 6 to the signature. */
-export const RUN = 'flex w-full flex-col gap-[4px] [&>[data-part=meta]]:mt-[2px]';
+/** The two halves of one run: 8 between bubbles, 6 to the signature. */
+export const RUN = 'flex w-full flex-col gap-[8px] [&>[data-part=meta]]:-mt-[2px]';
 
 /** Who said it and when ("06:26 AM"); `null` for a date, a notice, a card. */
 export type Said = { who: string; time: string } | null;

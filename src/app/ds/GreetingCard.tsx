@@ -68,12 +68,24 @@ const pose = (p: number, h: number, tx: number, ty: number) => {
     z: p > 0.33 ? 3 : 1,
   };
 };
+/* The half-open cover stands off the page, so it throws a shadow on whatever it
+   crosses, the bars above and below included: a tight line where it touches, a
+   haze all round, and a longer one down and away from the light. It goes down
+   with the cover, and lies almost flat when the cover does. */
+const shade = (swing: number) => {
+  const up = Math.min(1, Math.abs(Math.sin((swing * Math.PI) / 180)) / 0.588);
+  const ink = (n: number) => `color-mix(in srgb, var(--color-blue-900) ${n}%, transparent)`;
+  return (
+    `drop-shadow(0 1px 1px ${ink(16)}) drop-shadow(0 0 ${(1 + 3 * up).toFixed(1)}px ${ink(12)}) ` +
+    `drop-shadow(${(2 * up).toFixed(1)}px ${(1 + 6 * up).toFixed(1)}px ${(2 + 6 * up).toFixed(1)}px ${ink(22)})`
+  );
+};
 const EDGE = wavyEdge(CARD_W, CARD_H);
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const FACE = 'absolute inset-0 rounded-[14px] bg-[var(--color-yellow-50)] shadow-[inset_0_0_0_1px_var(--color-blue-200)] [backface-visibility:hidden] ';
 
-type Els = { cover: HTMLDivElement; sheet: HTMLDivElement; print: HTMLCanvasElement; back: HTMLCanvasElement };
+type Els = { cast: HTMLDivElement; cover: HTMLDivElement; sheet: HTMLDivElement; print: HTMLCanvasElement; back: HTMLCanvasElement };
 
 /** Everything that moves, outside React: it runs every frame. */
 class Motion {
@@ -99,7 +111,8 @@ class Motion {
 
   private draw() {
     const q = pose(this.p, this.h, this.tx, this.ty);
-    const { cover, sheet } = this.els;
+    const { cast, cover, sheet } = this.els;
+    cast.style.filter = shade(q.swing);
     cover.style.transform = q.cover;
     sheet.style.transform = q.sheet;
     sheet.style.zIndex = String(q.z);
@@ -212,6 +225,7 @@ export function GreetingCard({ from, avatar, message, people = [] }: {
   people?: AvatarName[];
 }) {
   const [open, setOpen] = useState(false);
+  const shadow = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const print = useRef<HTMLCanvasElement>(null);
@@ -220,8 +234,8 @@ export function GreetingCard({ from, avatar, message, people = [] }: {
   const motion = useRef<Motion | null>(null);
 
   useLayoutEffect(() => {
-    if (!cover.current || !sheet.current || !print.current || !back.current) return undefined;
-    const m = new Motion({ cover: cover.current, sheet: sheet.current, print: print.current, back: back.current });
+    if (!shadow.current || !cover.current || !sheet.current || !print.current || !back.current) return undefined;
+    const m = new Motion({ cast: shadow.current, cover: cover.current, sheet: sheet.current, print: print.current, back: back.current });
     motion.current = m;
     return () => {
       m.stop();
@@ -311,18 +325,21 @@ export function GreetingCard({ from, avatar, message, people = [] }: {
             </p>
           </article>
         </div>
-        <div
-          ref={cover}
-          aria-hidden
-          className="absolute left-[24px] top-[14px] z-[2] flex origin-left flex-col justify-between bg-[var(--color-blue-600)] p-[18px] text-[var(--color-yellow-50)]"
-          style={{ width: CARD_W, height: CARD_H, clipPath: EDGE }}
-        >
-          <svg width="28" height="28" viewBox="26.8 26.8 446.4 446.4" fill="currentColor"><path d={MARK_PATH} /></svg>
-          <span className="flex flex-col gap-[2px] font-medium">
-            <span className="truncate text-[16px] uppercase leading-[20px]">{from}</span>
-            <span className="text-[12px] leading-[16px]">{LINE}</span>
-          </span>
-          <canvas ref={print} className="absolute inset-0 size-full opacity-0" />
+        {/* The cover is cut to its wavy edge, which would cut its shadow too, so
+            the shadow is the wrapper's. */}
+        <div ref={shadow} aria-hidden className="pointer-events-none absolute inset-0 z-[2]">
+          <div
+            ref={cover}
+            className="absolute left-[24px] top-[14px] flex origin-left flex-col justify-between bg-[var(--color-blue-600)] p-[18px] text-[var(--color-yellow-50)]"
+            style={{ width: CARD_W, height: CARD_H, clipPath: EDGE }}
+          >
+            <svg width="28" height="28" viewBox="26.8 26.8 446.4 446.4" fill="currentColor"><path d={MARK_PATH} /></svg>
+            <span className="flex flex-col gap-[2px] font-medium">
+              <span className="truncate text-[16px] uppercase leading-[20px]">{from}</span>
+              <span className="text-[12px] leading-[16px]">{LINE}</span>
+            </span>
+            <canvas ref={print} className="absolute inset-0 size-full opacity-0" />
+          </div>
         </div>
         <button
           type="button"

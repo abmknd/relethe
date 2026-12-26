@@ -16,7 +16,7 @@
    the app stylesheet, because Phase 4 mounts design-system components inside the real
    app and they have to carry the same fonts and reset in both places.
    @import rules must come first per CSS/PostCSS ordering. */
-@import url('https://fonts.googleapis.com/css2?family=Parkinsans:wght@400;600&family=Archivo:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Parkinsans:wght@400;600&family=Archivo:wght@300;400;500&family=Kristi&display=swap');
 @import 'tailwindcss';
 @import './tokens.css';
 @import './surface.css';

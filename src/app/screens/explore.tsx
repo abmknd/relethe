@@ -11,7 +11,7 @@ import { NothingMatches } from './searching';
 import { Magnifier } from '../../assets/spot-illustrations';
 
 /**
- * HOME / EXPLORE — `home / explore` 1019:3421.
+ * FEED / EXPLORE — `home / explore` 1019:3421.
  *
  * THE ONLY PAGE WITH A DIFFERENT GRID. Every other surface is a 424 middle
  * column beside a 320 right one. Explore's `main-frame` 1019:8691 is 764 wide
@@ -63,7 +63,7 @@ function CategoryRail({ picked, onPick }: { picked: string | null; onPick: (titl
              rail's 20 padding is the room its corners lean into. */
           <Tilt key={c.title} className="w-[200px] shrink-0">
           {/* SELECTED IS THE FRAME'S FIRST CARD: Blue 50 behind a Blue 600
-              ring. The rest are white on the Neutral 100 hairline. Picking
+              ring. The rest are white on the Grey 100 hairline. Picking
               one names the timeline; picking it again goes back to
               Featured. */}
           <button
@@ -161,7 +161,7 @@ export function ExploreView() {
               `Badge Text` on the right rather than a glyph. */}
           <div className="flex w-full items-center justify-between p-[16px] shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]">
             <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>Curated Timeline</span>
-            {/* "Featured", not "For you" (owner, audit item 9): the curated
+            {/* "Featured", not the feed (owner, audit item 9): the curated
                 timeline is the featured one until a category is picked. */}
             <BadgeText>{picked ?? (query.trim() ? 'Search' : 'Featured')}</BadgeText>
           </div>
@@ -190,7 +190,7 @@ export function ExploreView() {
               asking the reader for anything, and the column's job on every
               other page is the opposite: invite, then follow. The card that
               does the inviting is the one the file places on seventeen frames,
-              so Explore now leads with it like Following, Bookmarks, Activity
+              so Explore now leads with it like Following, Karma, Activity
               and Disavowed do. `TrendRow` and `TRENDING` went with it rather
               than being left behind as dead code; both are in git if the
               panel comes back. */}

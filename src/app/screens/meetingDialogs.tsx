@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BODY_4A, Chip, ConfirmDialog, SettingsField } from '../ds';
+import { BODY_4A, ButtonText, Chip, ConfirmDialog, SettingsField } from '../ds';
 import { dateOf, meetings, openSlots, type When } from './upcomingStore';
 
 /** The note that goes with a change of plan. Optional, and theirs to read.
@@ -10,11 +10,13 @@ function Note({ first, value, onChange }: { first: string; value: string; onChan
 
 /** PICK A TIME: RESCHEDULE on Upcoming, and the calendar in a chat. Offers
  *  only the windows you keep open, so a time you closed is never proposed. */
-export function PickTimeDialog({ name, title, action, onConfirm, onCancel }: {
+export function PickTimeDialog({ name, title, action, onConfirm, onCancel, onDrop }: {
   name: string;
   title: string;
   action: string;
   onConfirm: (when: When, note: string) => void;
+  /** Offers calling the meeting off instead. */
+  onDrop?: () => void;
   onCancel: () => void;
 }) {
   const slots = openSlots(meetings.use());
@@ -50,6 +52,7 @@ export function PickTimeDialog({ name, title, action, onConfirm, onCancel }: {
           <Note first={first} value={note} onChange={setNote} />
         </div>
       )}
+      {onDrop && <span className="mt-[16px] flex"><ButtonText onClick={onDrop}>Cancel the meeting instead</ButtonText></span>}
     </ConfirmDialog>
   );
 }

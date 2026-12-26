@@ -41,7 +41,7 @@ import { BODY_4A, BODY_5A } from './type';
  *           active    `surface/{status}/default`, white label, NO border, gap 4
  *
  *   Style   subtle-fill  the Status ramp below
- *           grey-fill    Neutral 50 behind `border/disabled/deep`, body ink —
+ *           grey-fill    Grey 50 behind `border/disabled/deep`, body ink —
  *                        the same drawing with the hue taken out
  *           dashed-fill  WHITE behind a DASHED `border/primary/deep`, in
  *                        `text/default/highlight-blue`
@@ -55,7 +55,7 @@ import { BODY_4A, BODY_5A } from './type';
  * own `State=active` (872:11683) is what picking it looks like. It is here and
  * not on that page because a chip is a chip; the dash is what UNCHOSEN means,
  * and `GoalTag` already draws the same idea with a neutral dash for a tag the
- * synthesizer inferred and you have not confirmed.
+ * synth inferred and you have not confirmed.
  */
 
 type Status = 'default' | 'disabled' | 'success' | 'error' | 'warning';

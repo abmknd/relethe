@@ -7,12 +7,12 @@ the rules that govern it, and the things that were learned the hard way.
 place dates and status are kept: **[Relethe Launch Plan](https://app.notion.com/p/43dc106a400881b48505dc2ef5fb7bf4)**
 in Notion. This file holds the rules and traps, not the schedule.
 
-**Folder:** `C:\Users\Beably\relethe` · **Branch:** `front-end-demo-pages`
-(kept fast-forwarded onto `front-end-demo-updates`) · **PRs:** #118 to #126
-are merged. **#127** (`front-end-demo-updates` into `main`) was open on 22 Dec
-and carries sign-up and everything after it. While it is open, a push to
-`front-end-demo-updates` joins it; once merged, new work needs a new PR. Run
-`gh pr list` and `git status -sb` for the truth today.
+**Folder:** `C:\Users\Beably\relethe` · **Branch:** `front-end-demo-pages`,
+which goes into `front-end-demo-updates` through a PR. On 26 Dec that was
+**[#128](https://github.com/abmknd/relethe/pull/128)** (Rooms and every audit
+round since), open, with Auto-fix on. Merging is the owner's. Once it is
+merged, new work needs a new PR. Run `gh pr list` and `git status -sb` for the
+truth today.
 **Companion docs:** `design.md` (the system) · `illustration.md` (generated
 art) · `docs/backend-gaps.md` · `docs/archive/brand-migration-plan.md` (the
 phases, historical)
@@ -47,12 +47,18 @@ end is finished in the PROTOTYPE first, Rooms included, by 5 Jan 2027. Only
 then do its screens move into the live app. Product launch: 30 Jan 2027,
 first 10 invited people.
 
-WHERE IT STOPPED (2026-12-22): batch 1A, the owner's second and third rounds,
-the sign-up redesign and the 22 December changes are built, tested and
-committed. THIS CHAT BUILDS BATCH 1B, ROOMS (the owner may call it
-"communities"; on screen it is always ROOMS). Planned 24 to 27 Dec. Read
-HANDOFF.md section 1: "Batch 1A", "second round", "22 December" (shared pieces
-to reuse and rules the owner has repeated) and "Batch 1B" (the brief).
+WHERE IT STOPPED (2026-12-26): batches 1A (audit gaps) and 1B (Rooms, Karma)
+are built and APPROVED by the owner. Small flaws found later get fixed, but
+they don't hold up launch. Group chats are dropped for good.
+
+NEXT, IN THIS ORDER:
+  1. The SALON'S CALL is refined first, from the owner's notes. WAIT FOR THEM:
+     don't redesign it unasked, and don't start 1C before it is settled.
+  2. Then batch 1C, the screens that don't exist yet, starting with the match
+     call: join screen and lobby. It reuses the salon call's parts.
+HANDOFF.md section 1, "Batch 1C: before you start", has the detail. Desktop
+only: phones wait for 1E. On screen the feature is always ROOMS, though the
+owner may call it "communities". Read "Batch 1B" too: its audits are rules.
 
 THE FOLDER, and how to keep it (the owner is AuDHD and needs it clean):
   src/app/                 the app: routes.tsx, pages (*Page.tsx), api, auth
@@ -111,8 +117,9 @@ karma symbol; DropdownButton replaces tab switches in title rows.
 
 VOCABULARY: ROOM (up to 111, handle r/<slug>, action "Create a room", opens
 30 January); NETWORK is Relethe's whole membership, never "community";
-MEETING is one-to-one, its live channel a CALL; OPEN-HOUSE is a live call
-anyone can join; EVENTS up to 111,111 by email invite or passcode.
+MEETING is one-to-one, its live channel a CALL; OPEN-HOUSE is a live
+conversation, VOICE ONLY, that anyone can join; a SALON (code and product term: event) is a call one room
+holds, everyone in the room invited unless the host takes them off the list.
 
 FIGMA (file d4i3aGDu0mH8BRe5zxmMmA) and the owner's files are the source of
 truth. Always get_design_context on a named node; never read a placed icon
@@ -129,7 +136,7 @@ it repeats only the launch date).
 
 MECHANICS:
   - `npm run check:frontend` (typecheck, lint, build) must pass before any
-    commit; 5 old lint warnings are allowed. Constants go in .ts files, not
+    commit; 4 old lint warnings are allowed. Constants go in .ts files, not
     .tsx (a non-component export from .tsx adds a warning).
   - Dev server: preview config "relethe-dev" (port 5173). ~8GB RAM: stop the
     dev server before `vite build` or it can run out of memory. Moving a
@@ -138,9 +145,12 @@ MECHANICS:
     corrupts them. Stage binary files before running it.
   - Commit: run `python -I scripts/.lf.py` (untracked on purpose), write the
     message to .commitmsg.txt, `git commit -q -F .commitmsg.txt`, delete it.
-    Push BOTH branches from Bash (PowerShell cannot prompt for credentials):
+    Push from Bash (PowerShell cannot prompt for credentials), and only this
+    branch: front-end-demo-updates gets it when the owner merges the PR.
       git push origin front-end-demo-pages
-      git push origin front-end-demo-pages:front-end-demo-updates
+    If it asks for a password: git -c credential.helper=
+      -c credential.helper='!gh auth git-credential' push origin front-end-demo-pages
+  - With every commit, update the Launch Plan and the Changelog in Notion.
     Check `gh pr list` before saying a PR carries a push: a merged PR takes
     no new commits. Never push to main; "deploy" means a PR.
   - .env.local holds the REAL keys (incl. the service-role key). Never print
@@ -213,7 +223,7 @@ one bit. Not images. The owner declared the set done on 14 Dec.
 |---|---|---|
 | yes | empty-box, broken-ball, broken-gear, success-flutter | `EmptyState` defaults for `empty` / `client` / `server` / `success` |
 | yes | orbit | Feed, Suggested, Insights, Signal log |
-| yes | peeking-cat | Synthesizer, Ice breakers, Goals, Messages |
+| yes | peeking-cat | Synth, Ice breakers, Goals, Messages |
 | yes | nothing-here | Your profile, no posts |
 | yes | handset | Matches |
 | yes | no-upcoming | Upcoming |
@@ -285,8 +295,7 @@ third-party content; never commit them.
   warnings), and Vercel's build of that commit succeeded. No local build was
   run: the laptop had 0.9GB of memory free.
 - **See all:** pass `seeAll` to `Panel` (`PeopleCard` does it itself, with
-  `more` for extra people) and `page` for "Go to page". Only Insights'
-  Endorsements has a page wired.
+  `more` for extra people). There is no "Go to page" (owner, 2026-12-24).
 - **`overflow-hidden` clips menus.** The Synthesizer's session strip hid its
   own topic picker until the clip came off. Look there first when a menu's
   chevron turns and nothing shows.
@@ -305,7 +314,7 @@ payment method", which has no feature yet. **Reuse these, do not rebuild them:**
 |---|---|
 | `ds/ConfirmDialog` | `tone="danger"` is red, only where it cannot be undone; focus then sits on the quiet button. Takes children (a field, a list) |
 | `ds/useLeave` + `ds/DiscardDialog` | "Discard this?" on a form. `const guard = useLeave(dirty, onClose)`; give `guard.leave` to the Modal's `onClose`, Back and Cancel; render `<DiscardDialog guard={guard} />` inside |
-| `ds/undoToast` | `undoToast(message, undo)`, for anything private and reversible |
+| `ds/toast` | Six toasts by name, e.g. `blueUpdateToast(message, { undo })` for anything private and reversible |
 | `ds/readImage` | A picked file to `{src, aspect, name}`, or null if not an image |
 | `screens/store.ts` | `createStore(initial)` gives `{get, set, use}`, for a value two columns share. Session only: a reload resets it |
 | `screens/meetingDialogs` | `PickTimeDialog`, `CancelMeetingDialog` |
@@ -331,7 +340,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 
 | Piece | What to know |
 |---|---|
-| `screens/synthChat.tsx`, `synthChatStore.ts` | The Synthesizer's middle column. The owner's two screens word for word; what Synth says on other branches is invented and listed in the Feedback States spec |
+| `screens/synthChat.tsx`, `synthChatStore.ts` | Synth's middle column. The owner's two screens word for word; what Synth says on other branches is invented and listed in the Feedback States spec |
 | `screens/fillPanel.ts` | `FILL_WINDOW`. A page that uses it sets `data-fill`, and `PrototypePage` keeps its column still while a taller aside scrolls |
 | `screens/endorsedStore.ts` | `endorse(name)`, `unendorse(handle)`: shared by Endorsed, Insights and Synth |
 | `screens/personaActivity.ts` | Replies and echoes for every persona's profile |
@@ -343,7 +352,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
   that pick their own width, NSFW on a new post. The NSFW tick is not stored or
   shown on the post yet: what readers see is undecided (Launch Plan, 1D).
 - **Avatar files are cut round.** For a square photo use `assets/dummies/`.
-- **Phones:** the Synthesizer's other five pages cannot be reached on a phone.
+- **Phones:** Synth's other five pages cannot be reached on a phone.
   It is in the Launch Plan, 1E.
 - **Rooms tables** are scoped in Notion, "Rooms back end: the plan".
 
@@ -356,7 +365,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 | `ds/SeeAll.tsx` | Every "See all" has REFRESH, which plays the dot field |
 | Text selection, `surface.css` | Colours follow the surface: blue on light, white on dark, yellow on the website and sign-up (`data-select="brand"`). It works from a list of surface tokens, so a new dark or blue surface has to be added to that list |
 | `.row-glare` | The hover for rows. It replaces every background fill |
-| `ds/DownloadButton`, `ds/ThemeSwitch` | The switch changes nothing yet: there is no dark theme. Its third icon is a computer standing in for a half circle (the Figma plan's call limit was reached) |
+| `ds/DownloadButton`, `ds/ThemeSwitch` | The switch changes nothing yet: there is no dark theme. Its icons are the owner's light mode and dark mode, and a computer for same as device |
 | Illustrations | `labyrinth` opens sign-up, `choo-paused` is the pause screen, `vortex-loop` is only on the website |
 | Support | "Tell us what happened" is gone; "Something is broken" is a complaint; a sent complaint ends on the gavel |
 | `CohortPanel` | Hidden from the Synthesizer, kept for the admin screens (1C). The word "cohort" is still in Insights, Support answers and two delete pop-ups; the owner has been told |
@@ -376,64 +385,281 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 consent has not been tried with a real account. Sign-up saves only the
 LinkedIn link.
 
-### Batch 1B: Rooms (NEXT, not started)
+### Batch 1B: Rooms (built 2026-12-23, ten audit rounds done by 2026-12-26)
 
-**What to build** (the checklist to tick is in the Launch Plan, 1B):
+Built from the owner's draft (`C:\Users\Beably\Downloads\Relethe Rooms.html`)
+and the Notion page "Rooms: System Architecture & UX Analysis". The draft's
+structure and words were kept; its hand-made parts became ours.
 
-| Screen | What is on it | Start from |
-|---|---|---|
-| Rooms | The rooms you run and the ones you are in, and one timeline of all their posts, newest first | `Post` for posts, `DropdownButton` to switch, never tabs |
-| Inside a room | Its posts, members and options | `Post`, `SeeAll`, `OptionsMenu` |
-| Invites | Who put your name forward and why; accept or decline | `undoToast` on decline (it is private); "You're in" copy on accept |
-| Open-house | Live calls anyone can walk into while they run | New: the draft's version is a different idea, see below |
-| Events | List, details, going or not, by email invite or passcode | `Modal`, `ModalForm`, `EmailFields` |
-| Manage | Rename, members, mute, remove, delete; preferences for all rooms | `Settings.tsx` rows, `Switch`, `OptionsMenu` |
-| Pop-ups | Remove a member, leave a room, delete a room | `ConfirmDialog`; delete is `tone="danger"` with the Bin |
-| Group chats | In Messages, which says today that they arrive with Rooms | `screens/messages.tsx`, `ds/chatRuns.ts` |
+**Where things are** (all in `src/app/screens/`):
 
-**The draft:** `C:\Users\Beably\Downloads\communities.html` (16 Dec, 90 KB,
-outside the repo). It is the one the Launch Plan names. The older
-`communitiess.html`, `communitiesss.html` and `lethe-communities.html` beside
-it are earlier tries. Take its structure and sample rooms, not its look: map
-every part to `ds/`. What has to change on the way in:
+| File | What it holds |
+|---|---|
+| `roomsScreen.tsx` | Which page and right column a place shows |
+| `roomsHome.tsx` | Rooms (Rooms feed, All Rooms, Your Rooms), Invites, Manage |
+| `roomInside.tsx` | A room, its members, one post |
+| `roomsLive.tsx` | Open-house: the list, History, and one Open-house's pop-up |
+| `openHouse.tsx` | The floating Open-house widget |
+| `salonCall.tsx` | A salon you have joined, full screen |
+| `callParts.tsx` | What those two share: people, chat, mic, reactions, settings |
+| `roomsEvents.tsx` | Salons, and one salon's pop-up |
+| `roomsModals.tsx` | Every pop-up, mounted once; `roomModal` says which |
+| `roomsSettings.tsx` | Room settings and its tabs: Manage admins, Room rules, Room successor |
+| `roomsKit.tsx`, `roomsShared.ts` | Rows and values the pages share |
+| `roomsSeed.ts` | Sample rooms, people, posts, salons, and the limits |
+| `roomsStore.ts` | The state, who may do what, every action |
 
-- "Communities" becomes Rooms, and `c/name` becomes `r/name`.
-- Its "Open Spaces" are open groups of thousands of people. Ours is
-  **Open-house: a live call** with a start and an end. Do not copy the cards.
-- Its open/closed picker was dropped on purpose: a room always has a door.
-  `CreateRoomModal` is already built and approved, so keep it.
-- Timeline / All communities is a tab switch there. Use `DropdownButton`.
-- Its gear, star and other glyphs are hand drawn. Use our icons.
-- "You" is Elena, the prototype's own person, not the draft's name.
-- It says "matches came out of here" and "nothing said here reaches
-  matching". Those are product claims: ask before keeping one.
+`rooms.tsx` keeps the coming-soon cards and `CreateRoomModal`, which takes
+`live` once Rooms are open. New ds pieces: `ds/Rooms.tsx` (design.md 5.20).
 
-**What exists:** `screens/rooms.tsx` (`RoomsComingSoon`, `CreateRoomModal`),
-`screens/roomsData.ts` (`ROOM_LAUNCH`, `ROOM_NAME_MAX`, `roomHandle`,
-`ROOM_PAGES`), and `ROOM_RAIL` in `appDemo.ts`. `PrototypePage.tsx` shows
-`RoomsComingSoon` for every row when `nav === 2`: that branch is where the
-new screens go. Put sample data in `roomsData.ts` and anything two columns
-share in a `createStore`.
+**Seeing the states that are hard to reach:** add one of these to `/prototype`,
+then open ROOMS. `?rooms=new` (nothing yet), `full` (an invite to a room that
+fills first), `handed` (an owner left you their room), `failed`, `lost` and
+`ended` (a call that will not connect, drops, or is closed by its host),
+`blocked` (you blocked Marcus Webb, an admin of Second-time Founders). `?empty` shows the coming-soon cards from before Rooms open.
 
-**The coming-soon cards:** production before 30 January still needs them, so
-keep `RoomsComingSoon`. How the prototype shows both (filled rooms by default,
-coming-soon or empty behind `?empty`) is worth one question to the owner.
+**The rules in it:** 111 people a room, owner included; 111 rooms joined; 11
+owned. Owner and admins invite, remove members, edit, pin and create salons. Only the owner makes admins, appoints successors or deletes
+it. A salon is edited by its host and co-hosts only. An invite holds no seat.
+Leaving a room takes you off its salons. The word for a role is Owner, Admin or
+Member; "Host" is whoever opened an Open-house or a salon.
 
-**Numbers:** a room holds 111 people; an event 111,111. Only the owner or a
-host invites, removes or renames, and only the owner deletes. An owner who
-leaves hands the room over first (recommended, not decided). All of it is in
-Notion, [Rooms back end: the plan](https://app.notion.com/p/43dc106a400881e09fc9c2c20502c577).
-No back end is built in this batch.
+**The owner's first audit (2026-12-23), as rules:**
+- **Salon** is the word people read; `event` stays in the code. Everyone in the
+  room is invited, and the host takes people off by hand. Anyone taken off still
+  sees LIVE on the room and can open it, but not join. No passcodes, email
+  invites or capacity.
+- **Members** and **seats**, never people and places. **Join in**, never walk in.
+- **"Rooms page"** is the tab; **"room page"** or **"room"** is inside one.
+- **User-meta big** (Title 3) is Upcoming and the Rooms page; **small** (Title
+  4B) is Feed, posts and member lists. Both are `ds/UserMeta.tsx`.
+- The pair of buttons in a panel's list row is `ButtonPair`, 24 tall. Nowhere else.
+- The seat dots show only to an owner or admin.
+- The Rooms feed is one list by time, never split into New and Earlier.
+- A room's post has like, comment, thumbs down; then the tag count and save. Its
+  menu is Follow, Copy link, Hide and Report. One to three tags, Discourse by default.
+- No Open-house inside a room page.
 
-**Copy:** the Feedback States spec has "Rooms (after launch, not built)" for
-every empty state. Two of them have no illustration yet: Rooms, and Open-house
-with none live. Words the spec lacks are added there the same day and flagged.
+**The second audit (2026-12-24), as rules:**
+- **"X invited you"**, never "put your name forward".
+- **LIVE** is the word for both: solid green for a salon, light green for an
+  Open-house. In a room it sits on the banner, top left, with "Since" in dark
+  glass at the top right.
+- **Room settings** is a pop-up: Room account, then Room admin. An owner has Delete under Leave.
+- **From inside a room**, Invite and Create a salon are about that room only.
+  Only the Invites and Salons pages ask which. Sending invites asks "Are you
+  sure?" first, and the success card after it doesn't repeat the emails.
+- **Members:** the seat bar is for owners and admins, on the room page too. The
+  total is the yellow number after the title. Each person has one menu:
+  Message, Follow, Report, Remove member (owner and admins). An owner also has
+  Make admin there.
+- **Admin** is an owner's or admin's tag; a member has **Urgent** in its place.
+- **Every list of posts ends** with `CaughtUp`: "You're all caught up", alone.
+- **No picture** means two initials on Yellow 100, everywhere.
+- Who you follow is one list (`followStore.ts`), read by every menu and button.
 
-**Phones:** the full phone design is 1E, but new screens must not break at 375.
+**The third audit (2026-12-24), as rules:**
+- **Room admin** in Room settings: Manage admins, Room rules, Room successor.
+  Each EDIT opens a tab in the settings' place, with a back arrow. An admin who
+  isn't the owner sees only Room rules; a member reads the rules from Room
+  account. The question mark by the title says who can do what.
+- **Room successor:** the owner appoints up to 3 members, admins or not. When
+  the owner leaves, they all become owners. With none, the room is deleted.
+- **Salon form:** our own `DateField` and `TimeField`, never the browser's.
+  Salon address is the salon's link, to copy. Invited always says Everyone in
+  the room; Exclude members ticks who isn't, and they are named under the field.
+- **The host starts a salon** with START SALON on its pass. Ending it moves it
+  to Past.
+- **References the owner sends are rebuilt in our system**, never installed.
 
-**Waiting on the owner by 27 Dec** (Launch Plan, decisions 1, 2 and 5): whether
-suggestions hide the person, whether Rooms open on 30 January, and whether the
-iOS app launches that day. None blocks building the screens.
+**The fourth audit (2026-12-24), as rules:**
+- **Open-house is voice only.** GO LIVE or JOIN IN opens a widget that floats
+  over every page; minimised, it is a blue disc with the filled ball and how
+  many are in. In it: who's here, people (host, 2 co-hosts, 10 speakers,
+  listeners), asking to speak, reactions, captions, chat, and who can speak
+  (everyone, people you follow, only people you invite). It never opens a real
+  microphone in the prototype. One at a time.
+- **An Open-house row** has one button, JOIN IN, in a Blue 600 outline inside
+  the Blue 50 card, over "10:00 AM, started 20 mins ago". Under it: like,
+  comment, thumbs down, save, share. No PASS and no reason for being shown. A
+  comment lands in its chat.
+- **History** in the right column lists the Open-houses you held.
+- **Salons is one list by time**, with no Ongoing and Upcoming bands. LIVE marks
+  what's on; the others say HOSTING or ATTENDING. A salon opens as a pop-up led
+  by its Salon pass.
+- **Invite code:** three letters from the room's name, the salon's number in
+  that room, the room's number on Relethe, two digits each (#TTR2812). Pressing
+  it copies it. The room numbers in the sample data are made up.
+- **Leaving a room you own:** TRANSFER OWNERSHIP on top, LEAVE AND DELETE ROOM
+  under it in Red 50, always in those words. Transfer opens Room successor with LEAVE ROOM
+  in its bar, off until someone is appointed. Back returns to the leave pop-up.
+- Appointing a successor and taking one back both ask first.
+- **Room rules:** each rule is a Grey 50 card (how adding works is below).
+- No New badge in the Salons panel. On an invite the people
+  line reads "3+ people you know".
+- **Illustrations never leave a gap:** each shows its opening frame at once
+  (illustration.md 10).
+
+**The fifth audit (2026-12-24), as rules:**
+- **While the widget is there, you're in.** An Open-house then says YOU'RE IN,
+  never GO BACK IN. Only LEAVE takes you out.
+- **An Open-house opens as a pop-up**, from the list or History: its card, its
+  actions and its comments. Comments and the widget's chat are one list.
+- **People lists are always complete.** The widget shows five faces and "+N",
+  which opens People. A salon's pop-up lists every attendee.
+- **Joining a salon opens a full-screen surface**, not a page, and minimises to
+  the same disc. Hosts choose who can come in, and can ask people in. No real
+  camera, microphone or screen is opened.
+- **The Salon pass** says the room, LIVE, how many are in and the link. The
+  barcode shows the invite code on hover. GO BACK IN is Yellow 600 there.
+- **Ownership doesn't come back.** Once an owner has left, only an invite gets
+  them into the room again. No copy may suggest otherwise.
+- **Making someone an admin asks first**, from the Members menu too. Several at
+  once read "Make Abel Kant and (faces) 2 other members admins?".
+- **Adding a rule:** NEW RULE opens a blank one with both buttons off. A title
+  wakes ADD RULE, which needs both fields. SAVE keeps added rules only. NEW RULE
+  again flashes the one not added. Leaving with added rules unsaved asks first.
+- **A room's posts open inside the room**, as "Room post", with the same reply
+  box as Feed.
+- **The room page has no app sidebar.** Its left panel has Back (to wherever
+  you came from), the owner's greeting card, and the rules. Only the owner
+  edits the greeting. The grid is the profile page's.
+- **Rooms notifications live only in Settings > Notifications.** Muting one room
+  stays in its menu.
+- **Follow and Disavow buttons don't change words on hover.** The confirmation
+  says what pressing does.
+
+**The sixth audit (2026-12-24), as rules:**
+- **A salon's call is light**, built from the Open-house's parts. Only the Salon
+  pass is dark.
+- **A room's left panel is only read.** No Edit or Add there: that is Edit room
+  and Room settings. With nothing written, its card stays, with "You haven't
+  made one yet" in the middle.
+- **A profile has the same Back bar** on its left panel. It returns to wherever
+  you opened the profile from, at the same scroll.
+- **Not invited to a running salon:** the room's card keeps JOIN IN, faded and
+  off, in place of a "Not invited" tag. In a list the tag is EXCLUSIVE.
+- **"Salon details"** is what the host wrote, under the pass and in the form.
+- **The rule flash** is Blue 200, three pulses, then gone.
+
+**The seventh audit (2026-12-25), as rules:**
+- **The colours are complete**: six ramps from 900 to 50, black and white, in
+  design.md 2 and `tokens.css`. Never tell the owner a step is missing.
+- **One call at a time.** A salon, an Open-house and a meeting are all calls.
+  Joining a second one is refused with a red toast (`busy` in `roomsStore.ts`).
+- **A host can leave and come back.** The call ends when its time is up, or
+  when a host or co-host presses the red button or End call.
+- **Spotlight-view and grid-view** are the call's two layouts (design.md 5.20).
+- **Rooms and Open-houses are clapped, not liked.** Each clap counts.
+- **Postpone salon** keeps everything fixed and adds a new date under the old
+  one. Only a host or co-host, and only before it starts.
+- **"Your salons"** beside the list holds the ones you host or co-host.
+- **A room never says who takes over** on Manage: members and seats left only.
+- **Every Settings tab has a Back button.** It returns to the page underneath.
+- **Toasts** have two corners and two buttons (design.md 5.15.4).
+- `?rooms=blocked` makes Theo Lark have you blocked, to see that toast.
+
+**The eighth audit (2026-12-25), as rules:**
+- **Synthesizer is now Synth**, in copy, code and file names (`synth*.tsx`).
+  Only Figma frame names and the icon library's own names keep the old word.
+- **Saved**: see Names in design.md 5.15.4. Saved is a tab of
+  Activity. Karma took Bookmarks' place in the rail (`karma.tsx`, `karmaData.ts`).
+- **Rooms have an Activity page** (`roomsActivity.tsx`): Claps, Replies,
+  Dislikes, Saved. It took Create a room's place in the rail. The banner at the
+  right and the foot of Your Rooms still create one.
+- **Six toasts, by the owner's names** (design.md 5.15.4). The map of confirmations
+  against toasts is the owner's, in Notion: Feedback States, last section.
+- **Whoever has you blocked can't be replied to or reacted to**, in the feed, in
+  Rooms or on their profile (`BarredContext`). You can still read and save.
+- **The call's grid grows with the people in it**, and a room's roles show in it.
+- **Insights' karma and the Karma page use the same numbers.**
+- **Moving a meeting earns no karma.** The rule waits for the real flow: you
+  can't make a match meeting, you message them, they pick a new time and the new
+  call is set. It is pending in the Notion page "Karmic system", section 3.
+- **Phones wait.** Desktop first until batches 1A to 1D are done, then 1E.
+
+**The ninth audit (2026-12-26), as rules:**
+- **Home and For you are both Feed**, in the top bar, the rail, notifications and
+  Support (Names in design.md 5.15.4). The icon stays the house.
+- **Pinning says where.** "Pin to your room" on a room's post, for its owner and
+  admins; "Pin to your profile" on a post you wrote, on Feed or your profile
+  (`useProfilePin.ts`). The post then shows its pin and goes first there. What you
+  post is one list, `myPosts` in `profileStore.ts`, so both pages have it.
+- **Exclusive**, never "Not invited", on a salon someone was left out of.
+- **In an Open-house you come right after the host**, so your raised hand and
+  reactions always show. The hand on a face is the emoji; the button is the icon.
+- **Icons:** the owner supplies outlined ones and we take the filled from them.
+  Never ask for the filled version of an icon we already have outlined.
+- "Room invites", "Room rules" and "Ledger" (Karma) are the titles.
+
+**The tenth audit (2026-12-26), as rules** (the parts are in design.md 5.15.4 and 5.20):
+- **"Your matches"** is the Matches page; **"Your invites"** is Invited.
+- **Disavowed's three dots:** Retract all, Disavow someone, Karma loss (opens
+  Karma at the Ledger). Being disavowed shows there as a total, never who or
+  when. The 3 karma it costs is a placeholder until the owner sets it.
+- **An Upcoming item** has no three dots. Every meeting has RESCHEDULE, and
+  cancelling is inside it ("Cancel the meeting instead").
+- **Karma has a Back** to wherever it was opened from.
+- A rail page opens at its top.
+- **In a call's chat** the line under a bubble is the face, the name, a comma,
+  then the time.
+
+**Not done:**
+- The owner's reference for the Room rules tab never arrived; it was built
+  without one.
+- There is no screen for a match's own call, so refusing a salon because you're
+  in a meeting can't be shown yet (batch 1C). JOIN CALL is refused while you're in a salon.
+- Group chats are dropped, not owed (owner, 2026-12-26): people create a room.
+- Illustrations for "You're not in any rooms" and "No Open-house running". Both
+  use the empty box for now.
+- Words the Feedback States spec does not have yet: "You haven't created a
+  room", "No invites sent", "This room isn't here", "This salon isn't here",
+  "This post isn't here", "Joining in", "Opening the door",
+  "Nothing to see yet", "No upcoming salons", "Reconnecting", "Couldn't get you in",
+  "This Open-house has ended", "That's a wrap". They need adding there.
+- No back end ([the plan](https://app.notion.com/p/43dc106a400881e09fc9c2c20502c577)).
+  A reload starts the sample data over, and mic and camera only change the button.
+- `volleyball-filled` is drawn by us, from the library's outline. The other
+  stand-ins were replaced with the owner's own exports on 2026-12-26. No icon is
+  owed.
+
+**For the owner to decide:** filled Rooms by default with coming-soon behind
+`?empty`; whether an Open-house can be replayed; what being
+disavowed costs in karma (3 stands in). The theme switch changes nothing until
+there is a dark theme, which is after launch; hiding it was suggested on
+26 December and not answered, so it stays.
+
+### Batch 1C: before you start (written 2026-12-26)
+
+**First, the salon's call.** The owner is refining its design because the match
+call will reuse much of it. Their notes come first. To see it: Rooms > Salons >
+"Portfolio review" > JOIN IN. The rules it follows now are in design.md 5.20 ("A
+salon's call"). A change to a shared part also changes the Open-house widget, so
+check both.
+
+| Part | Where |
+|---|---|
+| The boxes, the shared screen, spotlight-view and grid-view | `Seat`, `Screen`, `Stage` in `salonCall.tsx` |
+| Mic, camera, tools, reactions, clock, chat, people, settings | `callParts.tsx` |
+| The call that is on, and `busy` (one call at a time) | `roomsStore.ts` |
+| The small widget | `openHouse.tsx` |
+| JOIN CALL and RESCHEDULE | `upcoming.tsx`, `meetingDialogs.tsx`, `upcomingStore.ts` |
+
+**What a match call is likely to need** (Claude's reading, told to the owner, not
+yet decided): the boxes, spotlight-view, mic, camera, screen, captions,
+reactions, clock, LEAVE, chat and the small widget. Not hosts and co-hosts,
+raising a hand, the invite link, the People list, or ending it for everyone.
+
+**Ask the owner, or watch for it in their notes:**
+- Two people in a salon take the top half and leave the bottom empty, on purpose.
+  A match call is always two, so does it keep that?
+- What one person sees while they wait for the other.
+- The lobby and join screen ("this is who I expected") lean on decision 1 in the
+  Launch Plan: whether a suggestion shows who the person is.
+
+**The rest of 1C** is listed in the Launch Plan. Suggested order: the call, then
+the review after it, missed calls, a meeting that couldn't be scheduled,
+sign-in, Premium activated, and admin last, since it is the first to be cut.
 
 ---
 
@@ -553,7 +779,7 @@ If a page needs an empty state the spec does not list, **flag it rather than
 writing copy**.
 
 **"Coming soon" is its own empty state**, used in PROD for the Subscription
-page, the paid half of the Synthesizer, and the Rooms pages until 30 Jan. The spec
+page, the paid half of Synth, and the Rooms pages until 30 Jan. The spec
 gives the copy ("Paid plans aren't open yet" / "Everything is free while we
 build. We'll tell you before anything changes.") and its mark is
 `coming-soon.tsx` (a rocket that sputters and never launches; it replaced
@@ -587,16 +813,16 @@ Three things in the Figma file have no counterpart in this repo's docs. All
 three are long-standing product architecture, not new scope. Confirmed with the
 product owner 2026-12-01.
 
-### Synthesizer (once called Superconnector), properly fleshed out
+### Synth (once Synthesizer, before that Superconnector), properly fleshed out
 
 The eleven `synthesizer/*` frames are the user-facing surface of **CEP**, the
 Chat Extraction Point, which the canonical roadmap defines as the Beta signal
-layer. The name is SYNTHESIZER everywhere (owner, 2026-12-16): never
-"Superconnector" in copy, labels or comments.
+layer. The name is SYNTH everywhere (owner, 2026-12-25): never
+"Synthesizer" or "Superconnector" in copy, labels or comments.
 
 | Frame | What it is |
 |---|---|
-| synthesizer | the CEP chat interface itself |
+| synthesizer (the frame's name) | the CEP chat interface itself |
 | goals (+ edit) | "Goals settings", where CEP lives. The weekly nudge sits at the top |
 | interests / opened | preference pills by category, the All-time tab |
 | signal log | pills by day, the Log tab, showing how preferences evolved |
@@ -659,8 +885,8 @@ against `src/styles/tokens.css`, `src/app/ds/type.ts` and `ds/index.ts`.
 Every colour variable Figma reports resolves to the correct step of the local
 ramp. Checked one by one: the five surfaces, six text roles, three borders, six
 icon roles, and the error surface. `Blue 600` is `#0000F2` on both sides, and
-the awkward ones match too (`text/default/subtle` `#706c6c` = Neutral 500,
-`icons/neutral/subtle` `#c3c1c1` = Neutral 250). The ramps are right. Do not
+the awkward ones match too (`text/default/subtle` `#706c6c` = Grey 500,
+`icons/neutral/subtle` `#c3c1c1` = Grey 300). The ramps are right. Do not
 re-derive them.
 
 ### Type: one real gap — CLOSED 2026-12-04
@@ -685,15 +911,15 @@ alias lines, not new colours.
 
 | Figma variable | value | ramp step | in use |
 |---|---|---|---|
-| `surface/neutral/deep` | `#000000` | Black 700 | `Link Media`'s subject chip |
+| `surface/neutral/deep` | `#000000` | Black | `Link Media`'s subject chip |
 | `icons/neutral/on-color` | `#ffffff` | White | |
 | `icons/primary/default-hover` | `#0000b8` | Blue 700 | a Post action's on state |
 | `icons/secondary/default` | `#ffdd00` | Yellow 600 | `Verified Badge` |
-| `icons/error/default-hover` | `#cc0003` | Error 700 | a Post action's liked state |
-| `icons/success/default-hover` | `#00c310` | Success 700 | |
+| `icons/error/default-hover` | `#cc0003` | Red 700 | a Post action's liked state |
+| `icons/success/default-hover` | `#00c310` | Green 700 | |
 | `Border/Radius/no` | `0` | n/a | |
 
-`surface/neutral/deep` is Black 700 and must NOT snap to Neutral 900. It is the
+`surface/neutral/deep` is Black and must NOT snap to Grey 900. It is the
 one place the file asks for a true black surface rather than warm ink.
 
 ### `action-glass` — ANSWERED 2026-12-04, by the frame rather than by a decision
@@ -757,7 +983,7 @@ These came from the user directly. Violating one is a defect, not a preference.
 5. **Two fonts only:** Parkinsans display, Archivo everything else. Any "Inter"
    in a Figma export means Archivo.
 6. **Emphasis is surface-dependent.** On blue: white heading, Yellow 600
-   emphasis. On light: Black 700 heading, **Blue 600** emphasis. Yellow never
+   emphasis. On light: Black heading, **Blue 600** emphasis. Yellow never
    appears on a light surface.
 7. **Missing screens get built in-phase**, not deferred. If a screen we are
    rebranding links to one that does not exist yet, build it then.
@@ -817,7 +1043,7 @@ Two more of the same class, both found by measuring rather than looking:
 
 - `.app-root` was **unlayered**, so its `background: Blue 600` beat the
   `bg-*` utility on the same element and the onboarding scrim rendered blue
-  instead of Black 700 at 80%. It now sits in `@layer base`.
+  instead of Black at 80%. It now sits in `@layer base`.
 - Moving `.type-display` into `base` alongside it then broke every heading:
   the element reset `.app-root :is(h1…h6, p…)` is `(0,2,0)` and
   `.type-display` is `(0,1,0)`, so `font: inherit` won and Parkinsans

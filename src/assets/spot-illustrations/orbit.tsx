@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/orbit.webp';
 
 /**
  * 2 · ENGINE AT WORK. A small body runs a tilted ring around a turning centre.
@@ -95,7 +96,7 @@ void main(){
  * what leaves it about nine pixels of air at either end.
  */
 export function Orbit(props: SpotProps) {
-  return <SpotIllustration source={ORBIT} width={230} still={1.1} {...props} />;
+  return <SpotIllustration source={ORBIT} width={230} still={1.1} poster={poster} {...props} />;
 }
 
 export const ORBIT_SOURCE = ORBIT;

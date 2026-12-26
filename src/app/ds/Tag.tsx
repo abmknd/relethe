@@ -20,13 +20,18 @@ import { BODY_4B, BODY_5A, TITLE_6 } from './type';
 const TAG_TONE = {
   default: 'bg-[var(--surface-primary-subtle)] text-[var(--text-default-caption)]',
   neutral: 'bg-[var(--surface-neutral-subtle)] text-[var(--text-default-caption)]',
-  /** `next up` on `matches / upcoming` 1094:11844 — Success 50 behind
+  /** `next up` on `matches / upcoming` 1094:11844 — Green 50 behind
    *  `text/success/deep`. The one tone whose INK changes with the fill. */
   success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-deep)]',
-  /** `upcoming` on the same page 1094:11919 — Warning 50 behind
+  /** `upcoming` on the same page 1094:11919 — Orange 50 behind
    *  `text/warning/default`. Two tags side by side on one screen is how the
    *  file says which meeting is next. */
   warning: 'bg-[var(--surface-warning-subtle)] text-[var(--text-warning-default)]',
+  /** HOSTING: Blue 600 on the same Blue 50. */
+  primary: 'bg-[var(--surface-primary-subtle)] text-[var(--text-primary-default)]',
+  /** LIVE for a salon, wherever one is said to be on. An Open-house's LIVE is
+   *  `success` (owner, 2026-12-24). */
+  'success-solid': 'bg-[var(--surface-success-default-hover)] text-[var(--text-neutral-heading)]',
 } as const;
 
 /**
@@ -53,6 +58,7 @@ export function Tag({
   tone = 'default',
   size = 'md',
   live = false,
+  onColor = false,
   onRemove,
 }: {
   children: ReactNode;
@@ -60,11 +66,13 @@ export function Tag({
   size?: keyof typeof TAG_SIZE;
   /**
    * A 6px dot in the tag's own ink before the label, breathing slowly: the
-   * Synthesizer's ACTIVE status on Insights (redesign, 2026-12-16). It says
+   * Synth's ACTIVE status on Insights (redesign, 2026-12-16). It says
    * the thing is running now, which a static tag cannot. Still under reduced
    * motion.
    */
   live?: boolean;
+  /** On a tinted card: white behind the same ink. */
+  onColor?: boolean;
   /** `Cancel=true`. A removable Tag gets a 12px `cancel-01` after an 8 gap. */
   onRemove?: () => void;
 }) {
@@ -72,7 +80,7 @@ export function Tag({
     <span
       className={
         'inline-flex shrink-0 items-center gap-[8px] whitespace-nowrap rounded-[var(--border-radius-md)] ' +
-        TAG_SIZE[size] + ' ' + TAG_TONE[tone]
+        TAG_SIZE[size] + ' ' + (onColor ? TAG_TONE[tone].replace(/bg-\S+/, 'bg-[var(--surface-neutral-default)]') : TAG_TONE[tone])
       }
     >
       {live && (
@@ -122,8 +130,8 @@ export function Tag({
  * tone's ink, and the booked one carries a leading 12px `tick-01`.
  *
  *     open     Blue 50 / Blue 400 dashed / text-default-highlight-blue
- *     booked   Success 50 / Success 600 dashed / text-default-heading + tick
- *     blocked  Error 50 / Error 600 dashed / text-default-heading
+ *     booked   Green 50 / Green 600 dashed / text-default-heading + tick
+ *     blocked  Red 50 / Red 600 dashed / text-default-heading
  *
  * The ink on booked and blocked is BLACK, not the status colour. A green time
  * on a green chip inside a green rule reads as decoration; the file keeps the
@@ -165,7 +173,11 @@ const BADGE_SLOT = {
 const BADGE_TONE = {
   neutral: 'bg-[var(--surface-neutral-subtle)] text-[var(--text-default-caption)]',
   primary: 'bg-[var(--surface-primary-subtle)] text-[var(--text-default-highlight-blue)]',
+  /** The room you are inviting people to, on the "are you sure". */
+  secondary: 'bg-[var(--surface-secondary-subtle-hover)] text-[var(--text-default-body)]',
   success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-deep)]',
+  /** BLOCKED: Red 600 on Red 50 (owner, 2026-12-26). */
+  error: 'bg-[var(--surface-error-subtle)] text-[var(--text-error-default)]',
   /**
    * WHITE behind `text/primary/default` — FREE on the Basic plan card and the
    * "Go annual, save $20" flag beside the price, both of which sit on Blue 50.

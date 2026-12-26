@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import type { StepProps } from './kycData';
 import { supabase } from '../../../lib/supabase';
-import { Avatar, Button, Icon, readImage, toast } from '../../ds';
+import { Avatar, Button, Icon, readImage, redErrorToast, } from '../../ds';
 import { Image02Icon, UserAccountIcon } from '../../../assets/system-icons';
 import { Em, Step } from './kycKit';
 
@@ -28,22 +28,22 @@ export function Step7ProfileImage({ data, updateData, userId, preview = false }:
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      toast('That file isn’t a picture we can open.', { type: 'error' });
+      redErrorToast('That file isn’t a picture we can open.');
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      toast('That picture is over 5 MB. Try a smaller one.', { type: 'error' });
+      redErrorToast('That picture is over 5 MB. Try a smaller one.');
       return;
     }
     /* The prototype has no account to upload to: the picture stays in this tab. */
     if (preview) {
       const image = await readImage(file);
       if (image) updateData({ profileImage: image.src });
-      else toast('That file isn’t a picture we can open.', { type: 'error' });
+      else redErrorToast('That file isn’t a picture we can open.');
       return;
     }
     if (!userId) {
-      toast('Sign in to add a photo.', { type: 'error' });
+      redErrorToast('Sign in to add a photo.');
       return;
     }
 
@@ -67,7 +67,7 @@ export function Step7ProfileImage({ data, updateData, userId, preview = false }:
       updateData({ profileImage: url });
       setLocalPreview(null);
     } catch (err) {
-      toast('Your photo didn’t upload.', { type: 'error', description: err instanceof Error ? err.message : undefined });
+      redErrorToast('Your photo didn’t upload.', { description: err instanceof Error ? err.message : undefined });
       setLocalPreview(null);
     } finally {
       setUploading(false);

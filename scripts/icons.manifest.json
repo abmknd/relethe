@@ -973,6 +973,300 @@
       "size": 16,
       "file": "scripts/icons/synthesizer-outlined.svg",
       "note": "Synthesizer, outlined. Exported by hand by the owner, 2026-12-21. Redrawn the same day as three stroked rings: the export was one flattened fill, which scales with the glyph (1.25px at 20) instead of holding 1px. The rail, the profile menu and the plan features; the pair replaces molecules and menu-synthesizer."
+    },
+    {
+      "name": "salon-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/salon-filled.svg",
+      "note": "Salons, filled. Exported by hand by the owner, 2026-12-23."
+    },
+    {
+      "name": "salon-outlined",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/salon-outlined.svg",
+      "note": "Salons (the product term is events), outlined. Exported by hand by the owner, 2026-12-23. The rail row, the salon tile and every salon menu row."
+    },
+    {
+      "name": "thumbs-down",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/thumbs-down.svg",
+      "note": "A room's thumbs down. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "thumbs-down-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/thumbs-down-filled.svg",
+      "note": "A room's thumbs down. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "volleyball-filled",
+      "nodeId": "695:11982",
+      "size": 20,
+      "file": "scripts/icons/volleyball-filled.svg",
+      "note": "Drawn from volleyball: the ball filled, its lines left as clear gaps. The Open-house widget. Filled versions of icons the owner has provided outlined are ours to draw."
+    },
+    {
+      "name": "mic-off",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/mic-off.svg",
+      "note": "A mic that is off, in any call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "raise-hand",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/raise-hand.svg",
+      "note": "The button that raises your hand in a call. The hand itself, once up, is the emoji. Exported by hand by the owner, 2026-12-26 (as hand-raise-outline)."
+    },
+    {
+      "name": "video-off",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/video-off.svg",
+      "note": "A camera that is off, in a call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "captions",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/captions.svg",
+      "note": "Captions, in a call. Exported by hand by the owner, 2026-12-26 (as caption-on-outline)."
+    },
+    {
+      "name": "link-chain",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/link-chain.svg",
+      "note": "A salon's joining details. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "grid-view",
+      "nodeId": "0:0",
+      "size": 32,
+      "file": "scripts/icons/grid-view.svg",
+      "note": "The owner's own export (2026-12-25). A salon's grid-view, on the button beside whose salon it is."
+    },
+    {
+      "name": "spotlight-view",
+      "nodeId": "0:0",
+      "size": 32,
+      "file": "scripts/icons/spotlight-view.svg",
+      "note": "The owner's own export (2026-12-25). A salon's spotlight-view, on the same button."
+    },
+    {
+      "name": "clap",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/clap.svg",
+      "note": "A room's clap, where the feed has a like. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "clap-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/clap-filled.svg",
+      "note": "A room's clap, where the feed has a like. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "call-end-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/call-end-filled.svg",
+      "note": "End a call for everyone. Exported by hand by the owner, 2026-12-26 (as end-call-filled)."
+    },
+    {
+      "name": "star-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/star-filled.svg",
+      "note": "A salon that isn't open to you. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "pin",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/pin.svg",
+      "note": "Pin a post, and the badge on a pinned one. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "call-off-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/call-off-filled.svg",
+      "note": "Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "call-off",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/call-off.svg",
+      "note": "Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "call-on-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/call-on-filled.svg",
+      "note": "Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "call-on",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/call-on.svg",
+      "note": "Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "captions-off-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/captions-off-filled.svg",
+      "note": "Hide captions. Exported by hand by the owner, 2026-12-26 (as caption-off-filled)."
+    },
+    {
+      "name": "captions-off",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/captions-off.svg",
+      "note": "Hide captions. Exported by hand by the owner, 2026-12-26 (as caption-off-outline)."
+    },
+    {
+      "name": "captions-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/captions-filled.svg",
+      "note": "Captions, in a call. Exported by hand by the owner, 2026-12-26 (as caption-on-filled)."
+    },
+    {
+      "name": "call-end",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/call-end.svg",
+      "note": "End a call for everyone. Exported by hand by the owner, 2026-12-26 (as end-call-outline)."
+    },
+    {
+      "name": "raise-hand-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/raise-hand-filled.svg",
+      "note": "The button that raises your hand in a call. The hand itself, once up, is the emoji. Exported by hand by the owner, 2026-12-26 (as hand-raise-filled)."
+    },
+    {
+      "name": "mic-off-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/mic-off-filled.svg",
+      "note": "A mic that is off, in any call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "mic-on-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/mic-on-filled.svg",
+      "note": "A mic that is on, in any call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "mic-on",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/mic-on.svg",
+      "note": "A mic that is on, in any call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "pin-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/pin-filled.svg",
+      "note": "Pin a post, and the badge on a pinned one. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "pin-off-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/pin-off-filled.svg",
+      "note": "Unpin a post. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "pin-off",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/pin-off.svg",
+      "note": "Unpin a post. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "star-off-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/star-off-filled.svg",
+      "note": "Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "star-off",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/star-off.svg",
+      "note": "Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "star",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/star.svg",
+      "note": "A salon that isn't open to you. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "video-off-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/video-off-filled.svg",
+      "note": "A camera that is off, in a call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "video-on-filled",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/video-on-filled.svg",
+      "note": "A camera that is on, in a call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "video-on",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/video-on.svg",
+      "note": "A camera that is on, in a call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "dark-mode",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/dark-mode.svg",
+      "note": "The theme switch: dark. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "light-mode",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/light-mode.svg",
+      "note": "The theme switch: light. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "sort-by-newest",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/sort-by-newest.svg",
+      "note": "A list sorted newest to oldest: the arrow points down. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "sort-by-oldest",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/sort-by-oldest.svg",
+      "note": "A list sorted oldest to newest: the arrow points up. Exported by hand by the owner, 2026-12-26."
     }
   ]
 }

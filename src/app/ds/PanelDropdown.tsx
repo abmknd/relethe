@@ -1,4 +1,5 @@
-import type { ReactNode, RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { createPortal } from 'react-dom';
 import { Tick02Icon } from '../../assets/system-icons';
 import { Icon, type Glyph } from './Icon';
 import { BODY_4A } from './type';
@@ -23,8 +24,12 @@ import { BODY_4A } from './type';
  * Row: `px-12 py-10`, 40 tall, label left, glyph right. A `danger` row takes
  * the error ink and an error tint on hover; a `checked` row carries the
  * blue tick (a choice, as a dropdown button's list is), or its own coloured
- * `dot` where the trigger shows one (owner, 2026-12-22). Surface: white, the
- * 16 radius, the Neutral 100 hairline, `dropdown-shadow-01`, grown from the
+ * `dot` where the trigger shows one (owner, 2026-12-22).
+ *
+ * IT HANGS OVER THE PAGE, never in it, so no card, row or scrolling list can
+ * cut it (owner, 2026-12-26). It finds its trigger by the box it is placed in,
+ * and turns the other way when the window ends first. Surface: white, the
+ * 16 radius, the Grey 100 hairline, `dropdown-shadow-01`, grown from the
  * corner it hangs from.
  */
 
@@ -82,15 +87,52 @@ export function PanelDropdown({
   head?: ReactNode;
 }) {
   const radio = rows.some((r) => r.checked !== undefined);
+  const hook = useRef<HTMLSpanElement>(null);
+  const own = useRef<HTMLDivElement>(null);
+  const menu = menuRef ?? own;
+  const [at, setAt] = useState<{ box: CSSProperties; place: keyof typeof PLACE } | null>(null);
+  useLayoutEffect(() => {
+    const trigger = hook.current?.parentElement;
+    const card = menu.current;
+    if (!trigger || !card) return undefined;
+    const r = trigger.getBoundingClientRect();
+    const tall = card.offsetHeight + 16;
+    const wide = card.offsetWidth;
+    const under = window.innerHeight - r.bottom;
+    let to = place;
+    let top = r.top;
+    if (place === 'over') top = Math.max(12, Math.min(top, window.innerHeight - tall + 12));
+    else if (place.startsWith('below') && under < tall && r.top > under) to = place === 'below' ? 'above' : 'above-left';
+    else if (place.startsWith('above') && r.top < tall && under > r.top) to = place === 'above' ? 'below' : 'below-left';
+    const x = to.endsWith('left') ? r.left : r.right - wide;
+    const left = r.left + Math.max(8, Math.min(x, window.innerWidth - wide - 8)) - x;
+    setAt({ box: { left, top, width: r.width, height: r.height }, place: to });
+    /* Opened from the keyboard, it takes the focus, and gives it back. */
+    const from = document.activeElement as HTMLElement | null;
+    if (from && trigger.contains(from) && from.matches(':focus-visible')) card.querySelector('button')?.focus({ preventScroll: true });
+    return () => {
+      if (card.contains(document.activeElement)) from?.focus({ preventScroll: true });
+    };
+  }, [menu, place]);
   return (
+    <>
+    <span ref={hook} hidden />
+    {createPortal(
+    /* The trigger's own box, drawn again over everything. The presses stay here:
+       a modal reads one outside its card as Close. */
     <div
-      ref={menuRef}
+      className="app-root pointer-events-none fixed z-[130] !bg-transparent"
+      style={at ? at.box : { left: 0, top: 0, opacity: 0 }}
+      onMouseDown={(e) => e.stopPropagation()}
+    >
+    <div
+      ref={menu}
       id={id}
       role="menu"
       aria-label={label}
       style={{ width }}
       className={
-        'absolute z-50 flex flex-col overflow-hidden ' + PLACE[place] + ' ' +
+        'pointer-events-auto absolute flex flex-col overflow-hidden ' + PLACE[at?.place ?? place] + ' ' +
         'rounded-[16px] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] ' +
         'shadow-[0_1px_10px_0_rgba(0,0,0,0.02),1px_0_10px_0_rgba(0,0,0,0.02)] ' +
         'motion-safe:animate-[rb-tip-in_200ms_cubic-bezier(.34,1.4,.64,1)_both]'
@@ -118,13 +160,17 @@ export function PanelDropdown({
           }
         >
           <span className={'min-w-0 flex-1 truncate ' + BODY_4A}>{r.label}</span>
+          {/* A choice with an icon of its own keeps it, beside the tick. */}
+          {r.checked && !r.dot && r.glyph && (
+            <span className="flex size-[16px] shrink-0 text-[var(--icons-primary-default)]"><Icon as={Tick02Icon} size={16} /></span>
+          )}
           {(r.glyph || r.checked) && (
             <span
               className={
                 'flex size-[16px] shrink-0 items-center justify-center ' +
                 (r.danger
                   ? 'text-[var(--icons-error-default)]'
-                  : r.checked
+                  : r.checked && !r.glyph
                     ? 'text-[var(--icons-primary-default)]'
                     : 'text-[var(--icons-neutral-default)]')
               }
@@ -132,7 +178,7 @@ export function PanelDropdown({
               {r.checked && r.dot ? (
                 <span aria-hidden className={'size-[4px] rounded-full ' + r.dot} />
               ) : (
-                <Icon as={r.checked ? Tick02Icon : (r.glyph as Glyph)} size={16} />
+                <Icon as={r.glyph ?? Tick02Icon} size={16} />
               )}
             </span>
           )}
@@ -140,5 +186,9 @@ export function PanelDropdown({
       ))}
       </div>
     </div>
+    </div>,
+    document.body,
+    )}
+    </>
   );
 }

@@ -20,11 +20,13 @@ import { useDismiss } from './useDismiss';
 export function ShareMenu({
   link,
   title,
+  what = 'post',
   trigger,
 }: {
   link: string;
   /** What the device's share sheet titles it: "Monty Wei on Relethe". */
   title: string;
+  what?: string;
   trigger: (toggle: () => void, open: boolean) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -55,7 +57,7 @@ export function ShareMenu({
           id={id}
           place="above"
           width={220}
-          label="Share post"
+          label={`Share ${what}`}
           onClose={() => setOpen(false)}
           rows={[
             { label: 'Send via chat', glyph: Message01Icon, onSelect: () => go?.('messages') },
@@ -66,7 +68,7 @@ export function ShareMenu({
               onSelect: () => void copy(),
             },
             {
-              label: 'Share post via…',
+              label: `Share ${what} via…`,
               glyph: Share01Icon,
               stay: !('share' in navigator),
               onSelect: () => {

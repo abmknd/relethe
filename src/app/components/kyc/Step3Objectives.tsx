@@ -23,7 +23,7 @@ const ICON: Record<(typeof OBJECTIVES)[number], string> = {
   'Share knowledge': lightbulb,
 };
 
-/** Step 3. The question Synthesizer / Edit goals asks, so the tiles it asks
+/** Step 3. The question Synth / Edit goals asks, so the tiles it asks
  *  it with. */
 export function Step3Objectives({ data, updateData }: StepProps) {
   const full = data.objectives.size >= MAX_OBJECTIVES;

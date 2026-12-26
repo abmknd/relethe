@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react';
 import { MoreHorizontalCircle01Icon, PlusSignIcon } from '../../assets/system-icons';
+import { BadgeButton } from './BadgeButton';
 import { Icon } from './Icon';
 import { PanelDropdown, type PanelRow } from './PanelDropdown';
 import { Tooltip } from './Tooltip';
@@ -15,13 +16,23 @@ import { useDismiss } from './useDismiss';
  * A row with no glyph of its own shows `plus-sign`: the owner draws the
  * missing icons, and the list of them lives in the Rebrand Tracker (4e).
  */
-export function OptionsMenu({ label, rows }: { label: string; rows: PanelRow[] }) {
+export function OptionsMenu({ label, rows, badge = false }: {
+  label: string;
+  rows: PanelRow[];
+  /** The 32 outline Badge Button, first in a card's row of actions, as on a
+   *  profile. `subtle` is the Blue 50 one a panel's list row has. */
+  badge?: boolean | 'subtle';
+}) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const id = useId();
   useDismiss(open, () => setOpen(false), wrap);
+  const toggle = () => setOpen((o) => !o);
   return (
     <div ref={wrap} className="relative flex shrink-0">
+      {badge ? (
+        <BadgeButton label={label} glyph={MoreHorizontalCircle01Icon} tone={badge === 'subtle' ? 'subtle' : 'outline'} onClick={toggle} />
+      ) : (
       <Tooltip label="More">
         <button
           type="button"
@@ -29,17 +40,18 @@ export function OptionsMenu({ label, rows }: { label: string; rows: PanelRow[] }
           aria-haspopup="menu"
           aria-expanded={open}
           aria-controls={open ? id : undefined}
-          onClick={() => setOpen((o) => !o)}
+          onClick={toggle}
           className="flex shrink-0 items-center justify-center rounded-full text-[var(--icons-neutral-default)]"
         >
           <Icon as={MoreHorizontalCircle01Icon} size={16} />
         </button>
       </Tooltip>
+      )}
       {open && (
         <PanelDropdown
           id={id}
           label={label}
-          rows={rows.map((r) => ({ ...r, glyph: r.glyph ?? PlusSignIcon }))}
+          rows={rows.map((r) => ({ ...r, glyph: r.glyph ?? (r.checked === undefined ? PlusSignIcon : undefined) }))}
           onClose={() => setOpen(false)}
         />
       )}

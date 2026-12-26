@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/invite-sent.webp';
 
 /**
  * INVITE SENT · THE CARRIER PIGEON TAKES THE INVITE AWAY, AND COMES BACK FOR
@@ -339,7 +340,7 @@ void main(){
  * scroll drops onto its pedestal, and it flies back in from the left for it.
  */
 export function InviteSent(props: SpotProps) {
-  return <SpotIllustration source={INVITE_SENT} width={180} still={2.88} {...props} />;
+  return <SpotIllustration source={INVITE_SENT} width={180} still={2.88} poster={poster} {...props} />;
 }
 
 export const INVITE_SENT_SOURCE = INVITE_SENT;

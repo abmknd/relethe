@@ -4,7 +4,7 @@ import { BadgeButton } from './BadgeButton';
 import { BadgeText, Tag } from './Tag';
 import { Icon } from './Icon';
 import { UserHeader } from './Post';
-import { MessageAdd01Icon, PlusSignIcon } from '../../assets/system-icons';
+import { ArrowLeft02RoundIcon, MessageAdd01Icon, PlusSignIcon } from '../../assets/system-icons';
 import { OptionsMenu } from './OptionsMenu';
 import { useMessage } from './personLink';
 import type { PanelRow } from './PanelDropdown';
@@ -54,8 +54,11 @@ export function PageBar({
   trailing = 'more',
   onAction,
   menu,
+  onBack,
 }: {
   title: string;
+  /** The way back, where a page is come to from elsewhere: Karma. */
+  onBack?: () => void;
   /** What the 3-dots opens (audit item 19). Without it the dots are not
    *  drawn: a control that opens nothing is not offered. */
   menu?: PanelRow[];
@@ -73,7 +76,14 @@ export function PageBar({
       }
       data-node="908:23114"
     >
-      <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>{title}</span>
+      <span className="flex min-w-0 items-center gap-[8px]">
+        {onBack && (
+          <button type="button" onClick={onBack} aria-label="Back" className="flex size-[20px] shrink-0 items-center justify-center text-[var(--icons-neutral-default)]">
+            <Icon as={ArrowLeft02RoundIcon} size={20} />
+          </button>
+        )}
+        <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>{title}</span>
+      </span>
       {trailing === 'more' ? (
         menu ? <OptionsMenu label={`${title} options`} rows={menu} /> : null
       ) : glyph ? (
@@ -169,7 +179,7 @@ export function PersonCard({
         verified={person.verified}
         /* Title 3, not Title 4B. A card's name is 16/20 where a 320-column
            list row's is 14/20 — see the axis on `UserHeader`. */
-        size="lg"
+        size="big"
         status={
           person.status && (
             <BadgeText tone={person.status.tone}>{person.status.label}</BadgeText>

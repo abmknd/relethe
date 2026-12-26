@@ -1,12 +1,15 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/labyrinth.webp';
 
 /**
  * LABYRINTH — a round garden maze seen from straight above, and two people
  * finding each other in it.
  *
- * Owner's direction, 2026-12-22. One dot waits at the gate on the right and
- * one at the gate on the left. They walk in, wind through four rings of hedge
+ * Owner's direction, 2026-12-22. It opens on the shuffle it also ends on
+ * (2026-12-23): the hedges ratchet round against each other and settle, the
+ * two carried round with the outer ring. One dot then waits at the gate on the
+ * right and one at the gate on the left. They walk in, wind through four rings of hedge
  * and meet at the middle, where they become one dot of the same size with a
  * small hop. Then the maze runs like an engine: its hedges ratchet round
  * against each other, the whole thing spins hard on its axis, and it snaps
@@ -34,10 +37,11 @@ const float SHRUB = 0.434;      /* the ring of clipped shrubs outside it */
 const float DOT   = 0.0200;     /* the walkers, before and after they meet */
 
 /* THE CLOCK, in seconds */
-const float WALK0 = 0.7, WALK1 = 7.0;
-const float SHUF0 = 8.0, SHUF1 = 11.0;
-const float SPIN0 = 10.8, SPIN1 = 12.8;
-const float LOOP  = 14.2;
+const float OPEN0 = 0.4;                    /* the opening shuffle, done by 3.3 */
+const float WALK0 = 3.7, WALK1 = 10.0;
+const float SHUF0 = 11.0;                   /* the closing one */
+const float SPIN0 = 13.8, SPIN1 = 15.8;
+const float LOOP  = 17.2;
 
 float gT;
 
@@ -67,16 +71,21 @@ float click(float x){
 
 /* THE SHUFFLE: three clicks of a sixth of a turn, each hedge against its
    neighbours and a beat behind the one outside it. Three sixths is a half
-   turn, which is the maze again. */
+   turn, which is the maze again, so the loop can open on one and close on
+   another and the walk between them still fits its gates. */
+float clicks(float from, float i){
+  float t = (gT - from - 0.11 * i) / 0.82;
+  return click(t) + click(t - 1.0) + click(t - 2.0);
+}
 float shuffle(float i){
-  float t = (gT - SHUF0 - 0.11 * i) / 0.82;
-  float n = click(t) + click(t - 1.0) + click(t - 2.0);
+  float n = clicks(OPEN0, i) + clicks(SHUF0, i);
   float dir = mod(i, 2.0) < 0.5 ? 1.0 : -1.0;
   return dir * n * PI / 3.0;
 }
 /* The hedges also slide in and out as they turn, like pistons. */
 float piston(float i){
-  float on = smoothstep(SHUF0, SHUF0 + 0.4, gT) * (1.0 - smoothstep(SPIN0 + 0.2, SPIN0 + 0.9, gT));
+  float on = smoothstep(OPEN0, OPEN0 + 0.4, gT) * (1.0 - smoothstep(WALK0 - 0.9, WALK0 - 0.2, gT))
+           + smoothstep(SHUF0, SHUF0 + 0.4, gT) * (1.0 - smoothstep(SPIN0 + 0.2, SPIN0 + 0.9, gT));
   return on * 0.010 * sin(gT * 7.7 + i * 2.1);
 }
 /* THE SPIN: three turns, wound up and let go, with a last small overshoot. */
@@ -201,7 +210,9 @@ void main(){
   float u = smoothstep(0.0, 1.0, (gT - WALK0) / (WALK1 - WALK0));
   vec2 a = stroll(u * walkLength());
   if(u >= 1.0) a = vec2(0.0);
-  if(u <= 0.0) a = vec2(SHRUB, 0.0);
+  /* Waiting, they stand in the shrubs' two gaps and ride the ring round. Its
+     half turn swaps them, and two dots swapped are the same two dots. */
+  if(u <= 0.0) a = turn(vec2(SHRUB, 0.0), shuffle(1.0));
   float home = ease((gT - SPIN0 - 0.5) / (SPIN1 - SPIN0 - 0.5));
   if(gT > SPIN0) a = turn(vec2(SHRUB * home, 0.0), -now);
 
@@ -231,10 +242,10 @@ void main(){
 }
 `;
 
-/** Two dots walk a round garden maze from opposite gates, meet in the middle
- *  and become one; then the maze turns over like an engine and resets. */
+/** The hedges shuffle into place, two dots walk a round garden maze from opposite gates, meet in the middle
+ *  and become one; then the maze shuffles again, spins and resets. */
 export function Labyrinth(props: SpotProps) {
-  return <SpotIllustration source={LABYRINTH} width={180} still={3.4} {...props} />;
+  return <SpotIllustration source={LABYRINTH} width={180} still={6.4} poster={poster} {...props} />;
 }
 
 export const LABYRINTH_SOURCE = LABYRINTH;

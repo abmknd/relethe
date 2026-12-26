@@ -25,7 +25,7 @@ import { BODY_3A } from './type';
  * FIVE ITEMS, A RULE, AND A THEME ROW:
  *
  *     View profile    trailing is a 20px AVATAR, not an icon
- *     Synthesizer     carries a `Nob` count badge, Yellow, white 10px label
+ *     Synth     carries a `Nob` count badge, Yellow, white 10px label
  *     Settings        setting-01
  *     Support         page NOT DRAWN — the designer's `What's left` note lists it
  *     Logout
@@ -60,14 +60,14 @@ export type ProfileMenuItem = {
  *  component costs the file its fast-refresh boundary. */
 const PROFILE_MENU_ITEMS: ProfileMenuItem[] = [
   { label: 'View profile', avatar: true },
-  { label: 'Synthesizer', glyph: SynthesizerOutlinedIcon, count: 4 },
+  { label: 'Synth', glyph: SynthesizerOutlinedIcon, count: 4 },
   { label: 'Settings', glyph: Setting01Icon },
   { label: 'Support', glyph: MenuSupportIcon },
   { label: 'Logout', glyph: MenuLogoutIcon },
 ];
 
 /**
- * `Nob` 1128:13197 as the Synthesizer row's count — 16px round,
+ * `Nob` 1128:13197 as the Synth row's count — 16px round,
  * `surface/secondary/default-hover` behind a white 10px label. The 10 is
  * `scale/350`, which is below every type style in the file; it is a number in a
  * dot, not text.

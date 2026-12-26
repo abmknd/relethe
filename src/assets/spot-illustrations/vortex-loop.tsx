@@ -2,6 +2,8 @@ import { PRELUDE } from './prelude';
 import { outerProfile, type Profile } from './profile';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
 import logo from '../logos/brandmark_blue.svg?raw';
+import poster from './posters/vortex-loop.webp';
+import posterOnBlue from './posters/vortex-loop-blue.webp';
 
 /**
  * VORTEX LOOP. The brand in motion: crowns of petals born at a bright core
@@ -157,7 +159,7 @@ const field = () => (measured ??= outerProfile(logo, 250, 450));
 
 /** Crowns of petals opening out of a bright core, in the logo's own wave. */
 export function VortexLoop(props: SpotProps) {
-  return <SpotIllustration source={VORTEX_LOOP} width={180} still={3.0} field={field} {...props} />;
+  return <SpotIllustration source={VORTEX_LOOP} width={180} still={3.0} poster={props.surface === 'blue' ? posterOnBlue : poster} field={field} {...props} />;
 }
 
 export const VORTEX_LOOP_SOURCE = VORTEX_LOOP;

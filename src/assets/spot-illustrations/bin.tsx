@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/bin.webp';
 
 /**
  * 9 · A PEDAL BIN TAKES ONE CRUMPLED SHEET AND SLAMS SHUT.
@@ -230,7 +231,7 @@ void main(){
  * A pedal bin opens, a crumpled sheet drops in, and the lid slams shut.
  */
 export function Bin(props: SpotProps) {
-  return <SpotIllustration source={BIN} width={280} still={1.48} {...props} />;
+  return <SpotIllustration source={BIN} width={280} still={1.48} poster={poster} {...props} />;
 }
 
 export const BIN_SOURCE = BIN;

@@ -1,8 +1,8 @@
 import { useContext, useState } from 'react';
 import {
-  AppGoContext, Avatar, AvatarStack, BadgeButton, Button, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
-  PersonLinkContext, Post, PostMenu, Reply, Tag, TabBar, ToggleButton, VerifiedBadge, type PersonRef,
-  BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6,
+  AppGoContext, Avatar, AvatarStack, BadgeButton, Button, CaughtUp, ComposePost, FollowButton, EmptyState, GenderMeta, LocationMeta,
+  PersonLinkContext, Post, PostMenu, Reply, Tag, TabBar, ToggleButton, useFollowing, VerifiedBadge, type PersonRef,
+  BODY_3A, BODY_4A, BODY_5A, BODY_5B, TITLE_1, TITLE_4B, TITLE_6, SettingsBar,
 } from '../ds';
 import { MessageAdd01Icon } from '../../assets/system-icons';
 import { NothingHere } from '../../assets/spot-illustrations';
@@ -10,7 +10,8 @@ import type { PostRecord } from '../ds';
 import {
   MY_FEED, PROFILE_FEED, PROFILE_OTHER, type ProfileRecord,
 } from './profileData';
-import { useMyProfile } from './profileStore';
+import { myPosts, pinnedPost, postKey, useMyProfile } from './profileStore';
+import { useProfilePin } from './useProfilePin';
 import { ME } from './appDemo';
 import { echoesOf, repliesOf } from './personaActivity';
 
@@ -96,9 +97,11 @@ function AnswerCard({ children, fill }: { children: string; fill: 'white' | 'sub
  * from their stated facts. It is the only tinted block on the page, and the
  * reason its cards are white where the goals' cards are grey.
  */
-function ProfileLeft({ person }: { person: ProfileRecord }) {
+function ProfileLeft({ person, onBack }: { person: ProfileRecord; onBack?: () => void }) {
   return (
     <div className={CARD + ' self-start'} data-node="1241:55467">
+      {/* A room page's own way back (owner, 2026-12-24). */}
+      {onBack && <SettingsBar title="Back" backLabel="Back" onBack={onBack} />}
       {/* 337 = 20 + 92 + 20 + 72 + 20 + 92 + 20. */}
       <div
         className={
@@ -277,7 +280,7 @@ function ProfileCard({ person, following, onFollow, own = false, onEdit }: {
             {/* A SEPARATOR, not a badge: a plain 4px Grey 300 dot (owner's
                 correction, 2026-12-14). It was `BadgeIcon`, the blue unread
                 mark, which read as something to act on. */}
-            <span aria-hidden className="size-[4px] shrink-0 rounded-[var(--border-radius-round)] bg-[var(--color-neutral-300)]" />
+            <span aria-hidden className="size-[4px] shrink-0 rounded-[var(--border-radius-round)] bg-[var(--color-grey-400)]" />
             <GenderMeta type={person.gender}>{person.pronouns}</GenderMeta>
           </div>
         </div>
@@ -363,13 +366,15 @@ export function ProfileOthersView({
   person = PROFILE_OTHER,
   posts = PROFILE_FEED,
   onOpenPost,
+  onBack,
 }: {
+  onBack?: () => void;
   person?: ProfileRecord;
   posts?: PostRecord[];
   onOpenPost?: (p: PostRecord) => void;
 }) {
   const [tab, setTab] = useState<(typeof PROFILE_TABS)[number]>('POSTS');
-  const [following, setFollowing] = useState(false);
+  const [following, setFollowing] = useFollowing(person.handle);
   const replies = repliesOf(person);
   const echoes = echoesOf(person);
   const shownCount = { POSTS: posts, REPLIES: replies, ECHOES: echoes }[tab].length;
@@ -391,7 +396,7 @@ export function ProfileOthersView({
       }
       data-node="1241:55466"
     >
-      <ProfileLeft person={person} />
+      <ProfileLeft person={person} onBack={onBack} />
 
       {/* ONE CARD: the profile card, its tab bar and the posts run on without
           a gap (owner's update, 2026-12-14). They were two cards 20 apart,
@@ -465,10 +470,10 @@ export function ProfileOthersView({
               <Post
                 key={p.handle + i}
                 post={p}
-                divided={i < posts.length - 1}
                 onOpen={onOpenPost && (() => onOpenPost(p))}
               />
             ))}
+            {tab === 'POSTS' && posts.length > 0 && <CaughtUp />}
           </PersonLinkContext.Provider>
       </div>
 
@@ -513,8 +518,10 @@ export function ProfileYoursView({
   posts = MY_FEED,
   onOpenPost,
   onEdit,
+  onBack,
   empty = false,
 }: {
+  onBack?: () => void;
   person?: ProfileRecord;
   posts?: PostRecord[];
   onOpenPost?: (p: PostRecord) => void;
@@ -529,8 +536,13 @@ export function ProfileYoursView({
   const mine = useMyProfile();
   const person = given ?? mine;
   const [composing, setComposing] = useState(false);
-  const [drafts, setDrafts] = useState<PostRecord[]>([]);
-  const shown = [...drafts, ...(empty ? [] : posts)];
+  const drafts = myPosts.use();
+  /* ONE POST CAN BE PINNED (owner, 2026-12-25). It goes first, and only what
+     you wrote can be. */
+  const top = pinnedPost.use();
+  const all = [...drafts, ...(empty ? [] : posts)];
+  const shown = [...all.filter((p) => postKey(p) === top), ...all.filter((p) => postKey(p) !== top)];
+  const pinning = useProfilePin();
   return (
     <div
       className={
@@ -546,10 +558,10 @@ export function ProfileYoursView({
         handle={ME.handle}
         avatar={ME.avatar}
         onPost={(body, _nsfw, media) =>
-          setDrafts((d) => [{ ...ME, time: 'now', body, media, likes: 0, replies: 0, echoes: 0 }, ...d])
+          myPosts.set((d) => [{ ...ME, time: 'now', body, media, likes: 0, replies: 0, echoes: 0 }, ...d])
         }
       />
-      <ProfileLeft person={person} />
+      <ProfileLeft person={person} onBack={onBack} />
 
       <div className={CARD} data-node="1173:11021">
         <ProfileCard person={person} own onEdit={onEdit} />
@@ -569,14 +581,12 @@ export function ProfileYoursView({
             onAction={() => setComposing(true)}
           />
         ) : (
-          shown.map((p, i) => (
-            <Post
-              key={p.handle + i}
-              post={p}
-              divided={i < shown.length - 1}
-              onOpen={onOpenPost && (() => onOpenPost(p))}
-            />
-          ))
+          <>
+            {shown.map((p) => (
+              <Post key={p.handle + postKey(p)} post={p} onOpen={onOpenPost && (() => onOpenPost(p))} extras={pinning(p)} />
+            ))}
+            <CaughtUp />
+          </>
         )}
       </div>
 

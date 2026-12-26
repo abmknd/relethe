@@ -31,8 +31,14 @@ import type { Profile } from './profile';
  *   unmount. A leaked GL context is not collected promptly and there is a hard
  *   per-page limit of them; leaking one per navigation kills the page.
  *
- * NO WEBGL, NO PROBLEM: it renders nothing and the heading and body still say
- * everything the user needs. The asset is never the only carrier of meaning.
+ *   THE FIRST SECOND (owner, 2026-12-24). A shader takes most of a second to
+ *   compile, and the space stood empty while it did. Now the drawing's opening
+ *   frame is a picture behind the canvas, there from the first paint; the
+ *   shader compiles without holding up the page, and its own first frame, the
+ *   same one, takes over. A drawing that opens on an empty stage has none.
+ *
+ * NO WEBGL, NO PROBLEM: the still stays. The asset is never the only carrier
+ * of meaning.
  */
 
 const VERT = `
@@ -55,19 +61,18 @@ const OFFSETS: ReadonlyArray<readonly [number, number]> = [
 ];
 const TEMPORAL_HZ = 12;
 
+/** Started, not waited for: asking a shader whether it compiled stops the page
+ *  until it has, which for these is most of a second. `build` asks once it is
+ *  done. */
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
   const sh = gl.createShader(type)!;
   gl.shaderSource(sh, src);
   gl.compileShader(sh);
-  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-    // Surfaced rather than swallowed: a silent compile failure looks exactly
-    // like "the designer's asset is missing", and costs an hour to find.
-    console.error('[SpotIllustration] compile failed:', gl.getShaderInfoLog(sh));
-    gl.deleteShader(sh);
-    return null;
-  }
   return sh;
 }
+
+/** The drawing's opening frame, on the canvas's own box. */
+const posterOf = (src: string) => `url("${src}") center / auto 100% no-repeat`;
 
 /** What a caller may set on any spot illustration. */
 export type SpotProps = {
@@ -103,6 +108,7 @@ export function SpotIllustration({
   size = 180,
   width,
   still,
+  poster,
   field,
   className,
   bleed = false,
@@ -118,6 +124,9 @@ export function SpotIllustration({
   width: number;
   /** The frame to freeze on when motion is reduced. */
   still: number;
+  /** Its frame at 0 seconds, 360 tall (`scripts/spot-posters.mjs`). Remake it
+   *  when the opening frame changes. */
+  poster?: string;
   /** An outer edge read from a file, for the prelude's `profile()`. Keep the
    *  function stable: a new one rebuilds the canvas. */
   field?: () => Profile;
@@ -169,6 +178,8 @@ export function SpotIllustration({
        that, so a canvas builds only once it is near the viewport, loses its
        context when it leaves, and restores it on the way back. */
     let parked = false;
+    let built = false;
+    let waiting = 0;
     let clock = 0;
     let last = performance.now();
     let gl: WebGLRenderingContext | null = null;
@@ -184,30 +195,53 @@ export function SpotIllustration({
     const pxW = Math.round(cssW * dpr);
     const pxH = Math.round(size * dpr);
 
-    const build = () => {
+    const cover = (on: boolean) => {
+      canvas.style.background = on && poster ? posterOf(poster) : 'none';
+    };
+    cover(true);
+
+    /** Calls `ready` once the program can draw. */
+    const build = (ready: () => void) => {
       gl = (canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: false }) ||
         canvas.getContext('experimental-webgl')) as WebGLRenderingContext | null;
-      if (!gl) return false;
+      if (!gl) return;
       const ext = gl.getExtension('WEBGL_lose_context');
       if (ext) LOSERS.set(canvas, ext);
       if (gl.isContextLost()) {
         // Parked by an earlier mount: ask for it back; 'restored' rebuilds.
         LOSERS.get(canvas)?.restoreContext();
-        return false;
+        return;
       }
 
       vs = compile(gl, gl.VERTEX_SHADER, VERT);
       fs = compile(gl, gl.FRAGMENT_SHADER, source);
-      if (!vs || !fs) return false;
+      const made = gl.createProgram()!;
+      prog = made;
+      gl.attachShader(made, vs);
+      gl.attachShader(made, fs);
+      gl.linkProgram(made);
+      const parallel = gl.getExtension('KHR_parallel_shader_compile') as { COMPLETION_STATUS_KHR: number } | null;
+      const wait = () => {
+        if (!gl || prog !== made || gl.isContextLost()) return;
+        if (parallel && !gl.getProgramParameter(made, parallel.COMPLETION_STATUS_KHR)) {
+          waiting = requestAnimationFrame(wait);
+          return;
+        }
+        waiting = 0;
+        if (!gl.getProgramParameter(made, gl.LINK_STATUS)) {
+          // Surfaced rather than swallowed: a silent failure looks exactly like
+          // "the designer's asset is missing", and costs an hour to find.
+          console.error('[SpotIllustration] failed:', gl.getProgramInfoLog(made), fs && gl.getShaderInfoLog(fs));
+          return;
+        }
+        setUp(gl, made);
+        built = true;
+        ready();
+      };
+      wait();
+    };
 
-      prog = gl.createProgram()!;
-      gl.attachShader(prog, vs);
-      gl.attachShader(prog, fs);
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-        console.error('[SpotIllustration] link failed:', gl.getProgramInfoLog(prog));
-        return false;
-      }
+    const setUp = (gl: WebGLRenderingContext, prog: WebGLProgram) => {
       gl.useProgram(prog);
 
       // One triangle that covers the clip cube — cheaper than two, and there is
@@ -236,9 +270,9 @@ export function SpotIllustration({
         for (const f of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR);
       }
       gl.uniform1f(gl.getUniformLocation(prog, 'u_onblue'), onBlue ? 1 : 0);
-      return true;
     };
 
+    let covered = true;
     let temporalIndex = 0;
     let temporalAt = 0;
 
@@ -261,6 +295,10 @@ export function SpotIllustration({
         gl.clearColor(0, 0, 0, 0);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
+        if (covered) {
+          covered = false;
+          cover(false);
+        }
       }
       // A frozen asset needs exactly one frame, not sixty — and its dither must
       // freeze with it, or a "reduced motion" asset strobes on the spot.
@@ -281,10 +319,17 @@ export function SpotIllustration({
     const onLost = (e: Event) => {
       e.preventDefault();
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(waiting);
       raf = 0;
+      waiting = 0;
+      built = false;
+      prog = null;
+      covered = true;
+      cover(true);
     };
-    const onRestored = () => {
-      if (build() && visible) start();
+    const onRestored = () => build(begin);
+    const begin = () => {
+      if (visible) start();
     };
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
@@ -297,13 +342,12 @@ export function SpotIllustration({
             parked = false;
             LOSERS.get(canvas)?.restoreContext();
           } else if (!prog) {
-            if (build()) start();
-          } else start();
+            build(begin);
+          } else if (built) start();
         } else if (gl && prog && !parked && LOSERS.get(canvas)) {
           parked = true;
           cancelAnimationFrame(raf);
           raf = 0;
-          prog = null;
           LOSERS.get(canvas)!.loseContext();
         }
       },
@@ -313,12 +357,13 @@ export function SpotIllustration({
 
     const onVis = () => {
       if (document.hidden) { visible = false; return; }
-      if (prog && !parked) { visible = true; start(); }
+      if (built && !parked) { visible = true; start(); }
     };
     document.addEventListener('visibilitychange', onVis);
 
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(waiting);
       io.disconnect();
       document.removeEventListener('visibilitychange', onVis);
       canvas.removeEventListener('webglcontextlost', onLost);
@@ -341,14 +386,14 @@ export function SpotIllustration({
         gl = null;
       }
     };
-  }, [source, size, width, still, bleedW, surface, field]);
+  }, [source, size, width, still, poster, bleedW, surface, field]);
 
   return (
     <canvas
       ref={ref}
       aria-hidden
       className={className}
-      style={{ width: bleedW ?? (width / 180) * size, height: size, display: 'block', flexShrink: 0 }}
+      style={{ width: bleedW ?? (width / 180) * size, height: size, display: 'block', flexShrink: 0, background: poster && posterOf(poster) }}
     />
   );
 }

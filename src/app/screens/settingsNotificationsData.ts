@@ -105,12 +105,28 @@ export const NOTIFICATION_GROUPS: NotificationGroup[] = [
         sub: 'Notify me when I receive a new invitation.',
       },
       {
+        glyph: Comment01Icon as Glyph, title: 'New posts', on: true,
+        sub: 'Notify me of posts in rooms I haven’t muted.',
+      },
+      {
+        glyph: Comment01Icon as Glyph, title: 'Replies', on: true,
+        sub: 'Notify me when someone in a room answers me.',
+      },
+      {
         glyph: MessageUser01Icon as Glyph, title: 'Announcements', on: true,
         sub: 'Notify me when there’s a new announcement.',
       },
       {
-        glyph: MessageUser01Icon as Glyph, title: 'Event updates', on: true,
-        sub: 'Notify me when event details change.',
+        glyph: MessageUser01Icon as Glyph, title: 'Salon updates', on: true,
+        sub: 'Notify me when a salon’s details change.',
+      },
+      {
+        glyph: AlarmClockIcon as Glyph, title: 'Salon reminders', on: true,
+        sub: 'Notify me an hour before a salon starts.',
+      },
+      {
+        glyph: MessageUser01Icon as Glyph, title: 'New members', on: true,
+        sub: 'Notify me when someone joins a room I run.',
       },
     ],
   },

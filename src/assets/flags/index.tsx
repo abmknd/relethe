@@ -28,7 +28,7 @@ function flag(art: ReactNode) {
         aria-hidden
       >
         {art}
-        <rect x="0.5" y="0.5" width="23" height="17" rx="2.5" fill="none" stroke="var(--color-neutral-900)" strokeOpacity="0.12" />
+        <rect x="0.5" y="0.5" width="23" height="17" rx="2.5" fill="none" stroke="var(--color-grey-900)" strokeOpacity="0.12" />
       </svg>
     );
   }

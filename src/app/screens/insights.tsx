@@ -17,7 +17,7 @@ import {
 import { EndorsedList } from './pages';
 
 /**
- * HOME / INSIGHTS — rebuilt 2026-12-16 to the owner's Insights redesign
+ * FEED / INSIGHTS — rebuilt 2026-12-16 to the owner's Insights redesign
  * (`Relethe Insights redesign.html`), which replaces `home / insights`
  * 1001:4623.
  *
@@ -30,7 +30,7 @@ import { EndorsedList } from './pages';
  *     5 Endorsements    what you give against what comes back
  *
  * and three panels in the right column: Primary orbit (a podium), the
- * Synthesizer (what the engine did with your cohort) and Karma (where it came
+ * Synth (what the engine did with your cohort) and Karma (where it came
  * from). Every piece is a library component (`ds/Stat.tsx`, `ds/Charts.tsx`);
  * this file only arranges them and hands them the data in `insightsData.ts`.
  */
@@ -252,8 +252,7 @@ export function InsightsView({ empty = false, onAction, onGo }: {
 
       {/* 5 · ENDORSEMENTS */}
       <InsightCard>
-        {/* SEE ALL OPENS THE ENDORSED LIST IN A MODAL (audit item 12);
-            its "Go to page" is where this link used to go. */}
+        {/* SEE ALL OPENS THE ENDORSED LIST IN A MODAL (audit item 12). */}
         <Section title="Endorsements" action={<Link onClick={() => setSeeingEndorsed(true)}>See all</Link>}>
           <p className={'mt-[8px] text-[var(--text-default-subtle)] ' + BODY_6B}>
             {e.lead && (
@@ -301,7 +300,6 @@ export function InsightsView({ empty = false, onAction, onGo }: {
         <SeeAllModal
           title="People you endorsed"
           onClose={() => setSeeingEndorsed(false)}
-          onGoToPage={go(onGo, 'endorsed')}
         >
           <EndorsedList />
         </SeeAllModal>
@@ -311,7 +309,7 @@ export function InsightsView({ empty = false, onAction, onGo }: {
 }
 
 /**
- * The right column: Primary orbit, Synthesizer, Karma. NO SEARCH BAR, as
+ * The right column: Primary orbit, Synth, Karma. NO SEARCH BAR, as
  * before: Insights is the page whose column opens straight on its panels.
  */
 export function InsightsAside({ onGo }: { onGo?: (to: InsightsLink) => void }) {
@@ -334,14 +332,14 @@ export function InsightsAside({ onGo }: { onGo?: (to: InsightsLink) => void }) {
         <RankRows people={people.slice(3)} />
       </InsightPanel>
 
-      {/* SYNTHESIZER. What the engine did with your cohort: this week as one
+      {/* SYNTH. What the engine did with your cohort: this week as one
           bar, then four weeks as a sieve. */}
       <InsightPanel
-        title="Synthesizer"
+        title="Synth"
         trailing={<Tag tone="success" size="sm" live>Active</Tag>}
         foot={{
           text: '2 deep sessions, 8 preferences logged',
-          action: <Link onClick={go(onGo, 'synthesizer')}>Open</Link>,
+          action: <Link onClick={go(onGo, 'synth')}>Open</Link>,
         }}
       >
         <div className="flex items-baseline gap-[8px]">

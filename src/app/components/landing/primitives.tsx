@@ -68,7 +68,7 @@ export function TitlePill({ children, surface = 'light' }: { children: ReactNode
         'whitespace-nowrap',
         surface === 'blue'
           ? 'bg-[var(--color-blue-700)] text-[var(--color-white)]'
-          : 'bg-[var(--color-white)] text-[var(--color-black-700)]',
+          : 'bg-[var(--color-white)] text-[var(--color-black)]',
       )}
     >
       {children}
@@ -108,7 +108,7 @@ export function DescriptivePill({
  * above. Neutral is the only specified variant.
  */
 export function SignalPill({ children }: { children: ReactNode }) {
-  return <span className={cx(PILL, 'bg-[var(--color-black-100)] text-[var(--color-black-700)]')}>{children}</span>;
+  return <span className={cx(PILL, 'bg-[var(--color-grey-100)] text-[var(--color-black)]')}>{children}</span>;
 }
 
 // ---------------------------------------------------------------- button
@@ -150,7 +150,7 @@ export function Button({
       : variant === 'tertiary'
         ? surface === 'blue'
           ? 'text-[var(--color-blue-200)]'
-          : 'text-[var(--color-black-500)]'
+          : 'text-[var(--color-grey-500)]'
         : surface === 'blue'
           ? 'border border-[var(--color-white)] text-[var(--color-white)]'
           : 'border border-[var(--color-blue-600)] text-[var(--color-blue-600)]';
@@ -167,8 +167,8 @@ export function Button({
         // white card reads as nothing at all — the primary action simply
         // disappeared. So the disabled fill is chosen by surface like every
         // other fill in the system.
-        'disabled:cursor-not-allowed disabled:border-transparent disabled:text-[var(--color-black-400)]',
-        surface === 'blue' ? 'disabled:bg-[var(--color-white)]' : 'disabled:bg-[var(--color-black-100)]',
+        'disabled:cursor-not-allowed disabled:border-transparent disabled:text-[var(--color-grey-400)]',
+        surface === 'blue' ? 'disabled:bg-[var(--color-white)]' : 'disabled:bg-[var(--color-grey-100)]',
         BTN_SIZE[size],
         skin,
         fullWidth && 'w-full',
@@ -197,9 +197,9 @@ export function IconButton({
   children: ReactNode;
 }) {
   const skin = {
-    neutral: 'bg-[var(--color-black-100)] text-[var(--color-blue-600)] hover:bg-[var(--color-black-200)]',
-    positive: 'bg-[var(--color-success-100)] text-[var(--color-success-700)] hover:bg-[var(--color-success-200)]',
-    destructive: 'bg-[var(--color-error-50)] text-[var(--color-error-600)] hover:bg-[var(--color-error-100)]',
+    neutral: 'bg-[var(--color-grey-100)] text-[var(--color-blue-600)] hover:bg-[var(--color-grey-200)]',
+    positive: 'bg-[var(--color-green-100)] text-[var(--color-green-700)] hover:bg-[var(--color-green-200)]',
+    destructive: 'bg-[var(--color-red-50)] text-[var(--color-red-600)] hover:bg-[var(--color-red-100)]',
   }[intent];
 
   return (
@@ -228,9 +228,9 @@ export function Card({
   children: ReactNode;
 }) {
   const skin = {
-    light: 'bg-[var(--color-blue-50)] text-[var(--color-black-700)]',
-    lightAlt: 'bg-[var(--color-blue-100)] text-[var(--color-black-700)]',
-    white: 'bg-[var(--color-white)] text-[var(--color-black-700)] border border-[var(--color-black-100)]',
+    light: 'bg-[var(--color-blue-50)] text-[var(--color-black)]',
+    lightAlt: 'bg-[var(--color-blue-100)] text-[var(--color-black)]',
+    white: 'bg-[var(--color-white)] text-[var(--color-black)] border border-[var(--color-grey-100)]',
     // border is one ramp step lighter than the surface it sits on
     blue: 'bg-[var(--color-blue-600)] text-[var(--color-white)] border-[1.25px] border-[var(--color-blue-500)]',
   }[variant];
@@ -253,7 +253,7 @@ export function Avatar({
       // Placeholder never matches its own container, or the avatar vanishes.
       className={cx(
         'inline-block shrink-0 overflow-hidden rounded-full',
-        onLight ? 'bg-[var(--color-blue-100)]' : 'bg-[var(--color-black-200)]',
+        onLight ? 'bg-[var(--color-blue-100)]' : 'bg-[var(--color-grey-200)]',
       )}
       style={{ width: size, height: size }}
     >
@@ -314,12 +314,12 @@ export function Input({
         'focus-within:outline focus-within:outline-2 focus-within:outline-offset-2',
         onBlue
           ? 'border border-[var(--color-blue-500)] bg-[var(--color-blue-500)] focus-within:outline-[var(--color-white)]'
-          : 'border border-[var(--color-black-200)] bg-[var(--color-white)] focus-within:outline-[var(--color-blue-600)]',
+          : 'border border-[var(--color-grey-200)] bg-[var(--color-white)] focus-within:outline-[var(--color-blue-600)]',
         className,
       )}
     >
       {icon ? (
-        <span className={cx('grid size-[20px] place-items-center', onBlue ? 'text-[var(--color-blue-300)]' : 'text-[var(--color-black-500)]')}>
+        <span className={cx('grid size-[20px] place-items-center', onBlue ? 'text-[var(--color-blue-300)]' : 'text-[var(--color-grey-500)]')}>
           {icon}
         </span>
       ) : null}
@@ -328,7 +328,7 @@ export function Input({
           'min-w-0 flex-1 bg-transparent text-[14px] leading-[100%] outline-none',
           onBlue
             ? 'text-[var(--color-white)] placeholder:text-[var(--color-blue-300)]'
-            : 'text-[var(--color-black-700)] placeholder:text-[var(--color-black-400)]',
+            : 'text-[var(--color-black)] placeholder:text-[var(--color-grey-400)]',
         )}
         {...rest}
       />
@@ -353,7 +353,7 @@ export function SegmentedToggle<T extends string>({
   marker?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex w-full gap-0 rounded-[40px] bg-[var(--color-black-100)] p-[4px]">
+    <div role="radiogroup" aria-label={label} className="flex w-full gap-0 rounded-[40px] bg-[var(--color-grey-100)] p-[4px]">
       {options.map((opt) => {
         const active = opt === value;
         return (
@@ -368,7 +368,7 @@ export function SegmentedToggle<T extends string>({
               'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue-600)]',
               active
                 ? 'bg-[var(--color-white)] text-[var(--color-blue-600)]'
-                : 'text-[var(--color-black-400)] hover:text-[var(--color-black-500)]',
+                : 'text-[var(--color-grey-400)] hover:text-[var(--color-grey-500)]',
             )}
           >
             {marker && active ? (
@@ -416,7 +416,7 @@ export function SegmentedBar({
           : 'bg-[var(--color-blue-600)]'
         : onBlue
           ? 'bg-[var(--color-blue-500)]'
-          : 'bg-[var(--color-black-200)]',
+          : 'bg-[var(--color-grey-200)]',
     );
 
   if (!onSelect) {
@@ -425,7 +425,7 @@ export function SegmentedBar({
         aria-hidden
         className={cx(
           'flex w-full items-center gap-[2px] rounded-[40px] p-[2px]',
-          onBlue ? 'bg-[var(--color-blue-700)]' : 'bg-[var(--color-black-100)]',
+          onBlue ? 'bg-[var(--color-blue-700)]' : 'bg-[var(--color-grey-100)]',
         )}
       >
         {Array.from({ length: count }).map((_, i) => (
@@ -459,7 +459,7 @@ export function SegmentedBar({
 
 export function CompactList({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <ul className={cx('overflow-hidden rounded-[16px] border border-[var(--color-black-200)]', className)}>{children}</ul>
+    <ul className={cx('overflow-hidden rounded-[16px] border border-[var(--color-grey-200)]', className)}>{children}</ul>
   );
 }
 
@@ -480,23 +480,23 @@ export function CompactListItem({
     <li
       className={cx(
         'flex items-center justify-between gap-[28px] p-[12px]',
-        complete && 'bg-[var(--color-black-100)]',
-        !last && 'border-b border-[var(--color-black-200)]',
+        complete && 'bg-[var(--color-grey-100)]',
+        !last && 'border-b border-[var(--color-grey-200)]',
       )}
     >
       <span className="flex items-center gap-[12px]">
         <span
           className={cx(
             'grid size-[48px] shrink-0 place-items-center rounded-[12px] p-[14px]',
-            complete ? 'bg-[var(--color-blue-200)]' : 'bg-[var(--color-black-100)]',
+            complete ? 'bg-[var(--color-blue-200)]' : 'bg-[var(--color-grey-100)]',
             'text-[var(--color-blue-600)]',
           )}
         >
           {icon}
         </span>
         <span className="flex flex-col gap-[2px]">
-          <span className="text-[14px] font-medium leading-[16px] text-[var(--color-black-700)]">{title}</span>
-          <span className="text-[13px] leading-[18px] text-[var(--color-black-500)]">{description}</span>
+          <span className="text-[14px] font-medium leading-[16px] text-[var(--color-black)]">{title}</span>
+          <span className="text-[13px] leading-[18px] text-[var(--color-grey-500)]">{description}</span>
         </span>
       </span>
 
@@ -531,7 +531,7 @@ export function SignalGroup({
       <h3
         className={cx(
           'text-[14px] font-medium leading-[100%] tracking-[0.5px]',
-          surface === 'blue' ? 'text-[var(--color-blue-300)]' : 'text-[var(--color-black-500)]',
+          surface === 'blue' ? 'text-[var(--color-blue-300)]' : 'text-[var(--color-grey-500)]',
         )}
       >
         {label}
@@ -594,7 +594,7 @@ export function ConfidenceBand({
       <span
         className={cx(
           'text-[13px] leading-[18px] capitalize',
-          surface === 'blue' ? 'text-[var(--color-white)]' : 'text-[var(--color-black-700)]',
+          surface === 'blue' ? 'text-[var(--color-white)]' : 'text-[var(--color-black)]',
         )}
       >
         {band} confidence
@@ -649,7 +649,7 @@ export function SectionLabel({ children, className = '' }: { children: ReactNode
   return (
     <span
       className={cx(
-        'block text-[14px] font-medium uppercase leading-[100%] tracking-[0.5px] text-[var(--color-black-500)]',
+        'block text-[14px] font-medium uppercase leading-[100%] tracking-[0.5px] text-[var(--color-grey-500)]',
         className,
       )}
     >
@@ -671,9 +671,9 @@ export function StepHeader({ label, heading, body }: { label: string; heading: R
   return (
     <header className="mb-[24px] flex flex-col">
       <SectionLabel>{label}</SectionLabel>
-      {/* Heading 4. On a light surface the heading is Black 700 and the
+      {/* Heading 4. On a light surface the heading is Black and the
           emphasis inside it is Blue 600 — yellow never lands on light. */}
-      <h2 className="type-display mt-[6px] text-[32px] font-normal leading-[100%] text-[var(--color-black-700)]">
+      <h2 className="type-display mt-[6px] text-[32px] font-normal leading-[100%] text-[var(--color-black)]">
         {heading}
       </h2>
       {/* 12, not the 4 the scale first said. The scale measures BOXES, and a
@@ -683,7 +683,7 @@ export function StepHeader({ label, heading, body }: { label: string; heading: R
           than the metric 6 above it, under a heading four times the size.
           These are optical values; see design.md 3. */}
       {body ? (
-        <p className="mt-[12px] max-w-[44ch] text-[16px] leading-[120%] text-[var(--color-black-700)]">{body}</p>
+        <p className="mt-[12px] max-w-[44ch] text-[16px] leading-[120%] text-[var(--color-black)]">{body}</p>
       ) : null}
     </header>
   );
@@ -711,7 +711,7 @@ export function StepSection({
         <div className="flex items-center justify-between gap-[12px]">
           <SectionLabel>{label}</SectionLabel>
           {aside ? (
-            <span className="text-[13px] font-medium leading-[120%] tracking-[1.5px] text-[var(--color-black-500)]">
+            <span className="text-[13px] font-medium leading-[120%] tracking-[1.5px] text-[var(--color-grey-500)]">
               {aside}
             </span>
           ) : null}
@@ -727,7 +727,7 @@ export function Well({ children, className = '' }: { children: ReactNode; classN
   return (
     <div
       className={cx(
-        'rounded-[12px] border border-[var(--color-black-200)] bg-[var(--color-black-50)] p-[16px]',
+        'rounded-[12px] border border-[var(--color-grey-200)] bg-[var(--color-grey-50)] p-[16px]',
         className,
       )}
     >
@@ -744,7 +744,7 @@ export function Well({ children, className = '' }: { children: ReactNode; classN
  */
 export function ListContainer({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx('overflow-hidden rounded-[12px] border border-[var(--color-black-100)]', className)}>
+    <div className={cx('overflow-hidden rounded-[12px] border border-[var(--color-grey-100)]', className)}>
       {children}
     </div>
   );
@@ -763,8 +763,8 @@ export function ListBand({
   return (
     <div
       className={cx(
-        'flex items-center border-b border-[var(--color-black-100)] px-[16px]',
-        recessed ? 'bg-[var(--color-black-50)] py-[8px]' : 'py-[12px]',
+        'flex items-center border-b border-[var(--color-grey-100)] px-[16px]',
+        recessed ? 'bg-[var(--color-grey-50)] py-[8px]' : 'py-[12px]',
         className,
       )}
     >
@@ -799,7 +799,7 @@ export function CheckDot({ checked }: { checked: boolean }) {
         'grid size-[20px] shrink-0 place-items-center rounded-full border text-[11px] font-medium leading-none transition-colors',
         checked
           ? 'border-[var(--color-blue-600)] bg-[var(--color-blue-600)] text-[var(--color-white)]'
-          : 'border-[var(--color-black-200)] text-transparent',
+          : 'border-[var(--color-grey-200)] text-transparent',
       )}
     >
       ✓
@@ -841,14 +841,14 @@ export function SelectRow({
         selected
           ? 'border-[var(--color-blue-600)] bg-[var(--color-blue-100)]'
           : bare
-            ? 'border-transparent hover:bg-[var(--color-black-50)]'
-            : 'border-[var(--color-black-100)] hover:bg-[var(--color-black-50)]',
+            ? 'border-transparent hover:bg-[var(--color-grey-50)]'
+            : 'border-[var(--color-grey-100)] hover:bg-[var(--color-grey-50)]',
         className,
       )}
       {...rest}
     >
       {leading}
-      <span className="min-w-0 flex-1 text-[14px] leading-[16px] text-[var(--color-black-700)]">{children}</span>
+      <span className="min-w-0 flex-1 text-[14px] leading-[16px] text-[var(--color-black)]">{children}</span>
       {trailing}
       {dot ? <CheckDot checked={selected} /> : null}
     </button>
@@ -875,7 +875,7 @@ export function Chip({
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue-600)]',
         selected
           ? 'border-[var(--color-blue-600)] bg-[var(--color-blue-600)] text-[var(--color-white)]'
-          : 'border-[var(--color-black-100)] bg-[var(--color-black-100)] text-[var(--color-black-700)] hover:border-[var(--color-black-200)]',
+          : 'border-[var(--color-grey-100)] bg-[var(--color-grey-100)] text-[var(--color-black)] hover:border-[var(--color-grey-200)]',
         className,
       )}
       {...rest}
@@ -894,7 +894,7 @@ export function FieldShell({ children, className = '' }: { children: ReactNode; 
   return (
     <div
       className={cx(
-        'flex items-center gap-[12px] rounded-[8px] border border-[var(--color-black-200)] bg-[var(--color-white)] px-[16px] py-[12px]',
+        'flex items-center gap-[12px] rounded-[8px] border border-[var(--color-grey-200)] bg-[var(--color-white)] px-[16px] py-[12px]',
         'transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--color-blue-600)]',
         className,
       )}
@@ -944,7 +944,7 @@ export function NumberPagination({
               'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue-600)]',
               active
                 ? 'border-[var(--color-blue-600)] bg-[var(--color-blue-600)] text-[var(--color-white)]'
-                : 'border-[var(--color-black-200)] bg-[var(--color-white)] text-[var(--color-black-700)] hover:border-[var(--color-black-300)]',
+                : 'border-[var(--color-grey-200)] bg-[var(--color-white)] text-[var(--color-black)] hover:border-[var(--color-grey-300)]',
             )}
           >
             {item.label}
@@ -960,8 +960,8 @@ export function FieldInput({ className = '', ...rest }: InputHTMLAttributes<HTML
   return (
     <input
       className={cx(
-        'min-w-0 flex-1 bg-transparent text-[14px] leading-[100%] text-[var(--color-black-700)] outline-none',
-        'placeholder:text-[var(--color-black-400)]',
+        'min-w-0 flex-1 bg-transparent text-[14px] leading-[100%] text-[var(--color-black)] outline-none',
+        'placeholder:text-[var(--color-grey-400)]',
         className,
       )}
       {...rest}
@@ -973,8 +973,8 @@ export function Textarea({ className = '', ...rest }: TextareaHTMLAttributes<HTM
   return (
     <textarea
       className={cx(
-        'w-full resize-none rounded-[8px] border border-[var(--color-black-200)] bg-[var(--color-white)] px-[16px] py-[12px]',
-        'text-[16px] leading-[120%] text-[var(--color-black-700)] outline-none placeholder:text-[var(--color-black-400)]',
+        'w-full resize-none rounded-[8px] border border-[var(--color-grey-200)] bg-[var(--color-white)] px-[16px] py-[12px]',
+        'text-[16px] leading-[120%] text-[var(--color-black)] outline-none placeholder:text-[var(--color-grey-400)]',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-blue-600)]',
         className,
       )}
@@ -998,26 +998,26 @@ export function Accordion({
   children: ReactNode;
 }) {
   return (
-    <div className="overflow-hidden rounded-[12px] border border-[var(--color-black-100)]">
+    <div className="overflow-hidden rounded-[12px] border border-[var(--color-grey-100)]">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
         className={cx(
-          'flex w-full items-center gap-[10px] px-[16px] py-[14px] text-left transition-colors hover:bg-[var(--color-black-50)]',
+          'flex w-full items-center gap-[10px] px-[16px] py-[14px] text-left transition-colors hover:bg-[var(--color-grey-50)]',
           'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-blue-600)]',
         )}
       >
-        <span className="flex-1 text-[16px] font-medium leading-[20px] tracking-[0.5px] text-[var(--color-black-700)]">
+        <span className="flex-1 text-[16px] font-medium leading-[20px] tracking-[0.5px] text-[var(--color-black)]">
           {title}
         </span>
-        <span className="min-w-[14px] text-right text-[13px] leading-[18px] text-[var(--color-black-500)]">
+        <span className="min-w-[14px] text-right text-[13px] leading-[18px] text-[var(--color-grey-500)]">
           {count || ''}
         </span>
         <ChevronGlyph open={open} />
       </button>
       {open ? (
-        <div className="flex flex-col gap-[6px] border-t border-[var(--color-black-100)] p-[8px]">{children}</div>
+        <div className="flex flex-col gap-[6px] border-t border-[var(--color-grey-100)] p-[8px]">{children}</div>
       ) : null}
     </div>
   );
@@ -1030,7 +1030,7 @@ function ChevronGlyph({ open }: { open: boolean }) {
       height="12"
       viewBox="0 0 12 12"
       aria-hidden
-      className={cx('shrink-0 text-[var(--color-black-500)] transition-transform', open && 'rotate-180')}
+      className={cx('shrink-0 text-[var(--color-grey-500)] transition-transform', open && 'rotate-180')}
     >
       {/* Drawn on a 12 grid at 12px, so the attribute IS the rendered weight. */}
       <path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth={iconStroke(12, 12)} strokeLinecap="round" strokeLinejoin="round" />
@@ -1066,10 +1066,10 @@ export function DaylightBand({
   className?: string;
 }) {
   const onBlue = surface === 'blue';
-  const track = onBlue ? 'var(--color-blue-700)' : 'var(--color-black-100)';
+  const track = onBlue ? 'var(--color-blue-700)' : 'var(--color-grey-100)';
   const fill = onBlue
     ? { me: 'var(--color-white)', overlap: 'var(--color-blue-400)', off: 'var(--color-blue-500)' }[tone]
-    : { me: 'var(--color-blue-600)', overlap: 'var(--color-blue-300)', off: 'var(--color-black-300)' }[tone];
+    : { me: 'var(--color-blue-600)', overlap: 'var(--color-blue-300)', off: 'var(--color-grey-300)' }[tone];
 
   const norm = (h: number) => ((h % 24) + 24) % 24;
   const pct = (h: number) => ((h / 24) * 100).toFixed(2);
@@ -1124,7 +1124,7 @@ export function AvailabilitySlot({ day, times, surface = 'light' }: { day: strin
       <span
         className={cx(
           'text-[12px] font-medium uppercase leading-[120%] tracking-[1px]',
-          onBlue ? 'text-[var(--color-blue-300)]' : 'text-[var(--color-black-500)]',
+          onBlue ? 'text-[var(--color-blue-300)]' : 'text-[var(--color-grey-500)]',
         )}
       >
         {day}
@@ -1132,7 +1132,7 @@ export function AvailabilitySlot({ day, times, surface = 'light' }: { day: strin
       {times.map((t) => (
         <span
           key={t}
-          className={cx('text-[14px] leading-[16px]', onBlue ? 'text-[var(--color-white)]' : 'text-[var(--color-black-700)]')}
+          className={cx('text-[14px] leading-[16px]', onBlue ? 'text-[var(--color-white)]' : 'text-[var(--color-black)]')}
         >
           {t}
         </span>

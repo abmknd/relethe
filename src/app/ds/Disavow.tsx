@@ -47,7 +47,7 @@ export function DisavowDialog({
     return (
       <VerdictDialog
         title={`${first} is disavowed`}
-        body={`Relethe won’t suggest ${first} to you again. They’re never told. You can retract this under Matches, Disavowed.`}
+        body={`Relethe won’t suggest ${first} to you again. They’re never told it was you. You can retract this under Matches, Disavowed.`}
         onClose={onDone}
       />
     );

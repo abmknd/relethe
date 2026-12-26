@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
-  BadgeButton, BadgeText, Button, copyText, EmptyState, IllustratedCard, InfoBanner, Modal, ModeDropdown, OptionsMenu, PageBar, Panel, SalonPass, SectionLabel, SettingsBar, StretchRow, blueUpdateToast, redErrorToast, useMessage,
-  type PanelRow, BODY_4A, BODY_5A, DateTile, NowTile, TITLE_4B,
+  BadgeButton, BadgeText, Button, copyText, EmptyState, IllustratedCard, Modal, ModeDropdown, OptionsMenu, PageBar, Panel, SalonPass, SectionLabel, SettingsBar, StretchRow, blueUpdateToast, redErrorToast, useMessage,
+  type PanelRow, BODY_4A, BODY_5A, DateTile, NowTile, PanelInfoCard, TITLE_4B,
 } from '../ds';
 import { ArrowUp02SharpIcon, CallEndFilledIcon, Calendar04Icon, Cancel01Icon, CopyIcon, Edit02Icon, MessageAdd01Icon, RoomsOutlinedIcon, UserAdd02Icon } from '../../assets/system-icons';
 import cafeArt from '../../assets/app/cafe-illustration.webp';
@@ -93,7 +93,7 @@ export function RoomEventsAside() {
   if (!plan) {
     return (
       <>
-        <InfoBanner title="What a salon is" body="A call a room holds on one topic. Everyone in the room is invited, unless the host takes someone off the list." />
+        <PanelInfoCard title="What a salon is">A call a room holds on one topic. Everyone in the room is invited, unless the host takes someone off the list.</PanelInfoCard>
         <YourSalons />
       </>
     );
@@ -230,7 +230,7 @@ export function SalonModal({ id }: { id: string }) {
   const row = 'flex w-full px-[20px] py-[12px] ' + RULED;
   return (
     <Modal open onClose={shut} label={e.name} top="tall">
-      <SettingsBar title="Salon" onBack={shut} action={<OptionsMenu float label="Salon options" rows={rows} />} />
+      <SettingsBar title="Salon" onBack={shut} action={<OptionsMenu label="Salon options" rows={rows} />} />
       <div className="w-full shrink-0 border-b border-[var(--border-neutral-default)] bg-[var(--surface-primary-subtle)] p-[20px]">
         <SalonPass
           title={e.name}

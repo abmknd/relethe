@@ -194,7 +194,6 @@ export const startedLine = (start: string, at: number, now: number, zone = true)
   `${clock(start)}${zone ? ' (EST)' : ''}, started ${ago(at, now)}`;
 export const num = (n: number) => n.toLocaleString('en-US');
 /** 1640 -> 1.6k. */
-export const short = (n: number) => (n < 1000 ? String(n) : `${(Math.floor(n / 100) / 10).toFixed(1).replace(/\.0$/, '')}k`);
 export const sinceOf = (r: Room) => noon(r.date).toLocaleDateString('en-US', { month: 'long' }) + ', ' + noon(r.date).getFullYear();
 /** What the note under a room says: how you came to be in it. */
 export const originOf = (r: Room) =>

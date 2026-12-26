@@ -90,7 +90,7 @@ export function useFollowing(handle: string): [boolean, (on: boolean) => void] {
  */
 export type AppPlace =
   | 'availability' | 'notifications' | 'messages' | 'explore' | 'synth' | 'signal-log'
-  | 'matches' | 'upcoming' | 'following' | 'disavowed' | 'privacy'
+  | 'matches' | 'upcoming' | 'following' | 'disavowed' | 'privacy' | 'karma'
   /** Out of the app, to the landing: a deactivated or deleted account. */
   | 'signed-out';
 export const AppGoContext = createContext<((to: AppPlace, who?: PersonRef) => void) | null>(null);

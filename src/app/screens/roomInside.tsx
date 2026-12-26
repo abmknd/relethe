@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  AvatarStack, BadgeText, Button, ButtonText, CaughtUp, CompactIcon, ComposePost, ComposeReply, copyText, EmptyState, GlassTag, GreetingCard, Icon, InfoBanner, OptionsMenu, Panel, PanelCount, Reply,
+  AvatarStack, BadgeText, Button, ButtonText, CaughtUp, CompactIcon, ComposePost, ComposeReply, copyText, EmptyState, GlassTag, GreetingCard, Icon, OptionsMenu, Panel, PanelCount, PanelInfoCard, Reply,
   ReplyContext, SearchBar, SeatField, SectionLabel, SeeAllModal, SettingsBar, StretchRow, blueUpdateToast, redErrorToast,
   type Glyph, type PanelRow, type PostExtras, type PostTag, BODY_3A, BODY_4A, BODY_5A, POST_TAGS, TITLE_1, TITLE_2, TITLE_4B, TITLE_6,
 } from '../ds';
@@ -432,10 +432,7 @@ export function RoomSubAside({ id }: { id: string }) {
         ))}
       </Panel>
       {r && owns(r) && heirsOf(r).length === 0 && (
-        <InfoBanner
-          title="No successor yet"
-          body="Appoint one in Room settings. If you leave without one, the room is deleted."
-        />
+        <PanelInfoCard title="No successor yet">Appoint one in Room settings. If you leave without one, the room is deleted.</PanelInfoCard>
       )}
     </>
   );

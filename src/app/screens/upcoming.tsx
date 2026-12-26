@@ -1,13 +1,13 @@
 import { useContext, useState } from 'react';
 import { NoUpcoming } from '../../assets/spot-illustrations';
 import {
-  AppGoContext, AvatarStack, BadgeButton, BadgeText, ButtonPair, ButtonTextCap, EmptyState, InfoBanner,
-  OptionsMenu, PageBar, Panel, BannerInfo, PoolBar, Tag, blueUpdateToast, greenSuccessToast, redErrorToast, useMessage, UserHeader, 
+  AppGoContext, AvatarStack, BadgeButton, BadgeText, ButtonPair, ButtonTextCap, EmptyState,
+  PageBar, Panel, PanelInfoCard, PoolBar, SubCard, Tag, blueUpdateToast, greenSuccessToast, redErrorToast, useMessage, UserHeader, 
 } from '../ds';
 import {
-  Calendar02Icon, CalendarSetting02Icon, CalendarUpload02Icon, Cancel01Icon, CopyIcon, MessageAdd01Icon, Notification01Icon, PauseIcon, PlayIcon,
+  CalendarSetting02Icon, CalendarUpload02Icon, CopyIcon, MessageAdd01Icon, Notification01Icon, PauseIcon, PlayIcon,
 } from '../../assets/system-icons';
-import { BODY_5B, BODY_5C, BODY_6, TITLE_5B, TITLE_6 } from '../ds/type';
+import { BODY_5B, BODY_6, TITLE_6 } from '../ds/type';
 import {
   MEETINGS_DONE, MEETINGS_TARGET,
   type Meeting, type WeekRow,
@@ -22,75 +22,28 @@ import { CancelMeetingDialog, PickTimeDialog } from './meetingDialogs';
  * THE PAGE THE BRIEF ASKED FOR BY NAME. The rail has had an Upcoming row since
  * the first pass and it resolved to nothing, because the four matches pages
  * were built from `PersonCard` and this one is not a person list. It is a
- * SCHEDULE: a tag and a date over a bordered meeting box, with an availability
- * timeline in the right column instead of a search bar and a card.
- *
- *     main-content      424x820
- *     invite-top-bar    424x52        "Your upcoming matches"
- *     upcoming-next     424x288       20 + 20 + 16 + 164 + 16 + 32 + 20
- *     upcoming-upcoming 424x240  x2   20 + 20 + 16 + 164 + 20
- *     right-sidebar     320x670       474 + 20 + 176
- *
- * THE FIRST CARD IS THE ONLY ONE WITH BUTTONS. `action-buttons` 1094:12139 is
- * a child of `upcoming-next` and of neither other card, which is the 48 those
- * two give back. RESCHEDULE and JOIN CALL are not repeated down the list
- * because only the next meeting is joinable.
+ * SCHEDULE, with an availability timeline in the right column instead of a search
+ * bar and a card. Its items were a tag and a date over a bordered box until the
+ * owner's redesign of 2026-12-26: see `MeetingCard`.
  */
 
 const CARD = 'rounded-[16px] bg-[var(--surface-neutral-default)]';
 
-/**
- * MEET INFO — `meet-info` 1085:19209.
- *
- * A 20-tall Tag then the date, at a 4 gap. The date's two halves differ in
- * WEIGHT AND INK and not in size: the day is Regular `text/default/caption`,
- * the time is Medium `text/default/body`. Both 13/16 uppercase.
- */
-function MeetInfo({ meeting, onMove, onDrop }: { meeting: Meeting; onMove: () => void; onDrop: () => void }) {
-  return (
-    <div className="flex w-full items-center gap-[4px]" data-node="1085:19209">
-      <Tag size="sm" tone={meeting.tag.tone}>{meeting.tag.label}</Tag>
-      <div className="flex items-center gap-[6px] uppercase" data-node="1085:19212">
-        <span className={'text-[var(--text-default-caption)] ' + BODY_5C}>{meeting.day}</span>
-        <span className={'text-[var(--text-default-body)] ' + TITLE_5B}>{meeting.time}</span>
-      </div>
-      {/* Every meeting can be moved or called off, not only the next one, and
-          the frame's buttons are the next one's alone. */}
-      <span className="ml-auto flex">
-        <OptionsMenu
-          label={`Options for your meeting with ${meeting.name}`}
-          rows={[
-            { label: 'Reschedule', glyph: Calendar02Icon, onSelect: onMove },
-            { label: 'Cancel meeting', glyph: Cancel01Icon, danger: true, onSelect: onDrop },
-          ]}
-        />
-      </span>
-    </div>
-  );
-}
-
-/**
- * MEETING MATCH — `meeting-match` 1094:11916.
- *
- * A white box with a 1px `border/neutral/default` on an 8 radius, `p-12`,
- * `gap-16`: the header and the signal in a container of their own, which is
- * what makes this page read as a diary entry rather than a profile row.
- *
- * THE RULE IS AN INSET RING. 12 + 40 + 16 + 84 + 12 = 164 and the frame says
- * 164, so the stroke is drawn inside. A CSS border renders 166.
- *
- * The header is the 16px-name variant, with a `Badge Text` beside the name and
- * a `message-add-01` Badge Button trailing.
- */
-function MeetingMatch({ meeting }: { meeting: Meeting }) {
+/** ONE MEETING (owner, 2026-12-26): who, with where it stands in the queue beside
+ *  the name; the Blue 50 card an Open-house has, with why you match over when it
+ *  is; then its buttons. Any of them can be moved, only the next can be joined,
+ *  and calling one off is inside RESCHEDULE. */
+function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean }) {
+  const [asking, setAsking] = useState<null | 'move' | 'drop'>(null);
+  const first = meeting.name.split(' ')[0];
   const message = useMessage({ name: meeting.name, handle: meeting.handle, avatar: meeting.avatar });
   return (
-    <div
+    <article
       className={
-        'flex w-full flex-col gap-[16px] rounded-[var(--border-radius-md)] p-[12px] ' +
-        'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
+        'flex w-full flex-col gap-[12px] p-[20px] ' +
+        (divided ? 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]' : '')
       }
-      data-node="1094:11916"
+      data-node="1085:19207"
     >
       <UserHeader
         name={meeting.name}
@@ -98,43 +51,24 @@ function MeetingMatch({ meeting }: { meeting: Meeting }) {
         avatar={meeting.avatar}
         verified={meeting.verified}
         size="big"
-        status={meeting.badge && <BadgeText tone="primary">{meeting.badge}</BadgeText>}
-        trailing={
-          <BadgeButton label={`Message ${meeting.name}`} glyph={MessageAdd01Icon} tone="subtle" onClick={message} />
-        }
+        status={<Tag size="sm" tone={meeting.tag.tone}>{meeting.tag.label}</Tag>}
+        trailing={<BadgeButton label={`Message ${meeting.name}`} glyph={MessageAdd01Icon} tone="subtle" onClick={message} />}
       />
-      <BannerInfo parts={meeting.signal} />
-    </div>
-  );
-}
-
-/** `upcoming-next` 1085:19207 and `upcoming-upcoming` 1094:11917. */
-function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean }) {
-  const [asking, setAsking] = useState<null | 'move' | 'drop'>(null);
-  const first = meeting.name.split(' ')[0];
-  return (
-    <article
-      className={
-        'flex w-full flex-col gap-[16px] p-[20px] ' +
-        (divided ? 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]' : '')
-      }
-      data-node="1085:19207"
-    >
-      <MeetInfo meeting={meeting} onMove={() => setAsking('move')} onDrop={() => setAsking('drop')} />
-      <MeetingMatch meeting={meeting} />
-      {meeting.actions && (
-        <ButtonPair
-          quiet={{ label: 'RESCHEDULE', onClick: () => setAsking('move') }}
-          main={{ label: 'JOIN CALL', onClick: () => {
-            if (!busy(`join your meeting with ${first}`)) redErrorToast(`Your call with ${first} opens at ${meeting.when.time}.`);
-          } }}
-        />
-      )}
+      <SubCard line={`${dateOf(meeting.when)} (EST)`}>
+        {meeting.signal.map((x, i) => (typeof x === 'string' ? x : <span key={i} className="text-[var(--text-default-highlight-blue)]">{x.link}</span>))}
+      </SubCard>
+      <ButtonPair
+        quiet={{ label: 'RESCHEDULE', onClick: () => setAsking('move') }}
+        main={meeting.actions ? { label: 'JOIN CALL', onClick: () => {
+          if (!busy(`join your meeting with ${first}`)) redErrorToast(`Your call with ${first} opens at ${meeting.when.time}.`);
+        } } : null}
+      />
       {asking === 'move' && (
         <PickTimeDialog
           name={meeting.name}
           title={`Move your meeting with ${first}?`}
           action="MOVE MEETING"
+          onDrop={() => setAsking('drop')}
           onConfirm={(when) => {
             setAsking(null);
             moveMeeting(meeting.handle, when);
@@ -305,7 +239,7 @@ function AvailabilityPanel() {
 
 /**
  * THE RIGHT COLUMN HAS NO SEARCH BAR. `right-sidebar` 1101:15935 is 670 and
- * holds two children: the availability panel and an `info-banner`. Every other
+ * holds two children: the availability panel and an info card. Every other
  * page in the matches family leads with a search bar, which is why this one
  * does not use the shared `Aside`.
  */
@@ -313,17 +247,10 @@ export function UpcomingAside() {
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none" data-node="1101:15935">
       <AvailabilityPanel />
-      <InfoBanner
-        title="Upcoming matches"
-        body={
-          <>
-            You have weekly meetings according to your{' '}
-            <span className="text-[var(--text-default-highlight-blue)]">Settings.</span>
-            {' '}All matches and meeting dates for the week are sent at once and you can
-            reschedule or cancel by messaging your matches ahead.
-          </>
-        }
-      />
+      <PanelInfoCard title="Upcoming matches">
+        You have weekly meetings according to your <span className="text-[var(--text-default-highlight-blue)]">Settings.</span> All
+        matches and meeting dates for the week are sent at once and you can reschedule or cancel by messaging your matches ahead.
+      </PanelInfoCard>
     </aside>
   );
 }

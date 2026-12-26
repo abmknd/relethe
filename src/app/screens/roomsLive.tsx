@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import {
-  Avatar, AvatarStack, BadgeText, Button, CompactIcon, EmptyState, FloatPanel, GlassTag, InfoBanner, Modal, PageBar, Panel, PassCard, PeoplePicker, Reply, SettingsBar, StretchRow,
+  Avatar, AvatarStack, BadgeText, Button, CompactIcon, EmptyState, FloatPanel, GlassTag, Modal, PageBar, Panel, PanelInfoCard, PassCard, PeoplePicker, Reply, SettingsBar, StretchRow,
   BODY_4A, BODY_5A, TITLE_4B,
 } from '../ds';
 import { VolleyballIcon } from '../../assets/system-icons';
@@ -80,10 +80,7 @@ export function OpenHouseAside() {
   return (
     <>
       <HouseHistory />
-      <InfoBanner
-        title="Who you see here"
-        body="Hosts you follow, your matches, and people you share a room with. Anyone can join in while it runs."
-      />
+      <PanelInfoCard title="Who you see here">Hosts you follow, your matches, and people you share a room with. Anyone can join in while it runs.</PanelInfoCard>
     </>
   );
 }

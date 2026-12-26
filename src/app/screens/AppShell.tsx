@@ -2,7 +2,7 @@ import { useContext, useState, type ReactNode } from 'react';
 import { Brandmark } from '../components/landing/brand';
 import {
   AppGoContext, Avatar, AvatarStack, BadgeButton, BODY_3A, BODY_4A, BODY_5A, BODY_5B,
-  Button, CaughtUp, ComposePost, Divider, EmptyState, FloatingTabBar, Icon, IllustratedCard, InviteCard,
+  Button, CaughtUp, ComposePost, Divider, EmptyState, FloatingTabBar, Icon, InviteCard,
   MOBILE_TABBAR_CLEARANCE, MobileTopBar, RailStrip,
   NavItem, PageBar, PeopleCard, PersonCard, Post, ProfileMenu,
   SectionLabel, BannerInfo, Sidebar, SuggestedProfile, TabBar as TabBarRow,
@@ -15,13 +15,13 @@ import {
   KarmaOutlinedIcon,
   Calendar03Icon, ChartRelationshipIcon, CheckmarkBadge02Icon,
   Clock03Icon, GlobalIcon, Home01Icon, Linkedin02Icon, MailOpenIcon,
-  Message01Icon, MessageAdd01Icon,
+  Message01Icon,
   Notification01Icon, PlusSignIcon, PuzzleIcon,
   SearchingIcon, SentIcon, Setting03Icon, SubstackIcon, UserAdd02Icon,
   UserCheck02Icon, RoomsOutlinedIcon, SalonOutlinedIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
 } from '../../assets/system-icons';
 import {
-  FAVES, FAVES_MORE, FEED_RAIL, FOLLOW, FOLLOW_MORE, MATCHES, ME, NAV, POSTS, RAILS,
+  FEED_RAIL, FOLLOW, FOLLOW_MORE, MATCHES, ME, NAV, POSTS, RAILS,
   type Profile,
 } from './appDemo';
 import { myPosts, postKey } from './profileStore';
@@ -324,8 +324,7 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
 //   the heights  212 / 212 / 192, set by the banner's line count. The old card
 //                had `pb-18 pt-14` around the bio and no fixed relationship to
 //                the frame at all.
-//   the aside    `your-faves` FIRST at y=60, then `card-playful-illustrated` at
-//                y=488. It rendered the promo first.
+//   the aside    Activate Synth, then Review matches (owner, 2026-12-26)
 //
 // Only `matches / matches` is built. The other four rails say so rather than
 // drawing this page under their name — see MATCH_PAGES in appDemo.
@@ -354,7 +353,7 @@ function MatchesView({ empty = false }: {
   }
   return (
     <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
-      <PageBar title="Your invites" menu={[{ label: 'Invite someone', glyph: UserAdd02Icon, onSelect: invite }]} />
+      <PageBar title="Your matches" menu={[{ label: 'Invite someone', glyph: UserAdd02Icon, onSelect: invite }]} />
       {MATCHES.map((m, i) => (
         <PersonCard key={m.handle} person={m} divided={i < MATCHES.length - 1}>
           <BannerInfo pre={m.signal.pre} link={m.signal.link} post={m.signal.post} tone={m.signal.tone} />
@@ -698,50 +697,18 @@ function SuggestionsView({
 //   body       text/default/subtle         text/neutral/hover (Blue 200)
 //   action     Button `fill`               Button `outline-on-color`
 
-function AsideColumn({ isFeed }: { isFeed: boolean }) {
-  const invite = useInvite();
-  const go = useContext(AppGoContext);
+function AsideColumn() {
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none">
       <PageSearch />
-
-      {isFeed ? (
-        <>
-          <InviteCard onAction={invite} />
-          <PeopleCard
-            title="Who to follow"
-            people={FOLLOW}
-            more={FOLLOW_MORE}
-            action={PlusSignIcon}
-            actionLabel={(n) => `Follow ${n}`}
-          />
-        </>
-      ) : (
-        <>
-          {/* YOUR FAVES COMES FIRST. 936:8392 sits at y=60, directly under the
-              search bar, and `card-playful-illustrated` at y=488. The promo was
-              rendered first here, which put the only blue card in the column
-              above the list it is meant to follow. */}
-          <PeopleCard
-            title="Your faves"
-            people={FAVES}
-            more={FAVES_MORE}
-            action={MessageAdd01Icon}
-            actionLabel={(n) => `Message ${n}`}
-          />
-          <IllustratedCard
-            variant="blue"
-            title="Activate Synth"
-            /* The frame reads INVITE here; the label is ACTIVATE. */
-            action="ACTIVATE"
-            onAction={() => go?.('synth')}
-            /* FIVE, not ten. The frame says "weekly ten"; the weekly cap is
-               five introductions and the Empty States copy spec makes any copy
-               implying more a defect, not a preference. */
-            body="Set your own standards for who reaches you, meet beyond your weekly five, and let the engine work a wider circle on your behalf."
-          />
-        </>
-      )}
+      <InviteCard onAction={useInvite()} />
+      <PeopleCard
+        title="Who to follow"
+        people={FOLLOW}
+        more={FOLLOW_MORE}
+        action={PlusSignIcon}
+        actionLabel={(n) => `Follow ${n}`}
+      />
     </aside>
   );
 }

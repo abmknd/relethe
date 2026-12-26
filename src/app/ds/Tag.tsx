@@ -58,6 +58,7 @@ export function Tag({
   tone = 'default',
   size = 'md',
   live = false,
+  onColor = false,
   onRemove,
 }: {
   children: ReactNode;
@@ -70,6 +71,8 @@ export function Tag({
    * motion.
    */
   live?: boolean;
+  /** On a tinted card: white behind the same ink. */
+  onColor?: boolean;
   /** `Cancel=true`. A removable Tag gets a 12px `cancel-01` after an 8 gap. */
   onRemove?: () => void;
 }) {
@@ -77,7 +80,7 @@ export function Tag({
     <span
       className={
         'inline-flex shrink-0 items-center gap-[8px] whitespace-nowrap rounded-[var(--border-radius-md)] ' +
-        TAG_SIZE[size] + ' ' + TAG_TONE[tone]
+        TAG_SIZE[size] + ' ' + (onColor ? TAG_TONE[tone].replace(/bg-\S+/, 'bg-[var(--surface-neutral-default)]') : TAG_TONE[tone])
       }
     >
       {live && (
@@ -173,6 +176,8 @@ const BADGE_TONE = {
   /** The room you are inviting people to, on the "are you sure". */
   secondary: 'bg-[var(--surface-secondary-subtle-hover)] text-[var(--text-default-body)]',
   success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-deep)]',
+  /** BLOCKED: Red 600 on Red 50 (owner, 2026-12-26). */
+  error: 'bg-[var(--surface-error-subtle)] text-[var(--text-error-default)]',
   /**
    * WHITE behind `text/primary/default` — FREE on the Basic plan card and the
    * "Go annual, save $20" flag beside the price, both of which sit on Blue 50.

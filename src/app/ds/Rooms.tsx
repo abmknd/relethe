@@ -70,14 +70,15 @@ export function SeatField({ taken, total = 111, size = 'row' }: { taken: number;
 }
 
 /** DATE TILE: the month over the day, before a salon's name. Blue 50 while it is
- *  still to come, Grey 50 once it is `over` (owner, 2026-12-25). */
-export function DateTile({ month, day, over = false }: { month: string; day: number; over?: boolean }) {
+ *  still to come, Grey 50 once it is `over` (owner, 2026-12-25), white on a
+ *  tinted card (`onColor`, 2026-12-26). */
+export function DateTile({ month, day, over = false, onColor = false }: { month: string; day: number; over?: boolean; onColor?: boolean }) {
   return (
     <span
       aria-hidden
       className={
         'flex w-[48px] shrink-0 flex-col overflow-hidden rounded-[8px] pb-[6px] pt-[4px] text-center ' +
-        (over ? 'bg-[var(--surface-neutral-subtle)]' : 'bg-[var(--surface-primary-subtle)]')
+        (onColor ? 'bg-[var(--surface-neutral-default)]' : over ? 'bg-[var(--surface-neutral-subtle)]' : 'bg-[var(--surface-primary-subtle)]')
       }
     >
       <span className={'uppercase text-[var(--text-default-subtle)] ' + BODY_6B}>{month}</span>
@@ -90,11 +91,11 @@ export function DateTile({ month, day, over = false }: { month: string; day: num
  *  tall as the day is, on Blue 50. While you are in it the button is a moving
  *  waveform the same size and no disc: four bars, as thick as the Open-house's
  *  (owner, 2026-12-25). */
-export function NowTile({ inside = false }: { inside?: boolean }) {
+export function NowTile({ inside = false, onColor = false }: { inside?: boolean; onColor?: boolean }) {
   return (
     <span
       aria-hidden
-      className="flex w-[48px] shrink-0 flex-col items-center overflow-hidden rounded-[8px] bg-[var(--surface-primary-subtle)] pb-[6px] pt-[4px] text-center"
+      className={'flex w-[48px] shrink-0 flex-col items-center overflow-hidden rounded-[8px] pb-[6px] pt-[4px] text-center ' + (onColor ? 'bg-[var(--surface-neutral-default)]' : 'bg-[var(--surface-primary-subtle)]')}
     >
       <span className={'uppercase text-[var(--text-default-caption)] ' + BODY_6B}>Now</span>
       {inside ? (

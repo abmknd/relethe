@@ -178,3 +178,7 @@ export { StarIcon } from './star';
 export { VideoOffFilledIcon } from './video-off-filled';
 export { VideoOnFilledIcon } from './video-on-filled';
 export { VideoOnIcon } from './video-on';
+export { DarkModeIcon } from './dark-mode';
+export { LightModeIcon } from './light-mode';
+export { SortByNewestIcon } from './sort-by-newest';
+export { SortByOldestIcon } from './sort-by-oldest';

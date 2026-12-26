@@ -296,7 +296,7 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
                 <Icon as={copied ? Tick02Icon : CopyIcon} size={16} />
               </button>
             </Tooltip>
-            <OptionsMenu float label="Open-house options" rows={rows} />
+            <OptionsMenu label="Open-house options" rows={rows} />
             {host
               ? <Button tone="danger" onClick={() => roomModal.set({ k: 'endHouse' })}>END</Button>
               : <Button tone="danger-subtle" onClick={leave}>LEAVE</Button>}

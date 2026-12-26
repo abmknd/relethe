@@ -217,6 +217,13 @@ export default function PrototypePage() {
         setRail(FEED_RAIL.indexOf(to === 'explore' ? 'Explore' : 'Following'));
         return;
       }
+      if (to === 'karma') {
+        setNav(0);
+        setRail(FEED_RAIL.indexOf('Karma'));
+        /* To the Ledger, which is what sent you here. */
+        window.setTimeout(() => document.getElementById('ledger')?.scrollIntoView({ block: 'start' }), 80);
+        return;
+      }
       if (to === 'matches' || to === 'disavowed' || to === 'upcoming') {
         setNav(1);
         setRail(to === 'matches' ? 0 : RAILS[1].indexOf(to === 'upcoming' ? 'Upcoming' : 'Disavowed'));
@@ -394,6 +401,21 @@ export default function PrototypePage() {
 
   const railItems = RAILS[nav] ?? FEED_RAIL;
   const railLabel = railItems[rail] ?? railItems[0];
+  /* A rail page opens at its top, so its title bar and Back are in view. */
+  useEffect(() => {
+    document.body.scrollTop = 0;
+  }, [nav, rail]);
+  /* Karma's Back goes to the page you were on before it. */
+  const beforeKarma = useRef<{ nav: number; rail: number; menu: string | null }>({ nav: 0, rail: 0, menu: null });
+  useEffect(() => {
+    if (railLabel !== 'Karma' || nav !== 0 || menu) beforeKarma.current = { nav, rail, menu };
+  }, [nav, rail, railLabel, menu]);
+  const backFromKarma = () => {
+    const to = beforeKarma.current;
+    setNav(to.nav);
+    setRail(to.rail);
+    setMenu(to.menu);
+  };
   /**
    * NO WRAP-AROUND. This was `PROFILES[idx % PROFILES.length]`, which dealt
    * the same deck forever: the run never ended, so the success state at the
@@ -455,7 +477,7 @@ export default function PrototypePage() {
           onFinishProfile={finishProfile}
         />
       ),
-      aside: <AsideColumn isFeed />,
+      aside: <AsideColumn />,
     },
     Following: { view: <FollowingView />, aside: <FollowingAside /> },
     Insights: {
@@ -465,10 +487,10 @@ export default function PrototypePage() {
     // `1019:8691` is 764 wide and nests its own right column, so it owns the
     // whole grid area and the shell is handed no aside. See `bare` below.
     Explore: { view: <ExploreView /> },
-    Karma: { view: <KarmaView empty={prodEmpty} />, aside: <KarmaAside empty={prodEmpty} /> },
+    Karma: { view: <KarmaView empty={prodEmpty} onBack={backFromKarma} />, aside: <KarmaAside empty={prodEmpty} /> },
     Activity: { view: <ActivityView />, aside: <HomeAside /> },
     // matches
-    Matches: { view: <MatchesView empty={prodEmpty} />, aside: prodEmpty ? undefined : <MatchesAside /> },
+    Matches: { view: <MatchesView empty={prodEmpty} />, aside: prodEmpty ? undefined : <MatchesAside onReview={showProfile} /> },
     // `911:4246` has no right-hand column and the grid drops to two to match.
     Suggested: {
       view: prodEmpty ? (
@@ -493,8 +515,8 @@ export default function PrototypePage() {
        progress meter beside "No meetings scheduled" contradict it. */
     Upcoming: { view: <UpcomingView empty={prodEmpty} />, aside: prodEmpty ? undefined : <UpcomingAside /> },
     Disavowed: {
-      view: <DisavowedView rows={disavowed} onRetract={disavow.retract} />,
-      aside: <DisavowedAside onReview={showProfile} />,
+      view: <DisavowedView rows={disavowed} onRetract={disavow.retract} onRetractAll={() => setDisavowed([])} />,
+      aside: <DisavowedAside />,
     },
   };
 
@@ -532,7 +554,7 @@ export default function PrototypePage() {
             onOpenProfile={showProfile}
           />
         ),
-        aside: <AsideColumn isFeed />,
+        aside: <AsideColumn />,
       }
     : undefined;
 

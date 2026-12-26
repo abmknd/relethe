@@ -89,7 +89,7 @@ export function PostMenu({
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
 
-  useDismiss(open, () => setOpen(false), menu);
+  useDismiss(open, () => setOpen(false), menu, wrap);
 
   useEffect(() => {
     if (!copied) return;

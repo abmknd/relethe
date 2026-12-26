@@ -25,7 +25,8 @@ const signed = (n: number) => (n < 0 ? `−${num(-n)}` : `+${num(n)}`);
 function Ledger({ log }: { log: KarmaLine[] }) {
   const meets = log.filter((x) => x.points === 6);
   const joins = log.filter((x) => x.points === 3);
-  const back = log.filter((x) => x.points < 0);
+  const back = log.filter((x) => x.points < 0 && !x.kind);
+  const lost = log.filter((x) => x.kind === 'disavowed');
   const most = Math.max(sumOf(meets), sumOf(joins));
   const count = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
   return (
@@ -34,6 +35,7 @@ function Ledger({ log }: { log: KarmaLine[] }) {
         <KarmaRow label="First meetings" points={sumOf(meets)} of={most} note={`${count(meets.length, 'person', 'people')} you invited, 6 each`} />
         <KarmaRow label="Sign-ups from your invites" points={sumOf(joins)} of={most} note={`${count(joins.length, 'account', 'accounts')}, 3 each`} />
         {back.length > 0 && <KarmaRow label="Reversed" points={sumOf(back)} of={most} note={`${count(back.length, 'sign-up', 'sign-ups')} that didn’t count`} />}
+        {lost.length > 0 && <KarmaRow label="Disavowed" points={sumOf(lost)} of={most} note={`${count(lost.length, 'person', 'people')}. We never say who`} />}
       </div>
     </Panel>
   );
@@ -49,7 +51,7 @@ function HistoryRow({ x }: { x: KarmaLine }) {
         size="small"
         art={x.who ? <PersonPeek who={who}><Avatar name={p?.avatar} person={x.who} size="lg" /></PersonPeek> : <CompactIcon glyph={UserAccountIcon} tone="neutral" />}
         name={x.who ?? x.name}
-        time={new Date(`${x.on}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+        time={x.kind ? undefined : new Date(`${x.on}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
         detail={x.what}
         onOpen={x.who ? open : undefined}
         trailing={<span className={'tabular-nums ' + (x.points < 0 ? 'text-[var(--data-negative)] ' : 'text-[var(--data-positive)] ') + TITLE_4B}>{signed(x.points)}</span>}
@@ -58,7 +60,7 @@ function HistoryRow({ x }: { x: KarmaLine }) {
   );
 }
 
-const WHICH = [{ key: 'all', label: 'All' }, { key: 'earned', label: 'Earned' }, { key: 'reversed', label: 'Reversed' }] as const;
+const WHICH = [{ key: 'all', label: 'All' }, { key: 'earned', label: 'Earned' }, { key: 'reversed', label: 'Lost' }] as const;
 type Which = (typeof WHICH)[number]['key'];
 
 function History({ log }: { log: KarmaLine[] }) {
@@ -180,13 +182,13 @@ function HowToEarn() {
 }
 
 /** `empty` is PRODUCTION's new user, who has invited nobody yet. */
-export function KarmaView({ empty = false }: { empty?: boolean }) {
+export function KarmaView({ empty = false, onBack }: { empty?: boolean; onBack?: () => void }) {
   const log = empty ? [] : KARMA_LOG;
   const total = sumOf(log);
   return (
     <div className="flex w-full flex-col gap-[20px]">
       <div className={CARD}>
-        <PageBar title="Karma" trailing={null} />
+        <PageBar title="Karma" trailing={null} onBack={onBack} />
         <div className="flex flex-col gap-[16px] p-[20px] max-[480px]:p-[12px]">
           <KarmaHero total={total} tiers={TIERS} />
           <p className={'text-[var(--text-default-body)] ' + BODY_3A}>
@@ -195,7 +197,7 @@ export function KarmaView({ empty = false }: { empty?: boolean }) {
         </div>
       </div>
       <div className={NARROW}><HowToEarn /></div>
-      {log.length > 0 && <Ledger log={log} />}
+      {log.length > 0 && <div id="ledger" className="scroll-mt-[96px]"><Ledger log={log} /></div>}
       <History log={log} />
       <div className={NARROW}><SixTiers total={total} /></div>
     </div>

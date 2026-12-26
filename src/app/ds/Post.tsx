@@ -5,6 +5,7 @@ import { Avatar } from './Avatar';
 import { Burst, POP_OFF, POP_ON } from './Burst';
 import { Icon } from './Icon';
 import { MediaViewer, VideoPlayer } from './Media';
+import { compactCount } from './count';
 import { ReplyContext, useBarred, usePersonLink, ViewerHandleContext } from './personLink';
 import { ComposeReply } from './Modal';
 import { PersonPeek } from './PersonPeek';
@@ -546,10 +547,12 @@ export type PostExtras = {
 };
 
 function RollingCount({ value }: { value: number }) {
-  const [roll, setRoll] = useState<{ cur: number; prev: number | null; up: boolean }>({
+  const said = compactCount(value);
+  const [roll, setRoll] = useState<{ cur: number; prev: string | null; up: boolean }>({
     cur: value, prev: null, up: true,
   });
-  if (roll.cur !== value) setRoll({ cur: value, prev: roll.cur, up: value > roll.cur });
+  /* 1,240 to 1,241 reads 1.2k either way, so nothing rolls. */
+  if (roll.cur !== value) setRoll({ cur: value, prev: compactCount(roll.cur) === said ? null : compactCount(roll.cur), up: value > roll.cur });
   /* Written out whole: Tailwind reads source text, so a class assembled at
      runtime is never generated. */
   const out = roll.up
@@ -573,14 +576,14 @@ function RollingCount({ value }: { value: number }) {
         key={'in' + roll.cur}
         className={roll.prev === null ? '' : into}
       >
-        {roll.cur}
+        {said}
       </span>
     </span>
   );
 }
 
 function Action({
-  type, glyph, count, label, round, active = false, barred, onClick,
+  type, glyph, count, label, round, active = false, barred, still = false, onClick,
 }: {
   type: ActionType;
   glyph: Parameters<typeof Icon>[0]['as'];
@@ -593,6 +596,8 @@ function Action({
   active?: boolean;
   /** True when the author has you blocked. The press stops there. */
   barred?: () => boolean;
+  /** Only a count: your own claps. */
+  still?: boolean;
   onClick?: () => void;
 }) {
   const tone = ACTION_TONE[type];
@@ -605,22 +610,23 @@ function Action({
       <button
         type="button"
         aria-label={label}
+        aria-disabled={still || undefined}
         aria-pressed={type === 'share' || type === 'clap' ? undefined : active}
         onClick={() => {
-          if (barred?.()) return;
+          if (still || barred?.()) return;
           if (toggles) setPress((p) => ({ n: p.n + 1, on: type === 'clap' || !active }));
           onClick?.();
         }}
         className={
           'flex shrink-0 items-center gap-[6px] p-[6px] transition-[color,background-color] duration-[300ms] ' +
           'ease-[cubic-bezier(.37,0,.63,1)] ' +
-          tone.fill + ' ' +
+          (still ? 'cursor-default' : tone.fill) + ' ' +
           'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
           (round ? 'justify-center rounded-[36px] ' : 'rounded-[40px] ') +
           BODY_5B + ' ' +
           (active
             ? tone.on
-            : 'text-[var(--icons-disabled-default)] ' + tone.off)
+            : 'text-[var(--icons-disabled-default)] ' + (still ? '' : tone.off))
         }
         data-node="1054:5152"
       >
@@ -666,6 +672,9 @@ export function RoomBar({ post, extras, onReply, share }: {
   share?: { link: string; title: string; what: string };
 }) {
   const barred = useBarred(post);
+  /* You can't clap for yourself (owner, 2026-12-26). Liking your own post, in the
+     feed, is fine. */
+  const own = useContext(ViewerHandleContext) === post.handle;
   const [claps, setClaps] = useState(post.claps ?? 0);
   const [disliked, setDisliked] = useState(post.disliked ?? false);
   const [saved, setSaved] = useState(post.saved ?? false);
@@ -687,7 +696,8 @@ export function RoomBar({ post, extras, onReply, share }: {
           barred={barred}
           glyph={claps > 0 ? ClapFilledIcon : ClapIcon}
           count={post.likes + claps - (post.claps ?? 0)}
-          label={claps > 0 ? 'Clap again' : 'Clap'}
+          still={own}
+          label={own ? 'Claps' : claps > 0 ? 'Clap again' : 'Clap'}
           active={claps > 0}
           onClick={() => {
             if (disliked) dislike(false);
@@ -891,11 +901,11 @@ export function Post({
     <div className="flex shrink-0 items-center gap-[8px]">
       {extras.pinned && (
         typeof extras.pinned === 'function'
-          ? <BadgeButton size="sm" tone="subtle" glyph={PinIcon} label="Unpin" onClick={extras.pinned} />
+          ? <BadgeButton size="action" tone="subtle" glyph={PinIcon} label="Unpin" onClick={extras.pinned} />
           : (
             <Tooltip label="Pinned">
-              <span role="img" aria-label="Pinned" className="grid size-[20px] place-items-center rounded-full bg-[var(--surface-primary-subtle)] text-[var(--icons-neutral-default)]">
-                <Icon as={PinIcon} size={12} />
+              <span role="img" aria-label="Pinned" className="grid size-[28px] place-items-center rounded-full bg-[var(--surface-primary-subtle)] text-[var(--icons-neutral-default)]">
+                <Icon as={PinIcon} size={16} />
               </span>
             </Tooltip>
           )

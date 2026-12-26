@@ -357,7 +357,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 | `ds/SeeAll.tsx` | Every "See all" has REFRESH, which plays the dot field |
 | Text selection, `surface.css` | Colours follow the surface: blue on light, white on dark, yellow on the website and sign-up (`data-select="brand"`). It works from a list of surface tokens, so a new dark or blue surface has to be added to that list |
 | `.row-glare` | The hover for rows. It replaces every background fill |
-| `ds/DownloadButton`, `ds/ThemeSwitch` | The switch changes nothing yet: there is no dark theme. Its third icon is a computer standing in for a half circle (the Figma plan's call limit was reached) |
+| `ds/DownloadButton`, `ds/ThemeSwitch` | The switch changes nothing yet: there is no dark theme. Its icons are the owner's light mode and dark mode, and a computer for same as device |
 | Illustrations | `labyrinth` opens sign-up, `choo-paused` is the pause screen, `vortex-loop` is only on the website |
 | Support | "Tell us what happened" is gone; "Something is broken" is a complaint; a sent complaint ends on the gavel |
 | `CohortPanel` | Hidden from the Synthesizer, kept for the admin screens (1C). The word "cohort" is still in Insights, Support answers and two delete pop-ups; the owner has been told |
@@ -377,7 +377,7 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 consent has not been tried with a real account. Sign-up saves only the
 LinkedIn link.
 
-### Batch 1B: Rooms (built 2026-12-23, nine audit rounds done by 2026-12-26)
+### Batch 1B: Rooms (built 2026-12-23, ten audit rounds done by 2026-12-26)
 
 Built from the owner's draft (`C:\Users\Beably\Downloads\Relethe Rooms.html`)
 and the Notion page "Rooms: System Architecture & UX Analysis". The draft's
@@ -582,8 +582,19 @@ Member; "Host" is whoever opened an Open-house or a salon.
   reactions always show. The hand on a face is the emoji; the button is the icon.
 - **Icons:** the owner supplies outlined ones and we take the filled from them.
   Never ask for the filled version of an icon we already have outlined.
-- "Room invites", "Room rules", "Your invites" (Matches) and "Ledger" (Karma) are
-  the titles.
+- "Room invites", "Room rules" and "Ledger" (Karma) are the titles.
+
+**The tenth audit (2026-12-26), as rules** (the parts are in design.md 5.15.4 and 5.20):
+- **"Your matches"** is the Matches page; **"Your invites"** is Invited.
+- **Disavowed's three dots:** Retract all, Disavow someone, Karma loss (opens
+  Karma at the Ledger). Being disavowed shows there as a total, never who or
+  when. The 3 karma it costs is a placeholder until the owner sets it.
+- **An Upcoming item** has no three dots. Every meeting has RESCHEDULE, and
+  cancelling is inside it ("Cancel the meeting instead").
+- **Karma has a Back** to wherever it was opened from.
+- A rail page opens at its top.
+- **In a call's chat** the line under a bubble is the face, the name, a comma,
+  then the time.
 
 **Not done:**
 - The owner's reference for the Room rules tab never arrived; it was built
@@ -601,8 +612,8 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - No back end ([the plan](https://app.notion.com/p/43dc106a400881e09fc9c2c20502c577)).
   A reload starts the sample data over, and mic and camera only change the button.
 - `volleyball-filled` is drawn by us, from the library's outline. The other
-  stand-ins were replaced with the owner's own exports on 2026-12-26. Still owed:
-  the two sort icons and the theme switch's half circle.
+  stand-ins were replaced with the owner's own exports on 2026-12-26. No icon is
+  owed.
 
 **For the owner to decide:** filled Rooms by default with coming-soon behind
 `?empty`; whether an Open-house can be replayed.

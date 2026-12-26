@@ -16,7 +16,6 @@ import type { SocialKey } from './AppShell';
  * frame names a list, the list is that frame's:
  *
  *     FOLLOW   `who-to-follow`  750:288
- *     FAVES    `your-faves`     936:8392
  *
  * Both are verbatim — same people, same handles, same notes, same order.
  *
@@ -316,14 +315,6 @@ export const ENDORSED_BY_INVITE: PersonRow[] = [
 
 
 
-/** `your-faves` 936:8392. THREE of the frame's four: Theo Lark is dropped by
- *  product decision, so this is no longer verbatim. */
-export const FAVES: PersonRow[] = [
-  { name: 'Anya Kurosawa', handle: '@anyakurosawa', avatar: 'anya-kurosawa', note: 'Met 3 times · you follow each other' },
-  { name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', note: 'Met 2 times · you endorsed Marcus' },
-  { name: 'Maya Frost', handle: '@mayafrost', avatar: 'maya-frost', note: 'Met 2 times · Maya endorsed you' },
-];
-
 /** `who-to-follow` 750:288. THREE of the frame's four: Kai Shore is dropped by
  *  product decision, so this is no longer verbatim. (His handle was the one
  *  with no `@` in the frame — that oddity leaves with him.) */
@@ -337,10 +328,6 @@ export const FOLLOW_MORE: PersonRow[] = [
   { name: 'Eleanor Hughes', handle: '@eleanorhughes', avatar: 'eleanor-hughes', note: 'Endorsed by Marcus Jin' },
   { name: 'Sofia Mendes', handle: '@sofiamendes', avatar: 'sofia-mendes', note: '3 mutuals' },
   { name: 'Daniel Hartmann', handle: '@danielhartmann', avatar: 'daniel-hartmann', note: 'In 2 of your rooms' },
-];
-export const FAVES_MORE: PersonRow[] = [
-  { name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant', note: 'Met once · you follow each other' },
-  { name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin', note: 'Met once · you follow each other' },
 ];
 
 export const FOLLOW: PersonRow[] = [

@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 import {
-  AppGoContext, BannerInfo, Button, ButtonPair, ButtonTextCap, CaughtUp, EmptyState, IllustratedCard, InfoBanner, ModeDropdown, OptionsMenu, OverviewPanel, PageBar, Panel,
+  AppGoContext, BannerInfo, ButtonPair, ButtonTextCap, CaughtUp, EmptyState, IllustratedCard, PanelInfoCard, ModeDropdown, OptionsMenu, OverviewPanel, PageBar, Panel,
   PoolBar, SearchBar, SeatField, StretchRow, BODY_4A, BODY_5A,
 } from '../ds';
 import { Delete02Icon, MenuLogoutIcon, PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon, Setting03Icon } from '../../assets/system-icons';
@@ -230,10 +230,7 @@ export function RoomInvitesAside() {
   return (
     <>
       <CreateRoomBanner />
-      <InfoBanner
-        title="An invite holds no seat"
-        body="Invite as many people as you like. If the room fills before someone accepts, their invite expires."
-      />
+      <PanelInfoCard title="An invite holds no seat">Invite as many people as you like. If the room fills before someone accepts, their invite expires.</PanelInfoCard>
     </>
   );
 }
@@ -251,7 +248,6 @@ function ManageItem({ r }: { r: Room }) {
         detail={<span className={BODY_5A}>{`Since ${sinceOf(r)}`}</span>}
         trailing={
           <OptionsMenu
-            float
             label={`Options for ${r.name}`}
             rows={[
               { label: 'Open room', glyph: RoomsOutlinedIcon, onSelect: () => go({ at: 'room', id: r.id }) },
@@ -306,12 +302,9 @@ export function RoomsManageAside() {
       <Panel title="Rooms created" action={null} pad={0}>
         <PoolBar tone="blue" value={owned} of={OWN_MAX} label="rooms created" note="Leaving or deleting one frees its spot." />
       </Panel>
-      <Panel title="Rooms notification" action={null} pad={0}>
-        <div className="flex flex-col items-start gap-[12px] p-[16px]">
-          <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>It’s in Settings, with the rest of your notifications. To stop hearing from just one room, open it and choose Mute room in its 3-dot menu.</p>
-          <Button tone="subtle" onClick={() => go?.('notifications')}>OPEN SETTINGS</Button>
-        </div>
-      </Panel>
+      <PanelInfoCard title="Rooms notification" action={{ label: 'OPEN SETTINGS', onClick: () => go?.('notifications') }}>
+        It’s in Settings, with the rest of your notifications. To stop hearing from just one room, open it and choose Mute room in its 3-dot menu.
+      </PanelInfoCard>
     </>
   );
 }

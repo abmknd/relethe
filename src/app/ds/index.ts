@@ -61,6 +61,8 @@ export { OptionsMenu } from './OptionsMenu';
 export { ShareMenu } from './ShareMenu';
 export { copyText } from './copyText';
 export { useDismiss } from './useDismiss';
+export { compactCount } from './count';
+export { SubCard } from './SubCard';
 export { FloatPanel, HelpPopover, PeoplePicker, RoomPicker } from './FloatPanel';
 export { DateField, PickField, TimeField } from './DateTime';
 export { KarmaHero } from './KarmaHero';
@@ -105,7 +107,7 @@ export { BirthdayMeta, GenderMeta, LocationMeta, MetaRow, type GenderType } from
 export { Divider, NavItem, SectionLabel, Sidebar, TextIconNav, ItemButtonText } from './NavItem';
 export { Nob } from './Nob';
 export {
-  FollowRow, IllustratedCard, InfoBanner, InviteCard, Panel, PeopleCard,
+  FollowRow, IllustratedCard, InviteCard, Panel, PanelInfoCard, PeopleCard,
   SearchBar, type PersonRow,
 } from './Panel';
 export {

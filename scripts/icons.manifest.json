@@ -1239,6 +1239,34 @@
       "size": 32,
       "file": "scripts/icons/video-on.svg",
       "note": "A camera that is on, in a call. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "dark-mode",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/dark-mode.svg",
+      "note": "The theme switch: dark. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "light-mode",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/light-mode.svg",
+      "note": "The theme switch: light. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "sort-by-newest",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/sort-by-newest.svg",
+      "note": "A list sorted newest to oldest: the arrow points down. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "sort-by-oldest",
+      "nodeId": "owner export",
+      "size": 32,
+      "file": "scripts/icons/sort-by-oldest.svg",
+      "note": "A list sorted oldest to newest: the arrow points up. Exported by hand by the owner, 2026-12-26."
     }
   ]
 }

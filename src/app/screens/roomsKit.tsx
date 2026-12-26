@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeText, BannerInfo, Button, ButtonPair, ButtonText, CompactIcon, ComposeReply, ComposerRow, DateTile, HoverCard, NowTile, OptionsMenu,
+  Avatar, AvatarStack, BadgeButton, BadgeText, BannerInfo, Button, compactCount, SubCard, ButtonPair, ButtonText, CompactIcon, ComposeReply, ComposerRow, DateTile, HoverCard, NowTile, OptionsMenu,
   PeekCounts, PersonPeek, Post, ReplyContext, RoomBar, RoomMark, SeatField, SectionLabel, StretchRow, Tag, useFollowing, useMessage, usePersonLink, UserMeta,
   type PanelRow, type PostExtras, type PostRecord, type UserMetaSize, BODY_4A, BODY_5A, TITLE_3, TITLE_4B,
 } from '../ds';
@@ -15,7 +15,7 @@ import {
 } from './roomsSeed';
 import {
   acceptInvite, addAnswer, clapHouse, clapPost, clock, commentOnHouse, dayNumber, declineInvite, folded, hidePost, houseLink, houseOpen, invitedTo, isBlocked, leftIn, live, markHouse, markPost, monthOf, mayRemove, num, onNow, orgOf, owns,
-  pinPost, removePost, roomBy, roomModal, rooms, runs, runsEvent, seatsLeft, short, showAnyway, sizeOf, startedLine, useRoomsGo,
+  pinPost, removePost, roomBy, roomModal, rooms, runs, runsEvent, seatsLeft, showAnyway, sizeOf, startedLine, useRoomsGo,
 } from './roomsStore';
 import { crowdOf, facesOf, houseRecord, knownIn, RULED, recordOf, shortName, shownRole, useEnterCall, useNow } from './roomsShared';
 
@@ -115,7 +115,7 @@ function RoomCardBody({ r, onClose }: { r: Room; onClose: () => void }) {
           stacked
           items={[
             [String(r.m.length), r.m.length === 1 ? 'Member' : 'Members'],
-            [short(said), 'Discourses'],
+            [compactCount(said), 'Discourses'],
             [String(r.held), r.held === 1 ? 'Salon' : 'Salons'],
           ]}
         />
@@ -225,8 +225,8 @@ function MemberMenu({ r, x }: { r: Room; x: RoomMember }) {
   }
   return (
     <>
-      {blocked && <BadgeText>Blocked</BadgeText>}
-      <OptionsMenu badge="subtle" float label={`Options for ${x.n}`} rows={rows} />
+      {blocked && <BadgeText tone="error">Blocked</BadgeText>}
+      <OptionsMenu badge="subtle" label={`Options for ${x.n}`} rows={rows} />
     </>
   );
 }
@@ -389,10 +389,7 @@ export function HouseItem({ h }: { h: House }) {
         line={<span className="text-[var(--text-primary-default)]">{`${h.people} ${h.people === 1 ? 'person' : 'people'} in`}</span>}
         trailing={<Button size="row" tone={inside ? 'success-subtle' : 'outline'} onClick={() => (inside ? houseOpen.set(true) : enter(h.id, false))}>{inside ? 'YOU’RE IN' : 'JOIN IN'}</Button>}
       />
-      <div className="flex w-full flex-col gap-[4px] rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px]">
-        <button type="button" onClick={open} className={'rb-hit-exempt text-left text-[var(--text-default-heading)] ' + BODY_4A}>{h.title}</button>
-        <span className={'text-[var(--text-default-subtle)] ' + BODY_5A}>{startedLine(hourOf(h.at), h.at, now, false)}</span>
-      </div>
+      <SubCard onOpen={open} line={startedLine(hourOf(h.at), h.at, now, false)}>{h.title}</SubCard>
       {/* It holds its own claps, so it starts over once the pop-up closes. */}
       <HouseBar key={String(modal?.k === 'openHouse')} h={h} post={post} onReply={() => setWriting(true)} />
       {writing && <HouseReply h={h} post={post} onClose={() => setWriting(false)} />}
@@ -404,12 +401,13 @@ export function HouseItem({ h }: { h: House }) {
  *  everyone else invited is attending, until they say they can't. Its tile says
  *  when it is live, so this never does (owner, 2026-12-25). Someone the host left
  *  out reads EXCLUSIVE, never that they weren't invited (2026-12-26). */
-export function SalonState({ e }: { e: RoomEvent }) {
-  if (e.off) return <Tag size="sm" tone="warning">Cancelled</Tag>;
-  if (e.past) return <Tag size="sm" tone="neutral">Past</Tag>;
-  if (runsEvent(e)) return <Tag size="sm" tone="primary">Hosting</Tag>;
-  if (!invitedTo(e)) return <Tag size="sm" tone="neutral">Exclusive</Tag>;
-  return e.mine ? <Tag size="sm" tone="warning">Attending</Tag> : <Tag size="sm" tone="neutral">Not attending</Tag>;
+export function SalonState({ e, onColor }: { e: RoomEvent; onColor?: boolean }) {
+  const say = (tone: 'warning' | 'neutral' | 'primary', word: string) => <Tag size="sm" tone={tone} onColor={onColor}>{word}</Tag>;
+  if (e.off) return say('warning', 'Cancelled');
+  if (e.past) return say('neutral', 'Past');
+  if (runsEvent(e)) return say('primary', 'Hosting');
+  if (!invitedTo(e)) return say('neutral', 'Exclusive');
+  return e.mine ? say('warning', 'Attending') : say('neutral', 'Not attending');
 }
 
 /** "7:00 PM to 8:00 PM (EST)", or once it is on, "7:20 AM (EST), started 48 mins
@@ -417,10 +415,10 @@ export function SalonState({ e }: { e: RoomEvent }) {
 const salonTime = (e: RoomEvent, now: number) =>
   onNow(e) ? startedLine(e.start, e.at ?? now, now) : `${clock(e.start)} to ${clock(e.end)} (EST)`;
 /** Its tile: the day, or while it is on, NOW. */
-function SalonTile({ e }: { e: RoomEvent }) {
+function SalonTile({ e, onColor }: { e: RoomEvent; onColor?: boolean }) {
   const l = live.use();
   const inside = l?.id === e.id && l.phase !== 'ended' && l.phase !== 'failed';
-  return onNow(e) ? <NowTile inside={inside} /> : <DateTile month={monthOf(e.date)} day={dayNumber(e.date)} over={e.past || e.off} />;
+  return onNow(e) ? <NowTile inside={inside} onColor={onColor} /> : <DateTile onColor={onColor} month={monthOf(e.date)} day={dayNumber(e.date)} over={e.past || e.off} />;
 }
 
 export function EventItem({ e }: { e: RoomEvent }) {
@@ -451,17 +449,17 @@ export function EventItem({ e }: { e: RoomEvent }) {
   );
 }
 
-/** A salon in its room's right column, all of it on Yellow 50 (owner,
- *  2026-12-26): its tile, topic and time, then under the dashes who is in it and
+/** A salon in its room's right column, all of it on Yellow 100, with everything
+ *  that has a fill of its own in white (owner, 2026-12-26): its tile, topic and time, then under the dashes who is in it and
  *  where you stand. Pressing it opens the salon's card. */
 export function SalonCard({ e }: { e: RoomEvent }) {
   const now = useNow();
   const faces = facesOf(e.list.length > 0 ? e.list : [e.by]);
   const more = e.going - Math.min(3, faces.length);
   return (
-    <div className="row-glare relative flex w-full flex-col rounded-[12px] bg-[var(--surface-secondary-subtle)] [&_[data-part=open]]:before:absolute [&_[data-part=open]]:before:inset-0 [&_[data-part=open]]:before:content-['']">
+    <div className="row-glare relative flex w-full flex-col rounded-[12px] bg-[var(--surface-secondary-subtle-hover)] [&_[data-part=open]]:before:absolute [&_[data-part=open]]:before:inset-0 [&_[data-part=open]]:before:content-['']">
       <div className="flex items-center gap-[8px] py-[12px] pl-[12px] pr-[8px]">
-        <SalonTile e={e} />
+        <SalonTile e={e} onColor />
         <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
           <button
             type="button"
@@ -477,7 +475,7 @@ export function SalonCard({ e }: { e: RoomEvent }) {
       <span aria-hidden className="block w-full border-t-2 border-dashed border-[var(--surface-neutral-default)]" />
       <div className="flex min-h-[44px] items-center justify-between gap-[8px] p-[12px]">
         <span className="relative z-[1] flex"><AvatarStack size="sm" people={faces} more={more} moreTone="on-color" /></span>
-        <SalonState e={e} />
+        <SalonState e={e} onColor />
       </div>
     </div>
   );

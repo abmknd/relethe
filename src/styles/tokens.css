@@ -309,5 +309,7 @@
   /* ---- Type ---- */
   --font-display: 'Parkinsans', sans-serif;
   --font-body: 'Archivo', system-ui, sans-serif;
+  /* Special occasions only: a signature (owner, 2026-12-26). */
+  --font-tertiary: 'Kristi', cursive;
 
 }

@@ -3,6 +3,7 @@ import { AVATARS, type AvatarName } from '../../assets/avatars';
 import { Avatar } from './Avatar';
 import { CARD_H, CARD_W, getPress, MARK_PATH, type Plate, type Press } from './letterpress';
 import { TITLE_4B } from './type';
+import { wavyEdge } from './wavyEdge';
 
 /**
  * GREETING CARD: a room owner's words to whoever comes in (owner's draft,
@@ -14,8 +15,9 @@ import { TITLE_4B } from './type';
  * The rings on the card's other face are always full: the room's own people
  * first, then the rest of Relethe.
  *
- * It fills a 276 band and stands 14 past it above and below. The signature is
- * the only place Kristi is used.
+ * The folder's edge ripples like our mark's. It fills a 276 band and stands 14
+ * past it above and below. The signature is in the tertiary font, Kristi, which
+ * is kept for special occasions.
  */
 const RINGS = [
   { n: 13, r: 64, d: 26, by: '--o', from: 0, step: 360 / 13 },
@@ -66,6 +68,7 @@ const pose = (p: number, h: number, tx: number, ty: number) => {
     z: p > 0.33 ? 3 : 1,
   };
 };
+const EDGE = wavyEdge(CARD_W, CARD_H);
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const FACE = 'absolute inset-0 rounded-[14px] bg-[var(--color-yellow-50)] shadow-[inset_0_0_0_1px_var(--color-blue-200)] [backface-visibility:hidden] ';
@@ -268,7 +271,7 @@ export function GreetingCard({ from, avatar, message, people = [] }: {
   return (
     <div className="flex h-[276px] w-full justify-center text-[var(--text-default-heading)]" data-component="greeting-card" data-open={open}>
       <div className="relative isolate -mt-[14px] h-[304px] w-[280px] shrink-0">
-        <div className="absolute left-[24px] top-[14px] overflow-hidden rounded-[14px] bg-[var(--color-blue-700)]" style={{ width: CARD_W, height: CARD_H }}>
+        <div className="absolute left-[24px] top-[14px] bg-[var(--color-blue-700)]" style={{ width: CARD_W, height: CARD_H, clipPath: EDGE }}>
           <canvas ref={back} aria-hidden className="block size-full opacity-0 brightness-[.76]" />
         </div>
         <div ref={sheet} className="absolute left-[14px] top-[14px] [transform-style:preserve-3d]" style={{ width: CARD_W, height: CARD_H }}>
@@ -302,7 +305,7 @@ export function GreetingCard({ from, avatar, message, people = [] }: {
                   ? '[clip-path:inset(-20px_-20px_-20px_-20px)] motion-safe:[transition:clip-path_800ms_cubic-bezier(.45,.1,.4,1)_1180ms]'
                   : '[clip-path:inset(-20px_115%_-20px_-20px)]')
               }
-              style={{ fontFamily: 'Kristi, cursive', fontSize: Math.min(22, 150 / (from.length * 0.34)) }}
+              style={{ fontFamily: 'var(--font-tertiary)', fontSize: Math.min(22, 150 / (from.length * 0.34)) }}
             >
               {from}
             </p>
@@ -311,15 +314,15 @@ export function GreetingCard({ from, avatar, message, people = [] }: {
         <div
           ref={cover}
           aria-hidden
-          className="absolute left-[24px] top-[14px] z-[2] flex origin-left flex-col justify-between rounded-[14px] bg-[var(--color-blue-600)] p-[18px] text-[var(--color-yellow-50)]"
-          style={{ width: CARD_W, height: CARD_H }}
+          className="absolute left-[24px] top-[14px] z-[2] flex origin-left flex-col justify-between bg-[var(--color-blue-600)] p-[18px] text-[var(--color-yellow-50)]"
+          style={{ width: CARD_W, height: CARD_H, clipPath: EDGE }}
         >
           <svg width="28" height="28" viewBox="26.8 26.8 446.4 446.4" fill="currentColor"><path d={MARK_PATH} /></svg>
           <span className="flex flex-col gap-[2px] font-medium">
             <span className="truncate text-[16px] uppercase leading-[20px]">{from}</span>
             <span className="text-[12px] leading-[16px]">{LINE}</span>
           </span>
-          <canvas ref={print} className="absolute inset-0 size-full rounded-[14px] opacity-0" />
+          <canvas ref={print} className="absolute inset-0 size-full opacity-0" />
         </div>
         <button
           type="button"

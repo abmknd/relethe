@@ -198,7 +198,7 @@ function CallRow({ l, n, onSpot }: { l: Live; n: string; onSpot?: (n: string) =>
             {h.asks.includes(n) && runs && <Button size="row" tone="subtle" onClick={() => giveFloor(n)}>LET SPEAK</Button>}
             {speaks && <Device on={micOn(l, n)} name="Mic" glyph={MicOnIcon} offGlyph={MicOffIcon} />}
             {salon && <Device on={camOn(l, n)} name="Camera" glyph={VideoOnIcon} offGlyph={VideoOffIcon} />}
-            {rows.length > 0 && <OptionsMenu float label={`Options for ${mine ? 'you' : n}`} rows={rows} />}
+            {rows.length > 0 && <OptionsMenu label={`Options for ${mine ? 'you' : n}`} rows={rows} />}
           </span>
         }
       />

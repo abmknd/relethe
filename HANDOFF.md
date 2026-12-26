@@ -47,10 +47,10 @@ end is finished in the PROTOTYPE first, Rooms included, by 5 Jan 2027. Only
 then do its screens move into the live app. Product launch: 30 Jan 2027,
 first 10 invited people.
 
-WHERE IT STOPPED (2026-12-23): batch 1A, the owner's second and third rounds,
+WHERE IT STOPPED (2026-12-26): batch 1A, the owner's second and third rounds,
 the sign-up redesign, the 22 December changes and the ROOMS PAGES (batch 1B)
-are built and committed. NEXT: the owner's UI audit of Rooms in the prototype,
-then what 1B still owes (group chats, two illustrations). On screen the feature
+are built, audited and approved by the owner (26 December). NEXT: batch 1C, the
+screens that do not exist yet. Rooms still lacks two illustrations. On screen it
 is always ROOMS, though the owner may call it "communities". Read HANDOFF.md
 section 1: "second round" and "22 December" (shared pieces to reuse and rules
 the owner has repeated) and "Batch 1B".
@@ -559,8 +559,8 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - **Rooms have an Activity page** (`roomsActivity.tsx`): Claps, Replies,
   Dislikes, Saved. It took Create a room's place in the rail. The banner at the
   right and the foot of Your Rooms still create one.
-- **Six toasts, by the owner's names** (design.md 5.15.4). A map of confirmations
-  against toasts is to be written in Notion with the owner.
+- **Six toasts, by the owner's names** (design.md 5.15.4). The map of confirmations
+  against toasts is the owner's, in Notion: Feedback States, last section.
 - **Whoever has you blocked can't be replied to or reacted to**, in the feed, in
   Rooms or on their profile (`BarredContext`). You can still read and save.
 - **The call's grid grows with the people in it**, and a room's roles show in it.
@@ -601,7 +601,7 @@ Member; "Host" is whoever opened an Open-house or a salon.
   without one.
 - There is no screen for a match's own call, so refusing a salon because you're
   in a meeting can't be shown yet. JOIN CALL is refused while you're in a salon.
-- Group chats in Messages, which still says they arrive with Rooms.
+- Group chats are dropped, not owed (owner, 2026-12-26): people create a room.
 - Illustrations for "You're not in any rooms" and "No Open-house running". Both
   use the empty box for now.
 - Words the Feedback States spec does not have yet: "You haven't created a

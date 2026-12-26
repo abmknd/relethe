@@ -7,12 +7,12 @@ the rules that govern it, and the things that were learned the hard way.
 place dates and status are kept: **[Relethe Launch Plan](https://app.notion.com/p/43dc106a400881b48505dc2ef5fb7bf4)**
 in Notion. This file holds the rules and traps, not the schedule.
 
-**Folder:** `C:\Users\Beably\relethe` · **Branch:** `front-end-demo-pages`
-(kept fast-forwarded onto `front-end-demo-updates`) · **PRs:** #118 to #126
-are merged. **#127** (`front-end-demo-updates` into `main`) was open on 22 Dec
-and carries sign-up and everything after it. While it is open, a push to
-`front-end-demo-updates` joins it; once merged, new work needs a new PR. Run
-`gh pr list` and `git status -sb` for the truth today.
+**Folder:** `C:\Users\Beably\relethe` · **Branch:** `front-end-demo-pages`,
+which goes into `front-end-demo-updates` through a PR. On 26 Dec that was
+**[#128](https://github.com/abmknd/relethe/pull/128)** (Rooms and every audit
+round since), open, with Auto-fix on. Merging is the owner's. Once it is
+merged, new work needs a new PR. Run `gh pr list` and `git status -sb` for the
+truth today.
 **Companion docs:** `design.md` (the system) · `illustration.md` (generated
 art) · `docs/backend-gaps.md` · `docs/archive/brand-migration-plan.md` (the
 phases, historical)
@@ -47,13 +47,18 @@ end is finished in the PROTOTYPE first, Rooms included, by 5 Jan 2027. Only
 then do its screens move into the live app. Product launch: 30 Jan 2027,
 first 10 invited people.
 
-WHERE IT STOPPED (2026-12-26): batch 1A, the owner's second and third rounds,
-the sign-up redesign, the 22 December changes and the ROOMS PAGES (batch 1B)
-are built, audited and approved by the owner (26 December). NEXT: batch 1C, the
-screens that do not exist yet. Rooms still lacks two illustrations. On screen it
-is always ROOMS, though the owner may call it "communities". Read HANDOFF.md
-section 1: "second round" and "22 December" (shared pieces to reuse and rules
-the owner has repeated) and "Batch 1B".
+WHERE IT STOPPED (2026-12-26): batches 1A (audit gaps) and 1B (Rooms, Karma)
+are built and APPROVED by the owner. Small flaws found later get fixed, but
+they don't hold up launch. Group chats are dropped for good.
+
+NEXT, IN THIS ORDER:
+  1. The SALON'S CALL is refined first, from the owner's notes. WAIT FOR THEM:
+     don't redesign it unasked, and don't start 1C before it is settled.
+  2. Then batch 1C, the screens that don't exist yet, starting with the match
+     call: join screen and lobby. It reuses the salon call's parts.
+HANDOFF.md section 1, "Batch 1C: before you start", has the detail. Desktop
+only: phones wait for 1E. On screen the feature is always ROOMS, though the
+owner may call it "communities". Read "Batch 1B" too: its audits are rules.
 
 THE FOLDER, and how to keep it (the owner is AuDHD and needs it clean):
   src/app/                 the app: routes.tsx, pages (*Page.tsx), api, auth
@@ -131,7 +136,7 @@ it repeats only the launch date).
 
 MECHANICS:
   - `npm run check:frontend` (typecheck, lint, build) must pass before any
-    commit; 5 old lint warnings are allowed. Constants go in .ts files, not
+    commit; 4 old lint warnings are allowed. Constants go in .ts files, not
     .tsx (a non-component export from .tsx adds a warning).
   - Dev server: preview config "relethe-dev" (port 5173). ~8GB RAM: stop the
     dev server before `vite build` or it can run out of memory. Moving a
@@ -140,9 +145,12 @@ MECHANICS:
     corrupts them. Stage binary files before running it.
   - Commit: run `python -I scripts/.lf.py` (untracked on purpose), write the
     message to .commitmsg.txt, `git commit -q -F .commitmsg.txt`, delete it.
-    Push BOTH branches from Bash (PowerShell cannot prompt for credentials):
+    Push from Bash (PowerShell cannot prompt for credentials), and only this
+    branch: front-end-demo-updates gets it when the owner merges the PR.
       git push origin front-end-demo-pages
-      git push origin front-end-demo-pages:front-end-demo-updates
+    If it asks for a password: git -c credential.helper=
+      -c credential.helper='!gh auth git-credential' push origin front-end-demo-pages
+  - With every commit, update the Launch Plan and the Changelog in Notion.
     Check `gh pr list` before saying a PR carries a push: a merged PR takes
     no new commits. Never push to main; "deploy" means a PR.
   - .env.local holds the REAL keys (incl. the service-role key). Never print
@@ -600,7 +608,7 @@ Member; "Host" is whoever opened an Open-house or a salon.
 - The owner's reference for the Room rules tab never arrived; it was built
   without one.
 - There is no screen for a match's own call, so refusing a salon because you're
-  in a meeting can't be shown yet. JOIN CALL is refused while you're in a salon.
+  in a meeting can't be shown yet (batch 1C). JOIN CALL is refused while you're in a salon.
 - Group chats are dropped, not owed (owner, 2026-12-26): people create a room.
 - Illustrations for "You're not in any rooms" and "No Open-house running". Both
   use the empty box for now.
@@ -616,7 +624,42 @@ Member; "Host" is whoever opened an Open-house or a salon.
   owed.
 
 **For the owner to decide:** filled Rooms by default with coming-soon behind
-`?empty`; whether an Open-house can be replayed.
+`?empty`; whether an Open-house can be replayed; what being
+disavowed costs in karma (3 stands in). The theme switch changes nothing until
+there is a dark theme, which is after launch; hiding it was suggested on
+26 December and not answered, so it stays.
+
+### Batch 1C: before you start (written 2026-12-26)
+
+**First, the salon's call.** The owner is refining its design because the match
+call will reuse much of it. Their notes come first. To see it: Rooms > Salons >
+"Portfolio review" > JOIN IN. The rules it follows now are in design.md 5.20 ("A
+salon's call"). A change to a shared part also changes the Open-house widget, so
+check both.
+
+| Part | Where |
+|---|---|
+| The boxes, the shared screen, spotlight-view and grid-view | `Seat`, `Screen`, `Stage` in `salonCall.tsx` |
+| Mic, camera, tools, reactions, clock, chat, people, settings | `callParts.tsx` |
+| The call that is on, and `busy` (one call at a time) | `roomsStore.ts` |
+| The small widget | `openHouse.tsx` |
+| JOIN CALL and RESCHEDULE | `upcoming.tsx`, `meetingDialogs.tsx`, `upcomingStore.ts` |
+
+**What a match call is likely to need** (Claude's reading, told to the owner, not
+yet decided): the boxes, spotlight-view, mic, camera, screen, captions,
+reactions, clock, LEAVE, chat and the small widget. Not hosts and co-hosts,
+raising a hand, the invite link, the People list, or ending it for everyone.
+
+**Ask the owner, or watch for it in their notes:**
+- Two people in a salon take the top half and leave the bottom empty, on purpose.
+  A match call is always two, so does it keep that?
+- What one person sees while they wait for the other.
+- The lobby and join screen ("this is who I expected") lean on decision 1 in the
+  Launch Plan: whether a suggestion shows who the person is.
+
+**The rest of 1C** is listed in the Launch Plan. Suggested order: the call, then
+the review after it, missed calls, a meeting that couldn't be scheduled,
+sign-in, Premium activated, and admin last, since it is the first to be cut.
 
 ---
 

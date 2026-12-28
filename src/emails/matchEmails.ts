@@ -164,6 +164,7 @@ export function youMissedEmail(f: MatchFacts & { paused?: boolean }): Email {
       para(`You missed your call with ${strong(first)}, who came and waited. That’s three missed calls, so we won’t make new matches for now.`),
       para('The calls you’ve booked are still on. When you have time to meet people again, turn matching back on in Availability.', 12),
       buttons(['OPEN AVAILABILITY', f.links.availability], [`MESSAGE ${first.toUpperCase()}`, f.links.message]),
+      aside(`Not what happened? ${link(f.links.message, 'Tell us')}`),
     ].join('\n'));
   }
   return shell(f, `You missed your call with ${first}`, `${first} came and waited. Would you like to find another time?`, [
@@ -171,5 +172,6 @@ export function youMissedEmail(f: MatchFacts & { paused?: boolean }): Email {
     para(`${esc(first)} came and waited. Would you like to find another time?`),
     buttons(['FIND ANOTHER TIME', f.links.reschedule], ['MESSAGE', f.links.message]),
     aside('If plans change, move or cancel a call before it starts and it never counts. After three missed calls, matching goes on pause.'),
+    aside(`Not what happened? ${link(f.links.message, 'Tell us')}`),
   ].join('\n'));
 }

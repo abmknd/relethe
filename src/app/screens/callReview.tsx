@@ -6,6 +6,7 @@ import { ChoiceRows, Choices, Em, Step } from '../components/kyc/kycKit';
 import { SegmentedBar } from '../components/landing/primitives';
 import { CALL_PAGE, useStill } from './callPage';
 import { Over } from './callPageParts';
+import { Dispute } from './dispute';
 import { firstOf } from './roomsStore';
 import { personaFor } from './personas';
 import { endorse, endorsed } from './endorsedStore';
@@ -59,6 +60,7 @@ export function CallReview({ left }: { left: Parted }) {
   const [feeling, setFeeling] = useState<number | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [words, setWords] = useState('');
+  const [reporting, setReporting] = useState(false);
   const [known] = useState(() => endorsed.get().some((e) => e.person.name === who));
   const go = (next: At) => {
     if (next !== 'thanks') setTags([]);
@@ -95,6 +97,9 @@ export function CallReview({ left }: { left: Parted }) {
       <Choices options={options} isOn={(t) => tags.includes(t)} onToggle={flip} />
     </FieldGroup>
   );
+
+  /* Told us something that serious: the rest of the review has nothing to ask. */
+  if (reporting) return <Dispute name={who} about="person" onClose={(sent) => (sent ? closeReview(true) : setReporting(false))} />;
 
   return (
     <Modal open width={480} onClose={() => closeReview(at === 'thanks')} label={at === 'thanks' ? 'Thanks for giving a review' : `Review your call with ${first}`}>
@@ -155,6 +160,9 @@ export function CallReview({ left }: { left: Parted }) {
                   <FieldGroup label="Something else" htmlFor="review-words">
                     <SettingsField id="review-words" rows={80} value={words} onChange={(v) => setWords(v.slice(0, 500))} placeholder="In your own words..." />
                   </FieldGroup>
+                  <p className={'text-[var(--text-default-caption)] ' + BODY_5A}>
+                    Something more serious? <button type="button" onClick={() => setReporting(true)} className={'rb-hit-exempt inline text-[var(--text-default-highlight-blue)] hover:underline ' + BODY_5A}>Report {first}</button>
+                  </p>
                 </Step>
               )}
               {at === 'liked' && (

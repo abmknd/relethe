@@ -23,6 +23,10 @@ export const note = (name: string, text: string, how: { bad?: boolean; yours?: b
 export const unmeet = (name: string) =>
   dms.set((all) => (all[name] ? { ...all, [name]: { ...all[name], entries: all[name].entries.filter((e) => !(e.kind === 'status' && e.met)) } } : all));
 
+/** Who you have reported. Nothing in the thread says so, but we stop suggesting what to
+ *  say to them. */
+export const reported = createStore<string[]>([]);
+
 /** What you write, or add to a change of plan. */
 export const write = (name: string, text: string, emailed = false) =>
   tell(name, { kind: 'out', text, time: clockNow(), emailed }, `You: ${text}`);

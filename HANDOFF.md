@@ -57,8 +57,8 @@ NEXT, IN THIS ORDER:
      2026-12-27). The design stands: don't redesign it unasked.
   2. Batch 1C, the screens that don't exist yet. The match call is built (lobby
      and call; 2026-12-28), with the owner's notes in, and so are
-     the review after it, a match's messages, missed calls, and sign in and
-     sign up. Next: raising a dispute.
+     the review after it, a match's messages, missed calls, sign in and
+     sign up, the match emails and disputes. Next: Premium activated.
 HANDOFF.md section 1, "Batch 1C: before you start", has the detail. Desktop
 only: phones wait for 1E. On screen the feature is always ROOMS, though the
 owner may call it "communities". Read "Batch 1B" too: its audits are rules.
@@ -682,6 +682,10 @@ designed (`src/emails/matchEmails.ts`; look at them on `/prototype/emails`). The
 examples were Lunchclub's. NOTHING SENDS THEM: Stage 2 swaps them into
 `supabase/functions/_shared/email.ts`, which still sends the old introduction.
 
+**Disputes** (`dispute.tsx`): `?call=held` or `youmissed`, then "That's wrong" in Iris's
+messages; the answer comes in about 12 seconds and is yes. `?call=upheld` is a no. The
+admin's side of it isn't built.
+
 **Sign in and sign up** (`authPage.tsx`, from the owner's `Log in Sign up.html`):
 `/prototype/sign-in` and `/prototype/sign-up`; `?invite=marcusjin` is an invite's link.
 The demo's password now opens onto sign up, then the KYC. Nothing is sent: any six digits
@@ -693,7 +697,7 @@ ice breakers as the conversation starters; the page on your shared screen in a
 match's call is Mill's On Liberty (Berlin is still in copyright).
 
 **The rest of 1C** is listed in the Launch Plan. Suggested order:
-raising a dispute, Premium activated, and admin last, since it is the first to be cut.
+Premium activated, and admin last, since it is the first to be cut.
 
 ---
 

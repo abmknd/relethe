@@ -112,6 +112,37 @@ export function resumeMatching() {
   blueUpdateToast('New matches are back on.');
 }
 
+/** YOU SAY A MISSED CALL IS WRONG. It counts until a person decides, so saying so is no
+ *  way round the pause. If they agree it comes off both counts, and a pause it caused is
+ *  lifted. In the prototype the answer takes seconds, and is yes except on `?call=upheld`. */
+export function disputeMiss(name: string) {
+  if (missedCalls.get()[name]?.by !== 'you') return;
+  missedCalls.set((all) => ({ ...all, [name]: { ...all[name], disputed: true } }));
+  note(name, 'You disputed the missed call. We’ll answer within a day.', { yours: true });
+  window.setTimeout(() => decideMiss(name, scene !== 'upheld'), 12000);
+}
+function decideMiss(name: string, agreed: boolean) {
+  const p = personOf(name);
+  const lead = { person: name, avatar: p.avatar };
+  if (!agreed) {
+    note(name, 'We looked at the call again. The missed call still counts.', { bad: true });
+    bell(`dispute-${p.handle}-${Date.now()}`, lead, ['We looked again. Your missed call with ', { strong: name }, ' still counts.']);
+    return;
+  }
+  missedCalls.set((all) => ({ ...all, [name]: { ...all[name], cleared: true } }));
+  misses.set((n) => Math.max(0, n - 1));
+  missedInAll.set((n) => Math.max(0, n - 1));
+  const lift = heldStore.get();
+  if (lift) {
+    heldStore.set(false);
+    turn(false);
+    if (paused !== undefined) clearToast(paused);
+    paused = undefined;
+  }
+  note(name, lift ? 'We looked at the call again. It no longer counts as missed, and matching is back on.' : 'We looked at the call again. It no longer counts as missed.');
+  bell(`dispute-${p.handle}-${Date.now()}`, lead, ['Your call with ', { strong: name }, ' no longer counts as missed.']);
+}
+
 /** You answered the question under the message. */
 export const answerMiss = (name: string) =>
   missedCalls.set((all) => (all[name] ? { ...all, [name]: { ...all[name], answered: true } } : all));
@@ -123,9 +154,9 @@ export function proposeTime(name: string, when: When) {
 }
 
 /** `?call=youmissed` and `?call=held`: you miss your next call, for the first time or
- *  the third. For looking at the prototype. */
+ *  the third. `upheld`: the first, and a dispute of it is turned down. For looking at the prototype. */
 const scene = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('call');
-if (scene === 'youmissed' || scene === 'held') {
+if (scene === 'youmissed' || scene === 'held' || scene === 'upheld') {
   if (scene === 'held') misses.set(MISSES_ALLOWED - 1);
   window.setTimeout(() => youMissed('Iris Morrow'), 1500);
 }

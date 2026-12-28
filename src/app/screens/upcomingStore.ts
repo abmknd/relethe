@@ -43,8 +43,9 @@ export function moveMeeting(handle: string, when: When, note = '') {
   );
 }
 /** Calls nobody had, by person: who didn't come, when it was for, and whether you have
- *  answered what we asked about it. */
-export const missedCalls = createStore<Record<string, { by: 'you' | 'them'; when?: When; answered?: boolean }>>({});
+ *  answered what we asked about it. `disputed`: you said it was wrong. `cleared`: we
+ *  agreed, so it never counted. */
+export const missedCalls = createStore<Record<string, { by: 'you' | 'them'; when?: When; answered?: boolean; disputed?: boolean; cleared?: boolean }>>({});
 export const dropMeeting = (handle: string) => meetings.set((ms) => inOrder(ms.filter((m) => m.handle !== handle)));
 export function cancelMeeting(handle: string, note = '') {
   const was = byHandle(handle);

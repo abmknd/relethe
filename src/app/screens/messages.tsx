@@ -8,8 +8,8 @@ import {
   BODY_4A, BODY_5A, TITLE_2, TITLE_4B, TITLE_6, 
 } from '../ds';
 import {
-  ArrowLeft02RoundIcon, Delete02Icon, FileAttachmentIcon, Mail01Icon, Mic02Icon, MailOpenIcon, MessageAdd01Icon, MessageUser01Icon, MuteIcon,
-  PlusSignIcon, Setting01Icon, ViewIcon,
+  ArrowLeft02RoundIcon, Delete02Icon, FileAttachmentIcon, Flag02Icon, Mail01Icon, Mic02Icon, MailOpenIcon, MessageAdd01Icon, MessageUser01Icon, MuteIcon,
+  PlusSignIcon, Setting01Icon, TelephoneIcon, ViewIcon,
 } from '../../assets/system-icons';
 import { Brandmark } from '../components/landing/brand';
 import { PeekingCat } from '../../assets/spot-illustrations';
@@ -20,13 +20,14 @@ import {
 import { ME } from './appDemo';
 import { PERSONAS, personaFor } from './personas';
 import { MoveMeeting, PickTimeDialog } from './meetingDialogs';
-import { meetings } from './upcomingStore';
+import { meetings, missedCalls } from './upcomingStore';
 import { MEETINGS } from './upcomingData';
 import { live } from './roomsStore';
 import { clockNow, dmOpen, dms, tell } from './dmStore';
 import { matchOf, matchThread, withMeeting } from './matchThread';
 import { MatchFoot, MeetingMessage } from './matchDm';
 import { useCall } from './matchCallStore';
+import { Dispute } from './dispute';
 import { MissedMessage } from './missedCall';
 import { proposeTime } from './missedStore';
 import { MeetingTag } from './meetingTag';
@@ -263,6 +264,8 @@ function ChatHeader({ p, onBack, onLeave, onDelete }: {
   const first = p.name.split(' ')[0];
   const openProfile = useContext(PersonLinkContext);
   const [muted, setMuted] = useState(false);
+  const missed = missedCalls.use()[p.name];
+  const [telling, setTelling] = useState<'miss' | 'person' | null>(null);
   const visit = () => openProfile?.({ avatar: p.avatar, name: p.name });
   return (
     <div
@@ -314,6 +317,10 @@ function ChatHeader({ p, onBack, onLeave, onDelete }: {
                 onLeave?.();
               },
             },
+            ...(missed?.by === 'you' && !missed.disputed
+              ? [{ label: 'Dispute missed call', glyph: TelephoneIcon, onSelect: () => setTelling('miss') }]
+              : []),
+            { label: `Report ${first}`, glyph: Flag02Icon, danger: true, onSelect: () => setTelling('person') },
             {
               label: 'Delete conversation',
               glyph: Delete02Icon,
@@ -322,6 +329,7 @@ function ChatHeader({ p, onBack, onLeave, onDelete }: {
             },
           ]}
         />
+        {telling && <Dispute name={p.name} about={telling} onClose={() => setTelling(null)} />}
         {deleting && (
           /* The owner's reference (2026-12-21): the question, the warning, and
              the copy they keep unless you say otherwise. Its auto-delete link

@@ -4,6 +4,7 @@ import { AppGoContext, BannerInfo, Bubble, Button, ChatChoice, EmptyState, Field
 import { ChooPaused, Handset } from '../../assets/spot-illustrations';
 import { CALL_PAGE, useStill } from './callPage';
 import { Over } from './callPageParts';
+import { Dispute } from './dispute';
 import { write } from './dmStore';
 import { matchLeft, type Parted } from './matchCallStore';
 import { PickTimeDialog } from './meetingDialogs';
@@ -72,6 +73,7 @@ export function MissedMessage({ name, text, tail }: { name: string; text: string
   const m = missedCalls.use()[name];
   const open = Boolean(m) && !m.answered;
   const [picking, setPicking] = useState(false);
+  const [disputing, setDisputing] = useState(false);
   return (
     <>
       {text.map((t, i) => {
@@ -89,12 +91,14 @@ export function MissedMessage({ name, text, tail }: { name: string; text: string
         );
       })}
       {open && (
-        <div className="flex w-full gap-[8px]" data-component="missed-message">
+        <div className="flex w-full flex-wrap gap-[8px] [&>button]:shrink-0 [&>button]:flex-auto [&>button]:basis-auto" data-component="missed-message">
           <ChatChoice label="Not now" tone="grey" onClick={() => answerMiss(name)} />
+          {m.by === 'you' && !m.disputed && <ChatChoice label="That’s wrong" tone="grey" onClick={() => setDisputing(true)} />}
           <ChatChoice label="Find another time" tone="blue" onClick={() => setPicking(true)} />
         </div>
       )}
       {picking && <AnotherTime name={name} onClose={() => setPicking(false)} />}
+      {disputing && <Dispute name={name} about="miss" onClose={() => setDisputing(false)} />}
     </>
   );
 }

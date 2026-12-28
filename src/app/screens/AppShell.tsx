@@ -337,9 +337,10 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
 // drawing this page under their name — see MATCH_PAGES in appDemo.
 
 /** What has happened with the meeting, said after when it is or was. */
-const since = (m: MatchRow, call?: Meeting, wrote?: boolean, missed?: 'you' | 'them') => {
+const since = (m: MatchRow, call?: Meeting, wrote?: boolean, missed?: { by: 'you' | 'them'; disputed?: boolean; cleared?: boolean }) => {
   if (m.met) return m.inTouch || wrote ? 'You’ve kept in touch since.' : 'You haven’t been in touch since.';
-  if (!call && missed) return missed === 'them' ? 'They missed the call.' : 'You missed the call.';
+  if (!call && missed?.cleared) return 'It no longer counts as missed.';
+  if (!call && missed) return missed.by === 'them' ? 'They missed the call.' : missed.disputed ? 'You’ve disputed the missed call.' : 'You missed the call.';
   if (!call) return m.dropped ? 'They’ve cancelled.' : 'You’ve cancelled the call.';
   if (call.moved) return call.moved === 'them' ? 'They’ve rescheduled.' : 'You’ve rescheduled it.';
   if (call.confirmed) return call.mine ? 'You’ve both confirmed the call.' : 'They’ve confirmed the call.';
@@ -351,8 +352,8 @@ const since = (m: MatchRow, call?: Meeting, wrote?: boolean, missed?: 'you' | 't
 function Since({ m, call }: { m: MatchRow; call?: Meeting }) {
   const message = useMessage({ name: m.name, handle: m.handle, avatar: m.avatar });
   const wrote = wroteSince(dms.use()[m.name]?.entries);
-  const missed = missedCalls.use()[m.name]?.by;
-  const theirs = !m.met && (call ? call.moved === 'them' : m.dropped || missed === 'them');
+  const missed = missedCalls.use()[m.name];
+  const theirs = !m.met && (call ? call.moved === 'them' : m.dropped || missed?.by === 'them');
   return (
     <button type="button" onClick={message} className={'rb-hit-exempt inline text-left ' + (theirs ? 'text-[var(--text-error-default)] ' : 'text-[var(--text-primary-default)] ') + BODY_4A}>
       {since(m, call, wrote, missed)}

@@ -1,5 +1,6 @@
 import { useContext, useState } from 'react';
 import { saveSettings, SettingsBack, useSettings } from './settingsStore';
+import { matchingSaved } from './missedStore';
 import type { Glyph } from '../ds/Icon';
 import {
   SaveButton, SettingRow, SettingsBanner, SettingsBar, SettingsBlock,
@@ -104,7 +105,7 @@ const STATUS: Row[] = [
   },
   { title: 'Go private', sub: 'Stay anonymous before intro', glyph: IncognitoIcon },
   {
-    title: 'Pause meetings',
+    title: 'Pause matching',
     sub: 'Take a break from introductions.',
     glyph: Timer01Icon,
   },
@@ -165,7 +166,10 @@ export function AvailabilitySettingsView() {
   return (
     <div className="flex w-full flex-col gap-[20px]">
       <div className={CARD}>
-        <SettingsBar title="Availability" onBack={useContext(SettingsBack)} action={<SaveButton disabled={!dirty} onClick={() => saveSettings('Availability')} />} />
+        <SettingsBar title="Availability" onBack={useContext(SettingsBack)} action={<SaveButton disabled={!dirty} onClick={() => {
+          saveSettings('Availability');
+          matchingSaved();
+        }} />} />
 
         <SettingsBlock
           label="meeting times"

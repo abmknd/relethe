@@ -59,6 +59,8 @@ export const settingsDirty = (tab: SettingsTab) => {
   const { saved, draft } = store.get();
   return !same(saved[tab], draft[tab]);
 };
+export const savedAvailability = () => store.get().saved.Availability;
+
 /** Back to what was saved: what DISCARD means. */
 export const resetSettings = (tab: SettingsTab) =>
   store.set((s) => ({ ...s, draft: { ...s.draft, [tab]: s.saved[tab] } }));

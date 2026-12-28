@@ -20,13 +20,15 @@ import {
 import { ME } from './appDemo';
 import { PERSONAS, personaFor } from './personas';
 import { MoveMeeting, PickTimeDialog } from './meetingDialogs';
-import { dateOf, meetings } from './upcomingStore';
+import { meetings } from './upcomingStore';
 import { MEETINGS } from './upcomingData';
 import { live } from './roomsStore';
-import { clockNow, dmOpen, dms, note as say, tell } from './dmStore';
+import { clockNow, dmOpen, dms, tell } from './dmStore';
 import { matchOf, matchThread, withMeeting } from './matchThread';
 import { MatchFoot, MeetingMessage } from './matchDm';
 import { useCall } from './matchCallStore';
+import { MissedMessage } from './missedCall';
+import { proposeTime } from './missedStore';
 import { MeetingTag } from './meetingTag';
 import { FILL_WINDOW } from './fillPanel';
 
@@ -349,7 +351,7 @@ function ChatHeader({ p, onBack, onLeave, onDelete }: {
 
 /** Who said an entry, for the chat rule. Dates and notices end a run. */
 const saidBy = (e: ChatEntry): Said =>
-  e.kind === 'date' || e.kind === 'status' ? null : { who: e.kind === 'meeting' ? 'automated' : e.kind, time: e.time };
+  e.kind === 'date' || e.kind === 'status' ? null : { who: e.kind === 'meeting' || e.kind === 'missed' ? 'automated' : e.kind, time: e.time };
 
 /** `messages-area` 1145:10394 — the thread, in a 20 gutter. What is signed and
  *  how far apart things sit is `ds/chatRuns.ts`, not this file. */
@@ -390,6 +392,14 @@ function ChatThread({
           return (
             <div key="meeting" className={RUN + ' ' + gap}>
               <MeetingMessage name={partner.name} tail={signs} />
+              {signs && <MessageMeta side="in" time={e.time} mark={<ReletheMark />} />}
+            </div>
+          );
+        }
+        if (e.kind === 'missed') {
+          return (
+            <div key={i} className={RUN + ' ' + gap}>
+              <MissedMessage name={partner.name} text={e.text} tail={signs} />
               {signs && <MessageMeta side="in" time={e.time} mark={<ReletheMark />} />}
             </div>
           );
@@ -767,7 +777,7 @@ export function MessagesView({
                 action="PROPOSE THIS TIME"
                 onConfirm={(when, note) => {
                   setScheduling(false);
-                  say(current.name, `You proposed ${dateOf(when)}. Waiting for ${partner.name.split(' ')[0]}.`, { yours: true });
+                  proposeTime(current.name, when);
                   if (note) send(note);
                 }}
                 onCancel={() => setScheduling(false)}

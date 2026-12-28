@@ -56,6 +56,8 @@ import {
   type AppPlace, type PersonRef, type PostRecord,
 } from './ds';
 import { follows, setFollows } from './screens/followStore';
+import { MatchingHeld } from './screens/missedCall';
+import { useMatching } from './screens/missedStore';
 
 /**
  * THE DEMO COMPOSITION, AND THE PROTOTYPE'S ROUTER.
@@ -100,6 +102,7 @@ export default function PrototypePage() {
   const [creatingRoom, setCreatingRoom] = useState(false);
   const [idx, setIdx] = useState(0);
   const [done, setDone] = useState(1);
+  const { held: onHold } = useMatching();
   // The `Profile Menu` destinations are not rail rows, so they are their own
   // bit of state: a menu pick opens a surface OVER the rail's, and the rail
   // keeps its selection underneath for when you come back.
@@ -496,6 +499,8 @@ export default function PrototypePage() {
     Suggested: {
       view: prodEmpty ? (
         <SuggestionsEmpty onSynth={openSynth} />
+      ) : onHold ? (
+        <MatchingHeld />
       ) : profile ? (
         <SuggestionsView profile={profile} done={done} onPass={() => (shouldAskToPass() ? setPassing(true) : decide())} onMatch={decide} />
       ) : (

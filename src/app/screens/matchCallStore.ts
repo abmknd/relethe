@@ -3,6 +3,7 @@ import { clearToast, orangeDoneToast } from '../ds';
 import { chime } from './chime';
 import { clockNow as dmClock, dmOpen, tell, write } from './dmStore';
 import { endorsedYou } from './endorsedYou';
+import { theyMissed } from './missedStore';
 import { meetingDone } from './upcomingStore';
 import { matchTalk } from './matchTalk';
 import { ME, type House } from './roomsSeed';
@@ -16,16 +17,18 @@ import { busy, houseOpen, later, leaveLive, live, salonLeft, talk, tuneHouse, tu
 
 /** `?call=` opens what takes bad luck to reach: they are late, their connection
  *  or yours drops, the call will not open, or they share their screen, or you
- *  go in and they aren't there yet (`alone`). For looking at the prototype. */
-export type CallScene = 'late' | 'gone' | 'lost' | 'failed' | 'presenting' | 'alone';
+ *  go in and they aren't there yet (`alone`), or they never come (`missed`). For looking at the prototype. */
+export type CallScene = 'late' | 'gone' | 'lost' | 'failed' | 'presenting' | 'alone' | 'missed';
 const scene = (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('call')) as CallScene | null;
 let failNext = scene === 'failed';
+const slow = scene === 'late' || scene === 'missed';
 
 /** The call you just left, until you go back in or close the page that says so.
  *  `mins`: how long you met for, or nothing if they never came.
  *  `there`: they were still in it when you left. `later`: the review was put off.
- *  `asking`: it is open, over the page that says you left. */
-export type Parted = { h: House; mins?: number; there: boolean; later?: boolean; asking?: boolean };
+ *  `asking`: it is open, over the page that says you left. `missed`: they never came,
+ *  and the time is up. */
+export type Parted = { h: House; mins?: number; there: boolean; later?: boolean; asking?: boolean; missed?: boolean };
 export const matchLeft = createStore<Parted | null>(null);
 /** Reviews put off, by person. Your messages with them still ask. */
 export const unreviewed = createStore<Record<string, Parted>>({});
@@ -68,11 +71,20 @@ export function meet(name: string, when: string) {
   live.set({ id, phase: 'lobby', mic: false, cam: false, h, hand: false, captions: true, reacts: {}, them: 'away' });
   houseOpen.set(true);
   /* Only while you wait outside. Once you are in, a nudge brings them. */
+  if (scene === 'missed') later(() => {
+    const l2 = live.get();
+    if (l2?.them === 'here' || l2?.nudged) return;
+    const onPage = houseOpen.get();
+    leaveLive();
+    houseOpen.set(false);
+    theyMissed(name, onPage);
+    if (onPage) matchLeft.set({ h, there: false, missed: true });
+  }, 9000);
   if (scene !== 'alone') later(() => {
     if (live.get()?.phase !== 'lobby') return;
-    tuneLive(() => ({ them: scene === 'late' ? 'late' : 'here' }));
-    if (scene !== 'late' && scene !== 'presenting') joined(name);
-  }, scene === 'late' ? 4000 : scene === 'presenting' ? 300 : 3500);
+    tuneLive(() => ({ them: slow ? 'late' : 'here' }));
+    if (!slow && scene !== 'presenting') joined(name);
+  }, slow ? 4000 : scene === 'presenting' ? 300 : 3500);
 }
 
 /** They came while you waited. It goes once you can see them. */

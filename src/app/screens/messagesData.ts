@@ -78,6 +78,7 @@ export const CONVERSATIONS: Conversation[] = [
  *   `automated`   Relethe speaking: a stack of grey bubbles under ONE mark and
  *                 ONE time, which is why `text` is a list rather than a string
  *   `meeting`     Relethe again, with the call you have booked (`matchDm.tsx`)
+ *   `missed`      Relethe again: a call somebody didn't come to (`missedCall.tsx`)
  *   `in` / `out`  a person. `out` indents 36 and hangs its meta on the right
  *   `status`      something happened between you: the `status-bubble` 1163:16220,
  *                 Yellow 100, no mark and no time
@@ -100,6 +101,7 @@ export type ChatEntry =
       emailed?: boolean;
     }
   | { kind: 'meeting'; time: string }
+  | { kind: 'missed'; text: string[]; time: string }
   | { kind: 'status'; text: string; time?: string; bad?: boolean; yours?: boolean; plan?: boolean; met?: boolean };
 
 /** What you and Marcus have said since the introduction. */

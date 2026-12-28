@@ -23,6 +23,7 @@ import { SalonFloat } from './salonFloat';
 import { MatchCall } from './matchCall';
 import { CallReview, MatchLeft } from './callReview';
 import { matchLeft } from './matchCallStore';
+import { MatchMissed } from './missedCall';
 import { useCue } from './captions';
 
 /**
@@ -230,6 +231,7 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
   const left = salonLeft.use();
   const parted = matchLeft.use();
   if (!l && left) return <SalonLeft id={left} />;
+  if (!l && parted?.missed) return <MatchMissed left={parted} />;
   if (!l && parted) return parted.asking || parted.later ? <CallReview key={parted.h.host} left={parted} /> : <MatchLeft left={parted} />;
   if (!l || !id) return null;
   const { h, phase } = l;

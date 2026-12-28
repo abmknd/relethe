@@ -4,7 +4,7 @@ import { Mail01Icon } from '../../assets/system-icons';
 import { dms, wroteSince } from './dmStore';
 import { matchOf } from './matchThread';
 import { MoveMeeting } from './meetingDialogs';
-import { confirmMeeting, dateOf, meetings, metOn } from './upcomingStore';
+import { confirmMeeting, dateOf, meetings, metOn, missedCalls } from './upcomingStore';
 import { matchLeft, meet, NUDGE, sendNudge, unreviewed, useCall } from './matchCallStore';
 
 /** A MATCH, INSIDE ITS CONVERSATION (owner, 2026-12-28): the call is a message
@@ -57,6 +57,7 @@ export function MatchFoot({ name, onSay }: { name: string; onSay: (text: string)
   const met = Boolean(metOn.use()[name] ?? matchOf(name)?.met);
   const on = useCall(name);
   const due = unreviewed.use()[name];
+  const missed = missedCalls.use()[name];
   const wrote = wroteSince(dms.use()[name]?.entries);
   const [picked, setPicked] = useState(false);
   if (!matchOf(name) && !booked) return null;
@@ -76,9 +77,10 @@ export function MatchFoot({ name, onSay }: { name: string; onSay: (text: string)
       </Row>
     );
   }
-  /* One thing at a time: while a call waits for your yes, or a review for you, that is
+  /* One thing at a time: while a call waits for your yes, a review for you, or we ask about
+     a missed call, that is
      the reply we want, so nothing else is suggested (owner, 2026-12-28). */
-  const asked = Boolean(due) || Boolean(booked && !booked.mine);
+  const asked = Boolean(due) || Boolean(booked && !booked.mine) || Boolean(missed);
   const says = asked || wrote || picked ? [] : SAY[booked ? 'before' : met ? 'after' : 'off'];
   if (!due && says.length === 0) return null;
   return (

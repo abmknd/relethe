@@ -7,9 +7,9 @@ the rules that govern it, and the things that were learned the hard way.
 place dates and status are kept: **[Relethe Launch Plan](https://app.notion.com/p/43dc106a400881b48505dc2ef5fb7bf4)**
 in Notion. This file holds the rules and traps, not the schedule.
 
-**Folder:** `C:\Users\Beably\relethe` · **Branch:** `match-call-2`, cut
-from `main` on 2026-12-28 after PR #129 merged; its own PR into `main` was opened
-the same day. **relethe.com updates only
+**Folder:** `C:\Users\Beably\relethe` · **Branch:** `missed-calls`, cut
+from `match-call-2` on 2026-12-28 while its PR (#130, into `main`) was open. Once
+that is merged, this one needs its own PR into `main`. **relethe.com updates only
 when `main` does**: a merge into `front-end-demo-updates` makes a preview and
 nothing more. Merging is the owner's. Once it is merged, new work needs a new
 branch from `main` and a new PR. Run `gh pr list` and `git status -sb` for the
@@ -27,7 +27,7 @@ self-contained.
 
 ```text
 We are working on Relethe's front end in C:\Users\Beably\relethe (the ONE
-folder; a standalone git clone on branch match-call-2). Read these
+folder; a standalone git clone on branch missed-calls). Read these
 before touching anything, in this order:
 
   1. HANDOFF.md            state, rules, traps, open flags. START HERE.
@@ -57,7 +57,8 @@ NEXT, IN THIS ORDER:
      2026-12-27). The design stands: don't redesign it unasked.
   2. Batch 1C, the screens that don't exist yet. The match call is built (lobby
      and call; 2026-12-28), with the owner's notes in, and so are
-     the review after it and a match's messages. Next: missed calls.
+     the review after it, a match's messages and missed calls. Next: a
+     meeting that couldn't be scheduled.
 HANDOFF.md section 1, "Batch 1C: before you start", has the detail. Desktop
 only: phones wait for 1E. On screen the feature is always ROOMS, though the
 owner may call it "communities". Read "Batch 1B" too: its audits are rules.
@@ -665,7 +666,8 @@ check both.
 call"). To see it: Matches > Upcoming > JOIN CALL. `/prototype?call=late` (they
 don't turn up), `gone` (their connection drops), `lost` (yours does) and `failed`
 (it won't open) show the rest; `presenting` has them share their screen, and `alone` lets you
-go in before they come (then press NUDGE, which goes through Messages). JOIN CALL opens at
+go in before they come (then press NUDGE, which goes through Messages). `missed`: they never
+come. `youmissed` and `held` need no call: you miss Iris's, for the first time or the third. JOIN CALL opens at
 any time in the prototype. Shrinking is two steps in both calls: the floating
 window, then the disc. One person shares a screen at a time.
 
@@ -679,7 +681,7 @@ ice breakers as the conversation starters; the page on your shared screen in a
 match's call is Mill's On Liberty (Berlin is still in copyright).
 
 **The rest of 1C** is listed in the Launch Plan. Suggested order: the
-missed calls, a meeting that couldn't be scheduled,
+a meeting that couldn't be scheduled,
 sign-in, Premium activated, and admin last, since it is the first to be cut.
 
 ---

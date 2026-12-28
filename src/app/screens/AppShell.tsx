@@ -28,7 +28,9 @@ import {
 import { MeetingTag } from './meetingTag';
 import { myPosts, postKey } from './profileStore';
 import type { Meeting } from './upcomingData';
-import { dateOf, meetings, metOn } from './upcomingStore';
+import { dateOf, meetings, metOn, missedCalls } from './upcomingStore';
+import { MatchingHeldLine } from './missedCall';
+import { useMatching } from './missedStore';
 import { dms, wroteSince } from './dmStore';
 import { useInvite } from './useInvite';
 import { useProfilePin } from './useProfilePin';
@@ -335,8 +337,9 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
 // drawing this page under their name — see MATCH_PAGES in appDemo.
 
 /** What has happened with the meeting, said after when it is or was. */
-const since = (m: MatchRow, call?: Meeting, wrote?: boolean) => {
+const since = (m: MatchRow, call?: Meeting, wrote?: boolean, missed?: 'you' | 'them') => {
   if (m.met) return m.inTouch || wrote ? 'You’ve kept in touch since.' : 'You haven’t been in touch since.';
+  if (!call && missed) return missed === 'them' ? 'They missed the call.' : 'You missed the call.';
   if (!call) return m.dropped ? 'They’ve cancelled.' : 'You’ve cancelled the call.';
   if (call.moved) return call.moved === 'them' ? 'They’ve rescheduled.' : 'You’ve rescheduled it.';
   if (call.confirmed) return call.mine ? 'You’ve both confirmed the call.' : 'They’ve confirmed the call.';
@@ -348,10 +351,11 @@ const since = (m: MatchRow, call?: Meeting, wrote?: boolean) => {
 function Since({ m, call }: { m: MatchRow; call?: Meeting }) {
   const message = useMessage({ name: m.name, handle: m.handle, avatar: m.avatar });
   const wrote = wroteSince(dms.use()[m.name]?.entries);
-  const theirs = !m.met && (call ? call.moved === 'them' : m.dropped);
+  const missed = missedCalls.use()[m.name]?.by;
+  const theirs = !m.met && (call ? call.moved === 'them' : m.dropped || missed === 'them');
   return (
     <button type="button" onClick={message} className={'rb-hit-exempt inline text-left ' + (theirs ? 'text-[var(--text-error-default)] ' : 'text-[var(--text-primary-default)] ') + BODY_4A}>
-      {since(m, call, wrote)}
+      {since(m, call, wrote, missed)}
     </button>
   );
 }
@@ -362,6 +366,7 @@ function MatchesView({ empty = false }: {
 } = {}) {
   const go = useContext(AppGoContext);
   const booked = meetings.use();
+  const { held } = useMatching();
   /* Whoever you meet soonest first, as on Upcoming; the ones you have met after. */
   const soon = (name: string) => (booked.findIndex((b) => b.name === name) + 1) || booked.length + 1;
   const lately = metOn.use();
@@ -386,6 +391,7 @@ function MatchesView({ empty = false }: {
   return (
     <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
       <PageBar title="Your matches" menu={[{ label: 'Invite someone', glyph: UserAdd02Icon, onSelect: invite }]} />
+      {held && <MatchingHeldLine />}
       {rows.map(({ m, call }, i) => (
         <PersonCard key={m.handle} person={{ ...m, status: <MeetingTag name={m.name} /> }} divided={i < rows.length - 1}>
           <SubCard ruled line={`Introduced on ${m.introduced}`}>{m.met ? `Met on ${m.met} (EST). ` : call ? `Meeting on ${dateOf(call.when)} (EST). ` : 'No meeting booked. '}<Since m={m} call={call} /></SubCard>

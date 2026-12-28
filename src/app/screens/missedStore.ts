@@ -1,0 +1,118 @@
+import { blueUpdateToast, clearToast, orangeDoneToast, yellowMatchToast } from '../ds';
+import { PauseIcon } from '../../assets/system-icons';
+import { clockNow, note, tell } from './dmStore';
+import { applyNow, savedAvailability, useSettings } from './settingsStore';
+import { createStore } from './store';
+import { dateOf, dropMeeting, meetings, missedCalls, type When } from './upcomingStore';
+import { addNotification } from './useNotifications';
+
+/**
+ * A CALL SOMEBODY DIDN'T COME TO, and never said so. Moving or cancelling one
+ * beforehand is never a miss. Whoever waited is told it wasn't them; whoever missed
+ * it is told once, kindly, and after three their matching goes on pause until they
+ * start it again.
+ */
+export const MISSES_ALLOWED = 3;
+
+/** IS MATCHING ON? Pause matching, in Settings under Availability, is the one answer.
+ *  Upcoming's menu and three misses turn the same switch. `held`: the misses did it. */
+const PAUSE = 2;
+const misses = createStore(0);
+const heldStore = createStore(false);
+export function useMatching() {
+  const paused = useSettings('Availability').saved.status[PAUSE];
+  const held = heldStore.use();
+  return { paused, held: paused && held };
+}
+const turn = (paused: boolean) =>
+  applyNow('Availability', { status: savedAvailability().status.map((x, i) => (i === PAUSE ? paused : x)) });
+
+const bell = (id: string, lead: Parameters<typeof addNotification>[0]['lead'], text: Parameters<typeof addNotification>[0]['text']) =>
+  addNotification({
+    id, kind: 'Matching', day: 'Today', unread: true, lead, text, from: 'Matching',
+    when: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase(),
+  });
+
+/** The time is up. The meeting comes off Upcoming, and your messages with them say
+ *  what happened, then ask whether you want another. */
+function miss(name: string, by: 'you' | 'them', lines: string[]) {
+  const m = meetings.get().find((x) => x.name === name);
+  if (!m) return false;
+  const first = name.split(' ')[0];
+  missedCalls.set((all) => ({ ...all, [name]: { by, when: m.when } }));
+  const said = by === 'you' ? 'You missed the call.' : `${first} missed the call.`;
+  note(name, said, { bad: true });
+  tell(name, { kind: 'missed', text: lines, time: clockNow() }, said);
+  dropMeeting(m.handle);
+  bell(`missed-${m.handle}-${Date.now()}`, { person: name, avatar: m.avatar },
+    by === 'you' ? ['You missed your call with ', { strong: name }, '.'] : [{ strong: name }, ' missed your call. It doesn’t count against you.']);
+  return true;
+}
+
+export function theyMissed(name: string, onPage: boolean) {
+  const first = name.split(' ')[0];
+  if (!miss(name, 'them', ['Thank you for waiting. It doesn’t count against you.', 'Would you like to find another time?'])) return;
+  if (!onPage) orangeDoneToast(`${first} missed your call.`);
+}
+
+export function youMissed(name: string) {
+  const first = name.split(' ')[0];
+  const n = misses.get() + 1;
+  const held = n >= MISSES_ALLOWED;
+  const told = miss(name, 'you', [
+    `${first} came and waited.`,
+    held
+      ? 'That’s three missed calls, so matching is on pause. You can turn it back on in Availability.'
+      : 'If plans change, move or cancel a call before it starts and it never counts. After three missed calls, matching goes on pause.',
+    'Would you like to find another time?',
+  ]);
+  if (!told) return;
+  misses.set(n);
+  if (!held) return;
+  heldStore.set(true);
+  turn(true);
+  bell('matching-held', { glyph: PauseIcon }, [{ strong: 'Matching is on pause' }, ' after three missed calls. Turn it back on in Availability.']);
+  paused = yellowMatchToast('Matching is on pause.');
+}
+
+/** Its toast, so starting again takes it away. */
+let paused: string | number | undefined;
+
+/** Availability was saved. With matching on again there is nothing to explain, and the
+ *  count starts over. */
+export function matchingSaved() {
+  if (savedAvailability().status[PAUSE] || !heldStore.get()) return;
+  heldStore.set(false);
+  misses.set(0);
+  if (paused !== undefined) clearToast(paused);
+  paused = undefined;
+}
+
+/** Pause and Resume, in Upcoming's menu. */
+export function pauseMatching() {
+  turn(true);
+  blueUpdateToast('Paused. Nobody new is booked until you resume.', { undo: () => turn(false) });
+}
+export function resumeMatching() {
+  turn(false);
+  matchingSaved();
+  blueUpdateToast('New matches are back on.');
+}
+
+/** You answered the question under the message. */
+export const answerMiss = (name: string) =>
+  missedCalls.set((all) => (all[name] ? { ...all, [name]: { ...all[name], answered: true } } : all));
+
+/** Another time, asked of them. Also the calendar in a chat with nothing booked. */
+export function proposeTime(name: string, when: When) {
+  note(name, `You proposed ${dateOf(when)}. Waiting for ${name.split(' ')[0]}.`, { yours: true });
+  answerMiss(name);
+}
+
+/** `?call=youmissed` and `?call=held`: you miss your next call, for the first time or
+ *  the third. For looking at the prototype. */
+const scene = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('call');
+if (scene === 'youmissed' || scene === 'held') {
+  if (scene === 'held') misses.set(MISSES_ALLOWED - 1);
+  window.setTimeout(() => youMissed('Iris Morrow'), 1500);
+}

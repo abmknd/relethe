@@ -220,14 +220,12 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
   useEffect(() => {
     if (chatting) setRead(lines);
   }, [chatting, lines]);
-  /* While you present and the call is folded away, a small window stands in for
-     the disc, until you close it. */
-  const [float, setFloat] = useState(false);
-  const sharing = Boolean(l?.sharing);
+  /* A salon or a match's call folds in two steps: to a small window, then to the
+     disc (owner, 2026-12-28). Opening the call starts that again. */
+  const [float, setFloat] = useState(true);
   useEffect(() => {
-    if (sharing) setFloat(true);
-    else if (open) setFloat(false);
-  }, [sharing, open, id]);
+    if (open) setFloat(true);
+  }, [open, id]);
   const left = salonLeft.use();
   const parted = matchLeft.use();
   if (!l && left) return <SalonLeft id={left} />;
@@ -242,8 +240,8 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
   const crossed = 'fixed bottom-[24px] left-[24px] z-[50] ';
   const style = { '--beside': `${beside}px` } as CSSProperties;
 
-  if (!open && (h.salon || h.meet) && float && phase === 'in') {
-    return <SalonFloat l={l} className={away ? crossed : place} style={style} onShut={() => setFloat(false)} />;
+  if (!open && (h.salon || h.meet) && float && (phase === 'in' || phase === 'lost')) {
+    return <SalonFloat l={l} className={away ? crossed : place} style={style} onFold={() => setFloat(false)} />;
   }
   if (!open) {
     return createPortal(

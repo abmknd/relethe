@@ -1,5 +1,5 @@
 /**
- * GLASS, in the owner's four names (2026-12-24; design.md 5.17.1). A button
+ * GLASS, in five names (owner, 2026-12-24 and 28; design.md 5.17.1). A button
  * glass is pressed, a tag glass is read.
  *
  *   button-glass-dark    the media controls, and a photo's own buttons
@@ -30,6 +30,13 @@ export const BUTTON_GLASS_LIGHT =
 export const BUTTON_GLASS_LIGHT_ON_MEDIA =
   'bg-[rgba(255,255,255,0.5)] backdrop-blur-[4px] ' +
   'border-[length:var(--border-width-sm)] border-[var(--border-neutral-default)]';
+
+/** A bar over one of our blue artworks: Blue 600 glass, so the artwork shows through it,
+ *  lit along its top edge, with white ink (owner, 2026-12-28). */
+export const BAR_GLASS_ON_BLUE =
+  'bg-[linear-gradient(180deg,rgb(0_0_242/0.45),rgb(0_0_242/0.65))] backdrop-blur-[10px] backdrop-saturate-[1.6] ' +
+  'shadow-[inset_0_0_0_1px_rgb(255_255_255/0.28),inset_0_1px_1px_0_rgb(255_255_255/0.6),0_8px_24px_0_rgb(0_0_0/0.16)] ' +
+  'text-[var(--text-neutral-heading)]';
 
 export const TAG_GLASS_DARK = 'bg-[rgb(0_0_0/0.4)] backdrop-blur-[4px] text-[var(--text-neutral-heading)]';
 

@@ -157,7 +157,9 @@ export function SpotIllustration({
     // lives, and the one nobody would think to update.
     const css = getComputedStyle(canvas);
     const hex = (v: string, fallback: string) => {
-      const s = v.trim() || fallback;
+      /* The published build shortens #ffffff to #fff, which the dev server
+         never does. Unread, white ink fell back to blue: blue on blue. */
+      const s = (v.trim() || fallback).replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3');
       const m = /^#?([0-9a-f]{6})$/i.exec(s);
       if (!m) return [0, 0, 0.95] as const;
       const n = parseInt(m[1], 16);

@@ -5,7 +5,7 @@ import {
   Button, CaughtUp, ComposePost, Divider, EmptyState, FloatingTabBar, Icon, InviteCard,
   MOBILE_TABBAR_CLEARANCE, MobileTopBar, RailStrip,
   NavItem, PageBar, PeopleCard, PersonCard, Post, ProfileMenu,
-  SectionLabel, SubCard, Sidebar, SuggestedProfile, TabBar as TabBarRow,
+  SectionLabel, SubCard, useMessage, Sidebar, SuggestedProfile, TabBar as TabBarRow,
   Tag, TITLE_4B, TITLE_6,
   ToggleButton, type PostRecord,
 } from '../ds';
@@ -333,13 +333,25 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
 // Only `matches / matches` is built. The other four rails say so rather than
 // drawing this page under their name — see MATCH_PAGES in appDemo.
 
-/** What has happened since you were introduced. */
+/** What has happened with the meeting, said after when it is or was. */
 const since = (m: MatchRow, call?: Meeting) => {
   if (m.met) return m.inTouch ? 'You’ve kept in touch since.' : 'You haven’t been in touch since.';
-  if (!call) return 'You’ve cancelled the call.';
-  if (call.moved) return 'You’ve rescheduled since then.';
+  if (!call) return m.dropped ? 'They’ve cancelled.' : 'You’ve cancelled the call.';
+  if (call.moved) return call.moved === 'them' ? 'They’ve rescheduled.' : 'You’ve rescheduled it.';
   return call.confirmed ? 'They’ve confirmed the call.' : 'They haven’t confirmed yet.';
 };
+
+/** That sentence opens your messages with them. Blue, or red when they called the
+ *  meeting off or moved it (owner, 2026-12-28). */
+function Since({ m, call }: { m: MatchRow; call?: Meeting }) {
+  const message = useMessage({ name: m.name, handle: m.handle, avatar: m.avatar });
+  const theirs = !m.met && (call ? call.moved === 'them' : m.dropped);
+  return (
+    <button type="button" onClick={message} className={'rb-hit-exempt inline text-left ' + (theirs ? 'text-[var(--text-error-default)] ' : 'text-[var(--text-primary-default)] ') + BODY_4A}>
+      {since(m, call)}
+    </button>
+  );
+}
 
 function MatchesView({ empty = false }: {
   /** PRODUCTION's new user, before any match. */
@@ -372,7 +384,7 @@ function MatchesView({ empty = false }: {
       <PageBar title="Your matches" menu={[{ label: 'Invite someone', glyph: UserAdd02Icon, onSelect: invite }]} />
       {rows.map(({ m, call }, i) => (
         <PersonCard key={m.handle} person={{ ...m, status: (call || m.met) && <MeetingTag name={m.name} /> }} divided={i < rows.length - 1}>
-          <SubCard ruled line={m.met ? `Met ${m.met} (EST)` : call ? `Meeting ${dateOf(call.when)} (EST)` : 'No meeting booked'}>{`Introduced ${m.introduced}. ${since(m, call)}`}</SubCard>
+          <SubCard ruled line={`Introduced on ${m.introduced}`}>{m.met ? `Met on ${m.met} (EST). ` : call ? `Meeting on ${dateOf(call.when)} (EST). ` : 'No meeting booked. '}<Since m={m} call={call} /></SubCard>
         </PersonCard>
       ))}
     </div>

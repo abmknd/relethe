@@ -182,3 +182,4 @@ export { DarkModeIcon } from './dark-mode';
 export { LightModeIcon } from './light-mode';
 export { SortByNewestIcon } from './sort-by-newest';
 export { SortByOldestIcon } from './sort-by-oldest';
+export { ComputerFilledIcon } from './computer-filled';

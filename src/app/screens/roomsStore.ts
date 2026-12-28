@@ -700,9 +700,13 @@ export function toggleMic() {
   tuneLive(() => ({ mic: !l.mic, hand: false }));
 }
 export const toggleCam = () => tuneLive((l) => ({ cam: !l.cam }));
+/** One screen at a time (owner, 2026-12-28): not while someone else's is up. */
 export function toggleShare() {
-  const on = !live.get()?.sharing;
-  tuneLive(() => ({ sharing: on, starting: on }));
+  const now = live.get();
+  const on = !now?.sharing;
+  if (on && now?.presenting && now.h.on.includes(now.presenting)) return;
+  /* Theirs ended if they left, so it doesn't come back with them. */
+  tuneLive((l) => ({ sharing: on, starting: on, presenting: on ? undefined : l.presenting }));
   if (on) later(() => tuneLive(() => ({ starting: false })), 1400);
 }
 /** Theirs, stopped by whoever runs the salon. */

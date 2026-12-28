@@ -1,25 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Avatar, BREATHE_BUTTON, BREATHE_SURFACE, Button, GlassTag, Icon, Tooltip, BODY_5A, BODY_6B, TITLE_5, type Glyph } from '../ds';
-import { ArrowExpandRoundIcon, Cancel01Icon, MicOffIcon, MicOnIcon, VideoOffIcon, VideoOnIcon } from '../../assets/system-icons';
+import { MicOffIcon, MicOnIcon, VideoOffIcon, VideoOnIcon } from '../../assets/system-icons';
 import { ME, personOf } from './roomsSeed';
 import { answerKnock, camOn, firstOf, helps, houseOpen, micOn, toggleCam, toggleMic, toggleShare, type Live } from './roomsStore';
 import { VoiceBars } from './callParts';
+import { Fold } from './callPageParts';
 import { CameraPicture, SharedBook } from './salonStage';
 
-/** THE CALL WHILE YOU PRESENT AND ARE SOMEWHERE ELSE (owner's design,
- *  2026-12-27): a small window that stays on top, with whoever is speaking, your
- *  own screen in the corner as proof that it is showing, and whatever needs an
- *  answer. In the product it is the browser's own; here it stands in the
+/** THE CALL, MINIMISED (owner's design, 2026-12-27): a small window that stays on
+ *  top, with whoever is speaking, your own screen in the corner while you share it,
+ *  and whatever needs an answer. Its own Minimise folds it to the disc (owner,
+ *  2026-12-28). In the product it is the browser's own; here it stands in the
  *  corner of the app. */
-
-function Sys({ glyph, label, onClick }: { glyph: Glyph; label: string; onClick: () => void }) {
-  return (
-    <Tooltip label={label}>
-      <button type="button" aria-label={label} onClick={onClick} className="rb-hit-exempt grid size-[20px] place-items-center text-[var(--color-grey-700)]"><Icon as={glyph} size={12} /></button>
-    </Tooltip>
-  );
-}
 
 function Dev({ on, name, glyph, offGlyph, onClick }: { on: boolean; name: string; glyph: Glyph; offGlyph: Glyph; onClick: () => void }) {
   const label = on ? `${name} on. Turn it off` : `${name} off. Turn it on`;
@@ -33,7 +26,7 @@ function Dev({ on, name, glyph, offGlyph, onClick }: { on: boolean; name: string
   );
 }
 
-export function SalonFloat({ l, className, style, onShut }: { l: Live; className: string; style: CSSProperties; onShut: () => void }) {
+export function SalonFloat({ l, className, style, onFold }: { l: Live; className: string; style: CSSProperties; onFold: () => void }) {
   const { h } = l;
   const [flipped, setFlipped] = useState(false);
   const large = flipped && Boolean(l.sharing);
@@ -51,7 +44,8 @@ export function SalonFloat({ l, className, style, onShut }: { l: Live; className
     return () => window.clearTimeout(t);
   }, [up]);
   const hand = up && up !== told ? up : undefined;
-  const note = Boolean(knock || hand);
+  const lost = l.phase === 'lost';
+  const note = Boolean(lost || knock || hand);
   const stage = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 296, h: 204 });
   useLayoutEffect(() => {
@@ -77,10 +71,9 @@ export function SalonFloat({ l, className, style, onShut }: { l: Live; className
       style={style}
       className={'app-root salon-call flex h-[300px] w-[320px] flex-col overflow-hidden rounded-[12px] border border-[var(--border-neutral-subtle)] !bg-[var(--surface-neutral-default)] text-[var(--text-default-heading)] shadow-[0_8px_32px_0_rgba(0,0,0,0.24)] ' + className}
     >
-      <div className={'flex h-[28px] shrink-0 items-center gap-[4px] bg-[var(--color-grey-100)] pl-[12px] pr-[8px] text-[var(--color-grey-600)] ' + BODY_6B}>
+      <div className={'flex h-[28px] shrink-0 items-center gap-[8px] bg-[var(--color-grey-100)] px-[12px] text-[var(--color-grey-600)] ' + BODY_6B}>
         <span className="flex-1">relethe.com</span>
-        <Sys glyph={ArrowExpandRoundIcon} label="Back to the call" onClick={back} />
-        <Sys glyph={Cancel01Icon} label="Close this window" onClick={onShut} />
+        <Fold label="Minimise to the disc" tip="Minimise" onClick={onFold} />
       </div>
       <div className="flex min-h-0 flex-1 flex-col p-[12px]">
         <div ref={stage} className="relative z-[1] min-h-0 flex-1 overflow-hidden rounded-[12px] bg-[var(--surface-primary-subtle)]">
@@ -123,7 +116,7 @@ export function SalonFloat({ l, className, style, onShut }: { l: Live; className
         <div role="status" className="shrink-0 overflow-hidden transition-[height] duration-[320ms] motion-reduce:transition-none" style={{ height: note ? 56 : 12, marginTop: -12 }}>
           {note && (
             <div className={'salon-banner flex h-[56px] items-center gap-[6px] rounded-b-[12px] bg-[var(--surface-primary-subtle)] px-[8px] pl-[12px] pt-[12px] ' + BODY_5A}>
-              {knock ? (
+              {lost ? <p>Reconnecting. Your spot is kept.</p> : knock ? (
                 <>
                   <p className="min-w-0 flex-1 truncate"><span className="text-[var(--text-primary-default)]">{knock}</span> is waiting.</p>
                   <Button size="row" tone="on-color" onClick={() => answerKnock(knock, false)}>NOT NOW</Button>

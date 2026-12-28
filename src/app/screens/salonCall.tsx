@@ -10,7 +10,7 @@ import {
 } from '../../assets/system-icons';
 import { ME, personOf } from './roomsSeed';
 import {
-  answerKnock, clock, firstOf, helps, houseOpen, leaveLive, leaveSalon, roomBy, roomModal, rooms, salonCode, salonLeft, salonLink, setDoor, stopPresenting, toggleCaptions,
+  answerKnock, clock, firstOf, helps, houseOpen, leaveLive, leaveSalon, micOn, roomBy, roomModal, rooms, salonCode, salonLeft, salonLink, setDoor, stopPresenting, toggleCaptions,
   toggleHand, toggleShare, walkIn, type Live,
 } from './roomsStore';
 import { CallChat, CallClock, CallPeople, CameraToggle, MicToggle, Tool, Waiting } from './callParts';
@@ -18,7 +18,7 @@ import { MicAndCamera } from './callDevices';
 import { CALL_LINE, CALL_PAGE, useStill } from './callPage';
 import { Emojis, Fold, FootPop, Over, Said, Switch } from './callPageParts';
 import { Listeners, Stage } from './salonStage';
-import { presenterOf, useSizes, useStage } from './salonLayout';
+import { presenterOf, seatsOf, useSizes, useStage } from './salonLayout';
 
 /**
  * A SALON YOU HAVE JOINED (owner's design, 2026-12-27; it was white cards on Grey
@@ -240,7 +240,7 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
               </div>
             </div>
 
-            <Said l={l} width={W} phone={phone} gutter={gutter} rise={stage.rise} />
+            <Said l={l} width={W} phone={phone} gutter={gutter} rise={stage.rise} under={seatsOf(l, stage.up, micOn).down.length ? 8 : phone ? 82 : 92} />
 
             <Listeners l={l} up={stage.up} width={W} phone={phone} onPin={keep} toPeople={() => setSide('people')} />
 
@@ -248,7 +248,7 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
               <MicToggle on={l.mic} bare={phone} />
               <CameraToggle on={l.cam} bare={phone} />
               {!phone && <span aria-hidden className="w-[12px]" />}
-              {!phone && <Tool glyph={ComputerIcon} label={l.sharing ? 'Stop sharing' : 'Share your screen'} on={Boolean(l.sharing)} onClick={share} />}
+              {!phone && <Tool glyph={ComputerIcon} label={presenter ? `${firstOf(presenter)} is presenting` : l.sharing ? 'Stop sharing' : 'Share your screen'} on={Boolean(l.sharing)} off={Boolean(presenter)} onClick={share} />}
               <Tool glyph={RaiseHandIcon} label={l.hand ? 'Lower your hand' : 'Raise your hand'} on={l.hand} onClick={toggleHand} />
               {!phone && <FootPop glyph={SmileIcon} label="React" width={252} pill>{(shut) => <div className="flex justify-between p-[6px]"><Emojis done={shut} /></div>}</FootPop>}
               <FootPop glyph={MoreHorizontalCircle01Icon} label="More" width={280}>
@@ -271,7 +271,7 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
                     )}
                     <Switch name="Captions" on={l.captions} onChange={toggleCaptions} />
                     <Switch name="Everyone the same size" on={even} onChange={() => setEven(!even)} />
-                    {phone && <Switch name="Share your screen" on={Boolean(l.sharing)} onChange={share} />}
+                    {phone && <Switch name="Share your screen" on={Boolean(l.sharing)} off={Boolean(presenter)} onChange={share} />}
                     <button
                       type="button"
                       className={CALL_LINE}

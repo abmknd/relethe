@@ -31,7 +31,7 @@ const inOrder = (ms: Meeting[]): Meeting[] =>
 
 export const moveMeeting = (handle: string, when: When) =>
   meetings.set((ms) =>
-    inOrder(ms.map((m) => (m.handle === handle ? { ...m, when, moved: true, confirmed: false, day: DATE[when.day], time: `${when.time} (est)` } : m))),
+    inOrder(ms.map((m) => (m.handle === handle ? { ...m, when, moved: 'you' as const, confirmed: false, day: DATE[when.day], time: `${when.time} (est)` } : m))),
   );
 export const cancelMeeting = (handle: string) =>
   meetings.set((ms) => inOrder(ms.filter((m) => m.handle !== handle)));

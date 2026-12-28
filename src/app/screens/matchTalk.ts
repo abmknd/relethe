@@ -2,10 +2,10 @@ import type { HouseLine } from './roomsSeed';
 import type { Turn } from './salonTalk';
 
 /** THE SAMPLE CONVERSATION in a match's call: what they say, what they say while
- *  you share your screen, and one line in the chat a little way in. */
+ *  you share your screen, what they say over their own, and one line in the chat a little way in. */
 type Talk = { talk: Turn[]; yours: Turn[]; shown: Turn[]; later: Pick<HouseLine, 'who' | 'text'> };
 
-const SAID: Record<string, { talk: string[]; yours: string[]; later: string }> = {
+const SAID: Record<string, { talk: string[]; yours: string[]; shown?: string[]; later: string }> = {
   'Iris Morrow': {
     talk: [
       'Hi. I reread Isaiah Berlin this week, so be warned.',
@@ -19,6 +19,11 @@ const SAID: Record<string, { talk: string[]; yours: string[]; later: string }> =
       'Mill! Berlin argues with this page for half his career.',
       'Now read the yellow part as if an AGI had promised it to us.',
       'If it knows what’s good for me, am I still sovereign?',
+    ],
+    shown: [
+      'This is the page I meant. It’s Mill, a century before Berlin.',
+      'Start with the blue part. The whole argument is in there.',
+      'Now picture an AGI deciding what counts as harm.',
     ],
     later: 'Two Concepts of Liberty. It began as a lecture, so it’s a quick read.',
   },
@@ -48,7 +53,7 @@ const ANYONE = {
 };
 
 export function matchTalk(who: string): Talk {
-  const s = SAID[who] ?? ANYONE;
+  const s: (typeof SAID)[string] = SAID[who] ?? ANYONE;
   const turns = (lines: string[]): Turn[] => lines.map((x) => [who, x]);
-  return { talk: turns(s.talk), yours: turns(s.yours), shown: turns(s.talk), later: { who, text: s.later } };
+  return { talk: turns(s.talk), yours: turns(s.yours), shown: turns(s.shown ?? s.talk), later: { who, text: s.later } };
 }

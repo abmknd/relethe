@@ -7,11 +7,12 @@ the rules that govern it, and the things that were learned the hard way.
 place dates and status are kept: **[Relethe Launch Plan](https://app.notion.com/p/43dc106a400881b48505dc2ef5fb7bf4)**
 in Notion. This file holds the rules and traps, not the schedule.
 
-**Folder:** `C:\Users\Beably\relethe` · **Branch:** `front-end-demo-pages`,
-which goes into `front-end-demo-updates` through a PR. On 26 Dec that was
-**[#128](https://github.com/abmknd/relethe/pull/128)** (Rooms and every audit
-round since), open, with Auto-fix on. Merging is the owner's. Once it is
-merged, new work needs a new PR. Run `gh pr list` and `git status -sb` for the
+**Folder:** `C:\Users\Beably\relethe` · **Branch:** `match-call`, which goes
+straight into `main` through a PR (opened 2026-12-28; it carries everything
+since 22 December, Rooms and both calls included). **relethe.com updates only
+when `main` does**: a merge into `front-end-demo-updates` makes a preview and
+nothing more. Merging is the owner's. Once it is merged, new work needs a new
+branch from `main` and a new PR. Run `gh pr list` and `git status -sb` for the
 truth today.
 **Companion docs:** `design.md` (the system) · `illustration.md` (generated
 art) · `docs/backend-gaps.md` · `docs/archive/brand-migration-plan.md` (the
@@ -26,7 +27,7 @@ self-contained.
 
 ```text
 We are working on Relethe's front end in C:\Users\Beably\relethe (the ONE
-folder; a standalone git clone on branch front-end-demo-pages). Read these
+folder; a standalone git clone on branch match-call). Read these
 before touching anything, in this order:
 
   1. HANDOFF.md            state, rules, traps, open flags. START HERE.
@@ -146,11 +147,11 @@ MECHANICS:
     corrupts them. Stage binary files before running it.
   - Commit: run `python -I scripts/.lf.py` (untracked on purpose), write the
     message to .commitmsg.txt, `git commit -q -F .commitmsg.txt`, delete it.
-    Push from Bash (PowerShell cannot prompt for credentials), and only this
-    branch: front-end-demo-updates gets it when the owner merges the PR.
-      git push origin front-end-demo-pages
+    Push from Bash (PowerShell cannot prompt for credentials), and only the
+    branch you are on.
+      git push origin HEAD
     If it asks for a password: git -c credential.helper=
-      -c credential.helper='!gh auth git-credential' push origin front-end-demo-pages
+      -c credential.helper='!gh auth git-credential' push origin HEAD
   - With every commit, update the Launch Plan and the Changelog in Notion.
     Check `gh pr list` before saying a PR carries a push: a merged PR takes
     no new commits. Never push to main; "deploy" means a PR.
@@ -659,7 +660,9 @@ check both.
 **The match call is built** (2026-12-28; rules in design.md 5.20, "A match's
 call"). To see it: Matches > Upcoming > JOIN CALL. `/prototype?call=late` (they
 don't turn up), `gone` (their connection drops), `lost` (yours does) and `failed`
-(it won't open) show the rest. JOIN CALL opens at any time in the prototype.
+(it won't open) show the rest; `presenting` has them share their screen. JOIN CALL opens at
+any time in the prototype. Shrinking is two steps in both calls: the floating
+window, then the disc. One person shares a screen at a time.
 
 **Decided (owner, 2026-12-28):** suggestions show the name and photo.
 "Is this who you expected?" is not asked before the call. It is a step of the
@@ -1131,8 +1134,8 @@ node scripts/optimize-illustrations.mjs  # masters -> WebP q94 @1280
 
 ### Committing (updated 2026-12-16)
 
-Work happens in `C:\Users\Beably\relethe`, a standalone clone on
-`front-end-demo-pages`. Until 2026-12-16 it was a worktree at
+Work happens in `C:\Users\Beably\relethe`, a standalone clone (its branch is
+named at the top of this file). Until 2026-12-16 it was a worktree at
 `relethe-pages`; that folder is now the archive `relethe-rebrand`.
 
 ```bash
@@ -1141,10 +1144,7 @@ python -I scripts/.lf.py     # BEFORE EVERY COMMIT. Converts changed files to LF
 
 - **Commit from a message file** if a session refuses compound git commands:
   write `.commitmsg.txt`, run `git commit -q -F .commitmsg.txt`, delete it.
-- **Push both branches.** `front-end-demo-pages` is kept fast-forwarded onto
-  `front-end-demo-updates`:
-  `git push origin front-end-demo-pages` and
-  `git push origin front-end-demo-pages:front-end-demo-updates`.
+- **Push only the branch you are on.** The owner's merge does the rest.
 - **Push from Bash, not PowerShell.** PowerShell cannot prompt for credentials
   and fails with "could not read Username for 'https://github.com'".
 

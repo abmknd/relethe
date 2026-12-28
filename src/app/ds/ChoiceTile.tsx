@@ -39,6 +39,7 @@ export function ChoiceTile({
   icon,
   selected,
   disabled = false,
+  big = false,
   onToggle,
 }: {
   label: string;
@@ -47,6 +48,8 @@ export function ChoiceTile({
   selected: boolean;
   /** At the cap with this one unpicked. */
   disabled?: boolean;
+  /** A 64 icon in a 108 tile, for sign-up (owner, 2026-12-28). Edit goals keeps 24. */
+  big?: boolean;
   onToggle: () => void;
 }) {
   return (
@@ -59,7 +62,7 @@ export function ChoiceTile({
         if (!disabled) onToggle();
       }}
       className={
-        'relative flex h-[68px] min-w-0 flex-col items-start gap-[4px] rounded-[var(--border-radius-md)] ' +
+        'relative flex ' + (big ? 'h-[108px]' : 'h-[68px]') + ' min-w-0 flex-col items-start gap-[4px] rounded-[var(--border-radius-md)] ' +
         'bg-[var(--surface-neutral-default)] p-[12px] text-left transition-colors ' +
         (selected
           ? 'text-[var(--text-default-highlight-blue)] shadow-[inset_0_0_0_1px_var(--border-primary-default)]'
@@ -70,7 +73,7 @@ export function ChoiceTile({
     >
       <span
         aria-hidden
-        className="size-[24px] shrink-0 bg-current"
+        className={(big ? 'size-[64px]' : 'size-[24px]') + ' shrink-0 bg-current'}
         style={{
           maskImage: `url("${icon}")`,
           WebkitMaskImage: `url("${icon}")`,

@@ -8,8 +8,8 @@ import type { MeetState } from './upcomingData';
  *  `met`: the match had its call. */
 const TAGS = {
   upcoming: { label: 'Upcoming', tone: 'warning' },
-  next: { label: 'Next up', tone: 'success' },
-  live: { label: 'In progress', tone: 'primary' },
+  next: { label: 'Next up', tone: 'primary' },
+  live: { label: 'In progress', tone: 'success' },
   met: { label: 'Met', tone: 'neutral' },
 } as const satisfies Record<MeetState, { label: string; tone: string }>;
 

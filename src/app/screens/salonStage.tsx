@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Avatar, GlassTag, Icon, Tooltip, BODY_4A, BODY_5A, BODY_6B, TITLE_3, TITLE_5, type AvatarSize } from '../ds';
 import {
-  ArrowExpandRoundIcon, ArrowRight01SharpIcon, BookOpen02Icon, Bookmark01Icon, ComputerIcon, MicOffIcon, MicOnIcon, PinFilledIcon, PinIcon, SearchIcon, Setting03Icon,
+  ArrowExpandRoundIcon, ArrowRight01SharpIcon, BookOpen02Icon, Bookmark01Icon, ComputerFilledIcon, MicOffIcon, MicOnIcon, PinFilledIcon, PinIcon, SearchIcon, Setting03Icon,
 } from '../../assets/system-icons';
 import { AVATARS } from '../../assets/avatars';
 import { TAG_GLASS_DARK } from '../ds/glass';
@@ -48,13 +48,15 @@ export function CameraPicture({ n, upright = false }: { n: string; upright?: boo
 const Bars = () => <span className="flex [&>*]:text-[var(--text-neutral-heading)]"><VoiceBars /></span>;
 
 /** One person. Pressing the picture keeps them large, and pressing it again goes
- *  back to following whoever speaks. */
-function Tile({ l, n, rect, lead, pinned, large, corner, onPin }: { l: Live; n: string; rect?: Rect; lead: boolean; pinned: boolean; large: boolean; corner: boolean; onPin: () => void }) {
+ *  back to following whoever speaks. `still`: beside your match's screen in a
+ *  match's call, where nothing changes size. */
+function Tile({ l, n, rect, lead, pinned, large, corner, still, onPin }: { still: boolean; l: Live; n: string; rect?: Rect; lead: boolean; pinned: boolean; large: boolean; corner: boolean; onPin: () => void }) {
   /* Off the stage, they fade where they stood. */
   const [last, setLast] = useState<Rect | undefined>(rect);
   if (rect && (!last || rect.some((v, i) => v !== last[i]))) setLast(rect);
   const at = rect ?? last;
   const self = Boolean(l.sharing) && n === ME;
+  const dead = self || still;
   const { avatar } = personOf(n);
   const [, , w, h] = at ?? [0, 0, 0, 0];
   const slim = w < 110;
@@ -71,12 +73,12 @@ function Tile({ l, n, rect, lead, pinned, large, corner, onPin }: { l: Live; n: 
     <button
       type="button"
       onClick={onPin}
-      aria-label={`${name}${talking ? ', speaking' : muted ? ', muted' : ''}. ${tip}`}
+      aria-label={`${name}${talking ? ', speaking' : muted ? ', muted' : ''}${dead ? '' : `. ${tip}`}`}
       aria-hidden={!shown}
-      tabIndex={shown && !self ? 0 : -1}
+      tabIndex={shown && !dead ? 0 : -1}
       style={{
         ...(at ? box(at) : { left: '50%', top: '50%', width: 0, height: 0 }),
-        opacity: shown ? 1 : 0, pointerEvents: shown && !self ? 'auto' : 'none',
+        opacity: shown ? 1 : 0, pointerEvents: shown && !dead ? 'auto' : 'none',
         zIndex: corner ? 3 : self ? (large ? 1 : 3) : lead ? 2 : shown ? 1 : 0, borderRadius: corner || (self && !large) ? 12 : 20,
       }}
       className={'salon-glide rb-hit-exempt absolute overflow-hidden bg-[var(--surface-primary-subtle)] focus-visible:shadow-[inset_0_0_0_2px_var(--border-primary-default)]' + (corner ? ' shadow-[0_0_0_2px_var(--color-white),0_0_0_3px_var(--color-grey-200)]' : '')}
@@ -105,7 +107,7 @@ function Tile({ l, n, rect, lead, pinned, large, corner, onPin }: { l: Live; n: 
           </GlassTag>
         </span>
       )}
-      {!self && !slim && (
+      {!dead && !slim && (
         <span data-on={pinned} className={'salon-pin absolute top-[12px] flex ' + (l.h.meet && pinned ? 'left-[12px] ' : 'right-[12px] ') + (pinned ? '' : 'max-[740px]:hidden')}>
           <Tooltip label={tip}>
             <span className={'grid size-[32px] place-items-center rounded-full ' + TAG_GLASS_DARK}><Icon as={pinned ? PinFilledIcon : PinIcon} size={16} /></span>
@@ -166,7 +168,7 @@ function YourScreen({ l, frame, mini, flipped, large, onFlip, onLarge }: { l: Li
       <div className="salon-glide absolute grid place-items-center overflow-hidden bg-[var(--surface-neutral-default)]" style={{ ...box(flipped ? mini : frame), zIndex: flipped ? 3 : 1, borderRadius: flipped ? 12 : 20 }}>
         {l.starting ? (
           <span role="status" className={'flex flex-col items-center gap-[12px] px-[12px] text-center text-[var(--text-default-heading)] ' + BODY_4A}>
-            <span className="salon-wait flex text-[var(--icons-secondary-default)]"><Icon as={ComputerIcon} size={24} /></span>
+            <span className="salon-wait flex text-[var(--icons-secondary-default)]"><Icon as={ComputerFilledIcon} size={20} /></span>
             <span className={flipped && mini[2] < 180 ? 'sr-only' : ''}>Starting your screen share</span>
           </span>
         ) : <SharedBook meet={Boolean(l.h.meet)} whose="Your" />}
@@ -225,7 +227,7 @@ export function Stage({ l, stage, pin, onPin, flipped, onFlip }: {
         </div>
       )}
       {l.h.on.map((n) => (
-        <Tile key={n} l={l} n={n} rect={out[n]} lead={n === lead} pinned={pin === n && !(l.sharing && n === ME)} large={flipped} corner={n === corner} onPin={() => onPin(n)} />
+        <Tile key={n} l={l} n={n} rect={out[n]} lead={n === lead} pinned={pin === n && !(l.sharing && n === ME)} large={flipped} corner={n === corner} still={Boolean(l.h.meet && presenter)} onPin={() => onPin(n)} />
       ))}
     </>
   );

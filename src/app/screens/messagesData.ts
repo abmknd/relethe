@@ -60,7 +60,7 @@ export const CONVERSATIONS: Conversation[] = [
     preview: 'I read your post about memory - really',
   },
   {
-    name: 'River Castellano', avatar: 'river-castellano', time: '2w', seen: 'July 8, 2026', day: 'July 6', at: '11:48 AM',
+    name: 'River Castellano', avatar: 'river-castellano', time: '2w', matched: true, seen: 'July 8, 2026', day: 'July 6', at: '11:48 AM',
     preview: 'Same. We should talk more about this.',
   },
 ];

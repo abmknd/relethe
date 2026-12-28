@@ -885,6 +885,10 @@ shader white and Blue 200 and sets `u_onblue`. Turn the tones over (lit parts
 fill, depth empties) and leave the contour drawn, or the mark reads as a
 photographic negative.
 
+**Check a blue one on a production build, not only the dev server.** The build
+shortens `#ffffff` to `#fff`. The host once read only six digits, so on the
+website white ink came out blue (fixed 2026-12-28).
+
 ---
 
 ## 12. Open

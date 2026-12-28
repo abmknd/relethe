@@ -311,8 +311,8 @@ export function CallSettings({ l }: { l: Live }) {
 }
 
 /** One of the round buttons along the foot. */
-export function Tool({ glyph, label, on = false, dot = false, onClick }: { glyph: Glyph; label: string; on?: boolean; dot?: boolean | 'yellow'; onClick: () => void }) {
-  return <BadgeButton glyph={glyph} label={label} tone={on ? 'subtle' : 'outline'} ink={on ? 'primary' : 'neutral'} dot={dot} onClick={onClick} />;
+export function Tool({ glyph, label, on = false, off = false, dot = false, onClick }: { glyph: Glyph; label: string; on?: boolean; off?: boolean; dot?: boolean | 'yellow'; onClick: () => void }) {
+  return <BadgeButton glyph={glyph} label={label} tone={on ? 'subtle' : 'outline'} ink={on ? 'primary' : 'neutral'} off={off} dot={dot} onClick={onClick} />;
 }
 
 /** Your mic, or your camera in a salon: 32 tall like the round buttons beside

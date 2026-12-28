@@ -161,15 +161,16 @@ export const POSTS: PostRecord[] = [
 ];
 
 /**
- * YOUR MATCHES. The Blue 50 card under a bio says two things only: when you were
- * introduced and what has happened since, then when you are meeting or when you met
- * (owner, 2026-12-28). When you are meeting is read from the meetings on Upcoming, so the two agree.
+ * YOUR MATCHES. The Blue 50 card under a bio says when you are meeting or when you
+ * met and what has happened with it, then when you were introduced (owner, 2026-12-28). When you are meeting is read from the meetings on Upcoming, so the two agree.
  */
 export type MatchRow = PersonRecord & {
   introduced: string;
   /** Set once you have had the call, and whether you have spoken since. */
   met?: string;
   inTouch?: boolean;
+  /** They called the meeting off. */
+  dropped?: boolean;
 };
 
 export const MATCHES: MatchRow[] = [
@@ -187,6 +188,16 @@ export const MATCHES: MatchRow[] = [
     name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', verified: true,
     bio: 'I write software early and walk the city late. Most of what I build gets designed in that quiet hour.',
     introduced: 'Mon, Oct 14',
+  },
+  {
+    name: 'Daniel Hartmann', handle: '@danielhartmann', avatar: 'daniel-hartmann', verified: true,
+    bio: 'AI researcher studying alignment, interpretability, and how people reason with intelligent systems. I write about model behavior, research culture, and the occasional philosophy rabbit hole.',
+    introduced: 'Mon, Oct 14',
+  },
+  {
+    name: 'River Castellano', handle: '@rivercastellano', avatar: 'river-castellano', verified: true,
+    bio: 'Sound designer for games and installations, based in Buenos Aires. I collect field recordings, old records and good arguments about tango.',
+    introduced: 'Mon, Oct 14', dropped: true,
   },
   {
     name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant', verified: true,

@@ -6,7 +6,8 @@ import { camOn, type Live } from './roomsStore';
  * WHERE EVERYONE ON A SALON'S STAGE GOES (owner's design, 2026-12-27). Every
  * picture keeps the 16:9 a desktop camera sends, so nobody is cropped. One is
  * large, the rest stack beside it, and the two always end level. Narrow, the
- * rest go under it. `even` gives everyone the same size.
+ * rest go under it. `even` gives everyone the same size. `slots`: size those beside
+ * it as if there were this many, from the top down.
  */
 export type Rect = [x: number, y: number, w: number, h: number];
 const GAP = 8;
@@ -15,7 +16,7 @@ export const WIDE = 16 / 9;
 const MOST = 6;
 const MOST_PHONE = 5;
 
-function layout(W: number, H: number, up: string[], { share, even, narrow, phone }: { share: boolean; even: boolean; narrow: boolean; phone: boolean }) {
+function layout(W: number, H: number, up: string[], { share, even, narrow, phone, slots = 0 }: { slots?: number; share: boolean; even: boolean; narrow: boolean; phone: boolean }) {
   const out: Record<string, Rect> = {};
   const side = share ? up : up.slice(1);
   const k = side.length;
@@ -49,8 +50,9 @@ function layout(W: number, H: number, up: string[], { share, even, narrow, phone
     grid(side, cols, w, y + h + GAP);
     return { out, screen: big };
   }
-  const h = k ? Math.min(H, ((W - GAP) / WIDE + (GAP * (k - 1)) / k) / (1 + 1 / k)) : Math.min(H, W / WIDE);
-  const sh = k ? (h - GAP * (k - 1)) / k : 0;
+  const s = Math.max(k, slots);
+  const h = k ? Math.min(H, ((W - GAP) / WIDE + (GAP * (s - 1)) / s) / (1 + 1 / s)) : Math.min(H, W / WIDE);
+  const sh = k ? (h - GAP * (s - 1)) / s : 0;
   const bw = h * WIDE;
   const sw = sh * WIDE;
   const x = (W - bw - (k ? sw + GAP : 0)) / 2;
@@ -146,7 +148,7 @@ export function useStage(l: Live, { W, H, phone, pin, even, flipped }: { W: numb
   const guest = pin === ME ? theirs : undefined;
   const two = theirs && pin === theirs ? pair(wide, H, narrow) : undefined;
   const all = Math.min(wide, H * WIDE);
-  const placed = guest ? { out: {}, screen: [(wide - all) / 2, (H - all / WIDE) / 2, all, all / WIDE] as Rect } : two && theirs ? { out: { [theirs]: two[1] }, screen: two[0] } : layout(wide, H, corner && pin ? [pin] : spots, { share: showing, even: even || (Boolean(l.h.meet) && phone && !corner), narrow, phone });
+  const placed = guest ? { out: {}, screen: [(wide - all) / 2, (H - all / WIDE) / 2, all, all / WIDE] as Rect } : two && theirs ? { out: { [theirs]: two[1] }, screen: two[0] } : layout(wide, H, corner && pin ? [pin] : spots, { share: showing, even: even || (Boolean(l.h.meet) && phone && !corner), narrow, phone, slots: l.h.meet && !sharing && showing ? 3 : 0 });
   const over = (r: Rect): Rect => [r[0] + (W - wide) / 2, r[1], r[2], r[3]];
   const out = Object.fromEntries(Object.entries(placed.out).map(([n, r]) => [n, over(r)]));
   const screen = placed.screen && over(placed.screen);

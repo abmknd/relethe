@@ -59,14 +59,15 @@ export function FootPop({ glyph, label, width, pill, children }: { glyph: Glyph;
   );
 }
 
-export const Switch = ({ name, on, onChange }: { name: string; on: boolean; onChange: () => void }) => (
-  <label className={CALL_LINE}><span className="flex-1">{name}</span><SwitchButton label={name} on={on} onChange={onChange} /></label>
+export const Switch = ({ name, on, off = false, onChange }: { name: string; on: boolean; off?: boolean; onChange: () => void }) => (
+  <label className={CALL_LINE}><span className={'flex-1 ' + (off ? 'text-[var(--text-default-subtle)]' : '')}>{name}</span><SwitchButton label={name} on={on} disabled={off} onChange={onChange} /></label>
 );
 
 /** Where the call was, once it is over for you. */
-export function Over({ title, body, children }: { title: string; body: string; children: ReactNode }) {
+export function Over({ art, title, body, children }: { art?: ReactNode; title: string; body: string; children: ReactNode }) {
   return (
     <div role="status" className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[8px] px-[24px] text-center">
+      {art}
       <p className={'text-[var(--text-default-heading)] ' + TITLE_1}>{title}</p>
       <p className={'text-[var(--color-grey-600)] ' + BODY_4A}>{body}</p>
       <div className="mt-[16px] flex gap-[8px]">{children}</div>
@@ -74,13 +75,20 @@ export function Over({ title, body, children }: { title: string; body: string; c
   );
 }
 
-/** The line being said, under the pictures: one line, whatever the width. */
-export function Said({ l, width, phone, gutter, rise }: { l: Live; width: number; phone: boolean; gutter: number; rise: number }) {
+/** The line being said, under the pictures: one line, whatever the width. It sits
+ *  midway between them and what is below. With over 80 clear on both sides it would
+ *  float, so it stands 32 above what is below (owner, 2026-12-28). `under`: from
+ *  this row's foot to the next thing down. */
+export function Said({ l, width, phone, gutter, rise, under }: { l: Live; width: number; phone: boolean; gutter: number; rise: number; under: number }) {
   const who = l.talking ? firstOf(l.talking) : '';
   const part = useCue(l.line, Math.max(16, Math.min(56, Math.floor((width - (phone ? 32 : 40)) / 8.6) - who.length - 2)));
+  /* The line's own space inside this row: 16 over it and 8 under, 2 more each on a phone. */
+  const [top, foot] = phone ? [18, 10] : [16, 8];
+  const adrift = Math.min(top - rise, foot + under - rise) > 80;
+  const shift = adrift ? foot + under - 32 : rise;
   if (!l.captions) return <div className="h-[20px] shrink-0" />;
   return (
-    <div aria-live="polite" className="salon-ease grid min-h-[64px] shrink-0 place-items-center pb-[8px] pt-[16px]" style={{ paddingInline: gutter, transform: `translateY(${rise}px)` }}>
+    <div aria-live="polite" className="salon-ease grid min-h-[64px] shrink-0 place-items-center pb-[8px] pt-[16px]" style={{ paddingInline: gutter, transform: `translateY(${shift}px)` }}>
       {l.talking && part && (
         <p key={l.talking + part} className="salon-said max-w-full truncate rounded-[16px] bg-[var(--color-yellow-100)] px-[20px] py-[8px] text-center text-[16px] font-medium leading-[24px] text-[var(--text-default-heading)] max-[740px]:px-[16px] max-[740px]:py-[6px]">
           <span className="text-[var(--text-primary-default)]">{who}:</span> {part}

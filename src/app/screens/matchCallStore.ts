@@ -9,8 +9,8 @@ import { busy, houseOpen, later, leaveLive, live, salonLeft, talk, tuneHouse, tu
  */
 
 /** `?call=` opens what takes bad luck to reach: they are late, their connection
- *  or yours drops, or the call will not open. For looking at the prototype. */
-export type CallScene = 'late' | 'gone' | 'lost' | 'failed';
+ *  or yours drops, the call will not open, or they share their screen. For looking at the prototype. */
+export type CallScene = 'late' | 'gone' | 'lost' | 'failed' | 'presenting';
 const scene = (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('call')) as CallScene | null;
 let failNext = scene === 'failed';
 
@@ -80,6 +80,7 @@ export function openCall(back?: House) {
         tuneLive(() => ({ them: 'here' }));
       }, 14000);
     }
+    if (scene === 'presenting') later(() => tuneLive((l) => (l.sharing ? {} : { presenting: l.h.host })), 5000);
     if (scene === 'lost') {
       later(() => tuneLive(() => ({ phase: 'lost' })), 5000);
       later(() => tuneLive(() => ({ phase: 'in' })), 8500);

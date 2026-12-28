@@ -22,7 +22,7 @@
 .salon-new { animation: salon-new 480ms cubic-bezier(.3, .9, .25, 1) both; }
 @keyframes salon-new { from { width: 0; margin-left: -8px; opacity: 0; scale: .6; } to { width: 32px; margin-left: 0; opacity: 1; scale: 1; } }
 .salon-wait { animation: salon-wait 700ms ease-in-out infinite alternate; }
-@keyframes salon-wait { to { opacity: .35; } }
+@keyframes salon-wait { to { opacity: .6; } }
 .salon-float { position: absolute; pointer-events: none; animation: salon-float 2200ms cubic-bezier(.2, .6, .4, 1) forwards; }
 @keyframes salon-float {
   0% { opacity: 0; transform: translateY(8px) scale(.6); }

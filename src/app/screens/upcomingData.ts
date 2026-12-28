@@ -7,7 +7,8 @@ import type { AvatarName } from '../../assets/avatars';
  * its fast-refresh boundary, the same reason `messagesData.ts` exists.
  *
  * EVERY STRING HERE IS THE FRAME'S, except the cities, which are the ones on
- * their profiles (2026-12-28). The three meetings, both date lines per
+ * their profiles (2026-12-28), and Daniel's meeting, added to show one they moved.
+ * The first three meetings, both date lines per
  * card, the signal copy with its two highlighted spans, the six availability
  * rows and the footer note are transcribed rather than written.
  *
@@ -39,7 +40,8 @@ export type Meeting = {
   shared: string[];
   /** They said they're coming. Moving the meeting asks them again. */
   confirmed?: boolean;
-  moved?: boolean;
+  /** Whoever moved it last. */
+  moved?: 'you' | 'them';
   /** `action-buttons` 1094:12139. Only the next meeting carries them. */
   actions?: boolean;
 };
@@ -74,7 +76,17 @@ export const MEETINGS: Meeting[] = [
       'Meet ', { link: 'Marcus' }, ', your upcoming Relethe meeting; based in ', { link: 'Lisbon' },
       '. You are both interested in Tennis, Turkish Coffee and Rembrandt.',
     ],
-    shared: ['Tennis', 'Turkish Coffee', 'Rembrandt'], moved: true,
+    shared: ['Tennis', 'Turkish Coffee', 'Rembrandt'], moved: 'you',
+  },
+  {
+    name: 'Daniel Hartmann', handle: '@danielhartmann', avatar: 'daniel-hartmann', verified: true,
+    state: 'upcoming',
+    day: 'oct 18, fri', time: '6:00 PM (est)', when: { day: 'FRI', time: '6:00 PM' },
+    signal: [
+      'Meet ', { link: 'Daniel' }, ', your upcoming Relethe meeting; based in ', { link: 'New York' },
+      '. You are both interested in AI Alignment, Interpretability and Philosophy of Mind.',
+    ],
+    shared: ['AI Alignment', 'Interpretability', 'Philosophy of Mind'], moved: 'them',
   },
 ];
 

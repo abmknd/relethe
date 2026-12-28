@@ -40,6 +40,7 @@ export function Step3Objectives({ data, updateData }: StepProps) {
         <div className="grid w-full grid-cols-2 gap-[12px]">
           {OBJECTIVES.map((label, index) => (
             <ChoiceTile
+              big
               key={label}
               label={label}
               icon={ICON[label]}

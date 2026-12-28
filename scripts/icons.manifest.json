@@ -1267,6 +1267,13 @@
       "size": 32,
       "file": "scripts/icons/sort-by-oldest.svg",
       "note": "A list sorted oldest to newest: the arrow points up. Exported by hand by the owner, 2026-12-26."
+    },
+    {
+      "name": "computer-filled",
+      "nodeId": "none, ours",
+      "size": 16,
+      "file": "scripts/icons/computer-filled.svg",
+      "note": "Your screen share starting. Made from `computer` by filling it, 2026-12-28."
     }
   ]
 }

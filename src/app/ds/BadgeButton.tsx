@@ -49,6 +49,7 @@ export function BadgeButton({
   ink = 'neutral',
   dot = false,
   mirrored = false,
+  off = false,
   glyphSize,
   onClick,
   doneGlyph,
@@ -76,6 +77,9 @@ export function BadgeButton({
   /** Figma mirrors a couple of glyphs in place. The flip belongs to the usage,
    *  not to the exported file, so it is applied here. */
   mirrored?: boolean;
+  /** Can't be pressed for now. It still takes focus and shows its tooltip, so
+   *  `label` says why ("Iris is sharing"). */
+  off?: boolean;
   onClick?: () => void;
   /**
    * A TOGGLE WITH A SUCCESS STATE (owner, 2026-12-17). With a `doneGlyph`
@@ -112,8 +116,10 @@ export function BadgeButton({
       <button
         type="button"
         aria-label={name}
+        aria-disabled={off || undefined}
         aria-pressed={doneGlyph ? done : undefined}
         onClick={() => {
+          if (off) return;
           if (doneGlyph && !controlled) setPress((p) => ({ n: p.n + 1, on: !p.on }));
           onClick?.();
         }}
@@ -123,7 +129,7 @@ export function BadgeButton({
         className={
           BREATHE_BUTTON + ' relative ' +
           (sm ? 'size-[20px] ' : size === 'action' ? 'size-[28px] ' : 'size-[32px] ') +
-          (ink === 'primary' || done ? 'text-[var(--icons-primary-default)]' : 'text-[var(--icons-neutral-default)]')
+          (off ? 'cursor-not-allowed [&>*]:!transform-none text-[var(--icons-disabled-on-color)]' : ink === 'primary' || done ? 'text-[var(--icons-primary-default)]' : 'text-[var(--icons-neutral-default)]')
         }
         data-node={sm ? '1278:26474' : '865:5792'}
       >

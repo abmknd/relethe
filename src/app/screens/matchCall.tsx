@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Avatar, Button, EmptyState, Icon, PersonGlance, SectionLabel, Tag, BODY_4A, TITLE_2, TITLE_3 } from '../ds';
 import { ArrowRight01SharpIcon, BulbIcon, ComputerIcon, Message01Icon, MoreHorizontalCircle01Icon, SmileIcon } from '../../assets/system-icons';
+import { PeekingCat } from '../../assets/spot-illustrations';
 import { ME, personOf, type House } from './roomsSeed';
 import { firstOf, houseOpen, toggleCaptions, toggleShare, type Live } from './roomsStore';
 import { CallChat, CallClock, CameraToggle, MicToggle, Tool, Waiting } from './callParts';
@@ -9,7 +10,7 @@ import { MicAndCamera } from './callDevices';
 import { CALL_LINE, CALL_PAGE, useStill } from './callPage';
 import { Emojis, Fold, FootPop, Over, Said, Switch } from './callPageParts';
 import { Stage } from './salonStage';
-import { useSizes, useStage } from './salonLayout';
+import { presenterOf, useSizes, useStage } from './salonLayout';
 import { MatchDoor } from './matchDoor';
 import { personaFor } from './personas';
 import { meetings } from './upcomingStore';
@@ -52,7 +53,7 @@ export function MatchLeft({ h }: { h: House }) {
   useStill();
   return createPortal(
     <section aria-label="You left the call" className={CALL_PAGE}>
-      <Over title="You left the call" body={`${firstOf(h.host)} is still there.`}>
+      <Over art={<PeekingCat size={120} />} title="You left the call" body={`${firstOf(h.host)} is still there.`}>
         <Button tone="subtle" onClick={() => openCall(h)}>GO BACK IN</Button>
         <Button
           tone="neutral"
@@ -99,9 +100,11 @@ export function MatchCall({ l, unread, onRead }: { l: Live; unread: number; onRe
     setPin(ME);
   };
   const gutter = phone ? 12 : 32;
+  const theirs = Boolean(presenterOf(l));
   const banner = l.them === 'gone'
     ? { n: h.host, who: first, text: 'lost connection. They can come straight back in.' }
-    : l.sharing ? { n: ME, who: 'You', text: 'are sharing your screen.', stop: share } : null;
+    : l.sharing ? { n: ME, who: 'You', text: 'are sharing your screen.', stop: share }
+      : theirs ? { n: h.host, who: first, text: 'is sharing their screen.' } : null;
   const tab = (k: Exclude<Side, null>, name: string) => (
     <button
       type="button"
@@ -147,20 +150,20 @@ export function MatchCall({ l, unread, onRead }: { l: Live; unread: number; onRe
               </div>
             </div>
 
-            <Said l={l} width={W} phone={phone} gutter={gutter} rise={stage.rise} />
+            <Said l={l} width={W} phone={phone} gutter={gutter} rise={stage.rise} under={phone ? 10 : 20} />
 
             <footer className={'flex shrink-0 items-center justify-center px-[8px] ' + (phone ? 'h-[64px] gap-[12px]' : 'h-[72px] gap-[8px]')}>
               <MicToggle on={l.mic} bare={phone} />
               <CameraToggle on={l.cam} bare={phone} />
               {!phone && <span aria-hidden className="w-[12px]" />}
-              {!phone && <Tool glyph={ComputerIcon} label={l.sharing ? 'Stop sharing' : 'Share your screen'} on={Boolean(l.sharing)} onClick={share} />}
+              {!phone && <Tool glyph={ComputerIcon} label={theirs ? `${first} is sharing` : l.sharing ? 'Stop sharing' : 'Share your screen'} on={Boolean(l.sharing)} off={theirs} onClick={share} />}
               {!phone && <FootPop glyph={SmileIcon} label="React" width={252} pill>{(shut) => <div className="flex justify-between p-[6px]"><Emojis done={shut} /></div>}</FootPop>}
               <FootPop glyph={MoreHorizontalCircle01Icon} label="More" width={280}>
                 {(shut) => (
                   <div className="flex flex-col p-[8px]">
                     {phone && <div role="group" aria-label="React" className="mb-[4px] flex justify-between border-b border-[var(--border-neutral-default)] pb-[4px]"><Emojis done={shut} /></div>}
                     <Switch name="Captions" on={l.captions} onChange={toggleCaptions} />
-                    {phone && <Switch name="Share your screen" on={Boolean(l.sharing)} onChange={share} />}
+                    {phone && <Switch name="Share your screen" on={Boolean(l.sharing)} off={theirs} onChange={share} />}
                     <button
                       type="button"
                       className={CALL_LINE}

@@ -499,8 +499,10 @@ export type Live = {
   /** A MATCH'S OWN: where the other person is. `gone`
    *  lost their connection. */
   them?: 'away' | 'late' | 'here' | 'gone';
-  /** You pressed I'M READY before they came. */
-  ready?: boolean;
+  /** You told them you're in the call and waiting. */
+  nudged?: boolean;
+  /** ASK TO SHARE, while they share: you asked, then it is your turn. */
+  turn?: 'asked' | 'yours';
 };
 /** Who has you blocked. Nobody does until `?rooms=blocked`. */
 export const blocksMe = (handle?: string) => scene === 'blocked' && handle === personOf('Theo Lark').handle;
@@ -706,7 +708,7 @@ export function toggleShare() {
   const on = !now?.sharing;
   if (on && now?.presenting && now.h.on.includes(now.presenting)) return;
   /* Theirs ended if they left, so it doesn't come back with them. */
-  tuneLive((l) => ({ sharing: on, starting: on, presenting: on ? undefined : l.presenting }));
+  tuneLive((l) => ({ sharing: on, starting: on, turn: undefined, presenting: on ? undefined : l.presenting }));
   if (on) later(() => tuneLive(() => ({ starting: false })), 1400);
 }
 /** Theirs, stopped by whoever runs the salon. */

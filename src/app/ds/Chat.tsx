@@ -24,7 +24,7 @@ import { BODY_4A, BODY_6 } from './type';
 /**
  * `px-14 py-12` on Body 4A, so one line is 44 and two are 64. THE TAIL IS A
  * CORNER, not a pointer: three corners are 12 and the fourth marks the
- * speaker. Incoming and the green status bubble square off the BOTTOM LEFT to
+ * speaker. Incoming and the status bubble square off the BOTTOM LEFT to
  * 4; outgoing squares the BOTTOM RIGHT, and the file sets that one to 0 rather
  * than 4, which is the asymmetry this reproduces rather than tidies.
  */
@@ -33,7 +33,10 @@ const BUBBLE = 'w-full px-[14px] py-[12px] text-[var(--text-default-body)] ' + B
 const BUBBLE_TONE = {
   in: 'bg-[var(--surface-neutral-subtle)] rounded-bl-[4px] rounded-br-[12px] rounded-tl-[12px] rounded-tr-[12px]',
   out: 'bg-[var(--surface-primary-subtle)] rounded-bl-[12px] rounded-tl-[12px] rounded-tr-[12px]',
-  status: 'bg-[var(--surface-success-subtle)] rounded-bl-[4px] rounded-br-[12px] rounded-tl-[12px] rounded-tr-[12px]',
+  /** Relethe saying what happened (owner, 2026-12-28; it was green). */
+  status: 'bg-[var(--color-yellow-100)] rounded-bl-[4px] rounded-br-[12px] rounded-tl-[12px] rounded-tr-[12px]',
+  /** A call that is off, or that they moved. */
+  'status-off': 'bg-[var(--surface-error-subtle)] rounded-bl-[4px] rounded-br-[12px] rounded-tl-[12px] rounded-tr-[12px]',
 } as const;
 
 /**

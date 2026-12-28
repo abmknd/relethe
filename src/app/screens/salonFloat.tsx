@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { Avatar, BREATHE_BUTTON, BREATHE_SURFACE, Button, GlassTag, Icon, Tooltip, BODY_5A, BODY_6B, TITLE_5, type Glyph } from '../ds';
-import { MicOffIcon, MicOnIcon, VideoOffIcon, VideoOnIcon } from '../../assets/system-icons';
+import { Avatar, BadgeButton, BREATHE_BUTTON, BREATHE_SURFACE, Button, GlassTag, Icon, Tooltip, BODY_5A, BODY_6B, TITLE_5, type Glyph } from '../ds';
+import { CallOnIcon, MicOffIcon, MicOnIcon, VideoOffIcon, VideoOnIcon } from '../../assets/system-icons';
 import { ME, personOf } from './roomsSeed';
 import { answerKnock, camOn, firstOf, helps, houseOpen, micOn, toggleCam, toggleMic, toggleShare, type Live } from './roomsStore';
 import { VoiceBars } from './callParts';
@@ -136,7 +136,7 @@ export function SalonFloat({ l, className, style, onFold }: { l: Live; className
           <Dev on={l.cam} name="Camera" glyph={VideoOnIcon} offGlyph={VideoOffIcon} onClick={toggleCam} />
           <span className="flex-1" />
           {l.sharing && <Button tone="subtle" onClick={toggleShare}>STOP</Button>}
-          <Button onClick={back}>BACK TO CALL</Button>
+          <BadgeButton glyph={CallOnIcon} label="Back to call" tone="subtle" ink="primary" onClick={back} />
         </div>
       </div>
     </section>,

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  Avatar, BREATHE_BUTTON, BREATHE_SURFACE, Button, FieldCancel, greenSuccessToast, useMessage, BODY_4A, BODY_5A, TITLE_2, TITLE_5,
+  Avatar, BREATHE_BUTTON, BREATHE_SURFACE, Button, FieldCancel, useMessage, BODY_4A, BODY_5A, TITLE_2, TITLE_5,
 } from '../ds';
 import fountain from '../../assets/app/nymphaeum-fountain.webp';
 import { BAR_GLASS_ON_BLUE } from '../ds/glass';
@@ -9,9 +9,9 @@ import { firstOf, type Live } from './roomsStore';
 import { CameraToggle, MicToggle } from './callParts';
 import { MicAndCamera } from './callDevices';
 import { CameraPicture } from './salonStage';
-import { PickTimeDialog } from './meetingDialogs';
-import { dateOf, moveMeeting } from './upcomingStore';
-import { imReady, quitCall } from './matchCallStore';
+import { MoveMeeting } from './meetingDialogs';
+import { meetings } from './upcomingStore';
+import { openCall, quitCall } from './matchCallStore';
 
 /** BEFORE A MATCH'S CALL OPENS: the lobby. You are on the left, so your mic and
  *  camera are ready when it does. Whether they were who you expected is asked
@@ -59,6 +59,7 @@ function Them({ l }: { l: Live }) {
   const p = personOf(who);
   const first = firstOf(who);
   const [moving, setMoving] = useState(false);
+  const meeting = meetings.use().find((m) => m.name === who);
   const message = useMessage({ name: who, handle: p.handle, avatar: p.avatar });
   const here = l.them === 'here';
   const late = l.them === 'late';
@@ -66,7 +67,7 @@ function Them({ l }: { l: Live }) {
     ? [`${first} is here`, 'They’re ready when you are.']
     : late
       ? [`${first} isn’t here yet`, 'Give it a few more minutes, send a message, or pick another time.']
-      : [`Waiting for ${first}`, l.ready ? 'You’re ready. The call opens when they’re here.' : 'We’ll say when they’re here.'];
+      : [`Waiting for ${first}`, 'We’ll say when they’re here. You can go in first.'];
   return (
     <div className={SIDE}>
       <div role="status" className={CARD}>
@@ -96,21 +97,9 @@ function Them({ l }: { l: Live }) {
             )}
             <Button tone="neutral" onClick={() => setMoving(true)}>RESCHEDULE</Button>
           </>
-        ) : <Button tone="fill" disabled={Boolean(l.ready)} onClick={imReady}>I’M READY</Button>}
+        ) : <Button tone="fill" onClick={() => openCall()}>I’M READY</Button>}
       </div>
-      {moving && (
-        <PickTimeDialog
-          name={who}
-          title={`Move your meeting with ${first}?`}
-          action="MOVE MEETING"
-          onConfirm={(when) => {
-            quitCall();
-            moveMeeting(p.handle, when);
-            greenSuccessToast(`Moved to ${dateOf(when)}. ${first} has been told.`);
-          }}
-          onCancel={() => setMoving(false)}
-        />
-      )}
+      {moving && meeting && <MoveMeeting meeting={meeting} onClose={() => setMoving(false)} onDone={quitCall} />}
     </div>
   );
 }

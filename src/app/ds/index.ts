@@ -84,7 +84,7 @@ export { DiscardDialog } from './DiscardDialog';
 export { useLeave, type Leave } from './useLeave';
 export { ToastCard, type ToastType } from './ToastCard';
 export {
-  blueUpdateToast, greenSuccessToast, greyUpdateToast, karmaToast, orangeDoneToast, redErrorToast, yellowMatchToast, type ToastOptions,
+  blueUpdateToast, clearToast, greenSuccessToast, greyUpdateToast, karmaToast, orangeDoneToast, redErrorToast, yellowMatchToast, type ToastOptions,
 } from './toast';
 export { readImage, type PickedImage } from './readImage';
 export { FollowButton } from './Follow';

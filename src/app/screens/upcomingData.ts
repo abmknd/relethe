@@ -40,6 +40,8 @@ export type Meeting = {
   shared: string[];
   /** They said they're coming. Moving the meeting asks them again. */
   confirmed?: boolean;
+  /** You said you're coming. Moving it yourself says so too. */
+  mine?: boolean;
   /** Whoever moved it last. */
   moved?: 'you' | 'them';
   /** `action-buttons` 1094:12139. Only the next meeting carries them. */
@@ -76,7 +78,7 @@ export const MEETINGS: Meeting[] = [
       'Meet ', { link: 'Marcus' }, ', your upcoming Relethe meeting; based in ', { link: 'Lisbon' },
       '. You are both interested in Tennis, Turkish Coffee and Rembrandt.',
     ],
-    shared: ['Tennis', 'Turkish Coffee', 'Rembrandt'], moved: 'you',
+    shared: ['Tennis', 'Turkish Coffee', 'Rembrandt'], moved: 'you', mine: true,
   },
   {
     name: 'Daniel Hartmann', handle: '@danielhartmann', avatar: 'daniel-hartmann', verified: true,

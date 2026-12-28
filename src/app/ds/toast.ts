@@ -29,6 +29,8 @@ import { ToastCard, type ToastType } from './ToastCard';
 export type ToastOptions = {
   description?: string;
   undo?: () => void;
+  /** Up to the top right, when the call's own window has the bottom corner. */
+  clear?: boolean;
 };
 
 const PLACE: Record<ToastType, 'top-right' | 'bottom-right'> = {
@@ -41,7 +43,7 @@ const PLACE: Record<ToastType, 'top-right' | 'bottom-right'> = {
 };
 const RUNS = 6000;
 
-function show(type: ToastType, message: string, { undo, ...options }: ToastOptions, karma = false) {
+function show(type: ToastType, message: string, { undo, clear, ...options }: ToastOptions, karma = false) {
   let title = message;
   let description = options.description;
   if (description === undefined) {
@@ -54,10 +56,13 @@ function show(type: ToastType, message: string, { undo, ...options }: ToastOptio
   return engine.custom((id) => createElement(ToastCard, { id, type, title, description, undo, karma, duration: RUNS }), {
     /* The same news twice is one toast. */
     id: undo ? undefined : `${type}:${title}`,
-    position: PLACE[type],
+    position: clear ? 'top-right' : PLACE[type],
     duration: undo ? RUNS : Infinity,
   });
 }
+
+/** What a toast said has been seen another way, so it goes by itself. */
+export const clearToast = (id: string | number) => void engine.dismiss(id);
 
 const of = (type: ToastType) => (message: string, options: ToastOptions = {}) => show(type, message, options);
 export const redErrorToast = of('red-error-toast');

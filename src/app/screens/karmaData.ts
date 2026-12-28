@@ -1,5 +1,8 @@
-/** KARMA: what it is made of, from the owner's draft (2026-12-25). An invite is
- *  the only thing that earns: 3 when they sign up, 6 when they first meet. */
+/** KARMA: what it is made of, from the owner's draft (2026-12-25). An invite
+ *  earns 3 when they sign up and 6 when they first meet; being endorsed earns 10
+ *  (owner, 2026-12-28). */
+import { createStore } from './store';
+
 export const TIERS = [
   { name: 'Stardust', from: 0, line: 'Where everyone starts.' },
   { name: 'Crescent', from: 50, line: 'Your first contributions have landed.' },
@@ -10,16 +13,20 @@ export const TIERS = [
 ] as const;
 
 /** `name`: what stands in for the person, when there is nobody to name. */
-export type KarmaLine = { on: string; who?: string; name?: string; what: string; points: number; kind?: 'disavowed' };
+export type KarmaLine = { on: string; who?: string; name?: string; what: string; points: number; kind?: 'disavowed' | 'endorsed' };
 
 const joined = (on: string, who: string): KarmaLine => ({ on, who, what: 'Signed up from your invite', points: 3 });
 const met = (on: string, who: string): KarmaLine => ({ on, who, what: 'Took a first meeting', points: 6 });
+
+export const ENDORSED_KARMA = 10;
+export const endorsedYouLine = (on: string, who: string): KarmaLine => ({ on, who, what: 'Endorsed you', points: ENDORSED_KARMA, kind: 'endorsed' });
 
 /** Someone disavowed you. It says so, and never who, or on which day. */
 const disavowed = (on: string): KarmaLine => ({ on, name: 'Disavowed', what: 'We never say by whom', points: -3, kind: 'disavowed' });
 
 /** Newest first. */
-export const KARMA_LOG: KarmaLine[] = [
+const KARMA_LOG: KarmaLine[] = [
+  endorsedYouLine('2026-12-28', 'Marcus Webb'),
   joined('2026-12-23', 'Devito Ramit'),
   met('2026-12-21', 'Nadia El-Amin'),
   joined('2026-12-12', 'Xandra Corbel'),
@@ -62,5 +69,8 @@ export const KARMA_LOG: KarmaLine[] = [
   met('2026-02-03', 'Priya Nair'),
   joined('2026-01-21', 'Priya Nair'),
 ];
+
+/** What it is made of now: an endorsement adds a line. */
+export const karmaLog = createStore(KARMA_LOG);
 
 export const sumOf = (list: KarmaLine[]) => list.reduce((t, x) => t + x.points, 0);

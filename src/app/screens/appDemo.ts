@@ -271,8 +271,13 @@ const TAGGED_CARD_TAGS = [
   ['Software Engineering', 'Urban Walks', 'Night Coding', 'Design Thinking', 'Minimalism'],
 ];
 
-export const ENDORSED = TAGGED_CARDS;
-export const ENDORSED_TAGS = TAGGED_CARD_TAGS;
+/** Endorsed starts with the people you have met (2026-12-28): the frame's three are
+ *  all still to come, and the review after a call is where you endorse them. */
+export const ENDORSED: PersonRecord[] = MATCHES.filter((m) => m.met).map(({ name, handle, avatar, verified, bio }) => ({ name, handle, avatar, verified, bio }));
+export const ENDORSED_TAGS = [
+  ['Community', 'Facilitation', 'Philosophy', 'Jazz', 'Urbanism'],
+  ['Candour', 'Good questions', 'Moderation'],
+];
 export const INVITED = TAGGED_CARDS;
 export const INVITED_TAGS = TAGGED_CARD_TAGS;
 

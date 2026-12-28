@@ -1,23 +1,55 @@
 import { createStore } from './store';
+import { clearToast, orangeDoneToast } from '../ds';
+import { chime } from './chime';
+import { clockNow as dmClock, dmOpen, tell, write } from './dmStore';
+import { endorsedYou } from './endorsedYou';
+import { meetingDone } from './upcomingStore';
 import { matchTalk } from './matchTalk';
 import { ME, type House } from './roomsSeed';
 import { busy, houseOpen, later, leaveLive, live, salonLeft, talk, tuneHouse, tuneLive } from './roomsStore';
 
 /**
  * A MATCH'S CALL, from JOIN CALL on. It is the call an Open-house and a salon are
- * (`live`), with two people and a lobby before it opens, until you're both there.
+ * (`live`), with two people and a lobby before it opens. You can go in first, and
+ * then you are alone in it until they come.
  */
 
 /** `?call=` opens what takes bad luck to reach: they are late, their connection
- *  or yours drops, the call will not open, or they share their screen. For looking at the prototype. */
-export type CallScene = 'late' | 'gone' | 'lost' | 'failed' | 'presenting';
+ *  or yours drops, the call will not open, or they share their screen, or you
+ *  go in and they aren't there yet (`alone`). For looking at the prototype. */
+export type CallScene = 'late' | 'gone' | 'lost' | 'failed' | 'presenting' | 'alone';
 const scene = (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('call')) as CallScene | null;
 let failNext = scene === 'failed';
 
-/** The call you just left, until you go back in or close the page that says so. */
-export const matchLeft = createStore<House | null>(null);
+/** The call you just left, until you go back in or close the page that says so.
+ *  `mins`: how long you met for, or nothing if they never came.
+ *  `there`: they were still in it when you left. `later`: the review was put off.
+ *  `asking`: it is open, over the page that says you left. */
+export type Parted = { h: House; mins?: number; there: boolean; later?: boolean; asking?: boolean };
+export const matchLeft = createStore<Parted | null>(null);
+/** Reviews put off, by person. Your messages with them still ask. */
+export const unreviewed = createStore<Record<string, Parted>>({});
+
+/** The review is over, or put off. Either way you have met, so the meeting is done. */
+export function closeReview(answered: boolean) {
+  const p = matchLeft.get();
+  matchLeft.set(null);
+  if (!p?.mins) return;
+  const { [p.h.host]: _was, ...rest } = unreviewed.get();
+  unreviewed.set(answered ? rest : { ...rest, [p.h.host]: { ...p, later: true, asking: false } });
+  if (p.later) return;
+  meetingDone(p.h.host, p.mins);
+  /* They review you too. In the prototype they endorse you a little later. */
+  window.setTimeout(() => endorsedYou(p.h.host), 5000);
+}
 
 const clockNow = () => new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+/** The call you are in with this person, if you are. */
+export const useCall = (name: string) => {
+  const l = live.use();
+  return l?.h.meet && l.h.host === name ? l : null;
+};
 
 /** JOIN CALL. The one you are already in opens again. */
 export function meet(name: string, when: string) {
@@ -35,25 +67,62 @@ export function meet(name: string, when: string) {
   const h: House = { id, meet: when, host: name, title: `Your meeting with ${first}`, at: Date.now(), people: 1, on: [ME], chat: [], co: [], speakers: [], asks: [], muted: [], who: 'everyone' };
   live.set({ id, phase: 'lobby', mic: false, cam: false, h, hand: false, captions: true, reacts: {}, them: 'away' });
   houseOpen.set(true);
-  later(() => {
-    const ready = live.get()?.ready;
-    tuneLive(() => ({ them: scene === 'late' ? 'late' : 'here', ready: false }));
-    if (ready && scene !== 'late') openCall();
-  }, scene === 'late' ? 4000 : 3500);
+  /* Only while you wait outside. Once you are in, a nudge brings them. */
+  if (scene !== 'alone') later(() => {
+    if (live.get()?.phase !== 'lobby') return;
+    tuneLive(() => ({ them: scene === 'late' ? 'late' : 'here' }));
+    if (scene !== 'late' && scene !== 'presenting') joined(name);
+  }, scene === 'late' ? 4000 : scene === 'presenting' ? 300 : 3500);
 }
 
-/** I'M READY. The call opens now if they are here, or as soon as they are. */
-export function imReady() {
-  if (live.get()?.them === 'here') openCall();
-  else tuneLive(() => ({ ready: true }));
+/** They came while you waited. It goes once you can see them. */
+let told: string | number | undefined;
+const joined = (name: string) => { told = orangeDoneToast(`${name.split(' ')[0]} has joined the call!`, { clear: !houseOpen.get() }); };
+export const seen = () => {
+  if (told !== undefined) clearToast(told);
+  told = undefined;
+};
+
+/** ASK TO SHARE: they finish, and it is your turn. */
+export function askToShare() {
+  tuneLive(() => ({ turn: 'asked' }));
+  later(() => tuneLive((l) => (l.turn === 'asked' ? { turn: 'yours', presenting: undefined } : {})), 3500);
 }
 
-/** You're both there. Also the way back in after LEAVE, and TRY AGAIN. */
-export function openCall(back?: House) {
+/** You're both in it, so it starts. */
+function together(first: boolean) {
+  tuneHouse((h) => ({ on: [h.host, ME], people: 2, at: first ? Date.now() : h.at }));
+  tuneLive(() => ({ them: 'here', nudged: false }));
+  talk(0);
+  later(() => tuneHouse((h) => {
+    const line = matchTalk(h.host).later;
+    return { chat: h.chat.some((c) => c.text === line.text) ? h.chat : [...h.chat, { ...line, time: clockNow() }] };
+  }), 14000);
+  if (scene === 'gone') {
+    later(() => {
+      tuneHouse((h) => ({ on: [ME], people: 1, muted: [h.host] }));
+      tuneLive(() => ({ them: 'gone', talking: undefined, line: undefined }));
+    }, 6000);
+    later(() => {
+      tuneHouse((h) => ({ on: [h.host, ME], people: 2, muted: [] }));
+      tuneLive(() => ({ them: 'here' }));
+    }, 14000);
+  }
+  if (scene === 'presenting') later(() => tuneLive((l) => (l.sharing ? {} : { presenting: l.h.host })), 5000);
+  if (scene === 'lost') {
+    later(() => tuneLive(() => ({ phase: 'lost' })), 5000);
+    later(() => tuneLive(() => ({ phase: 'in' })), 8500);
+  }
+}
+
+/** I'M READY: into the call, whether or not they are there. Also the way back in
+ *  after LEAVE, and TRY AGAIN. */
+export function openCall(back?: Parted) {
+  seen();
   if (back) {
     leaveLive();
     matchLeft.set(null);
-    live.set({ id: back.id, phase: 'joining', mic: false, cam: false, h: back, hand: false, captions: true, reacts: {}, them: 'here' });
+    live.set({ id: back.h.id, phase: 'joining', mic: false, cam: false, h: { ...back.h, on: [ME], people: 1 }, hand: false, captions: true, reacts: {}, them: back.mins ? 'here' : 'away' });
     houseOpen.set(true);
   } else tuneLive(() => ({ phase: 'joining' }));
   const fails = failNext;
@@ -63,40 +132,47 @@ export function openCall(back?: House) {
       tuneLive(() => ({ phase: 'failed' }));
       return;
     }
-    tuneHouse((h) => ({ on: [h.host, ME], people: 2, at: back ? h.at : Date.now() }));
+    const met = live.get()?.them === 'here';
     tuneLive(() => ({ phase: 'in' }));
-    talk(0);
-    later(() => tuneHouse((h) => {
-      const line = matchTalk(h.host).later;
-      return { chat: h.chat.some((c) => c.text === line.text) ? h.chat : [...h.chat, { ...line, time: clockNow() }] };
-    }), 14000);
-    if (scene === 'gone') {
-      later(() => {
-        tuneHouse((h) => ({ on: [ME], people: 1, muted: [h.host] }));
-        tuneLive(() => ({ them: 'gone', talking: undefined, line: undefined }));
-      }, 6000);
-      later(() => {
-        tuneHouse((h) => ({ on: [h.host, ME], people: 2, muted: [] }));
-        tuneLive(() => ({ them: 'here' }));
-      }, 14000);
-    }
-    if (scene === 'presenting') later(() => tuneLive((l) => (l.sharing ? {} : { presenting: l.h.host })), 5000);
-    if (scene === 'lost') {
-      later(() => tuneLive(() => ({ phase: 'lost' })), 5000);
-      later(() => tuneLive(() => ({ phase: 'in' })), 8500);
-    }
+    if (met) together(!back);
   }, 1400);
+}
+
+/** NUDGE, in two steps: it takes you to your messages with them, and SEND NUDGE there
+ *  sends this line to them, there and by email. They answer, then come in with a
+ *  sound (owner, 2026-12-28). */
+export const NUDGE = (first: string) => `Hi ${first}, I’m in our call and the room is open. Come in when you’re ready.`;
+export function toNudge() {
+  dmOpen.set(live.get()?.h.host ?? null);
+  houseOpen.set(false);
+}
+export function sendNudge() {
+  const who = live.get()?.h.host;
+  if (!who) return;
+  write(who, NUDGE(who.split(' ')[0]), true);
+  tuneLive(() => ({ nudged: true }));
+  later(() => tell(who, { kind: 'in', text: 'On my way in!', time: dmClock() }, 'On my way in!'), 2500);
+  later(() => {
+    chime();
+    joined(who);
+    together(true);
+  }, 5000);
 }
 
 /** Out of it before it opened. */
 export function quitCall() {
+  seen();
   leaveLive();
   houseOpen.set(false);
 }
 
 /** LEAVE. They may still be there, so you can go back in. */
 export function leaveCall() {
-  const h = live.get()?.h ?? null;
+  const l = live.get();
+  if (!l) return;
+  const { h } = l;
+  seen();
   leaveLive();
-  matchLeft.set(h);
+  houseOpen.set(false);
+  matchLeft.set({ h, there: l.them === 'here', mins: l.them === 'away' ? undefined : Math.max(1, Math.floor((Date.now() - h.at) / 60000)) });
 }

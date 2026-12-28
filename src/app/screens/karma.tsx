@@ -3,8 +3,8 @@ import {
   Avatar, BadgeText, Button, ButtonTextCap, CaughtUp, CompactIcon, EmptyState, KarmaCount, KarmaHero, KarmaRow, KarmaSky, ModeDropdown, PageBar, Panel, PersonPeek, SectionLabel,
   StretchRow, UserMeta, usePersonLink, BODY_3A, BODY_4A, BODY_5A, TITLE_4B,
 } from '../ds';
-import { CheckmarkBadge02Icon, MessageMultiple02Icon, RoomsOutlinedIcon, SalonOutlinedIcon, UserAccountIcon } from '../../assets/system-icons';
-import { KARMA_LOG, sumOf, TIERS, type KarmaLine } from './karmaData';
+import { MessageMultiple02Icon, RoomsOutlinedIcon, SalonOutlinedIcon, UserAccountIcon } from '../../assets/system-icons';
+import { ENDORSED_KARMA, karmaLog, sumOf, TIERS, type KarmaLine } from './karmaData';
 import { personaFor } from './personas';
 import { useInvite } from './useInvite';
 
@@ -27,13 +27,15 @@ function Ledger({ log }: { log: KarmaLine[] }) {
   const joins = log.filter((x) => x.points === 3);
   const back = log.filter((x) => x.points < 0 && !x.kind);
   const lost = log.filter((x) => x.kind === 'disavowed');
-  const most = Math.max(sumOf(meets), sumOf(joins));
+  const praise = log.filter((x) => x.kind === 'endorsed');
+  const most = Math.max(sumOf(meets), sumOf(joins), sumOf(praise));
   const count = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
   return (
     <Panel title="Ledger" pad={0} action={<span className="-my-[2px] flex"><KarmaCount value={sumOf(log)} /></span>}>
       <div className="flex w-full flex-col gap-[20px] p-[20px]">
         <KarmaRow label="First meetings" points={sumOf(meets)} of={most} note={`${count(meets.length, 'person', 'people')} you invited, 6 each`} />
         <KarmaRow label="Sign-ups from your invites" points={sumOf(joins)} of={most} note={`${count(joins.length, 'account', 'accounts')}, 3 each`} />
+        {praise.length > 0 && <KarmaRow label="Endorsements" points={sumOf(praise)} of={most} note={`${count(praise.length, 'person', 'people')} endorsed you, ${ENDORSED_KARMA} each`} />}
         {back.length > 0 && <KarmaRow label="Reversed" points={sumOf(back)} of={most} note={`${count(back.length, 'sign-up', 'sign-ups')} that didn’t count`} />}
         {lost.length > 0 && <KarmaRow label="Disavowed" points={sumOf(lost)} of={most} note={`${count(lost.length, 'person', 'people')}. We never say who`} />}
       </div>
@@ -51,7 +53,7 @@ function HistoryRow({ x }: { x: KarmaLine }) {
         size="small"
         art={x.who ? <PersonPeek who={who}><Avatar name={p?.avatar} person={x.who} size="lg" /></PersonPeek> : <CompactIcon glyph={UserAccountIcon} tone="neutral" />}
         name={x.who ?? x.name}
-        time={x.kind ? undefined : new Date(`${x.on}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+        time={x.kind === 'disavowed' ? undefined : new Date(`${x.on}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
         detail={x.what}
         onOpen={x.who ? open : undefined}
         trailing={<span className={'tabular-nums ' + (x.points < 0 ? 'text-[var(--data-negative)] ' : 'text-[var(--data-positive)] ') + TITLE_4B}>{signed(x.points)}</span>}
@@ -140,7 +142,6 @@ const LATER = [
   { label: 'Adding to a conversation', glyph: MessageMultiple02Icon },
   { label: 'Looking after a room', glyph: RoomsOutlinedIcon },
   { label: 'Hosting or joining in a salon', glyph: SalonOutlinedIcon },
-  { label: 'Being endorsed', glyph: CheckmarkBadge02Icon },
 ];
 
 function HowToEarn() {
@@ -156,9 +157,10 @@ function HowToEarn() {
   return (
     <Panel title="How to earn it" pad={0} action={null}>
       <div className={part}>
-        <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>Bring in someone you’d vouch for.</p>
+        <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>Bring in someone you’d vouch for, and be good to meet.</p>
         {earns(3, 'when they sign up')}
         {earns(6, 'when they take their first meeting')}
+        {earns(ENDORSED_KARMA, 'when someone you’ve met endorses you')}
         <Button block tone="fill" onClick={invite}>INVITE SOMEONE</Button>
       </div>
       <div className={part}>
@@ -183,7 +185,8 @@ function HowToEarn() {
 
 /** `empty` is PRODUCTION's new user, who has invited nobody yet. */
 export function KarmaView({ empty = false, onBack }: { empty?: boolean; onBack?: () => void }) {
-  const log = empty ? [] : KARMA_LOG;
+  const all = karmaLog.use();
+  const log = empty ? [] : all;
   const total = sumOf(log);
   return (
     <div className="flex w-full flex-col gap-[20px]">
@@ -205,10 +208,11 @@ export function KarmaView({ empty = false, onBack }: { empty?: boolean; onBack?:
 }
 
 export function KarmaAside({ empty = false }: { empty?: boolean }) {
+  const all = karmaLog.use();
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[20px]">
       <HowToEarn />
-      <SixTiers total={sumOf(empty ? [] : KARMA_LOG)} />
+      <SixTiers total={sumOf(empty ? [] : all)} />
     </aside>
   );
 }

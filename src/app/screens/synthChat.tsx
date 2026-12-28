@@ -295,7 +295,7 @@ function Thread({ onChoice }: { onChoice: (id: string, i: 0 | 1) => void }) {
             <div key={i} className={'flex w-full ' + gap}>
               <Bubble tone="status">
                 <span className="flex items-center gap-[8px]">
-                  <span aria-hidden className="flex shrink-0 text-[var(--icons-success-default-hover)]"><Icon as={Tick02Icon} size={16} /></span>
+                  <span aria-hidden className="flex shrink-0 text-[var(--icons-neutral-default)]"><Icon as={Tick02Icon} size={16} /></span>
                   {e.text}
                 </span>
               </Bubble>

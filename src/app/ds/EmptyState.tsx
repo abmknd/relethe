@@ -73,6 +73,7 @@ export function EmptyState({
   action,
   onAction,
   glyph,
+  tone = 'fill',
   art,
   bleed = false,
   small = false,
@@ -93,6 +94,8 @@ export function EmptyState({
    * the note is a prop, and the mock's NEW CHAT button can carry its plus.
    */
   glyph?: Glyph;
+  /** `outline` in Messages, where nothing is solid blue (owner, 2026-12-28). */
+  tone?: 'fill' | 'outline';
   /**
    * The mark, for `empty` and `success` only. `Empty States: Copy Spec` maps
    * a mark PER PAGE (eleven of them), so the kind cannot pick it alone: a
@@ -132,7 +135,7 @@ export function EmptyState({
       {extra && <div className="mt-[16px] flex justify-center">{extra}</div>}
       {action && (
         <span className="mt-[24px]">
-          <Button tone="fill" glyph={glyph} onClick={onAction}>
+          <Button tone={tone} glyph={glyph} onClick={onAction}>
             {action}
           </Button>
         </span>

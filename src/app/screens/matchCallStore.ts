@@ -4,7 +4,7 @@ import { chime } from './chime';
 import { clockNow as dmClock, dmOpen, tell, write } from './dmStore';
 import { endorsedYou } from './endorsedYou';
 import { theyMissed } from './missedStore';
-import { meetingDone } from './upcomingStore';
+import { meetingDone, metOn } from './upcomingStore';
 import { matchTalk } from './matchTalk';
 import { ME, type House } from './roomsSeed';
 import { busy, houseOpen, later, leaveLive, live, salonLeft, talk, tuneHouse, tuneLive } from './roomsStore';
@@ -24,11 +24,11 @@ let failNext = scene === 'failed';
 const slow = scene === 'late' || scene === 'missed';
 
 /** The call you just left, until you go back in or close the page that says so.
- *  `mins`: how long you met for, or nothing if they never came.
+ *  `mins`: how long you met for, or nothing if they never came. `met`: you said you met.
  *  `there`: they were still in it when you left. `later`: the review was put off.
  *  `asking`: it is open, over the page that says you left. `missed`: they never came,
  *  and the time is up. */
-export type Parted = { h: House; mins?: number; there: boolean; later?: boolean; asking?: boolean; missed?: boolean };
+export type Parted = { h: House; mins?: number; met?: boolean; there: boolean; later?: boolean; asking?: boolean; missed?: boolean };
 export const matchLeft = createStore<Parted | null>(null);
 /** Reviews put off, by person. Your messages with them still ask. */
 export const unreviewed = createStore<Record<string, Parted>>({});
@@ -37,13 +37,30 @@ export const unreviewed = createStore<Record<string, Parted>>({});
 export function closeReview(answered: boolean) {
   const p = matchLeft.get();
   matchLeft.set(null);
-  if (!p?.mins) return;
+  if (!p?.mins && !p?.met) return;
   const { [p.h.host]: _was, ...rest } = unreviewed.get();
   unreviewed.set(answered ? rest : { ...rest, [p.h.host]: { ...p, later: true, asking: false } });
   if (p.later) return;
   meetingDone(p.h.host, p.mins);
   /* They review you too. In the prototype they endorse you a little later. */
-  window.setTimeout(() => endorsedYou(p.h.host), 5000);
+  window.setTimeout(() => {
+    if (p.h.host in metOn.get()) endorsedYou(p.h.host);
+  }, 5000);
+}
+
+/** DID THEY SHOW UP? The review's first question. "No, I waited" is a missed call there
+ *  and then, whatever else was recorded (owner, 2026-12-28). */
+export function showedUp(yes: boolean) {
+  const p = matchLeft.get();
+  if (!p) return;
+  if (yes) {
+    matchLeft.set({ ...p, met: true });
+    return;
+  }
+  const { [p.h.host]: _was, ...rest } = unreviewed.get();
+  unreviewed.set(rest);
+  matchLeft.set({ ...p, mins: undefined, met: undefined });
+  theyMissed(p.h.host, true);
 }
 
 const clockNow = () => new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
@@ -70,7 +87,7 @@ export function meet(name: string, when: string) {
   const h: House = { id, meet: when, host: name, title: `Your meeting with ${first}`, at: Date.now(), people: 1, on: [ME], chat: [], co: [], speakers: [], asks: [], muted: [], who: 'everyone' };
   live.set({ id, phase: 'lobby', mic: false, cam: false, h, hand: false, captions: true, reacts: {}, them: 'away' });
   houseOpen.set(true);
-  /* Only while you wait outside. Once you are in, a nudge brings them. */
+  /* The call's 30 minutes ran out and nobody else came: here, after 9 seconds. */
   if (scene === 'missed') later(() => {
     const l2 = live.get();
     if (l2?.them === 'here' || l2?.nudged) return;

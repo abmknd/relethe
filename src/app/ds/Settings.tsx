@@ -630,9 +630,12 @@ export function SettingsField({
   onBlur,
   describedBy,
   label,
+  autoComplete,
   children,
 }: {
   value?: string;
+  /** What the browser may fill in: `name`, `email`. */
+  autoComplete?: string;
   /** Names the input where no `Label` stands over it (a dialog's field). */
   label?: string;
   onChange?: (v: string) => void;
@@ -723,6 +726,8 @@ export function SettingsField({
                 <input
                   id={id}
                   type={type}
+                  name={autoComplete}
+                  autoComplete={autoComplete}
                   value={value}
                   placeholder={placeholder}
                   aria-invalid={invalid || undefined}

@@ -156,6 +156,8 @@ const BUTTON_DISABLED_ON_COLOR =
  * (`xs-fill-subtle` 1306:7628, 78x20 at its widest variant label).
  */
 const BUTTON_SIZE = {
+  /** 40 tall: the one action of sign in and sign up (owner's design, 2026-12-28). */
+  lg: 'px-[20px] py-[12px] text-[14px] uppercase leading-[16px] tracking-[0px]',
   md: 'px-[12px] py-[8px] text-[14px] uppercase leading-[16px] tracking-[0px]',
   sm: 'px-[12px] py-[2px] text-[13px] uppercase leading-[16px] tracking-[0px]',
   /** 24 tall: a row's own buttons, inside a panel. See `ButtonPair`. */
@@ -233,7 +235,7 @@ export function Button({
       className={
         // NO FILL CHANGE ON HOVER: the label rolls and the glyph lifts. See
         // `Hover.tsx`. Disabled drops the group so a dead button stays still.
-        'inline-flex items-center gap-[2px] whitespace-nowrap ' +
+        'inline-flex items-center whitespace-nowrap ' + (size === 'lg' ? 'gap-[8px] ' : 'gap-[2px] ') +
         (disabled ? '' : HOVER_PRESS + ' ') +
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
         (block ? 'w-full justify-center ' : 'shrink-0 ') +

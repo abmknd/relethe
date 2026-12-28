@@ -32,7 +32,7 @@ import { Button, FieldGroup, Modal, ModalForm, SettingsBar, SettingsField, BODY_
  *
  * ── Where it leads ─────────────────────────────────────────────────────────
  *
- * The KYC (`/prototype/onboarding`), then the prototype. The prototype's
+ * Sign up, the KYC (`/prototype/onboarding`), then the prototype. The prototype's
  * Logout forgets the door (`demoAccess.ts`), so the whole entrance can be
  * walked again.
  *
@@ -76,11 +76,11 @@ export function DemoGate({ children }: { children: ReactNode }) {
     if (EXPECTED && hash === EXPECTED) {
       rememberDemo(hash);
       setOpen(true);
-      /* THROUGH THE KYC FIRST (owner, 2026-12-17): the password opens onto
-         the sign-up flow, and finishing it lands in the prototype, the way a
+      /* THROUGH SIGN UP AND THE KYC FIRST (owner, 2026-12-17; sign up since
+         2026-12-28): the password opens onto them, and finishing it lands in the prototype, the way a
          new member arrives. A browser that remembers the door skips the
          password, never the sign-up: the footer's logo leads there. */
-      navigate('/prototype/onboarding');
+      navigate('/prototype/sign-up');
     } else {
       setStatus('wrong');
     }

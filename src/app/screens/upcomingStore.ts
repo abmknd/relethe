@@ -44,7 +44,7 @@ export function moveMeeting(handle: string, when: When, note = '') {
 }
 /** Calls nobody had, by person: who didn't come, when it was for, and whether you have
  *  answered what we asked about it. */
-export const missedCalls = createStore<Record<string, { by: 'you' | 'them'; when: When; answered?: boolean }>>({});
+export const missedCalls = createStore<Record<string, { by: 'you' | 'them'; when?: When; answered?: boolean }>>({});
 export const dropMeeting = (handle: string) => meetings.set((ms) => inOrder(ms.filter((m) => m.handle !== handle)));
 export function cancelMeeting(handle: string, note = '') {
   const was = byHandle(handle);
@@ -73,11 +73,11 @@ export function confirmMeeting(handle: string) {
 }
 /** Whoever you have met this session, and when it was booked for. */
 export const metOn = createStore<Record<string, string>>({});
-export function meetingDone(name: string, mins: number) {
+export function meetingDone(name: string, mins?: number) {
   const m = meetings.get().find((x) => x.name === name);
   if (!m) return;
   metOn.set((all) => ({ ...all, [name]: dateOf(m.when) }));
-  say(name, `You and ${firstOf(m)} met for ${mins} ${mins === 1 ? 'minute' : 'minutes'}.`, { met: true });
+  say(name, `You and ${firstOf(m)} met${mins ? ` for ${mins} ${mins === 1 ? 'minute' : 'minutes'}` : ''}.`, { met: true });
   dropMeeting(m.handle);
 }
 
@@ -107,7 +107,7 @@ export function weekWith(ms: Meeting[]): WeekRow[] {
 export const openSlots = (ms: Meeting[]): When[] =>
   weekWith(ms)
     .flatMap((r) => r.slots.filter((s) => s.state === 'open').map((s) => ({ day: r.day, time: s.time })))
-    .filter((s) => !Object.values(missedCalls.get()).some((x) => x.when.day === s.day && x.when.time === s.time))
+    .filter((s) => !Object.values(missedCalls.get()).some((x) => x.when?.day === s.day && x.when.time === s.time))
     .sort(sooner);
 
 /** "Fri, Oct 18, 6:00 PM", for a chip or a sentence. */

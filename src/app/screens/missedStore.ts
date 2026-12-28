@@ -1,14 +1,16 @@
 import { blueUpdateToast, clearToast, orangeDoneToast, yellowMatchToast } from '../ds';
 import { PauseIcon } from '../../assets/system-icons';
-import { clockNow, note, tell } from './dmStore';
+import { clockNow, note, tell, unmeet } from './dmStore';
+import { personOf } from './roomsSeed';
 import { applyNow, savedAvailability, useSettings } from './settingsStore';
 import { createStore } from './store';
-import { dateOf, dropMeeting, meetings, missedCalls, type When } from './upcomingStore';
+import { dateOf, dropMeeting, meetings, metOn, missedCalls, type When } from './upcomingStore';
 import { addNotification } from './useNotifications';
 
 /**
- * A CALL SOMEBODY DIDN'T COME TO, and never said so. Moving or cancelling one
- * beforehand is never a miss. Whoever waited is told it wasn't them; whoever missed
+ * A CALL SOMEBODY DIDN'T COME TO, and never said so: its 30 minutes ran out with one
+ * person in it, or that person left and said the other didn't show up (owner,
+ * 2026-12-28). Moving or cancelling one beforehand is never a miss. Whoever waited is told it wasn't them; whoever missed
  * it is told once, kindly, and after three their matching goes on pause until they
  * start it again.
  */
@@ -18,6 +20,9 @@ export const MISSES_ALLOWED = 3;
  *  Upcoming's menu and three misses turn the same switch. `held`: the misses did it. */
 const PAUSE = 2;
 const misses = createStore(0);
+/** Every call you have ever missed. Turning matching back on starts `misses` over, never
+ *  this one: it is for karma and Synth (owner, 2026-12-28). */
+export const missedInAll = createStore(0);
 const heldStore = createStore(false);
 export function useMatching() {
   const paused = useSettings('Availability').saved.status[PAUSE];
@@ -37,14 +42,21 @@ const bell = (id: string, lead: Parameters<typeof addNotification>[0]['lead'], t
  *  what happened, then ask whether you want another. */
 function miss(name: string, by: 'you' | 'them', lines: string[]) {
   const m = meetings.get().find((x) => x.name === name);
-  if (!m) return false;
+  /* Put off, then answered "No": it had been taken for a call you both came to. */
+  const undo = !m && by === 'them' && name in metOn.get();
+  if (!m && !undo) return false;
+  if (undo) {
+    metOn.set(({ [name]: _met, ...rest }) => rest);
+    unmeet(name);
+  }
+  const p = m ?? personOf(name);
   const first = name.split(' ')[0];
-  missedCalls.set((all) => ({ ...all, [name]: { by, when: m.when } }));
+  missedCalls.set((all) => ({ ...all, [name]: { by, when: m?.when } }));
   const said = by === 'you' ? 'You missed the call.' : `${first} missed the call.`;
   note(name, said, { bad: true });
   tell(name, { kind: 'missed', text: lines, time: clockNow() }, said);
-  dropMeeting(m.handle);
-  bell(`missed-${m.handle}-${Date.now()}`, { person: name, avatar: m.avatar },
+  if (m) dropMeeting(m.handle);
+  bell(`missed-${p.handle}-${Date.now()}`, { person: name, avatar: p.avatar },
     by === 'you' ? ['You missed your call with ', { strong: name }, '.'] : [{ strong: name }, ' missed your call. It doesn’t count against you.']);
   return true;
 }
@@ -68,6 +80,7 @@ export function youMissed(name: string) {
   ]);
   if (!told) return;
   misses.set(n);
+  missedInAll.set((all) => all + 1);
   if (!held) return;
   heldStore.set(true);
   turn(true);

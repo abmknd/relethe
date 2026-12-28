@@ -186,6 +186,11 @@
 
 /* Step entry. The card's header and footer are fixed and only the body swaps,
    so the motion belongs to the body content and nothing else moves. */
+/* A wrong code: the six boxes shake their head once. */
+@keyframes auth-no {
+  25% { translate: -5px 0; }
+  75% { translate: 5px 0; }
+}
 @keyframes rb-step-in {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: none; }

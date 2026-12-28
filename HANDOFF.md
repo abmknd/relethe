@@ -57,8 +57,8 @@ NEXT, IN THIS ORDER:
      2026-12-27). The design stands: don't redesign it unasked.
   2. Batch 1C, the screens that don't exist yet. The match call is built (lobby
      and call; 2026-12-28), with the owner's notes in, and so are
-     the review after it, a match's messages and missed calls. Next: a
-     meeting that couldn't be scheduled.
+     the review after it, a match's messages, missed calls, and sign in and
+     sign up. Next: raising a dispute.
 HANDOFF.md section 1, "Batch 1C: before you start", has the detail. Desktop
 only: phones wait for 1E. On screen the feature is always ROOMS, though the
 owner may call it "communities". Read "Batch 1B" too: its audits are rules.
@@ -676,13 +676,22 @@ window, then the disc. One person shares a screen at a time.
 review after it (`callReview.tsx`), built 2026-12-28 with the owner's notes in. Emails are only named in the prototype: none is sent, and the introduction
 email's own page isn't designed.
 The call follows the owner's `Match call.html`, apart from its top bar.
-**Claude's choices, for the owner to confirm:** the
+**A meeting that couldn't be scheduled is not a screen** (owner, 2026-12-28): Relethe
+finds a time you are both free or doesn't introduce you at all. The match emails are
+built apart from the app; the owner's examples are Lunchclub's.
+
+**Sign in and sign up** (`authPage.tsx`, from the owner's `Log in Sign up.html`):
+`/prototype/sign-in` and `/prototype/sign-up`; `?invite=marcusjin` is an invite's link.
+The demo's password now opens onto sign up, then the KYC. Nothing is sent: any six digits
+work except 000000. The live app's `/auth` is untouched.
+
+**Claude's choices, for the owner to confirm:** the four drawings on sign in and sign up
+(the draft came without them); the
 ice breakers as the conversation starters; the page on your shared screen in a
 match's call is Mill's On Liberty (Berlin is still in copyright).
 
-**The rest of 1C** is listed in the Launch Plan. Suggested order: the
-a meeting that couldn't be scheduled,
-sign-in, Premium activated, and admin last, since it is the first to be cut.
+**The rest of 1C** is listed in the Launch Plan. Suggested order:
+raising a dispute, Premium activated, and admin last, since it is the first to be cut.
 
 ---
 

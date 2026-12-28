@@ -19,6 +19,10 @@ export const tell = (name: string, entry: ChatEntry, preview: string) =>
 export const note = (name: string, text: string, how: { bad?: boolean; yours?: boolean; plan?: boolean; met?: boolean } = {}) =>
   tell(name, { kind: 'status', text, time: clockNow(), ...how }, text);
 
+/** You say they never came, so the record that you met goes. */
+export const unmeet = (name: string) =>
+  dms.set((all) => (all[name] ? { ...all, [name]: { ...all[name], entries: all[name].entries.filter((e) => !(e.kind === 'status' && e.met)) } } : all));
+
 /** What you write, or add to a change of plan. */
 export const write = (name: string, text: string, emailed = false) =>
   tell(name, { kind: 'out', text, time: clockNow(), emailed }, `You: ${text}`);

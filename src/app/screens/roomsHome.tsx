@@ -1,0 +1,310 @@
+import { useContext } from 'react';
+import {
+  AppGoContext, BannerInfo, ButtonPair, ButtonTextCap, CaughtUp, EmptyState, IllustratedCard, PanelInfoCard, ModeDropdown, OptionsMenu, OverviewPanel, PageBar, Panel,
+  PoolBar, SearchBar, SeatField, StretchRow, BODY_4A, BODY_5A,
+} from '../ds';
+import { Delete02Icon, MenuLogoutIcon, PlusSignIcon, RoomsOutlinedIcon, SalonOutlinedIcon, Setting03Icon } from '../../assets/system-icons';
+import { NothingSent } from '../../assets/spot-illustrations';
+import studioArt from '../../assets/app/architectural-studio.webp';
+import { NothingMatches } from './searching';
+import { OWN_MAX, ROOM_MAX, type Room } from './roomsSeed';
+import {
+  eventsOf, isBlocked, leftIn, num, onNow, originOf, ownedCount, owns, roomBy, roomModal, roomQuery, rooms, roomTabs, roleIn,
+  runs, saidByMe, seatsLeft, shownPosts, sinceOf, toCome, sizeOf, startCreate, useRoomsGo,
+} from './roomsStore';
+import { InviteItem, Quiet, RoleBadge, RoomFoot, RoomMeta, RoomPostItem, SalonTag, SentRow } from './roomsKit';
+import { ROOM_CARD, RULED } from './roomsShared';
+
+const has = (q: string, ...words: string[]) => words.some((w) => w.toLowerCase().includes(q));
+
+/** ROOMS / MANAGE / INVITES: the three pages that are lists of rooms. */
+
+// --------------------------------------------------------------------- rooms
+function RoomRowItem({ r }: { r: Room }) {
+  const go = useRoomsGo();
+  return (
+    <StretchRow className="flex-col gap-[12px] p-[20px]">
+      <RoomMeta r={r} onOpen={() => go({ at: 'room', id: r.id })} tags={<><RoleBadge role={roleIn(r)} /><SalonTag room={r} /></>} />
+      <RoomFoot r={r} note={originOf(r)} />
+    </StretchRow>
+  );
+}
+
+export function RoomsHomeView() {
+  const s = rooms.use();
+  const tab = roomTabs.use().home;
+  const q = roomQuery.use().trim().toLowerCase();
+  if (s.rooms.length === 0) {
+    return (
+      <div className={ROOM_CARD}>
+        <EmptyState
+          kind="empty"
+          title="You’re not in any rooms"
+          body="Accept an invite, or create one and invite the first people."
+          action="CREATE A ROOM"
+          glyph={PlusSignIcon}
+          onAction={() => startCreate()}
+        />
+      </div>
+    );
+  }
+  const bar = (
+    <PageBar
+      title={tab === 'yours' ? 'Your rooms' : tab === 'all' ? 'All rooms' : 'Rooms feed'}
+      trailing={
+        <ModeDropdown
+          label="Which rooms"
+          value={tab}
+          items={[
+            { key: 'timeline', label: 'Rooms feed' },
+            { key: 'all', label: 'All Rooms' },
+            { key: 'yours', label: 'Your Rooms' },
+          ]}
+          onPick={(home) => {
+            roomQuery.set('');
+            roomTabs.set((t) => ({ ...t, home }));
+          }}
+        />
+      }
+    />
+  );
+  const nothing = <NothingMatches onClear={() => roomQuery.set('')} />;
+
+  if (tab === 'timeline') {
+    const posts = shownPosts(s).filter((p) => !isBlocked(s, p.n) && (!q || has(q, p.body, p.n, p.room, roomBy(s, p.room)?.name ?? '')));
+    return (
+      <div className={ROOM_CARD}>
+        {bar}
+        {posts.length === 0 && (q ? nothing : <Quiet>Nothing said in your rooms yet.</Quiet>)}
+        {posts.map((p) => <RoomPostItem key={p.id} p={p} timeline />)}
+        {posts.length > 0 && !q && (
+          <CaughtUp />
+        )}
+      </div>
+    );
+  }
+
+  const yours = tab === 'yours';
+  const list = s.rooms.filter((r) => (!yours || owns(r)) && (!q || has(q, r.name, r.id, r.about)));
+  const more = OWN_MAX - ownedCount(s);
+  return (
+    <div className={ROOM_CARD}>
+      {bar}
+      {list.map((r) => <RoomRowItem key={r.id} r={r} />)}
+      {list.length === 0 &&
+        (q ? nothing : (
+          <EmptyState
+            kind="empty"
+            title="You haven’t created a room"
+            body="Start one around something you keep wanting to talk about."
+            action="CREATE A ROOM"
+            glyph={PlusSignIcon}
+            onAction={() => startCreate()}
+          />
+        ))}
+      {yours && !q && list.length > 0 && (
+        <div className="flex w-full flex-wrap items-center justify-between gap-[8px] border-t border-[var(--border-neutral-default)] px-[20px] py-[16px]">
+          <span className={'text-[var(--text-default-subtle)] ' + BODY_4A}>
+            {more > 0 ? `You can create ${more} more.` : 'You’ve created all 11 you can.'}
+          </span>
+          {more > 0 && <ButtonTextCap onClick={() => startCreate()}>Create a room</ButtonTextCap>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const roomCount = (n: number) => `${num(n)} ${n === 1 ? 'room' : 'rooms'}`;
+
+function RoomsOverview() {
+  const s = rooms.use();
+  const go = useRoomsGo();
+  const events = eventsOf(s);
+  const waiting = s.invites.filter((v) => !v.expired);
+  const now = events.filter(onNow);
+  const soon = events.filter(toCome);
+  const admin = s.rooms.filter((r) => roleIn(r) === 'admin').length;
+  const plus = (n: number) => (n > 0 ? `+${num(n)}` : '0');
+  const salons = () => {
+    roomTabs.set((t) => ({ ...t, events: 'upcoming' }));
+    go({ at: 'row', row: 'Salons' });
+  };
+  return (
+    <OverviewPanel
+      title="Overview"
+      count={roomCount(s.rooms.length)}
+      lead={[
+        'You’re in ', { strong: roomCount(s.rooms.length) }, ' in total. You are owner of ', { strong: roomCount(ownedCount(s)) },
+        ' and admin of ', { strong: `${roomCount(admin)}.` },
+      ]}
+      rows={[
+        {
+          label: 'Pending invites', dot: 'warning', tone: 'warning', count: plus(waiting.length), tip: 'Room invites waiting for you',
+          onOpen: () => {
+            roomTabs.set((t) => ({ ...t, invites: 'received' }));
+            go({ at: 'row', row: 'Invites' });
+          },
+        },
+        { label: 'Ongoing salons', dot: 'secondary', tone: 'success', count: plus(now.length), tip: 'Salons happening now', onOpen: salons },
+        { label: 'Upcoming salons', dot: 'warning', tone: 'warning', count: plus(soon.length), tip: 'Salons still to come', onOpen: salons },
+        {
+          label: 'Open-house', dot: 'secondary', tone: 'success', count: plus(s.houses.length), tip: 'Open-houses running now',
+          onOpen: () => go({ at: 'row', row: 'Open-house' }),
+        },
+        { label: 'Discourses', dot: 'neutral', tone: 'neutral', count: plus(saidByMe(s)), tip: 'Your posts and comments' },
+      ]}
+    />
+  );
+}
+
+function CreateRoomBanner() {
+  return (
+    <IllustratedCard
+      variant="light"
+      art={studioArt}
+      artCrop={{ height: '100%', top: '0' }}
+      title="Create a room"
+      body="Start one around something you keep wanting to talk about, and invite the first people."
+      action="CREATE"
+      onAction={() => startCreate()}
+    />
+  );
+}
+
+export function RoomsHomeAside({ search = true }: { search?: boolean }) {
+  const any = rooms.use().rooms.length > 0;
+  const q = roomQuery.use();
+  return (
+    <>
+      {search && any && <SearchBar placeholder="Search your rooms" value={q} onChange={roomQuery.set} />}
+      <RoomsOverview />
+      {any && <CreateRoomBanner />}
+    </>
+  );
+}
+
+// ------------------------------------------------------------------- invites
+export function RoomInvitesView() {
+  const s = rooms.use();
+  const tab = roomTabs.use().invites;
+  const mine = s.rooms.filter(runs);
+  const sent = s.sent.filter((x) => mine.some((r) => r.id === x.room));
+  const open = mine.find((r) => leftIn(r) > 0);
+  const invite = open && (() => roomModal.set({ k: 'invite', room: open.id, pick: true }));
+  return (
+    <div className={ROOM_CARD}>
+      <PageBar
+        title="Room invites"
+        trailing={
+          <ModeDropdown
+            label="Which invites"
+            value={tab}
+            items={[{ key: 'received', label: 'Received' }, { key: 'sent', label: 'Sent' }]}
+            onPick={(invites) => roomTabs.set((t) => ({ ...t, invites }))}
+          />
+        }
+      />
+      {tab === 'received' ? (
+        s.invites.length > 0 ? (
+          s.invites.map((v) => <InviteItem key={v.room.id} v={v} />)
+        ) : (
+          <EmptyState kind="empty" art={NothingSent} title="No invites waiting" body="When someone invites you to a room, it shows up here." />
+        )
+      ) : sent.length > 0 ? (
+        sent.map((x) => <SentRow key={x.id} x={x} />)
+      ) : (
+        <EmptyState
+          kind="empty"
+          art={NothingSent}
+          title="No invites sent"
+          body="Invites to the rooms you run show up here."
+          action={invite && 'INVITE PEOPLE'}
+          onAction={invite}
+        />
+      )}
+    </div>
+  );
+}
+
+export function RoomInvitesAside() {
+  return (
+    <>
+      <CreateRoomBanner />
+      <PanelInfoCard title="An invite holds no seat">Invite as many people as you like. If the room fills before someone accepts, their invite expires.</PanelInfoCard>
+    </>
+  );
+}
+
+// -------------------------------------------------------------------- manage
+function ManageItem({ r }: { r: Room }) {
+  const go = useRoomsGo();
+  const mine = owns(r);
+  return (
+    <div className={'flex w-full flex-col gap-[12px] p-[20px] ' + RULED}>
+      <RoomMeta
+        r={r}
+        onOpen={() => go({ at: 'room', id: r.id })}
+        tags={<RoleBadge role={roleIn(r)} />}
+        detail={<span className={BODY_5A}>{`Since ${sinceOf(r)}`}</span>}
+        trailing={
+          <OptionsMenu
+            label={`Options for ${r.name}`}
+            rows={[
+              { label: 'Open room', glyph: RoomsOutlinedIcon, onSelect: () => go({ at: 'room', id: r.id }) },
+              { label: 'Room settings', glyph: Setting03Icon, onSelect: () => roomModal.set({ k: 'settings', room: r.id }) },
+              { label: 'Create a salon', glyph: SalonOutlinedIcon, onSelect: () => roomModal.set({ k: 'event', room: r.id }) },
+              { label: 'Leave room', glyph: MenuLogoutIcon, danger: true, onSelect: () => roomModal.set({ k: 'leave', room: r.id }) },
+              ...(mine ? [{ label: 'Delete room', glyph: Delete02Icon, danger: true, onSelect: () => roomModal.set({ k: 'delete', room: r.id }) }] : []),
+            ]}
+          />
+        }
+      />
+      <SeatField taken={r.m.length} total={ROOM_MAX} />
+      <BannerInfo
+        parts={[{ link: sizeOf(r) }, `, ${seatsLeft(r).toLowerCase()}`]}
+      />
+      <ButtonPair
+        quiet={[
+          { label: 'MEMBERS', onClick: () => go({ at: 'room', id: r.id, sub: 'people' }) },
+          { label: 'EDIT', onClick: () => roomModal.set({ k: 'edit', room: r.id }) },
+        ]}
+        main={leftIn(r) > 0 ? { label: 'INVITE', onClick: () => roomModal.set({ k: 'invite', room: r.id }) } : null}
+      />
+    </div>
+  );
+}
+
+export function RoomsManageView() {
+  const mine = rooms.use().rooms.filter(runs);
+  return (
+    <div className={ROOM_CARD}>
+      {mine.length > 0 && <PageBar title="Manage" trailing={null} />}
+      {mine.map((r) => <ManageItem key={r.id} r={r} />)}
+      {mine.length === 0 && (
+        <EmptyState
+          kind="empty"
+          title="Nothing to manage yet"
+          body="Rooms you run will be listed here."
+          action="CREATE A ROOM"
+          glyph={PlusSignIcon}
+          onAction={() => startCreate()}
+        />
+      )}
+    </div>
+  );
+}
+
+export function RoomsManageAside() {
+  const go = useContext(AppGoContext);
+  const owned = ownedCount(rooms.use());
+  return (
+    <>
+      <Panel title="Rooms created" action={null} pad={0}>
+        <PoolBar tone="blue" value={owned} of={OWN_MAX} label="rooms created" note="Leaving or deleting one frees its spot." />
+      </Panel>
+      <PanelInfoCard title="Rooms notification" action={{ label: 'OPEN SETTINGS', onClick: () => go?.('notifications') }}>
+        It’s in Settings, with the rest of your notifications. To stop hearing from just one room, open it and choose Mute room in its 3-dot menu.
+      </PanelInfoCard>
+    </>
+  );
+}

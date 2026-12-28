@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Avatar, ComposeReply, Post, Reply, BODY_3A, BODY_5A, TITLE_2, TITLE_6 } from '../ds';
+import { Avatar, ComposeReply, Post, Reply, useBarred, BODY_3A, BODY_5A, TITLE_2, TITLE_6 } from '../ds';
 import { ArrowLeft02RoundIcon } from '../../assets/system-icons';
 import type { PostRecord } from '../ds';
 import { ME, REPLIES } from './appDemo';
 
 /**
- * HOME / POST — `home / post` 1045:15072, the surface a post opens into.
+ * FEED / POST — `home / post` 1045:15072, the surface a post opens into.
  *
  *     top-bar          52    back arrow, "Post", and a views stat on the right
  *
@@ -71,7 +71,8 @@ function PostTopBar({ views, onBack }: { views: string; onBack?: () => void }) {
  * read "Post your reply" where the export reads "Reply to @abelkant": the
  * placeholder names the author of the post.
  */
-function ReplyComposer({ handle, onOpen }: { handle: string; onOpen: () => void }) {
+export function ReplyComposer({ handle, onOpen }: { handle: string; onOpen: () => void }) {
+  const barred = useBarred({ handle });
   return (
     <div
       className="flex w-full items-center px-[16px] py-[12px] shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]"
@@ -79,7 +80,9 @@ function ReplyComposer({ handle, onOpen }: { handle: string; onOpen: () => void 
     >
       <button
         type="button"
-        onClick={onOpen}
+        onClick={() => {
+          if (!barred()) onOpen();
+        }}
         className="flex w-full items-center gap-[8px] rounded-[var(--border-radius-round)] bg-[var(--surface-neutral-default)] p-[4px] text-left shadow-[inset_0_0_0_1px_var(--border-neutral-default)]"
         data-node="1066:16355"
       >

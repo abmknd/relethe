@@ -142,8 +142,12 @@ export function Sidebar({ children }: { children: ReactNode }) {
 
 /** `section-label`. Title 6 in `text/default/placeholder` — NOT 13/16 Medium
  *  with a 1px tracking, which is what four sections were carrying. */
-export function SectionLabel({ children }: { children: ReactNode }) {
-  return <span className={TITLE_6 + ' text-[var(--text-default-placeholder)]'}>{children}</span>;
+export function SectionLabel({ children, caps = false }: {
+  children: ReactNode;
+  /** In capitals, as a profile's own sections have it. */
+  caps?: boolean;
+}) {
+  return <span className={TITLE_6 + (caps ? ' uppercase' : '') + ' text-[var(--text-default-placeholder)]'}>{children}</span>;
 }
 
 /** `Divider`. One pixel of `border/neutral/default`. */

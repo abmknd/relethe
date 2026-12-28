@@ -4,7 +4,7 @@ import {
   DiscardDialog, Label, Modal, ModalForm, SearchBar, SettingsBar, SettingsField, useLeave, VerdictDialog, BODY_3A, BODY_4A, TITLE_4B,
 } from '../ds';
 import { ArrowDown01SharpIcon } from '../../assets/system-icons';
-import { PanelBar, RULE } from './synthesizerKit';
+import { PanelBar, RULE } from './synthKit';
 import jazzArt from '../../assets/app/jazz-in-town.webp';
 import {
   ANSWERS, COMPLAINTS, HUMAN, TICKETS, TICKET_STATE, type Complaint, type Part, type Ticket,
@@ -20,7 +20,7 @@ import {
  * re-expressed in the kit, the same translation the notifications page got.
  * Every box here is a component that already exists:
  *
- *     the bars          `PanelBar` from the synthesizer kit, a fixed 52
+ *     the bars          `PanelBar` from the synth kit, a fixed 52
  *     the leading tile  `Compact Icon` 810:8511, `p-12` on a radius 8
  *     the options       `Chip` 863:4043 at `Type=choice`, `Size=md`
  *     the field labels  `Label` 1281:25239, uppercase Body 6B
@@ -38,9 +38,9 @@ import {
  * sit in a panel and open a modal rather than swapping the middle column.
  *
  * THE CARD HAS NO RING. `Panel` 936:8393 and the notification cards are
- * `rounded-16` on white with no stroke; the synthesizer's `CARD` carries a 1px
+ * `rounded-16` on white with no stroke; the synth's `CARD` carries a 1px
  * inset ring because its own frames state one. With no frame to read, this
- * follows the dominant convention rather than the synthesizer's exception,
+ * follows the dominant convention rather than the synth's exception,
  * which is why `CARD` is local here instead of imported from that kit.
  */
 
@@ -67,7 +67,7 @@ function Parts({ parts, className }: { parts: Part[]; className: string }) {
 }
 
 /** The disclosure mark on a row that opens. `arrow-down-01-sharp` is the one
- *  the settings dropdowns and the synthesizer rows already turn. */
+ *  the settings dropdowns and the synth rows already turn. */
 function Caret({ open }: { open: boolean }) {
   return (
     <span

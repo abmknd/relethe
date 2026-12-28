@@ -16,7 +16,6 @@ import type { SocialKey } from './AppShell';
  * frame names a list, the list is that frame's:
  *
  *     FOLLOW   `who-to-follow`  750:288
- *     FAVES    `your-faves`     936:8392
  *
  * Both are verbatim — same people, same handles, same notes, same order.
  *
@@ -35,16 +34,17 @@ export const ME = {
 
 /** The `Tab Bar` labels as PLACED (972:13317), not as the component draws
  *  them — the component itself carries FIRST/SECOND/THIRD placeholders.
- *  The first tab was FEED and is now FOR YOU. Nothing keys on these
+ *  The first tab is FEED, and so is the first page in its rail (owner,
+ *  2026-12-26; they were HOME and "For you"). Nothing keys on these
  *  strings; the rails are indexed by position. */
-export const NAV = ['FOR YOU', 'MATCHES', 'ROOMS'] as const;
+export const NAV = ['FEED', 'MATCHES', 'ROOMS'] as const;
 export type NavTab = (typeof NAV)[number];
 
 /** The three `Sidebar` types, 907:22811. Labels are the file's, in its order. */
-export const FEED_RAIL = ['For you', 'Following', 'Insights', 'Explore', 'Bookmarks', 'Activity'] as const;
+export const FEED_RAIL = ['Feed', 'Following', 'Insights', 'Explore', 'Karma', 'Activity'] as const;
 export const MATCH_RAIL = ['Matches', 'Suggested', 'Upcoming', 'Endorsed', 'Invited', 'Disavowed'] as const;
 export const ROOM_RAIL = [
-  'Rooms', 'Invites', 'Open-house', 'Events', 'Manage', 'Create a room',
+  'Rooms', 'Invites', 'Open-house', 'Salons', 'Manage', 'Activity',
 ] as const;
 
 /** The three rails, indexed by NAV. `RAILS[nav]` is this tab's sidebar. */
@@ -161,35 +161,53 @@ export const POSTS: PostRecord[] = [
 ];
 
 /**
- * `match-card-0` 908:23117's view model. `PersonRecord` is the shared shape
- * every page in the matches family renders; `signal` is the banner under it.
- *
- * THE LINK TONE IS PER-ROW. An upcoming call reads
- * `text/default/highlight-blue` because the date is actionable; a meeting that
- * already happened reads `text/default/subtle`. 908:23164 is the grey one.
+ * YOUR MATCHES. The Blue 50 card under a bio says when you are meeting or when you
+ * met and what has happened with it, then when you were introduced (owner, 2026-12-28). When you are meeting is read from the meetings on Upcoming, so the two agree.
  */
 export type MatchRow = PersonRecord & {
-  signal: { pre: string; link: string; post: string; tone?: 'blue' | 'subtle' };
+  introduced: string;
+  /** Set once you have had the call, and whether you have spoken since. */
+  met?: string;
+  inTouch?: boolean;
+  /** They called the meeting off. */
+  dropped?: boolean;
 };
 
 export const MATCHES: MatchRow[] = [
   {
     name: 'Iris Morrow', handle: '@irismorrow', avatar: 'iris-morrow', verified: true,
-    status: { label: 'Upcoming', tone: 'primary' },
     bio: "I collect other people's decision-making habits, then borrow the ones that survive contact with a deadline.",
-    signal: { pre: 'Video ', link: 'call on 05 Mar, 12:00PM', post: '. Two people in your Monday cohort follow her.' },
+    introduced: 'Mon, Oct 14',
   },
   {
     name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark', verified: true,
-    status: { label: 'Upcoming', tone: 'primary' },
     bio: 'Ex-journalist writing about decision science. I ask one more question than is comfortable.',
-    signal: { pre: 'Voice ', link: 'call on 09 Mar, 8:30AM', post: '. You both wrote about the same idea a week apart.' },
+    introduced: 'Mon, Oct 14',
   },
   {
     name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', verified: true,
-    status: { label: 'Met', tone: 'success' },
     bio: 'I write software early and walk the city late. Most of what I build gets designed in that quiet hour.',
-    signal: { pre: 'You ', link: 'met on 10 Feb', post: '. He endorsed you afterwards.', tone: 'subtle' },
+    introduced: 'Mon, Oct 14',
+  },
+  {
+    name: 'Daniel Hartmann', handle: '@danielhartmann', avatar: 'daniel-hartmann', verified: true,
+    bio: 'AI researcher studying alignment, interpretability, and how people reason with intelligent systems. I write about model behavior, research culture, and the occasional philosophy rabbit hole.',
+    introduced: 'Mon, Oct 14',
+  },
+  {
+    name: 'River Castellano', handle: '@rivercastellano', avatar: 'river-castellano', verified: true,
+    bio: 'Sound designer for games and installations, based in Buenos Aires. I collect field recordings, old records and good arguments about tango.',
+    introduced: 'Mon, Oct 14', dropped: true,
+  },
+  {
+    name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant', verified: true,
+    bio: 'I run small salons for people who would rather argue well than agree fast. Ten chairs, one question, no slides. Previously product at two Toronto startups.',
+    introduced: 'Mon, Oct 7', met: 'Thu, Oct 10, 5:00 PM', inTouch: true,
+  },
+  {
+    name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin', verified: true,
+    bio: 'I keep Relethe a place where people can be candid without being careless. Trust & Safety from Kuala Lumpur. Ask me how disavowals work.',
+    introduced: 'Mon, Sep 30', met: 'Wed, Oct 2, 7:00 PM',
   },
 ];
 
@@ -315,14 +333,6 @@ export const ENDORSED_BY_INVITE: PersonRow[] = [
 
 
 
-/** `your-faves` 936:8392. THREE of the frame's four: Theo Lark is dropped by
- *  product decision, so this is no longer verbatim. */
-export const FAVES: PersonRow[] = [
-  { name: 'Anya Kurosawa', handle: '@anyakurosawa', avatar: 'anya-kurosawa', note: 'Met 3 times · you follow each other' },
-  { name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', note: 'Met 2 times · you endorsed Marcus' },
-  { name: 'Maya Frost', handle: '@mayafrost', avatar: 'maya-frost', note: 'Met 2 times · Maya endorsed you' },
-];
-
 /** `who-to-follow` 750:288. THREE of the frame's four: Kai Shore is dropped by
  *  product decision, so this is no longer verbatim. (His handle was the one
  *  with no `@` in the frame — that oddity leaves with him.) */
@@ -336,10 +346,6 @@ export const FOLLOW_MORE: PersonRow[] = [
   { name: 'Eleanor Hughes', handle: '@eleanorhughes', avatar: 'eleanor-hughes', note: 'Endorsed by Marcus Jin' },
   { name: 'Sofia Mendes', handle: '@sofiamendes', avatar: 'sofia-mendes', note: '3 mutuals' },
   { name: 'Daniel Hartmann', handle: '@danielhartmann', avatar: 'daniel-hartmann', note: 'In 2 of your rooms' },
-];
-export const FAVES_MORE: PersonRow[] = [
-  { name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant', note: 'Met once · you follow each other' },
-  { name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin', note: 'Met once · you follow each other' },
 ];
 
 export const FOLLOW: PersonRow[] = [
@@ -444,7 +450,7 @@ export const PROFILES: Profile[] = [
     interests: ['Writing', 'Essays', 'Attention', 'Technology', 'Philosophy', 'Bookshops', 'Running'],
     bullets: [
       { pre: 'His last essay was on ', emph: 'interfaces that respect attention', post: ', the thread you keep pulling on in your posts.' },
-      { pre: 'You both reread the same three bookmarked posts this month, ', emph: 'all on product ethics', post: '.' },
+      { pre: 'You both reread the same three saved posts this month, ', emph: 'all on product ethics', post: '.' },
     ],
     endorsers: [
       { name: 'lauren-shepard', person: 'Lauren Shepard' },
@@ -568,7 +574,7 @@ export const PROFILES: Profile[] = [
 // ------------------------------------------------------------------ insights
 //
 // Insights keeps its own data in `insightsData.ts` since the 2026-12-16
-// redesign; the old ledger, room and synthesizer-tile lists went with the
+// redesign; the old ledger, room and synth-tile lists went with the
 // panels that drew them.
 
 // ------------------------------------------------------------------- explore

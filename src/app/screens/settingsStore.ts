@@ -1,3 +1,5 @@
+import { createContext } from 'react';
+import { blueUpdateToast, } from '../ds';
 import { createStore } from './store';
 import { ACCOUNT, type SettingsTab } from './settingsData';
 import { NOTIFICATION_GROUPS } from './settingsNotificationsData';
@@ -61,8 +63,15 @@ export const settingsDirty = (tab: SettingsTab) => {
 export const resetSettings = (tab: SettingsTab) =>
   store.set((s) => ({ ...s, draft: { ...s.draft, [tab]: s.saved[tab] } }));
 
-export const saveSettings = (tab: SettingsTab) =>
+/** Saves the page and says so. UNDO puts it back as it was saved before. */
+export const saveSettings = (tab: SettingsTab) => {
+  const before = store.get().saved[tab];
   store.set((s) => ({ ...s, saved: { ...s.saved, [tab]: s.draft[tab] } }));
+  blueUpdateToast('Saved.', { undo: () => applyNow(tab, before) });
+};
+
+/** Out of Settings, to whatever page it was opened over. */
+export const SettingsBack = createContext<(() => void) | undefined>(undefined);
 
 /** A choice that takes effect at once and is not part of SAVE (connecting an
  *  account): both copies move together. */

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Burst, POP_OFF, POP_ON } from './Burst';
 import { BREATHE_BUTTON, BREATHE_GLYPH, BREATHE_SURFACE } from './breathe';
+import { Tick02Icon } from '../../assets/system-icons';
 import { Icon, type Glyph } from './Icon';
 import { BadgeIcon } from './BadgeIcon';
 import { Tooltip } from './Tooltip';
@@ -48,6 +49,7 @@ export function BadgeButton({
   ink = 'neutral',
   dot = false,
   mirrored = false,
+  off = false,
   glyphSize,
   onClick,
   doneGlyph,
@@ -56,11 +58,14 @@ export function BadgeButton({
 }: {
   label: string;
   glyph: Glyph;
-  /** `md` is the 32 on a 16 glyph; `sm` is the 20 on a 12. */
-  size?: 'sm' | 'md';
-  tone?: 'outline' | 'subtle';
+  /** `md` is the 32 on a 16 glyph; `sm` is the 20 on a 12; `action` is the 28 on
+   *  a 16 that a post's own actions are (the pin). */
+  size?: 'sm' | 'action' | 'md';
+  /** `neutral` is Grey 50, for the answer that turns something down. */
+  tone?: 'outline' | 'subtle' | 'neutral';
   ink?: 'neutral' | 'primary';
-  dot?: boolean;
+  /** `yellow`: the salon call's, 8 across (owner's design, 2026-12-27). */
+  dot?: boolean | 'yellow';
   /**
    * The glyph inside an `md`, which is 16 everywhere except inside a `Fields`
    * 1280:24527, where the add control draws a 12. The BOX stays 32 either way
@@ -72,6 +77,9 @@ export function BadgeButton({
   /** Figma mirrors a couple of glyphs in place. The flip belongs to the usage,
    *  not to the exported file, so it is applied here. */
   mirrored?: boolean;
+  /** Can't be pressed for now. It still takes focus and shows its tooltip, so
+   *  `label` says why ("Iris is sharing"). */
+  off?: boolean;
   onClick?: () => void;
   /**
    * A TOGGLE WITH A SUCCESS STATE (owner, 2026-12-17). With a `doneGlyph`
@@ -88,7 +96,7 @@ export function BadgeButton({
   done?: boolean;
 }) {
   const sm = size === 'sm';
-  const [press, setPress] = useState({ n: 0, on: false });
+  const [press, setPress] = useState({ n: 0, on: Boolean(doneProp) });
   const controlled = doneProp !== undefined;
   const last = useRef(doneProp);
   useEffect(() => {
@@ -98,14 +106,20 @@ export function BadgeButton({
   }, [controlled, doneProp]);
   const done = Boolean(doneGlyph) && press.on;
   const shown = done && doneGlyph ? doneGlyph : glyph;
+  /* The tick is drawn at two thirds of the plus's width in the same 16 box, so it
+     read as a speck. Half as big again, the two are the same size (owner,
+     2026-12-26). */
+  const drawn = (sm ? 12 : (glyphSize ?? 16)) * (done && shown === Tick02Icon ? 1.5 : 1);
   const name = done && doneLabel ? doneLabel : label;
   return (
     <Tooltip label={name}>
       <button
         type="button"
         aria-label={name}
+        aria-disabled={off || undefined}
         aria-pressed={doneGlyph ? done : undefined}
         onClick={() => {
+          if (off) return;
           if (doneGlyph && !controlled) setPress((p) => ({ n: p.n + 1, on: !p.on }));
           onClick?.();
         }}
@@ -114,8 +128,8 @@ export function BadgeButton({
            glyph holds its size and centre. See `breathe.ts`. */
         className={
           BREATHE_BUTTON + ' relative ' +
-          (sm ? 'size-[20px] ' : 'size-[32px] ') +
-          (ink === 'primary' || done ? 'text-[var(--icons-primary-default)]' : 'text-[var(--icons-neutral-default)]')
+          (sm ? 'size-[20px] ' : size === 'action' ? 'size-[28px] ' : 'size-[32px] ') +
+          (off ? 'cursor-not-allowed [&>*]:!transform-none text-[var(--icons-disabled-on-color)]' : ink === 'primary' || done ? 'text-[var(--icons-primary-default)]' : 'text-[var(--icons-neutral-default)]')
         }
         data-node={sm ? '1278:26474' : '865:5792'}
       >
@@ -125,6 +139,7 @@ export function BadgeButton({
             BREATHE_SURFACE + ' ' +
             (tone === 'subtle'
               ? 'bg-[var(--surface-primary-subtle)]'
+              : tone === 'neutral' ? 'bg-[var(--surface-neutral-subtle)]'
               : 'shadow-[inset_0_0_0_1px_var(--text-neutral-deep)] bg-[var(--surface-neutral-default)]')
           }
         />
@@ -132,12 +147,12 @@ export function BadgeButton({
           key={press.n}
           className={'relative flex ' + (press.n === 0 ? '' : press.on ? POP_ON : POP_OFF)}
         >
-          <Icon as={shown} size={sm ? 12 : (glyphSize ?? 16)} className={BREATHE_GLYPH + (mirrored ? ' -scale-x-100' : '')} />
+          <Icon as={shown} size={drawn} className={BREATHE_GLYPH + (mirrored ? ' -scale-x-100' : '')} />
         </span>
         {doneGlyph && press.n > 0 && press.on && <Burst key={'burst' + press.n} />}
         {dot && (
-          <span className="absolute right-[1.5px] top-[1.5px] flex">
-            <BadgeIcon size="sm" ring />
+          <span className={'absolute flex ' + (dot === 'yellow' ? 'right-0 top-0' : 'right-[1.5px] top-[1.5px]')}>
+            <BadgeIcon size={dot === 'yellow' ? 'md' : 'sm'} status={dot === 'yellow' ? 'secondary' : 'default'} ring />
           </span>
         )}
       </button>

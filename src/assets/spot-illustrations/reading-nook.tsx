@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/reading-nook.webp';
 
 /**
  * READING NOOK. A STUFFED ARMCHAIR, A STOOL, AND A BOOK THAT LANDS.
@@ -210,7 +211,7 @@ void main(){
  * A room, ready for you.
  */
 export function ReadingNook(props: SpotProps) {
-  return <SpotIllustration source={READING_NOOK} width={240} still={2.4} {...props} />;
+  return <SpotIllustration source={READING_NOOK} width={240} still={2.4} poster={poster} {...props} />;
 }
 
 export const READING_NOOK_SOURCE = READING_NOOK;

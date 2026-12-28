@@ -137,12 +137,12 @@ export default function FeedbackStatesPage() {
           </p>
         </div>
 
-        {/* 1 — nothing here yet. The example from the Bookmarks mock. */}
+        {/* 1 — nothing here yet. The example from the Saved mock. */}
         <div className="rounded-[16px] bg-[var(--surface-neutral-default)]">
           <EmptyState
             kind="empty"
-            title="No bookmarks yet."
-            body="All your bookmarks will be saved here... Soon as you look around and save stuff worth saving."
+            title="Nothing saved yet."
+            body="Everything you save is kept here. Look around and save what’s worth coming back to."
             action="LOOK AROUND"
           />
         </div>
@@ -251,7 +251,7 @@ export default function FeedbackStatesPage() {
             You're now on premium
           </h2>
           <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
-            Synthesizer is now fully accessible to you.
+            Synth is now fully accessible to you.
           </p>
         </div>
 

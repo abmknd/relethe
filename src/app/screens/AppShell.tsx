@@ -1,30 +1,36 @@
 import { useContext, useState, type ReactNode } from 'react';
 import { Brandmark } from '../components/landing/brand';
 import {
-  AppGoContext, Avatar, AvatarStack, BadgeButton, BODY_3A, BODY_4A, BODY_5A,
-  Button, ComposePost, Divider, EmptyState, FloatingTabBar, Icon, IllustratedCard, InviteCard,
+  AppGoContext, Avatar, AvatarStack, BadgeButton, BODY_3A, BODY_4A, BODY_5A, BODY_5B,
+  Button, CaughtUp, ComposePost, Divider, EmptyState, FloatingTabBar, Icon, InviteCard,
   MOBILE_TABBAR_CLEARANCE, MobileTopBar, RailStrip,
   NavItem, PageBar, PeopleCard, PersonCard, Post, ProfileMenu,
-  SectionLabel, BannerInfo, Sidebar, SuggestedProfile, TabBar as TabBarRow,
+  SectionLabel, SubCard, useMessage, Sidebar, SuggestedProfile, TabBar as TabBarRow,
   Tag, TITLE_4B, TITLE_6,
   ToggleButton, type PostRecord,
 } from '../ds';
 import studioArt from '../../assets/app/architectural-studio.webp';
 import { Handset, Orbit } from '../../assets/spot-illustrations';
 import {
-  Bookmark01Icon,
-  Calendar03Icon, CalendarFavorite02Icon, ChartRelationshipIcon, CheckmarkBadge02Icon,
+  KarmaOutlinedIcon,
+  Calendar03Icon, ChartRelationshipIcon, CheckmarkBadge02Icon,
   Clock03Icon, GlobalIcon, Home01Icon, Linkedin02Icon, MailOpenIcon,
-  Message01Icon, MessageAdd01Icon,
-  Notification01Icon, PlusSignCircleIcon, PlusSignIcon, PuzzleIcon,
+  Message01Icon,
+  Notification01Icon, PlusSignIcon, PuzzleIcon,
   SearchingIcon, SentIcon, Setting03Icon, SubstackIcon, UserAdd02Icon,
-  UserCheck02Icon, RoomsOutlinedIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
+  UserCheck02Icon, RoomsOutlinedIcon, SalonOutlinedIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
 } from '../../assets/system-icons';
 import {
-  FAVES, FAVES_MORE, FEED_RAIL, FOLLOW, FOLLOW_MORE, MATCHES, ME, NAV, POSTS, RAILS,
+  FEED_RAIL, FOLLOW, FOLLOW_MORE, MATCHES, ME, NAV, POSTS, RAILS,
   type Profile,
+  type MatchRow,
 } from './appDemo';
+import { MeetingTag } from './meetingTag';
+import { myPosts, postKey } from './profileStore';
+import type { Meeting } from './upcomingData';
+import { dateOf, meetings } from './upcomingStore';
 import { useInvite } from './useInvite';
+import { useProfilePin } from './useProfilePin';
 import { PageSearch } from './searching';
 
 /**
@@ -149,11 +155,11 @@ function Header({
 
 const RAIL_ICON: Record<string, typeof Home01Icon> = {
   // Type=feed, 795:3285
-  'For you': Home01Icon,
+  Feed: Home01Icon,
   Following: UserMultipleIcon,
   Insights: ChartRelationshipIcon,
   Explore: SearchingIcon,
-  Bookmarks: Bookmark01Icon,
+  Karma: KarmaOutlinedIcon,
   Activity: Clock03Icon,
   // Type=matches, 907:22812
   Matches: PuzzleIcon,
@@ -166,12 +172,22 @@ const RAIL_ICON: Record<string, typeof Home01Icon> = {
   Rooms: RoomsOutlinedIcon,
   Invites: MailOpenIcon,
   'Open-house': VolleyballIcon,
-  Events: CalendarFavorite02Icon,
+  Salons: SalonOutlinedIcon,
   Manage: Setting03Icon,
-  'Create a room': PlusSignCircleIcon,
 };
 
-function Rail({ items, active, onPick }: { items: readonly string[]; active: number; onPick: (i: number) => void }) {
+/** What waits behind a row: the bare number, in the row's own ink, as the
+ *  notifications rail sets it. */
+function RailCount({ n }: { n?: number }) {
+  return n ? <span className={'flex shrink-0 items-center tabular-nums ' + BODY_5B}>{n}</span> : null;
+}
+
+function Rail({ items, active, onPick, counts }: {
+  items: readonly string[];
+  active: number;
+  onPick: (i: number) => void;
+  counts?: Record<string, number>;
+}) {
   return (
     <div>
       <Sidebar>
@@ -183,6 +199,7 @@ function Rail({ items, active, onPick }: { items: readonly string[]; active: num
             selected={i === active}
             size="lg"
             onClick={() => onPick(i)}
+            trailing={<RailCount n={counts?.[label]} />}
           />
         ))}
       </Sidebar>
@@ -215,7 +232,8 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
   onFinishProfile?: () => void;
 }) {
   const [composing, setComposing] = useState(false);
-  const [drafts, setDrafts] = useState<PostRecord[]>([]);
+  const drafts = myPosts.use();
+  const pinning = useProfilePin();
 
   return (
     <div className={'overflow-hidden ' + CARD}>
@@ -259,12 +277,14 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
       )}
       {[...drafts, ...(empty ? [] : POSTS)].map((post) => (
         <Post
-          key={post.handle + post.time}
+          key={post.handle + postKey(post)}
           post={post}
+          extras={pinning(post)}
           onOpen={onOpenPost && (() => onOpenPost(post))}
           onProfile={onOpenProfile && (() => onOpenProfile(post))}
         />
       ))}
+      {!(empty && drafts.length === 0) && <CaughtUp />}
 
       <ComposePost
         open={composing}
@@ -276,7 +296,7 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
            column and lives for the session. That is what a pitch build needs
            it to do; nothing here pretends to persist. */
         onPost={(body, _nsfw, media) =>
-          setDrafts((d) => [
+          myPosts.set((d) => [
             {
               name: ME.name, handle: ME.handle, time: 'now', body, media,
               avatar: ME.avatar, verified: true,
@@ -308,17 +328,40 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
 //   the heights  212 / 212 / 192, set by the banner's line count. The old card
 //                had `pb-18 pt-14` around the bio and no fixed relationship to
 //                the frame at all.
-//   the aside    `your-faves` FIRST at y=60, then `card-playful-illustrated` at
-//                y=488. It rendered the promo first.
+//   the aside    Activate Synth, then Review matches (owner, 2026-12-26)
 //
 // Only `matches / matches` is built. The other four rails say so rather than
 // drawing this page under their name — see MATCH_PAGES in appDemo.
+
+/** What has happened with the meeting, said after when it is or was. */
+const since = (m: MatchRow, call?: Meeting) => {
+  if (m.met) return m.inTouch ? 'You’ve kept in touch since.' : 'You haven’t been in touch since.';
+  if (!call) return m.dropped ? 'They’ve cancelled.' : 'You’ve cancelled the call.';
+  if (call.moved) return call.moved === 'them' ? 'They’ve rescheduled.' : 'You’ve rescheduled it.';
+  return call.confirmed ? 'They’ve confirmed the call.' : 'They haven’t confirmed yet.';
+};
+
+/** That sentence opens your messages with them. Blue, or red when they called the
+ *  meeting off or moved it (owner, 2026-12-28). */
+function Since({ m, call }: { m: MatchRow; call?: Meeting }) {
+  const message = useMessage({ name: m.name, handle: m.handle, avatar: m.avatar });
+  const theirs = !m.met && (call ? call.moved === 'them' : m.dropped);
+  return (
+    <button type="button" onClick={message} className={'rb-hit-exempt inline text-left ' + (theirs ? 'text-[var(--text-error-default)] ' : 'text-[var(--text-primary-default)] ') + BODY_4A}>
+      {since(m, call)}
+    </button>
+  );
+}
 
 function MatchesView({ empty = false }: {
   /** PRODUCTION's new user, before any match. */
   empty?: boolean;
 } = {}) {
   const go = useContext(AppGoContext);
+  const booked = meetings.use();
+  /* Whoever you meet soonest first, as on Upcoming; the ones you have met after. */
+  const soon = (name: string) => (booked.findIndex((b) => b.name === name) + 1) || booked.length + 1;
+  const rows = [...MATCHES].sort((a, b) => soon(a.name) - soon(b.name)).map((m) => ({ m, call: booked.find((b) => b.name === m.name) }));
   const invite = useInvite();   /* before any return: hooks run in the same order every render */
   /* `Matches` in the copy spec, verbatim, with the handset (#11): it gives
      one polite nudge in its cradle, then rests. Nothing has called yet. */
@@ -338,12 +381,10 @@ function MatchesView({ empty = false }: {
   }
   return (
     <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
-      {/* The plus IS the invite action — the bar is titled "Invite
-          someone" and the frame gives it nothing else to do. */}
-      <PageBar title="Invite someone" trailing="plus" onAction={invite} />
-      {MATCHES.map((m, i) => (
-        <PersonCard key={m.handle} person={m} divided={i < MATCHES.length - 1}>
-          <BannerInfo pre={m.signal.pre} link={m.signal.link} post={m.signal.post} tone={m.signal.tone} />
+      <PageBar title="Your matches" menu={[{ label: 'Invite someone', glyph: UserAdd02Icon, onSelect: invite }]} />
+      {rows.map(({ m, call }, i) => (
+        <PersonCard key={m.handle} person={{ ...m, status: (call || m.met) && <MeetingTag name={m.name} /> }} divided={i < rows.length - 1}>
+          <SubCard ruled line={`Introduced on ${m.introduced}`}>{m.met ? `Met on ${m.met} (EST). ` : call ? `Meeting on ${dateOf(call.when)} (EST). ` : 'No meeting booked. '}<Since m={m} call={call} /></SubCard>
         </PersonCard>
       ))}
     </div>
@@ -467,7 +508,7 @@ function SuggestionsDone({ onMatches }: { onMatches?: () => void }) {
  * is the copy spec's `Suggested` row and its mark, Orbit (#2). Same card,
  * different statement, so a different mark.
  */
-function SuggestionsEmpty({ onSynthesizer }: { onSynthesizer?: () => void }) {
+function SuggestionsEmpty({ onSynth }: { onSynth?: () => void }) {
   return (
     <div className="flex min-w-0 flex-col">
       <div className={CARD}>
@@ -475,9 +516,9 @@ function SuggestionsEmpty({ onSynthesizer }: { onSynthesizer?: () => void }) {
           kind="empty"
           art={Orbit}
           title="No suggestions this week"
-          body="The engine is still reading your signals. A deep session in the Synthesizer speeds it up."
-          action="Open Synthesizer"
-          onAction={onSynthesizer}
+          body="The engine is still reading your signals. A deep session with Synth speeds it up."
+          action="Open Synth"
+          onAction={onSynth}
         />
       </div>
     </div>
@@ -684,51 +725,18 @@ function SuggestionsView({
 //   body       text/default/subtle         text/neutral/hover (Blue 200)
 //   action     Button `fill`               Button `outline-on-color`
 
-function AsideColumn({ isFeed }: { isFeed: boolean }) {
-  const invite = useInvite();
-  const go = useContext(AppGoContext);
+function AsideColumn() {
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none">
       <PageSearch />
-
-      {isFeed ? (
-        <>
-          <InviteCard onAction={invite} />
-          <PeopleCard
-            title="Who to follow"
-            people={FOLLOW}
-            more={FOLLOW_MORE}
-            action={PlusSignIcon}
-            actionLabel={(n) => `Follow ${n}`}
-          />
-        </>
-      ) : (
-        <>
-          {/* YOUR FAVES COMES FIRST. 936:8392 sits at y=60, directly under the
-              search bar, and `card-playful-illustrated` at y=488. The promo was
-              rendered first here, which put the only blue card in the column
-              above the list it is meant to follow. */}
-          <PeopleCard
-            title="Your faves"
-            people={FAVES}
-            more={FAVES_MORE}
-            page={() => go?.('matches')}
-            action={MessageAdd01Icon}
-            actionLabel={(n) => `Message ${n}`}
-          />
-          <IllustratedCard
-            variant="blue"
-            title="Activate Synthesizer"
-            /* The frame reads INVITE here; the label is ACTIVATE. */
-            action="ACTIVATE"
-            onAction={() => go?.('synthesizer')}
-            /* FIVE, not ten. The frame says "weekly ten"; the weekly cap is
-               five introductions and the Empty States copy spec makes any copy
-               implying more a defect, not a preference. */
-            body="Set your own standards for who reaches you, meet beyond your weekly five, and let the engine work a wider circle on your behalf."
-          />
-        </>
-      )}
+      <InviteCard onAction={useInvite()} />
+      <PeopleCard
+        title="Who to follow"
+        people={FOLLOW}
+        more={FOLLOW_MORE}
+        action={PlusSignIcon}
+        actionLabel={(n) => `Follow ${n}`}
+      />
     </aside>
   );
 }
@@ -757,6 +765,7 @@ export function AppShell({
   aside,
   wide,
   railSlot,
+  railCounts,
   assistant,
   dashboard = false,
   children,
@@ -777,7 +786,7 @@ export function AppShell({
   rail: number;
   onNav: (i: number) => void;
   onRail: (i: number) => void;
-  /** A `Profile Menu` row was picked — "Settings", "Synthesizer", and so on. */
+  /** A `Profile Menu` row was picked — "Settings", "Synth", and so on. */
   onMenu?: (label: string) => void;
   /** The header's bell and chat mark. See `Header` for where each goes. */
   onBell?: () => void;
@@ -802,6 +811,8 @@ export function AppShell({
    * must not move the `nav`/`rail` pair underneath the settings surface.
    */
   railSlot?: ReactNode;
+  /** How many things wait behind a rail row, by its label. */
+  railCounts?: Record<string, number>;
   /**
    * A surface that floats OVER the page rather than sitting in a column, and
    * that every screen can reach: today the "Ask Relethe" panel.
@@ -884,7 +895,7 @@ export function AppShell({
             so the sticky has the whole column to move through. */}
         {!wide && (
           <div className="sticky top-[84px] max-[740px]:hidden">
-            {railSlot ?? <Rail items={railItems} active={rail} onPick={onRail} />}
+            {railSlot ?? <Rail items={railItems} active={rail} onPick={onRail} counts={railCounts} />}
           </div>
         )}
         {/* Without a left column the rail becomes a strip that scrolls
@@ -899,6 +910,7 @@ export function AppShell({
                   glyph={RAIL_ICON[label]}
                   selected={i === rail}
                   onClick={() => onRail(i)}
+                  trailing={<RailCount n={railCounts?.[label]} />}
                 />
               ))}
             </RailStrip>
@@ -937,7 +949,7 @@ export function AppShell({
       {assistant}
       <FloatingTabBar
         tabs={[
-          { label: 'Home', glyph: Home01Icon, active: nav === 0, onClick: () => onNav(0) },
+          { label: 'Feed', glyph: Home01Icon, active: nav === 0, onClick: () => onNav(0) },
           { label: 'Matches', glyph: PuzzleIcon, active: nav === 1, onClick: () => onNav(1) },
           { label: 'Rooms', glyph: RoomsOutlinedIcon, active: nav === 2, onClick: () => onNav(2) },
           { label: 'Messages', glyph: Message01Icon, dot: true, onClick: onChat },

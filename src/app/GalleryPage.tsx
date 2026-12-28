@@ -53,7 +53,7 @@ const STEP_LABELS = [
 const NOTES: { title: string; body: string }[] = [
   {
     title: 'THE SURFACE DECISION',
-    body: 'Onboarding is the app, and the app is light. Steps 1–10 and Done are White on Black 100 lines with Blue 600 emphasis. Blue 600 is spent once, on Paused, where matching is suspended and nothing is known. The all-blue direction was built, compared and dropped.',
+    body: 'Onboarding is the app, and the app is light. Steps 1–10 and Done are White on Grey 100 lines with Blue 600 emphasis. Blue 600 is spent once, on Paused, where matching is suspended and nothing is known. The all-blue direction was built, compared and dropped.',
   },
   {
     title: 'WHAT CHANGED SYSTEMICALLY',
@@ -88,7 +88,7 @@ function Gallery() {
   const frame = FRAMES[width];
 
   return (
-    <div className="app-root min-h-screen w-full bg-[var(--color-yellow-50)] p-[48px] text-[var(--color-black-700)]">
+    <div className="app-root min-h-screen w-full bg-[var(--color-yellow-50)] p-[48px] text-[var(--color-black)]">
       <div className="flex max-w-[1180px] flex-col gap-[16px]">
         <span className="type-display text-[13px] font-semibold leading-[16px] tracking-[4px] text-[var(--color-blue-600)]">
           RELETHE · KYC · COMPONENT GALLERY
@@ -102,7 +102,7 @@ function Gallery() {
         </p>
       </div>
 
-      <div className="sticky top-0 z-10 my-[32px] flex flex-wrap items-center gap-[12px] border-b border-[var(--color-black-200)] bg-[var(--color-yellow-50)] py-[12px]">
+      <div className="sticky top-0 z-10 my-[32px] flex flex-wrap items-center gap-[12px] border-b border-[var(--color-grey-200)] bg-[var(--color-yellow-50)] py-[12px]">
         <div className="w-[420px] shrink-0">
           <SegmentedToggle
             label="Frame width"
@@ -137,7 +137,7 @@ function Gallery() {
               <p className="mt-[8px] text-[14px] leading-[20px]">{note.body}</p>
             </div>
           ))}
-          <p className="text-[13px] leading-[18px] text-[var(--color-black-500)]">
+          <p className="text-[13px] leading-[18px] text-[var(--color-grey-500)]">
             Steps {STEP_DONE} and {STEP_PAUSED} are the terminal screens: DONE and PAUSED.
           </p>
         </div>

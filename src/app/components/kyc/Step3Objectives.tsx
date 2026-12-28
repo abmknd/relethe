@@ -23,7 +23,7 @@ const ICON: Record<(typeof OBJECTIVES)[number], string> = {
   'Share knowledge': lightbulb,
 };
 
-/** Step 3. The question Synthesizer / Edit goals asks, so the tiles it asks
+/** Step 3. The question Synth / Edit goals asks, so the tiles it asks
  *  it with. */
 export function Step3Objectives({ data, updateData }: StepProps) {
   const full = data.objectives.size >= MAX_OBJECTIVES;
@@ -40,6 +40,7 @@ export function Step3Objectives({ data, updateData }: StepProps) {
         <div className="grid w-full grid-cols-2 gap-[12px]">
           {OBJECTIVES.map((label, index) => (
             <ChoiceTile
+              big
               key={label}
               label={label}
               icon={ICON[label]}

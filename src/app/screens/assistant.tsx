@@ -4,7 +4,7 @@ import {
   BREATHE_BUTTON, BREATHE_SURFACE, chatRun, MessageMeta, RUN, type Said, BODY_4A, BODY_6, TITLE_4B, TITLE_5,
 } from '../ds';
 import { Brandmark, Logoword } from '../components/landing/brand';
-import { RULE } from './synthesizerKit';
+import { RULE } from './synthKit';
 import {
   FIRST_ASKS, HANDOFF, HANDOFF_SAY, HANDOFF_SENT, HUMAN_LEDE, MISS, MISS_ASKS,
   OPENER, REACH, REACH_SUB, REACH_TITLE, byId, match, related,

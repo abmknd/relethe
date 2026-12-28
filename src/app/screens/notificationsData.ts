@@ -47,7 +47,7 @@ import {
  * them filed `Release` or `Fix`. `Releases` says what is in it.
  */
 export const NOTIFICATION_FILTERS = [
-  'All', 'Matching', 'Rooms', 'Reactions', 'Messages', 'Releases',
+  'All', 'Feed', 'Matching', 'Rooms', 'Messages', 'Releases',
 ] as const;
 
 export type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number];
@@ -62,11 +62,11 @@ export type NotificationKind = Exclude<NotificationFilter, 'All'>;
  * A notification that came from somebody shows their avatar, because the face
  * is the fastest thing to recognise in a list. One that came from the system
  * shows `Compact Icon` at `tone="neutral"` — the standard 32 grey tile with a
- * Neutral 900 glyph — which is the one tile the kit draws for an icon in a
+ * Grey 900 glyph — which is the one tile the kit draws for an icon in a
  * row, on every settings surface and in every compact item.
  *
  * IT USED TO CARRY A `tone` AND FOUR TINTS. That was this page's own
- * invention: Blue 50 behind a calendar, Success 50 behind a bulb, Warning 50
+ * invention: Blue 50 behind a calendar, Green 50 behind a bulb, Orange 50
  * behind a reschedule, and so on, so the bucket could be read before the line
  * was. It is the same thing the blue-filled compact icon was in settings —
  * a quiet tile given a job it was not drawn for — and a list of them puts
@@ -80,7 +80,7 @@ export type NotificationLead =
 
 /**
  * One line of a notification, as a run of parts rather than a string with
- * markup in it — the same shape `SETTINGS_TIPS` and the synthesizer log use.
+ * markup in it — the same shape `SETTINGS_TIPS` and the synth log use.
  *
  * A plain string is `text/default/body`; `{ strong }` is the name or the fact
  * the line turns on, in `text/default/heading`; `{ link }` is a destination in
@@ -111,16 +111,16 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Matching',
   },
   {
-    id: 'n4', kind: 'Reactions', day: 'Today', when: '11:05 am', unread: true,
+    id: 'n4', kind: 'Feed', day: 'Today', when: '11:05 am', unread: true,
     lead: { person: 'Theo Lark', avatar: 'theo-lark' },
-    text: [{ strong: 'Theo Lark' }, ' echoed your post in ', { link: 'r/updating-priors' }, '.'],
-    from: 'Rooms',
+    text: [{ strong: 'Theo Lark' }, ' echoed your post.'],
+    from: 'Feed',
   },
   {
     id: 'n3', kind: 'Rooms', day: 'Today', when: '10:40 am', unread: true,
     lead: { person: 'Priya Nair', avatar: 'priya-nair' },
     text: [
-      { strong: 'Priya Nair' }, ' put your name forward for ', { link: 'Capital Stack' },
+      { strong: 'Priya Nair' }, ' invited you to ', { link: 'Capital Stack' },
       ', eighteen founders comparing term sheets in the open.',
     ],
     from: 'Rooms',
@@ -160,16 +160,13 @@ export const NOTIFICATIONS: NotificationRecord[] = [
       'Your signal is ', { strong: 'eleven days old' },
       '. A short session sharpens who gets drawn this week.',
     ],
-    from: 'Synthesizer',
+    from: 'Synth',
   },
   {
-    id: 'n8', kind: 'Reactions', day: 'Yesterday', when: '8:15 am', unread: false,
+    id: 'n8', kind: 'Feed', day: 'Yesterday', when: '8:15 am', unread: false,
     lead: { person: 'Sofia Mendes', avatar: 'sofia-mendes' },
-    text: [
-      { strong: 'Sofia Mendes' }, ' and four others replied to your post in ',
-      { link: 'r/climate-capital' }, '.',
-    ],
-    from: 'Rooms',
+    text: [{ strong: 'Sofia Mendes' }, ' and four others replied to your post.'],
+    from: 'Feed',
   },
   {
     id: 'n9', kind: 'Rooms', day: 'Yesterday', when: '7:00 am', unread: false,
@@ -177,7 +174,7 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     text: [
       { strong: 'Teardown night, pricing pages' }, ' starts in an hour. Nineteen people said they are in.',
     ],
-    from: 'Events',
+    from: 'Salons',
   },
   {
     id: 'n10', kind: 'Matching', day: 'Dec 1', when: '5:30 pm', unread: false,
@@ -189,12 +186,12 @@ export const NOTIFICATIONS: NotificationRecord[] = [
     from: 'Matching',
   },
   {
-    id: 'n11', kind: 'Reactions', day: 'Dec 1', when: '11:20 am', unread: false,
+    id: 'n11', kind: 'Feed', day: 'Dec 1', when: '11:20 am', unread: false,
     lead: { person: 'Jeremy Blunt', avatar: 'jeremy-blunt' },
     text: [{ strong: 'Jeremy Blunt' }, ' followed you.'],
     /* `Following` is where it lands — the feed rail's own second row — rather
        than `Profile`, which is a destination and not a surface this row goes
-       to. It stays in `Reactions` because that bucket is what a person did
+       to. It is under `Home` because that bucket is what a person did
        about you, which is the same thing an echo or a reply is. */
     from: 'Following',
   },
@@ -247,7 +244,7 @@ export const UPDATE_NOTIFICATIONS: NotificationRecord[] = [
     lead: { glyph: ZapIcon },
     text: [
       { strong: 'Flash Intros' },
-      ' are live. The synthesizer can now offer you an introduction between weekly draws when it is confident enough.',
+      ' are live. Synth can now offer you an introduction between weekly draws when it is confident enough.',
     ],
     from: 'Release',
   },

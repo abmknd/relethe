@@ -5,7 +5,7 @@ import { SpotIllustration, type SpotProps } from './SpotIllustration';
  * PREMIUM ACTIVATED · A STAR IS BORN, STRAINS, AND BURSTS INTO CONFETTI.
  *
  * The success pop-up after a user goes premium: "You're now on premium.
- * Synthesizer is now fully accessible to you." Modelled on a birth: a star,
+ * Synth is now fully accessible to you." Modelled on a birth: a star,
  * or a universe, from a point. (Replaced the two reaching hands on
  * direction, 14 Dec.)
  *

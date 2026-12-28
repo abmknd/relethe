@@ -2,6 +2,7 @@ import type { Glyph } from '../Icon';
 import { Icon } from '../Icon';
 import { BadgeIcon } from '../BadgeIcon';
 import { LABEL_6 } from '../type';
+import { BUTTON_GLASS_LIGHT } from '../glass';
 
 /**
  * FLOATING TAB BAR — mobile-design, from the owner's Insights redesign
@@ -12,7 +13,7 @@ import { LABEL_6 } from '../type';
  * (or the safe area, whichever is more), 4 of inner padding, so on a 402
  * screen it is the redesign's 370.
  *
- *     material   `--glass-mobile-fill` over a 24 blur at 185% saturation,
+ *     material   button-glass-light: `--glass-mobile-fill` over a 24 blur at 185% saturation,
  *                edged by two 5% inset shadows. The one alpha surface on a
  *                phone, as raised UI over moving content (design.md 5.17.1)
  *     tab        a 20 glyph over a Label 6 name, `text/default/subtle`
@@ -37,8 +38,7 @@ export function FloatingTabBar({ tabs, label = 'Sections' }: { tabs: MobileTab[]
       className={
         'fixed inset-x-[16px] bottom-[max(16px,env(safe-area-inset-bottom))] z-[45] flex h-[64px] items-stretch ' +
         'overflow-hidden rounded-[var(--border-radius-round)] p-[4px] min-[641px]:hidden ' +
-        'bg-[var(--glass-mobile-fill)] backdrop-blur-[24px] backdrop-saturate-[1.85] ' +
-        'shadow-[inset_.5px_-.5px_1px_1px_var(--glass-mobile-edge),inset_-.5px_.5px_1px_1px_var(--glass-mobile-edge)]'
+        BUTTON_GLASS_LIGHT
       }
     >
       {tabs.map((t) => (

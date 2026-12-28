@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/no-upcoming.webp';
 
 /**
  * 5 · NO-UPCOMING. A DESK CALENDAR TURNS A PAGE, AND THE CLOCK FINDS NOTHING
@@ -305,7 +306,7 @@ void main(){
  * through times and settles on 00:00:00. Nothing is booked.
  */
 export function NoUpcoming(props: SpotProps) {
-  return <SpotIllustration source={NO_UPCOMING} width={270} still={3.0} {...props} />;
+  return <SpotIllustration source={NO_UPCOMING} width={270} still={3.0} poster={poster} {...props} />;
 }
 
 export const NO_UPCOMING_SOURCE = NO_UPCOMING;

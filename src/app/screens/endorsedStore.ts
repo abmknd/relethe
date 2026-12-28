@@ -3,7 +3,7 @@ import { personaFor } from './personas';
 import { createStore } from './store';
 import type { PersonRecord } from '../ds';
 
-/** Who you endorse. Matches, Endorsed lists it, and the Synthesizer's
+/** Who you endorse. Matches, Endorsed lists it, and Synth's
  *  "Endorse him" adds to it, newest first. */
 export const endorsed = createStore<{ person: PersonRecord; tags: string[] }[]>(
   ENDORSED.map((person, i) => ({ person, tags: ENDORSED_TAGS[i] ?? [] })),

@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/nothing-here.webp';
 
 /**
  * NOTHING HERE · A PEN THAT CAN'T WAIT TO BE PICKED UP.
@@ -173,7 +174,7 @@ void main(){
  * across the bottom of the sheet, under its doodle.
  */
 export function NothingHere(props: SpotProps) {
-  return <SpotIllustration source={NOTHING_HERE} width={200} still={5.6} {...props} />;
+  return <SpotIllustration source={NOTHING_HERE} width={200} still={5.6} poster={poster} {...props} />;
 }
 
 export const NOTHING_HERE_SOURCE = NOTHING_HERE;

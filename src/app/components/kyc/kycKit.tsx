@@ -28,7 +28,7 @@ export function Em({ children }: { children: ReactNode }) {
 }
 
 /** Pick from short words. Dashed until picked, blue once it is: the chip
- *  Synthesizer / Interests draws. */
+ *  Synth / Interests draws. */
 export function Choices<T extends string>({
   options, isOn, onToggle,
 }: {

@@ -4,7 +4,7 @@ import {
 } from '../../assets/spot-illustrations';
 import { Button } from './Button';
 import type { Glyph } from './Icon';
-import { BODY_3A } from './type';
+import { BODY_3A, BODY_4A, TITLE_1 } from './type';
 
 /**
  * EMPTY STATE — one component, four kinds of end-of-the-road.
@@ -75,6 +75,7 @@ export function EmptyState({
   glyph,
   art,
   bleed = false,
+  small = false,
   extra,
 }: {
   kind: EmptyStateKind;
@@ -102,6 +103,9 @@ export function EmptyState({
   /** On a modal: let the dialog clip the art, not its canvas, so a bird or
    *  train leaving and confetti across the width run to the dialog's edge. */
   bleed?: boolean;
+  /** In a panel or a call rather than on a page: Title 1 over Body 4, and
+   *  closer in. The display heading is a page's. */
+  small?: boolean;
   /** Between the copy and the action: a control the state carries, such as
    *  a success state's `RecipientsDropdown`. Not inside the paragraph. */
   extra?: ReactNode;
@@ -116,13 +120,13 @@ export function EmptyState({
       // screen reader should interrupt for a broken page, and not for an
       // empty one or for good news.
       role={isError ? 'alert' : 'status'}
-      className="flex flex-col items-center px-[32px] py-[56px] text-center"
+      className={'flex flex-col items-center text-center ' + (small ? 'px-[24px] py-[24px]' : 'px-[32px] py-[56px]')}
     >
-      <Art size={180} bleed={bleed} />
-      <h2 className="type-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+      <Art size={small ? 120 : 180} bleed={bleed} />
+      <h2 className={'mt-[16px] text-[var(--text-default-heading)] ' + (small ? TITLE_1 : 'type-display text-[30px] leading-[110%]')}>
         {title ?? preset.title}
       </h2>
-      <p className={'mt-[12px] max-w-[42ch] text-[var(--text-default-caption)] ' + BODY_3A}>
+      <p className={(small ? 'mt-[8px] ' + BODY_4A : 'mt-[12px] ' + BODY_3A) + ' max-w-[42ch] text-[var(--text-default-caption)]'}>
         {body ?? preset.body}
       </p>
       {extra && <div className="mt-[16px] flex justify-center">{extra}</div>}

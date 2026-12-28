@@ -56,6 +56,9 @@ export function SwitchButton({
       disabled={disabled}
       onClick={() => onChange?.(!on)}
       className={
+        /* Drawn at its own size on touch too: the 44 is reached by `before`, not
+           by growing the track into a circle. */
+        'rb-hit-exempt relative before:absolute before:-inset-x-[4px] before:-inset-y-[12px] before:content-[""] ' +
         'inline-flex shrink-0 items-center rounded-[var(--border-radius-round)] p-[2px] transition-colors ' +
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
         (disabled

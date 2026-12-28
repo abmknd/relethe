@@ -6,7 +6,7 @@ import { Icon } from './Icon';
 import { Tag } from './Tag';
 import { useHoverTip } from './useHoverTip';
 import { BLEED } from './bleed';
-import { BODY_5L, BODY_6B, DATA_1, DATA_1R, LABEL_6, TITLE_2, TITLE_3, TITLE_4B, TITLE_6 } from './type';
+import { BODY_5A, BODY_5L, BODY_6B, DATA_1, DATA_1R, LABEL_6, TITLE_2, TITLE_3, TITLE_4B, TITLE_6 } from './type';
 
 /**
  * THE ANALYTICS KIT — the pieces the Insights page is made of.
@@ -21,8 +21,8 @@ import { BODY_5L, BODY_6B, DATA_1, DATA_1R, LABEL_6, TITLE_2, TITLE_3, TITLE_4B,
  * HOW THE REDESIGN MAPS ONTO OUR TOKENS, once, so no component re-decides it:
  *
  *     ink / ink-2 / ink-3     text/default/heading / body / subtle
- *     line (Black 200)        border/neutral/subtle   a panel's own rules
- *     Black 100 rules         border/neutral/default  a row's hairline
+ *     line (Grey 200)        border/neutral/subtle   a panel's own rules
+ *     Grey 100 rules         border/neutral/default  a row's hairline
  *     blue links              text/primary/default (ButtonText)
  *     delta, up / down        TrendBadge, our triangles and inks
  *     chart marks             the --data-* tokens (tokens.css)
@@ -659,8 +659,9 @@ export function RankRows({ people, from = 4 }: { people: RankedPerson[]; from?: 
 }
 
 /** KARMA ROW — one source of points: what it was, the signed total, and a
- *  pill bar of it against the largest source, lost points in Warning 600. */
-export function KarmaRow({ label, points, of }: { label: string; points: number; of: number }) {
+ *  pill bar of it against the largest source, lost points in Orange 600.
+ *  `note`, under the bar, says what the total is made of. */
+export function KarmaRow({ label, points, of, note }: { label: string; points: number; of: number; note?: string }) {
   const up = points > 0;
   const n = Math.abs(points);
   return (
@@ -684,6 +685,7 @@ export function KarmaRow({ label, points, of }: { label: string; points: number;
           { value: of - n, color: 'var(--data-empty)' },
         ]}
       />
+      {note && <p className={'mt-[6px] text-[var(--text-default-subtle)] ' + BODY_5A}>{note}</p>}
     </div>
   );
 }

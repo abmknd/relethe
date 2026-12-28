@@ -1,18 +1,19 @@
 import { useContext, useState } from 'react';
 import { NoUpcoming } from '../../assets/spot-illustrations';
 import {
-  AppGoContext, AvatarStack, BadgeButton, BadgeText, Button, ButtonTextCap, EmptyState, InfoBanner,
-  OptionsMenu, PageBar, Panel, BannerInfo, Tag, karmaToast, undoToast, useMessage, UserHeader, toast,
+  AppGoContext, AvatarStack, BadgeButton, BadgeText, ButtonPair, ButtonTextCap, EmptyState,
+  PageBar, Panel, PanelInfoCard, PoolBar, SubCard, Tag, blueUpdateToast, greenSuccessToast, redErrorToast, useMessage, UserHeader, 
 } from '../ds';
 import {
-  Calendar02Icon, CalendarSetting02Icon, CalendarUpload02Icon, Cancel01Icon, CopyIcon, MessageAdd01Icon, Notification01Icon, PauseIcon, PlayIcon,
+  CalendarSetting02Icon, CalendarUpload02Icon, CopyIcon, MessageAdd01Icon, Notification01Icon, PauseIcon, PlayIcon,
 } from '../../assets/system-icons';
-import { BODY_5B, BODY_5C, BODY_6, TITLE_5B, TITLE_6 } from '../ds/type';
+import { BODY_5B, BODY_6, TITLE_6 } from '../ds/type';
 import {
   MEETINGS_DONE, MEETINGS_TARGET,
   type Meeting, type WeekRow,
 } from './upcomingData';
 import { cancelMeeting, dateOf, meetings, moveMeeting, weekWith } from './upcomingStore';
+import { busy } from './roomsStore';
 import { CancelMeetingDialog, PickTimeDialog } from './meetingDialogs';
 
 /**
@@ -21,122 +22,57 @@ import { CancelMeetingDialog, PickTimeDialog } from './meetingDialogs';
  * THE PAGE THE BRIEF ASKED FOR BY NAME. The rail has had an Upcoming row since
  * the first pass and it resolved to nothing, because the four matches pages
  * were built from `PersonCard` and this one is not a person list. It is a
- * SCHEDULE: a tag and a date over a bordered meeting box, with an availability
- * timeline in the right column instead of a search bar and a card.
- *
- *     main-content      424x820
- *     invite-top-bar    424x52        "Your upcoming matches"
- *     upcoming-next     424x288       20 + 20 + 16 + 164 + 16 + 32 + 20
- *     upcoming-upcoming 424x240  x2   20 + 20 + 16 + 164 + 20
- *     right-sidebar     320x670       474 + 20 + 176
- *
- * THE FIRST CARD IS THE ONLY ONE WITH BUTTONS. `action-buttons` 1094:12139 is
- * a child of `upcoming-next` and of neither other card, which is the 48 those
- * two give back. RESCHEDULE and JOIN CALL are not repeated down the list
- * because only the next meeting is joinable.
+ * SCHEDULE, with an availability timeline in the right column instead of a search
+ * bar and a card. Its items were a tag and a date over a bordered box until the
+ * owner's redesign of 2026-12-26: see `MeetingCard`.
  */
 
 const CARD = 'rounded-[16px] bg-[var(--surface-neutral-default)]';
 
-/**
- * MEET INFO — `meet-info` 1085:19209.
- *
- * A 20-tall Tag then the date, at a 4 gap. The date's two halves differ in
- * WEIGHT AND INK and not in size: the day is Regular `text/default/caption`,
- * the time is Medium `text/default/body`. Both 13/16 uppercase.
- */
-function MeetInfo({ meeting, onMove, onDrop }: { meeting: Meeting; onMove: () => void; onDrop: () => void }) {
-  return (
-    <div className="flex w-full items-center gap-[4px]" data-node="1085:19209">
-      <Tag size="sm" tone={meeting.tag.tone}>{meeting.tag.label}</Tag>
-      <div className="flex items-center gap-[6px] uppercase" data-node="1085:19212">
-        <span className={'text-[var(--text-default-caption)] ' + BODY_5C}>{meeting.day}</span>
-        <span className={'text-[var(--text-default-body)] ' + TITLE_5B}>{meeting.time}</span>
-      </div>
-      {/* Every meeting can be moved or called off, not only the next one, and
-          the frame's buttons are the next one's alone. */}
-      <span className="ml-auto flex">
-        <OptionsMenu
-          label={`Options for your meeting with ${meeting.name}`}
-          rows={[
-            { label: 'Reschedule', glyph: Calendar02Icon, onSelect: onMove },
-            { label: 'Cancel meeting', glyph: Cancel01Icon, danger: true, onSelect: onDrop },
-          ]}
-        />
-      </span>
-    </div>
-  );
-}
-
-/**
- * MEETING MATCH — `meeting-match` 1094:11916.
- *
- * A white box with a 1px `border/neutral/default` on an 8 radius, `p-12`,
- * `gap-16`: the header and the signal in a container of their own, which is
- * what makes this page read as a diary entry rather than a profile row.
- *
- * THE RULE IS AN INSET RING. 12 + 40 + 16 + 84 + 12 = 164 and the frame says
- * 164, so the stroke is drawn inside. A CSS border renders 166.
- *
- * The header is the 16px-name variant, with a `Badge Text` beside the name and
- * a `message-add-01` Badge Button trailing.
- */
-function MeetingMatch({ meeting }: { meeting: Meeting }) {
+/** ONE MEETING (owner, 2026-12-26): who, with where it stands in the queue beside
+ *  the name; the Blue 50 card an Open-house has, with why you match over when it
+ *  is; then its buttons. Any of them can be moved, only the next can be joined,
+ *  and calling one off is inside RESCHEDULE. */
+function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean }) {
+  const [asking, setAsking] = useState<null | 'move' | 'drop'>(null);
+  const first = meeting.name.split(' ')[0];
   const message = useMessage({ name: meeting.name, handle: meeting.handle, avatar: meeting.avatar });
   return (
-    <div
+    <article
       className={
-        'flex w-full flex-col gap-[16px] rounded-[var(--border-radius-md)] p-[12px] ' +
-        'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--border-neutral-default)]'
+        'flex w-full flex-col gap-[12px] p-[20px] ' +
+        (divided ? 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]' : '')
       }
-      data-node="1094:11916"
+      data-node="1085:19207"
     >
       <UserHeader
         name={meeting.name}
         handle={meeting.handle}
         avatar={meeting.avatar}
         verified={meeting.verified}
-        size="lg"
-        status={meeting.badge && <BadgeText tone="primary">{meeting.badge}</BadgeText>}
-        trailing={
-          <BadgeButton label={`Message ${meeting.name}`} glyph={MessageAdd01Icon} tone="subtle" onClick={message} />
-        }
+        size="big"
+        status={<Tag size="sm" tone={meeting.tag.tone}>{meeting.tag.label}</Tag>}
+        trailing={<BadgeButton label={`Message ${meeting.name}`} glyph={MessageAdd01Icon} tone="subtle" onClick={message} />}
       />
-      <BannerInfo parts={meeting.signal} />
-    </div>
-  );
-}
-
-/** `upcoming-next` 1085:19207 and `upcoming-upcoming` 1094:11917. */
-function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean }) {
-  const [asking, setAsking] = useState<null | 'move' | 'drop'>(null);
-  const first = meeting.name.split(' ')[0];
-  return (
-    <article
-      className={
-        'flex w-full flex-col gap-[16px] p-[20px] ' +
-        (divided ? 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]' : '')
-      }
-      data-node="1085:19207"
-    >
-      <MeetInfo meeting={meeting} onMove={() => setAsking('move')} onDrop={() => setAsking('drop')} />
-      <MeetingMatch meeting={meeting} />
-      {meeting.actions && (
-        <div className="flex items-center gap-[12px]" data-node="1094:12139">
-          <Button tone="subtle-dark" onClick={() => setAsking('move')}>RESCHEDULE</Button>
-          <Button tone="fill" onClick={() => toast(`Your call with ${first} opens at ${meeting.when.time}.`, { type: 'info' })}>JOIN CALL</Button>
-        </div>
-      )}
+      <SubCard ruled line={`${dateOf(meeting.when)} (EST)`}>
+        {meeting.signal.map((x, i) => (typeof x === 'string' ? x : <span key={i} className="text-[var(--text-default-highlight-blue)]">{x.link}</span>))}
+      </SubCard>
+      <ButtonPair
+        quiet={{ label: 'RESCHEDULE', onClick: () => setAsking('move') }}
+        main={meeting.actions ? { label: 'JOIN CALL', onClick: () => {
+          if (!busy(`join your meeting with ${first}`)) redErrorToast(`Your call with ${first} opens at ${meeting.when.time}.`);
+        } } : null}
+      />
       {asking === 'move' && (
         <PickTimeDialog
           name={meeting.name}
           title={`Move your meeting with ${first}?`}
           action="MOVE MEETING"
+          onDrop={() => setAsking('drop')}
           onConfirm={(when) => {
             setAsking(null);
             moveMeeting(meeting.handle, when);
-            toast(`Moved to ${dateOf(when)}. ${first} has been told.`);
-            karmaToast(3, 'Meeting rescheduled');
+            greenSuccessToast(`Moved to ${dateOf(when)}. ${first} has been told.`);
           }}
           onCancel={() => setAsking(null)}
         />
@@ -147,7 +83,7 @@ function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean 
           when={dateOf(meeting.when)}
           onConfirm={() => {
             cancelMeeting(meeting.handle);
-            toast(`Cancelled. ${first} has been told.`);
+            greenSuccessToast(`Cancelled. ${first} has been told.`);
           }}
           onCancel={() => setAsking(null)}
         />
@@ -187,7 +123,7 @@ export function UpcomingView({ empty = false }: {
           {
             label: 'Sync to calendar',
             glyph: CalendarUpload02Icon,
-            onSelect: () => toast('Your upcoming matches will show in your calendar.'),
+            onSelect: () => blueUpdateToast('Your upcoming matches will show in your calendar.'),
           },
           { label: 'Edit availability', glyph: CalendarSetting02Icon, onSelect: () => go?.('availability') },
           { label: 'Meeting reminders', glyph: Notification01Icon, onSelect: () => go?.('notifications') },
@@ -201,52 +137,6 @@ export function UpcomingView({ empty = false }: {
 }
 
 // ------------------------------------------------------------ right column
-
-/**
- * PROGRESS STACK — `progress-stack` 1101:15944, 84 tall.
- *
- * `px-16 py-12 gap-10`: a 12/16 label, an 8-tall five-segment meter, a 12/16
- * Light note.
- *
- * THE METER'S TRACK AND ITS FILL ARE BOTH GREEN. The bar is
- * `surface/success/on-color-hover` (Success 200) with `p-2` and a 3 gap; a
- * filled segment is `surface/success/default-hover` (Success 700) and an empty
- * one is WHITE, not transparent. So an unmet target reads as a gap in a green
- * bar rather than as a grey bar, which is the file's own encouragement.
- */
-function ProgressStack() {
-  return (
-    <div className="flex w-full flex-col gap-[10px] overflow-hidden px-[16px] py-[12px]" data-node="1101:15944">
-      <p className={'text-[var(--text-default-subtle)] ' + TITLE_6}>
-        {`${MEETINGS_DONE}/${MEETINGS_TARGET} MEETINGS THIS WEEK`}
-      </p>
-      <div
-        className="flex h-[8px] w-full items-center gap-[3px] rounded-[var(--border-radius-round)] bg-[var(--surface-success-on-color-hover)] p-[2px]"
-        role="meter"
-        aria-label={`${MEETINGS_DONE} of ${MEETINGS_TARGET} meetings this week`}
-        aria-valuenow={MEETINGS_DONE}
-        aria-valuemin={0}
-        aria-valuemax={MEETINGS_TARGET}
-        data-node="1101:15947"
-      >
-        {Array.from({ length: MEETINGS_TARGET }, (_, i) => (
-          <span
-            key={i}
-            className={
-              'h-[4px] min-w-0 flex-1 rounded-[4px] ' +
-              (i < MEETINGS_DONE
-                ? 'bg-[var(--surface-success-default-hover)]'
-                : 'bg-[var(--surface-neutral-default)]')
-            }
-          />
-        ))}
-      </div>
-      <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_6}>
-        Based on your availability.
-      </p>
-    </div>
-  );
-}
 
 /**
  * A `week-stack` row — `row-mon` 1101:15955 and its five siblings.
@@ -309,9 +199,8 @@ function AvailabilityPanel() {
           glyph: paused ? PlayIcon : PauseIcon,
           onSelect: () => {
             setPaused((p) => !p);
-            undoToast(paused ? 'New matches are back on.' : 'Paused. Nobody new is booked until you resume.', () =>
-              setPaused(paused),
-            );
+            blueUpdateToast(paused ? 'New matches are back on.' : 'Paused. Nobody new is booked until you resume.', { undo: () =>
+              setPaused(paused) });
           },
         },
         {
@@ -319,13 +208,13 @@ function AvailabilityPanel() {
           glyph: CopyIcon,
           onSelect: () => {
             void navigator.clipboard?.writeText(`${asText}\nAll times EST.`).catch(() => undefined);
-            toast('Your week is copied.');
+            blueUpdateToast('Your week is copied.');
           },
         },
       ]}
     >
       <div className="flex w-full flex-col" data-node="1101:15943">
-        <ProgressStack />
+        <PoolBar value={MEETINGS_DONE} of={MEETINGS_TARGET} label="meetings this week" note="Based on your availability." />
         <div
           className={
             'flex w-full flex-col gap-[4px] overflow-hidden p-[16px] ' +
@@ -350,7 +239,7 @@ function AvailabilityPanel() {
 
 /**
  * THE RIGHT COLUMN HAS NO SEARCH BAR. `right-sidebar` 1101:15935 is 670 and
- * holds two children: the availability panel and an `info-banner`. Every other
+ * holds two children: the availability panel and an info card. Every other
  * page in the matches family leads with a search bar, which is why this one
  * does not use the shared `Aside`.
  */
@@ -358,17 +247,10 @@ export function UpcomingAside() {
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[20px] max-[1000px]:max-w-none" data-node="1101:15935">
       <AvailabilityPanel />
-      <InfoBanner
-        title="Upcoming matches"
-        body={
-          <>
-            You have weekly meetings according to your{' '}
-            <span className="text-[var(--text-default-highlight-blue)]">Settings.</span>
-            {' '}All matches and meeting dates for the week are sent at once and you can
-            reschedule or cancel by messaging your matches ahead.
-          </>
-        }
-      />
+      <PanelInfoCard title="Upcoming matches">
+        You have weekly meetings according to your <span className="text-[var(--text-default-highlight-blue)]">Settings.</span> All
+        matches and meeting dates for the week are sent at once and you can reschedule or cancel by messaging your matches ahead.
+      </PanelInfoCard>
     </aside>
   );
 }

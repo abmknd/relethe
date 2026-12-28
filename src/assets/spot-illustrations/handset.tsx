@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/handset.webp';
 
 /**
  * 11 · A TELEPHONE'S HANDSET LIFTS, CHECKS FOR A CALL, AND GOES BACK.
@@ -215,7 +216,7 @@ void main(){
  * back. Nothing on the line yet.
  */
 export function Handset(props: SpotProps) {
-  return <SpotIllustration source={HANDSET} width={220} still={0.5} {...props} />;
+  return <SpotIllustration source={HANDSET} width={220} still={0.5} poster={poster} {...props} />;
 }
 
 export const HANDSET_SOURCE = HANDSET;

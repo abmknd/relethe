@@ -1,7 +1,8 @@
-import { Check, CompactItem, SaveButton, SettingsBar, SettingsBlock, SettingsList, toast } from '../ds';
+import { useContext } from 'react';
+import { Check, CompactItem, SaveButton, SettingsBar, SettingsBlock, SettingsList } from '../ds';
 import { BODY_4A } from '../ds/type';
 import { NOTIFICATION_GROUPS } from './settingsNotificationsData';
-import { saveSettings, useSettings } from './settingsStore';
+import { saveSettings, SettingsBack, useSettings } from './settingsStore';
 
 /**
  * SETTINGS / NOTIFICATIONS — `settings / notifications` 1323:51522.
@@ -84,7 +85,7 @@ export function NotificationsSettingsView() {
 
   return (
     <div className={CARD}>
-      <SettingsBar title="Notification" action={<SaveButton disabled={!dirty} onClick={() => { saveSettings('Notifications'); toast('Saved.'); }} />} />
+      <SettingsBar title="Notifications" onBack={useContext(SettingsBack)} action={<SaveButton disabled={!dirty} onClick={() => saveSettings('Notifications')} />} />
       {NOTIFICATION_GROUPS.map((group, gi) => {
         const allOff = group.rows.every((_, ri) => !on[`${gi}.${ri}`]);
         return (

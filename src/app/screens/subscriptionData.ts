@@ -28,7 +28,7 @@ export const FEATURES: Feature[] = [
   { t: 'Flash Intros', glyph: SmileIcon },
   { t: 'Declared signals from onboarding', glyph: BulbIcon },
   { t: 'Observed engagement', glyph: ViewIcon },
-  { t: 'Synthesizer deep sessions', glyph: SynthesizerOutlinedIcon },
+  { t: 'Synth deep sessions', glyph: SynthesizerOutlinedIcon },
   { t: 'Public profile signals', glyph: UserAccountIcon },
   { t: 'Deep behavioral reading', glyph: ChartRadarIcon },
 ];

@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/coming-soon.webp';
 
 /**
  * 7 · A ROCKET THAT IS ABOUT TO GO, AND DOESN'T.
@@ -247,7 +248,7 @@ void main(){
  * Coming soon.
  */
 export function ComingSoon(props: SpotProps) {
-  return <SpotIllustration source={COMING_SOON} width={200} still={0.3} {...props} />;
+  return <SpotIllustration source={COMING_SOON} width={200} still={0.3} poster={poster} {...props} />;
 }
 
 export const COMING_SOON_SOURCE = COMING_SOON;

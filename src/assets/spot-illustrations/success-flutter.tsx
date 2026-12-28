@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/success-flutter.webp';
 
 /**
  * 4 · A BUTTERFLY FLIES OFF, AND CONFETTI FALLS IN BEHIND IT.
@@ -229,7 +230,7 @@ void main(){
  * the card and the first of the rain already falling under it.
  */
 export function SuccessFlutter(props: SpotProps) {
-  return <SpotIllustration source={FLUTTER} width={220} still={1.555} {...props} />;
+  return <SpotIllustration source={FLUTTER} width={220} still={1.555} poster={poster} {...props} />;
 }
 
 export const FLUTTER_SOURCE = FLUTTER;

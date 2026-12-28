@@ -23,7 +23,7 @@ const AXIS = 'tabular-nums text-[var(--text-default-subtle)] ' + BODY_6B;
 /**
  * RANGE ROWS — two readings of one group on a shared scale: what you ASKED
  * for (a Yellow 600 dot) and who you MET (a Blue 600 dot), joined by a bar
- * that is Blue 200 when you met more than you asked and Black 200 when less.
+ * that is Blue 200 when you met more than you asked and Grey 200 when less.
  * Each row names the group, stacks the faces behind it and states the gap in
  * points. The axis underneath shares the rows' columns so its ticks land on
  * the track. A phone puts the name, faces and gap on one line and the track

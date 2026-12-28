@@ -1,11 +1,11 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import {
-  AppGoContext, Avatar, Bubble, CHAT_GAP, chatRun, RUN, type Said, DisavowContext, DisavowDialog, EmptyState, FieldCancel, Icon, karmaToast, MessageMeta,
-  OptionsMenu, PanelDropdown, PersonLinkContext, readImage, Tooltip, undoToast, useDismiss,
+  AppGoContext, Avatar, Bubble, CHAT_GAP, chatRun, RUN, type Said, DisavowContext, DisavowDialog, EmptyState, FieldCancel, Icon, MessageMeta,
+  ModeDropdown, OptionsMenu, PersonLinkContext, readImage, Tooltip, blueUpdateToast,
   BODY_4A, BODY_5A, TITLE_3, TITLE_4B, TITLE_6, type Glyph,
 } from '../ds';
 import {
-  ArrowDown01SharpIcon, ArrowUp02SharpIcon, BlockIcon, BulbIcon, Calendar02Icon, FileAttachmentIcon, InstagramIcon, Linkedin02Icon, Mic02Icon, PlusSignIcon,
+  ArrowUp02SharpIcon, BlockIcon, BulbIcon, Calendar02Icon, FileAttachmentIcon, InstagramIcon, Linkedin02Icon, Mic02Icon, PlusSignIcon,
   SynthesizerFilledIcon, Tick02Icon, XTwitterIcon,
 } from '../../assets/system-icons';
 import danielPhoto from '../../assets/dummies/daniel-hartmann.png';
@@ -16,14 +16,14 @@ import { endorse } from './endorsedStore';
 import { FILL_WINDOW } from './fillPanel';
 import { PickTimeDialog } from './meetingDialogs';
 import { dateOf } from './upcomingStore';
-import { QUESTIONS, type SynthesizerTab } from './synthesizerData';
-import { answer } from './synthesizerStore';
+import { QUESTIONS, type SynthTab } from './synthData';
+import { answer } from './synthStore';
 import {
   choose, done, LIKED, restartThread, sayLiked, synthThread, synthWriting, tellSynth, type SynthEntry,
 } from './synthChatStore';
 
 /**
- * THE SYNTHESIZER IS A CHAT (owner's two screens, 2026-12-21).
+ * THE SYNTH IS A CHAT (owner's two screens, 2026-12-21).
  *
  *     bar        54    the filled mark on a 20 Blue 600 disc, SYNTH, the dots
  *     thread           Messages' own bubbles, in a 16 gutter
@@ -42,7 +42,7 @@ type Mode = 'Conversational' | 'Questionnaire';
 
 const DANIEL = { name: 'Daniel Hartmann', handle: '@danielhartmann', avatar: 'daniel-hartmann' } as const;
 
-/** The FILLED Synthesizer mark, white on a 20 Blue 600 disc: the bar's, and
+/** The FILLED Synth mark, white on a 20 Blue 600 disc: the bar's, and
  *  the face Synth signs its messages with. */
 function SynthMark() {
   return (
@@ -74,7 +74,7 @@ function RadioRow({ on, fill, onPick, children }: { on: boolean; fill: 'blue' | 
           'grid size-[16px] shrink-0 place-items-center rounded-full transition-colors ' +
           (on
             ? 'bg-[var(--surface-primary-default)]'
-            : 'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--color-neutral-300)]')
+            : 'bg-[var(--surface-neutral-default)] shadow-[inset_0_0_0_1px_var(--color-grey-400)]')
         }
       >
         {on && <span className="size-[6px] rounded-full bg-[var(--surface-neutral-default)]" />}
@@ -176,7 +176,7 @@ function Says({ e, gap, signs, onChoice }: {
         </Bubble>
       ))}
       {c && (
-        <div className="flex w-full gap-[4px]">
+        <div className="flex w-full gap-[8px]">
           {([0, 1] as const).map((i) => (
             <ChoiceButton
               key={i}
@@ -248,7 +248,7 @@ function Writing() {
         <span
           key={i}
           style={{ animationDelay: `${i * 180}ms` }}
-          className="size-[6px] rounded-full bg-[var(--color-neutral-300)] motion-safe:animate-pulse"
+          className="size-[6px] rounded-full bg-[var(--color-grey-400)] motion-safe:animate-pulse"
         />
       ))}
     </span>
@@ -372,9 +372,6 @@ const MODE_DOT: Record<Mode, string> = {
 /** The strip over the card: what Synth can read, or how far through the
  *  questions you are, and which way you are answering. */
 function ModeStrip({ mode, onMode, at, none }: { mode: Mode; onMode: (m: Mode) => void; at: number; none: boolean }) {
-  const [open, setOpen] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
-  useDismiss(open, () => setOpen(false), wrap);
   return (
     <div className="-mb-px w-full shrink-0 px-[8px]">
       <div className="flex h-[36px] w-full items-center justify-between rounded-t-[16px] bg-[var(--surface-neutral-subtle)] px-[12px]">
@@ -387,36 +384,20 @@ function ModeStrip({ mode, onMode, at, none }: { mode: Mode; onMode: (m: Mode) =
               {QUESTIONS.map((q, i) => (
                 <span
                   key={q.question}
-                  className={'size-[4px] rounded-full ' + (i <= at ? 'bg-[var(--icons-primary-default)]' : 'bg-[var(--color-neutral-300)]')}
+                  className={'size-[4px] rounded-full ' + (i <= at ? 'bg-[var(--icons-primary-default)]' : 'bg-[var(--color-grey-400)]')}
                 />
               ))}
             </span>
           </span>
         )}
-        <div ref={wrap} className="relative flex">
-          <button
-            type="button"
-            aria-haspopup="menu"
-            aria-expanded={open}
-            onClick={() => setOpen((o) => !o)}
-            className={'flex items-center gap-[6px] text-[var(--text-default-heading)] ' + BODY_5A}
-          >
-            <span aria-hidden className={'size-[4px] rounded-full ' + MODE_DOT[mode]} />
-            {mode}
-            <span className={'flex text-[var(--icons-neutral-default)] transition-transform duration-200 ' + (open ? 'rotate-180' : '')}>
-              <Icon as={ArrowDown01SharpIcon} size={16} />
-            </span>
-          </button>
-          {open && (
-            <PanelDropdown
-              label="How you talk to Synth"
-              place="above"
-              width={200}
-              onClose={() => setOpen(false)}
-              rows={(['Conversational', 'Questionnaire'] as const).map((m) => ({ label: m, checked: m === mode, dot: MODE_DOT[m], onSelect: () => onMode(m) }))}
-            />
-          )}
-        </div>
+        <ModeDropdown
+          label="How you talk to Synth"
+          place="above"
+          width={200}
+          value={mode}
+          items={(['Conversational', 'Questionnaire'] as const).map((m) => ({ key: m, label: m, dot: MODE_DOT[m] }))}
+          onPick={onMode}
+        />
       </div>
     </div>
   );
@@ -572,7 +553,7 @@ function QuestionBox({ at, onNext, onAgain }: { at: number; onNext: () => void; 
 export function SynthChat({ empty = false, onTab }: {
   /** PRODUCTION's new user: nothing said yet. */
   empty?: boolean;
-  onTab?: (t: SynthesizerTab) => void;
+  onTab?: (t: SynthTab) => void;
 }) {
   const go = useContext(AppGoContext);
   const disavow = useContext(DisavowContext);
@@ -612,7 +593,7 @@ export function SynthChat({ empty = false, onTab }: {
               onSelect: () => {
                 const before = synthThread.get();
                 restartThread();
-                undoToast('Started over. What Synth learned stays in your log.', () => synthThread.set(before));
+                blueUpdateToast('Started over. What Synth learned stays in your log.', { undo: () => synthThread.set(before) });
               },
             },
           ]}
@@ -658,7 +639,6 @@ export function SynthChat({ empty = false, onTab }: {
             setAsking(null);
             choose('next', 0);
             done('Re-schedule.', `Done! I’ve asked Daniel about ${dateOf(when)}.`);
-            karmaToast(3, 'Meeting rescheduled');
           }}
           onCancel={() => setAsking(null)}
         />

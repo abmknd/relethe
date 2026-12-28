@@ -16,7 +16,6 @@ import type { SocialKey } from './AppShell';
  * frame names a list, the list is that frame's:
  *
  *     FOLLOW   `who-to-follow`  750:288
- *     FAVES    `your-faves`     936:8392
  *
  * Both are verbatim — same people, same handles, same notes, same order.
  *
@@ -35,16 +34,17 @@ export const ME = {
 
 /** The `Tab Bar` labels as PLACED (972:13317), not as the component draws
  *  them — the component itself carries FIRST/SECOND/THIRD placeholders.
- *  The first tab was FEED and is now FOR YOU. Nothing keys on these
+ *  The first tab is FEED, and so is the first page in its rail (owner,
+ *  2026-12-26; they were HOME and "For you"). Nothing keys on these
  *  strings; the rails are indexed by position. */
-export const NAV = ['FOR YOU', 'MATCHES', 'ROOMS'] as const;
+export const NAV = ['FEED', 'MATCHES', 'ROOMS'] as const;
 export type NavTab = (typeof NAV)[number];
 
 /** The three `Sidebar` types, 907:22811. Labels are the file's, in its order. */
-export const FEED_RAIL = ['For you', 'Following', 'Insights', 'Explore', 'Bookmarks', 'Activity'] as const;
+export const FEED_RAIL = ['Feed', 'Following', 'Insights', 'Explore', 'Karma', 'Activity'] as const;
 export const MATCH_RAIL = ['Matches', 'Suggested', 'Upcoming', 'Endorsed', 'Invited', 'Disavowed'] as const;
 export const ROOM_RAIL = [
-  'Rooms', 'Invites', 'Open-house', 'Events', 'Manage', 'Create a room',
+  'Rooms', 'Invites', 'Open-house', 'Salons', 'Manage', 'Activity',
 ] as const;
 
 /** The three rails, indexed by NAV. `RAILS[nav]` is this tab's sidebar. */
@@ -315,14 +315,6 @@ export const ENDORSED_BY_INVITE: PersonRow[] = [
 
 
 
-/** `your-faves` 936:8392. THREE of the frame's four: Theo Lark is dropped by
- *  product decision, so this is no longer verbatim. */
-export const FAVES: PersonRow[] = [
-  { name: 'Anya Kurosawa', handle: '@anyakurosawa', avatar: 'anya-kurosawa', note: 'Met 3 times · you follow each other' },
-  { name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', note: 'Met 2 times · you endorsed Marcus' },
-  { name: 'Maya Frost', handle: '@mayafrost', avatar: 'maya-frost', note: 'Met 2 times · Maya endorsed you' },
-];
-
 /** `who-to-follow` 750:288. THREE of the frame's four: Kai Shore is dropped by
  *  product decision, so this is no longer verbatim. (His handle was the one
  *  with no `@` in the frame — that oddity leaves with him.) */
@@ -336,10 +328,6 @@ export const FOLLOW_MORE: PersonRow[] = [
   { name: 'Eleanor Hughes', handle: '@eleanorhughes', avatar: 'eleanor-hughes', note: 'Endorsed by Marcus Jin' },
   { name: 'Sofia Mendes', handle: '@sofiamendes', avatar: 'sofia-mendes', note: '3 mutuals' },
   { name: 'Daniel Hartmann', handle: '@danielhartmann', avatar: 'daniel-hartmann', note: 'In 2 of your rooms' },
-];
-export const FAVES_MORE: PersonRow[] = [
-  { name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant', note: 'Met once · you follow each other' },
-  { name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin', note: 'Met once · you follow each other' },
 ];
 
 export const FOLLOW: PersonRow[] = [
@@ -444,7 +432,7 @@ export const PROFILES: Profile[] = [
     interests: ['Writing', 'Essays', 'Attention', 'Technology', 'Philosophy', 'Bookshops', 'Running'],
     bullets: [
       { pre: 'His last essay was on ', emph: 'interfaces that respect attention', post: ', the thread you keep pulling on in your posts.' },
-      { pre: 'You both reread the same three bookmarked posts this month, ', emph: 'all on product ethics', post: '.' },
+      { pre: 'You both reread the same three saved posts this month, ', emph: 'all on product ethics', post: '.' },
     ],
     endorsers: [
       { name: 'lauren-shepard', person: 'Lauren Shepard' },
@@ -568,7 +556,7 @@ export const PROFILES: Profile[] = [
 // ------------------------------------------------------------------ insights
 //
 // Insights keeps its own data in `insightsData.ts` since the 2026-12-16
-// redesign; the old ledger, room and synthesizer-tile lists went with the
+// redesign; the old ledger, room and synth-tile lists went with the
 // panels that drew them.
 
 // ------------------------------------------------------------------- explore

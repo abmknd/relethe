@@ -47,7 +47,7 @@ export default function WhoIsThisFor() {
           <div className="flex w-full items-center justify-center p-[clamp(16px,3vw,24px)]" aria-live="polite">
             <p
               key={active}
-              className="type-display animate-[rb-fade_420ms_ease-out] text-center text-[clamp(26px,4.5vw,40px)] font-normal leading-none text-[var(--color-black-700)]"
+              className="type-display animate-[rb-fade_420ms_ease-out] text-center text-[clamp(26px,4.5vw,40px)] font-normal leading-none text-[var(--color-black)]"
             >
               <span className="text-[var(--color-blue-600)]">{card.lead}</span>
               {card.rest}

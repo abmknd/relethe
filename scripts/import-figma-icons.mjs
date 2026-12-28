@@ -133,7 +133,12 @@ export function extractGlyph(svg, name, size, { wholeDocument = false } = {}) {
 
   const glyph = shapes
     .map((el) =>
-      el
+      (/fill="(?!none)/.test(el) && /stroke-width="0\.\d+"/.test(el)
+        // A filled part with a hairline round it (0.25, on some of the owner's
+        // exports). `Icon` would draw that line at full weight and close the
+        // gaps the filled glyph is read by, so the fill stands alone.
+        ? el.replace(/\s*stroke="[^"]*"/g, '')
+        : el)
         // A token decides the colour, never the file. BOTH paints are rewritten:
         // a glyph part may arrive as a stroke or as an expanded fill, and which
         // one it is is not something a call site should have to know.

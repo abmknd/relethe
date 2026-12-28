@@ -6,7 +6,7 @@ import {
   BODY_4A, BODY_5A, BODY_5B, BODY_6, TITLE_2, TITLE_5,
 } from '../ds';
 import {
-  Clock03Icon, FavouriteIcon, Message02Icon, MoonIcon, Notification01Icon,
+  Clock03Icon, Home01Icon, Message02Icon, MoonIcon, Notification01Icon,
   NotificationOff01Icon, PuzzleIcon, RoomsOutlinedIcon, ZapIcon,
 } from '../../assets/system-icons';
 import {
@@ -70,7 +70,7 @@ function Parts({ parts, dim }: { parts: NotificationPart[]; dim?: boolean }) {
  * `Compact Icon` when the system did.
  *
  * THE TILE IS THE KIT'S OWN, at `tone="neutral"` — the 32 grey square with a
- * Neutral 900 glyph that every settings row and every compact item draws. It
+ * Grey 900 glyph that every settings row and every compact item draws. It
  * is called rather than redrawn, which is the whole point: this page had its
  * own copy of the tile so it could tint it four ways, and the copy is what let
  * it drift.
@@ -152,12 +152,12 @@ function NotificationRow({
 }
 
 /**
- * `panel-bar` — a FIXED 52 with the rule inset, the same bar the synthesizer
+ * `panel-bar` — a FIXED 52 with the rule inset, the same bar the synth
  * and the settings pages draw.
  *
  * THE COUNT IS A `CountNob`, NOT A NUMBER BESIDE THE TITLE. A bare 5 next to
  * a heading reads as part of the heading; the nob is the kit's own marker for
- * a count, and is what the synthesizer puts on every month, goal and tab.
+ * a count, and is what the synth puts on every month, goal and tab.
  */
 function PanelBar({ title, count, action }: { title: string; count?: number; action?: ReactNode }) {
   return (
@@ -360,9 +360,9 @@ export function NotificationsAside({
  *  the rooms rail's, `message-02` the header's chat mark. */
 const FILTER_ICON: Record<NotificationFilter, typeof Notification01Icon> = {
   All: Notification01Icon,
+  Feed: Home01Icon,
   Matching: PuzzleIcon,
   Rooms: RoomsOutlinedIcon,
-  Reactions: FavouriteIcon,
   Messages: Message02Icon,
   Releases: ZapIcon,
 };

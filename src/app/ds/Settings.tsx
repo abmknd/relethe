@@ -5,6 +5,7 @@ import { Check } from './Check';
 import { Chip } from './Chip';
 import type { BannerPart } from './Banner';
 import { CompactIcon } from './Compact';
+import { CountNob } from './CountNob';
 import { Icon, type Glyph } from './Icon';
 import { Label, LabelNote } from './Label';
 import {
@@ -13,7 +14,7 @@ import {
 import { Tooltip } from './Tooltip';
 import { useDismiss } from './useDismiss';
 import { isEmail } from './email';
-import { BODY_4A, BODY_5A, BODY_6, BUTTON_2A, TITLE_2, TITLE_5 } from './type';
+import { BODY_4A, BODY_5A, BODY_6, BUTTON_2A, BUTTON_3A, TITLE_2, TITLE_5 } from './type';
 
 /**
  * THE SETTINGS KIT — what all six `settings / *` frames are made of.
@@ -41,11 +42,14 @@ import { BODY_4A, BODY_5A, BODY_6, BUTTON_2A, TITLE_2, TITLE_5 } from './type';
  *  rule. The back arrow is drawn on all six frames and `hidden` on all six. */
 export function SettingsBar({
   title,
+  count,
   onBack,
   backLabel,
   action,
 }: {
   title: string;
+  /** How many are in the list below, in the yellow `CountNob`, as on a panel. */
+  count?: number;
   /** Shows `arrow-left-02-round`. Figma hides it everywhere; passing a handler
    *  is what turns it on, so the hidden state stays the default. */
   onBack?: () => void;
@@ -89,7 +93,15 @@ export function SettingsBar({
             <Icon as={ArrowLeft02RoundIcon} size={20} />
           </button>
         ) : null}
-        {!backLabel && <h1 className={'min-w-0 flex-1 truncate text-[var(--text-default-heading)] ' + TITLE_2}>{title}</h1>}
+        {!backLabel && (
+          <h1 className={'min-w-0 truncate text-[var(--text-default-heading)] ' + TITLE_2 + (count === undefined ? ' flex-1' : '')}>{title}</h1>
+        )}
+        {count !== undefined && (
+          <>
+            <CountNob tone="secondary">{count}</CountNob>
+            <span className="sr-only">{count} in all</span>
+          </>
+        )}
       </div>
       {action}
     </div>
@@ -101,18 +113,26 @@ export function SettingsBar({
  * is what "nothing has changed yet" looks like. `px-16 py-8` on a round radius
  * over `surface/neutral/subtle-hover`, label in `text/default/placeholder`.
  */
-export function SaveButton({ onClick, disabled = true }: { onClick?: () => void; disabled?: boolean }) {
+export function SaveButton({ onClick, disabled = true, tone = 'neutral', children = 'Save' }: {
+  onClick?: () => void;
+  disabled?: boolean;
+  /** `danger`: LEAVE ROOM, Red 50 behind Red 700. */
+  tone?: 'neutral' | 'danger';
+  children?: ReactNode;
+}) {
+  const red = tone === 'danger' && !disabled;
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
       className={
-        'shrink-0 rounded-[var(--border-radius-round)] bg-[var(--surface-neutral-subtle-hover)] px-[16px] py-[8px] ' +
-        (disabled ? 'text-[var(--text-default-placeholder)]' : 'text-[var(--text-default-heading)]') + ' ' + BUTTON_2A
+        'shrink-0 rounded-[var(--border-radius-round)] px-[16px] py-[8px] ' +
+        (red ? 'bg-[var(--surface-error-subtle)] ' : 'bg-[var(--surface-neutral-subtle-hover)] ') +
+        (red ? 'text-[var(--color-red-700)]' : disabled ? 'text-[var(--text-default-placeholder)]' : 'text-[var(--text-default-heading)]') + ' ' + BUTTON_2A
       }
     >
-      Save
+      {children}
     </button>
   );
 }
@@ -534,7 +554,7 @@ export function FieldGroup({
   /** Right of the label, in `LabelNote` ink: "0/140", "Up to 3 at a time". */
   note?: ReactNode;
   htmlFor?: string;
-  /** Under the field: what to put in it. Body 5A caption. Hidden while an
+  /** Under the field: what to put in it, in `Hint`'s ink. Hidden while an
    *  error stands in its place. */
   hint?: ReactNode;
   /** Under the field: what is wrong. Body 5A in `text/error/default`, the
@@ -553,7 +573,7 @@ export function FieldGroup({
       {error ? (
         <p id={errorId} role="alert" className={'text-[var(--text-error-default)] ' + BODY_5A}>{error}</p>
       ) : (
-        hint && <p className={'text-[var(--text-default-caption)] ' + BODY_5A}>{hint}</p>
+        hint && <p className={'text-[var(--text-default-placeholder)] ' + BODY_5A}>{hint}</p>
       )}
     </div>
   );
@@ -616,7 +636,7 @@ export function SettingsField({
   /** Names the input where no `Label` stands over it (a dialog's field). */
   label?: string;
   onChange?: (v: string) => void;
-  /** ERROR: the ring goes `border/error/default` (Error 600), and Error 500
+  /** ERROR: the ring goes `border/error/default` (Red 600), and Red 500
    *  while typed in; the message is `FieldGroup`'s `error`. */
   invalid?: boolean;
   onBlur?: () => void;
@@ -784,7 +804,7 @@ export function FieldCancel({ label, onClick }: { label: string; onClick?: () =>
  * a ring or a hover ends up on one and not the other.
  *
  * The ring is `text/neutral/deep`, a TEXT token used as a border. Both it and
- * `border/neutral/default` resolve to Neutral 100, so this is almost certainly
+ * `border/neutral/default` resolve to Grey 100, so this is almost certainly
  * the wrong token picked off a list with the right value; it is reproduced as
  * the file has it rather than quietly corrected, and flagged instead.
  */
@@ -943,11 +963,12 @@ export function SettingRow({
   );
 }
 
-/** The four pill tones a settings row's trailing Button takes. `px-12 py-8` on
- *  a radius 8 with a 1px ring — NOT the round radius `Button` uses elsewhere. */
+/** The four pill tones a settings row's trailing Button takes, on a radius 8
+ *  with a 1px ring — NOT the round radius `Button` uses elsewhere. 24 tall:
+ *  Button 3A in `px-12 py-4` (owner, 2026-12-24; it was 2A in `py-8`). */
 const PILL = {
   success: 'bg-[var(--surface-success-subtle)] text-[var(--text-success-default)] shadow-[inset_0_0_0_1px_var(--border-success-subtle-focus)]',
-  primary: 'bg-[var(--surface-primary-subtle)] text-[var(--text-primary-subtle)] shadow-[inset_0_0_0_1px_var(--border-primary-subtle-hover)]',
+  primary: 'bg-[var(--surface-primary-subtle)] text-[var(--color-blue-500)] shadow-[inset_0_0_0_1px_var(--border-primary-subtle-hover)]',
   danger: 'bg-[var(--surface-error-subtle)] text-[var(--text-error-default)] shadow-[inset_0_0_0_1px_var(--border-error-highlight)]',
   neutral: 'bg-[var(--surface-neutral-subtle-hover)] text-[var(--text-default-placeholder)]',
 } as const;
@@ -956,20 +977,23 @@ export function PillButton({
   children,
   tone = 'neutral',
   label,
+  disabled = false,
   onClick,
 }: {
   children: ReactNode;
   tone?: keyof typeof PILL;
   /** What pressing it does, where the word shown is a state (Connected). */
   label?: string;
+  disabled?: boolean;
   onClick?: () => void;
 }) {
   return (
     <button
       type="button"
       aria-label={label}
+      disabled={disabled}
       onClick={onClick}
-      className={'shrink-0 whitespace-nowrap rounded-[8px] px-[12px] py-[8px] ' + BUTTON_2A + ' ' + PILL[tone]}
+      className={'shrink-0 whitespace-nowrap rounded-[8px] px-[12px] py-[4px] ' + BUTTON_3A + ' ' + (disabled ? 'cursor-not-allowed bg-[var(--surface-neutral-subtle-hover)] text-[var(--text-default-placeholder)]' : PILL[tone])}
     >
       {children}
     </button>
@@ -1072,7 +1096,11 @@ const RECIPIENT_PILL =
   'inline-flex h-[32px] items-center gap-[6px] rounded-[var(--border-radius-round)] ' +
   'bg-[var(--surface-primary-subtle)] px-[12px] text-[var(--text-primary-default)] ' + BODY_5A;
 
-export function RecipientsDropdown({ emails }: { emails: readonly string[] }) {
+export function RecipientsDropdown({ emails, asking = false }: {
+  emails: readonly string[];
+  /** Nothing has gone yet: "3 emails", not "Sent to 3 emails". */
+  asking?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLSpanElement>(null);
   useDismiss(open, () => setOpen(false), wrap);
@@ -1094,7 +1122,7 @@ export function RecipientsDropdown({ emails }: { emails: readonly string[] }) {
         className={RECIPIENT_PILL + ' transition-colors hover:bg-[var(--surface-primary-subtle-hover)]'}
       >
         <Icon as={MailAtSign01Icon} size={16} />
-        Sent to {emails.length} emails
+        {asking ? '' : 'Sent to '}{emails.length} emails
         <span className={'flex transition-transform duration-200 ' + (open ? 'rotate-180' : '')}>
           <Icon as={ArrowDown01SharpIcon} size={16} />
         </span>
@@ -1102,7 +1130,7 @@ export function RecipientsDropdown({ emails }: { emails: readonly string[] }) {
       {open && (
         <span
           role="list"
-          aria-label="Sent to"
+          aria-label={asking ? 'Going to' : 'Sent to'}
           className={
             /* UPWARD: the pill sits near the foot of its modal, which would cut a
                list opened under it. */

@@ -1,5 +1,5 @@
 /**
- * A CHAT PANEL FILLS THE WINDOW. Messages and the Synthesizer hold a thread
+ * A CHAT PANEL FILLS THE WINDOW. Messages and Synth hold a thread
  * between a bar and a composer, so their card is exactly the window less the
  * header (64) and the mainframe's 20 above and below: the whole container is
  * always in view, the thread scrolls INSIDE it, and the composer never leaves

@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/nothing-sent.webp';
 
 /**
  * 3 · NOTHING SENT (the carrier bird; renamed from carrier-bird.tsx, 14 Dec).
@@ -333,7 +334,7 @@ void main(){
  * the way out, tries to take the scroll and drops it, and settles back on it.
  */
 export function NothingSent(props: SpotProps) {
-  return <SpotIllustration source={NOTHING_SENT} width={180} still={1.2} {...props} />;
+  return <SpotIllustration source={NOTHING_SENT} width={180} still={1.2} poster={poster} {...props} />;
 }
 
 export const NOTHING_SENT_SOURCE = NOTHING_SENT;

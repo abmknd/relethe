@@ -90,6 +90,7 @@ export function BannerInfo({
   post,
   parts,
   tone = 'blue',
+  foot,
 }: {
   pre?: string;
   link?: string;
@@ -98,17 +99,20 @@ export function BannerInfo({
    *  `matches / upcoming` colours two spans, the person and the city. */
   parts?: readonly BannerPart[];
   tone?: 'blue' | 'subtle';
+  /** Under the sentence: who you know in a room you're invited to. */
+  foot?: ReactNode;
 }) {
   const list = parts ?? [pre ?? '', ...(link ? [{ link }] : []), post ?? ''];
   return (
     <div
-      className="flex w-full items-center rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px]"
+      className="flex w-full flex-col gap-[12px] rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px]"
       data-node="908:23131"
       data-component="banner-info"
     >
-      <p className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + BODY_4A}>
+      <p className={'min-w-0 text-[var(--text-default-heading)] ' + BODY_4A}>
         {words(list, tone === 'blue' ? BLUE : 'text-[var(--text-default-subtle)]')}
       </p>
+      {foot}
     </div>
   );
 }

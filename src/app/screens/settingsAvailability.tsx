@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import { saveSettings, useSettings } from './settingsStore';
+import { useContext, useState } from 'react';
+import { saveSettings, SettingsBack, useSettings } from './settingsStore';
 import type { Glyph } from '../ds/Icon';
 import {
   SaveButton, SettingRow, SettingsBanner, SettingsBar, SettingsBlock,
-  SettingsList, SwitchButton, TagSelection, BODY_6B, toast,
+  SettingsList, SwitchButton, TagSelection, BODY_6B,
 } from '../ds';
 import {
   Agreement01Icon, IncognitoIcon, Location09Icon, PlusSignIcon,
@@ -165,7 +165,7 @@ export function AvailabilitySettingsView() {
   return (
     <div className="flex w-full flex-col gap-[20px]">
       <div className={CARD}>
-        <SettingsBar title="Availability" action={<SaveButton disabled={!dirty} onClick={() => { saveSettings('Availability'); toast('Saved.'); }} />} />
+        <SettingsBar title="Availability" onBack={useContext(SettingsBack)} action={<SaveButton disabled={!dirty} onClick={() => saveSettings('Availability')} />} />
 
         <SettingsBlock
           label="meeting times"

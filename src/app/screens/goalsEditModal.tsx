@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { ButtonText, ChoiceTile, DiscardDialog, Modal, useLeave, SaveButton, SettingsBar, BODY_6 } from '../ds';
-import { GOAL_CAP, GOAL_OPTIONS } from './synthesizerGoalsData';
+import { GOAL_CAP, GOAL_OPTIONS } from './synthGoalsData';
 
 /**
- * SYNTHESIZER / GOALS / EDIT — `modal-card` 1475:78817, 560x481, over
+ * SYNTH / GOALS / EDIT — `modal-card` 1475:78817, 560x481, over
  * `synthesizer / goals`.
  *
  * Measured off `figma-screens/synthesizer/goals/edit.png` at 3x:
@@ -62,7 +62,7 @@ export function GoalsEditModal({
             greyed-out tiles have a reason beside them. Owner's copy. */}
         <p
           className={
-            (full ? 'text-[var(--color-error-700)] ' : 'text-[var(--text-default-caption)] ') + BODY_6
+            (full ? 'text-[var(--color-red-700)] ' : 'text-[var(--text-default-caption)] ') + BODY_6
           }
           aria-live="polite"
         >

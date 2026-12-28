@@ -183,7 +183,7 @@ behalf. Probably better to prompt those users to re-pick.
 |---|---|
 | DAILY GOAL (10 dots) | **Not a gap.** The pre-rebrand page already showed "0 of 10 reviewed", derived client-side from the recommendations list, and the dots are the same number drawn differently. Only *persistence* is missing — the index resets on reload |
 | Notification badge | An unread count. Currently hardcoded true |
-| Posts, likes, bookmarks, follows | No tables at all (checked 2026-12-21). The For you page cannot be live without them |
+| Posts, likes, bookmarks, follows | No tables at all (checked 2026-12-21). The Feed page cannot be live without them |
 | Endorsements, notifications, Rooms | No tables at all (checked 2026-12-21) |
 | UPCOMING tab | A scheduled-meetings-for-me query. Currently routes to `/matches?filter=upcoming`, which nothing reads |
 | MATCHES tab | Routes to the older `/matches` page |

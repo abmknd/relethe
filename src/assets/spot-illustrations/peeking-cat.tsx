@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/peeking-cat.webp';
 
 /**
  * 7 · A CAT LOOKING OVER A BOLSTER CUSHION.
@@ -403,7 +404,7 @@ void main(){
  * before the ear flick.
  */
 export function PeekingCat(props: SpotProps) {
-  return <SpotIllustration source={CAT} width={210} still={9.24} {...props} />;
+  return <SpotIllustration source={CAT} width={210} still={9.24} poster={poster} {...props} />;
 }
 
 export const CAT_SOURCE = CAT;

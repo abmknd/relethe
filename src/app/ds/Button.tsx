@@ -77,12 +77,27 @@ const BUTTON_TONE = {
    *  DISCARD). `fill` on the error ramp, and only inside a `ConfirmDialog` at
    *  `tone="danger"`: on a page a red button shouts. */
   danger: 'font-normal bg-[var(--surface-error-default)] text-[var(--text-neutral-heading)]',
+  /** LEAVE ROOM: Red 50 behind Red 700 (owner, 2026-12-24). A way out, where
+   *  `danger` is for what can't come back. */
+  'danger-subtle': 'font-medium bg-[var(--surface-error-subtle)] text-[var(--color-red-700)]',
+  /** RAISE YOUR HAND: Grey 50 behind dark ink, and no ring. */
+  grey: 'font-medium bg-[var(--surface-neutral-subtle)] text-[var(--text-default-heading)]',
+  /** GO BACK IN on a salon pass: Yellow 600 behind Blue 600. */
+  yellow: 'font-medium bg-[var(--color-yellow-600)] text-[var(--text-primary-default)]',
+  /** A `fill` you can see but not press: Blue 50 behind Blue 200, for a salon
+   *  you weren't invited to (owner, 2026-12-24). Always with `disabled`. */
+  'fill-off': 'font-normal cursor-not-allowed bg-[var(--surface-primary-subtle)] text-[var(--color-blue-200)]',
   /** Quiet grey outline — MESSAGE on a match row (910:24601). A 1px
    *  `border/neutral/subtle`, not the 1.5px blue: it sits beside a name and must
    *  not out-shout it. */
   neutral:
     'font-normal shadow-[inset_0_0_0_1px_var(--border-neutral-subtle)] ' +
     'text-[var(--text-default-body)]',
+  /** The quiet half of a `ButtonPair`: Grey 50 inside a 1px outline, heading
+   *  ink (owner's snippet of Upcoming, 2026-12-23). */
+  quiet:
+    'font-medium bg-[var(--surface-neutral-subtle)] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] ' +
+    'text-[var(--text-default-heading)]',
   /**
    * SWITCH TO BASIC on `synthesizer / subscription` 1545:51381 — white behind
    * `text/primary/default`, and NO RING.
@@ -124,7 +139,7 @@ const BUTTON_DISABLED =
  *
  * It stays on the blue ramp: `surface/primary/subtle` behind
  * `text/primary/subtle`, Blue 50 on Blue 300. The grey pair above is correct
- * on white and wrong here — a Neutral 100 slab on a Blue 600 card reads as a
+ * on white and wrong here — a Grey 100 slab on a Blue 600 card reads as a
  * rendering fault, not as a disabled button, and it is the only grey on the
  * card. Dropping the ink one ramp step says the same thing in the card's own
  * colour.
@@ -143,6 +158,8 @@ const BUTTON_DISABLED_ON_COLOR =
 const BUTTON_SIZE = {
   md: 'px-[12px] py-[8px] text-[14px] uppercase leading-[16px] tracking-[0px]',
   sm: 'px-[12px] py-[2px] text-[13px] uppercase leading-[16px] tracking-[0px]',
+  /** 24 tall: a row's own buttons, inside a panel. See `ButtonPair`. */
+  row: 'px-[12px] py-[4px] text-[13px] uppercase leading-[16px] tracking-[0px]',
   xs: 'px-[6px] py-[2px] text-[13px] uppercase leading-[16px] tracking-[0px]',
 } as const;
 
@@ -221,7 +238,7 @@ export function Button({
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
         (block ? 'w-full justify-center ' : 'shrink-0 ') +
         BUTTON_STYLE[style] + ' ' + BUTTON_SIZE[size] + ' ' +
-        (disabled
+        (disabled && tone !== 'fill-off'
           ? tone === 'on-color' ? BUTTON_DISABLED_ON_COLOR : BUTTON_DISABLED
           : BUTTON_TONE[tone]) +
         (wide ? ' px-[16px]' : '')
@@ -323,7 +340,7 @@ export function ButtonTextCap({
     // 24 where the button is 16, which ran `footer` 1101:15980 to 78 against
     // the frame's 70. The same bug the icon wrappers in `Post` carry a note
     // about. `w-fit` keeps it hugging inside a stretch column.
-    <span className="flex w-fit uppercase">
+    <span className="flex w-fit [&>button]:uppercase">
       <ButtonText color={color} glyph={glyph} onClick={onClick}>
         {children}
       </ButtonText>
@@ -331,3 +348,26 @@ export function ButtonTextCap({
   );
 }
 
+
+/**
+ * BUTTON PAIR: the two answers a list row in a panel offers (owner,
+ * 2026-12-23), 24 tall and 12 apart. The quiet one on the left is Grey 50 with
+ * an outline; the one you are meant to press is on the right, Blue 50 behind
+ * Blue 600.
+ *
+ * ONLY FOR ROWS IN A PANEL. Navs, modals, KYC, empty states, right-column
+ * banners, Suggested and the website keep the 32 `Button`.
+ */
+export function ButtonPair({ quiet, main }: {
+  quiet: { label: string; onClick?: () => void }[] | { label: string; onClick?: () => void };
+  main: { label: string; onClick?: () => void } | null;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-[12px]" data-component="button-pair">
+      {(Array.isArray(quiet) ? quiet : [quiet]).map((b) => (
+        <Button key={b.label} size="row" tone="quiet" onClick={b.onClick}>{b.label}</Button>
+      ))}
+      {main && <Button size="row" tone="subtle" onClick={main.onClick}>{main.label}</Button>}
+    </div>
+  );
+}

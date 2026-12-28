@@ -1,4 +1,4 @@
-import { ComputerIcon, MoonIcon, Sun03Icon } from '../../assets/system-icons';
+import { ComputerIcon, DarkModeIcon, LightModeIcon } from '../../assets/system-icons';
 import { Icon, type Glyph } from './Icon';
 
 /**
@@ -20,8 +20,8 @@ import { Icon, type Glyph } from './Icon';
 export type Theme = 'light' | 'dark' | 'system';
 
 const OPTIONS: { value: Theme; label: string; glyph: Glyph; asleep: string }[] = [
-  { value: 'light', label: 'Light', glyph: Sun03Icon, asleep: '-rotate-90' },
-  { value: 'dark', label: 'Dark', glyph: MoonIcon, asleep: '-rotate-[35deg]' },
+  { value: 'light', label: 'Light', glyph: LightModeIcon, asleep: '-rotate-90' },
+  { value: 'dark', label: 'Dark', glyph: DarkModeIcon, asleep: '-rotate-[35deg]' },
   { value: 'system', label: 'Same as device', glyph: ComputerIcon, asleep: 'translate-y-[1px] scale-90' },
 ];
 

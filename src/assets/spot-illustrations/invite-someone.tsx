@@ -1,5 +1,6 @@
 import { PRELUDE } from './prelude';
 import { SpotIllustration, type SpotProps } from './SpotIllustration';
+import poster from './posters/invite-someone.webp';
 
 /**
  * INVITE SOMEONE · INVITES WRITTEN ON THE LEFT, ROLLED ON THE RIGHT.
@@ -56,8 +57,8 @@ const float HOP_T0   = 4.70;             /* across to the rolled stack */
 const float HOP_T1   = 5.70;
 const float CYCLE    = 6.05;             /* a beat after it lands, the next steps in */
 const float ZOOM     = 2.95;
-const float X_L      = -0.390;           /* the writing stack stands here */
-const float X_R      =  0.330;           /* and the front of the rolled one here */
+const float X_L      = -0.300;           /* the writing stack stands here */
+const float X_R      =  0.200;           /* and the front of the rolled one here */
 const vec3  BOTTOM     = vec3(0.0, FLOORY + RF, 0.0);   /* the finished roll's axis */
 
 float gT, gYt, gRt, gRb, gAdv, gShift;
@@ -268,7 +269,7 @@ void main(){
  * right. Still at 2.80 s: the written scroll, and the eight.
  */
 export function InviteSomeone(props: SpotProps) {
-  return <SpotIllustration source={INVITE_SOMEONE} width={480} still={2.8} {...props} />;
+  return <SpotIllustration source={INVITE_SOMEONE} width={480} still={2.8} poster={poster} {...props} />;
 }
 
 export const INVITE_SOMEONE_SOURCE = INVITE_SOMEONE;

@@ -28,13 +28,14 @@ export function BadgeIcon({
 }: {
   size?: keyof typeof SIZE;
   type?: 'fill' | 'outlined';
-  status?: 'default' | 'on-color';
+  /** `secondary` is Yellow 600: something waits for you in a salon. */
+  status?: 'default' | 'on-color' | 'secondary';
   /** The white separator a badge needs when it sits on top of another shape —
    *  what `Badge Button`'s notification dot uses. */
   ring?: boolean;
 }) {
   const px = SIZE[size];
-  const paint = status === 'on-color' ? 'var(--text-neutral-heading)' : 'var(--surface-primary-default)';
+  const paint = status === 'on-color' ? 'var(--text-neutral-heading)' : status === 'secondary' ? 'var(--icons-secondary-default)' : 'var(--surface-primary-default)';
   return (
     <span
       aria-hidden

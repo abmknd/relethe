@@ -74,7 +74,7 @@ export const ANSWERS: Answer[] = [
     id: 'q6', k: 'signal', p: 'Something wrong in my log', t: 'My signal log says something I never told it',
     body: [
       ['Most entries are inferred from behavior rather than stated outright, so the log will hold things you never typed. That is working as intended, and it is also how it goes wrong.'],
-      ['The log is read only on purpose. To change what it says, change what it reads, in the ', { link: 'Synthesizer' }, '.'],
+      ['The log is read only on purpose. To change what it says, change what it reads, in ', { link: 'Synth' }, '.'],
     ],
   },
   {
@@ -94,9 +94,9 @@ export const ANSWERS: Answer[] = [
   {
     id: 'q9', k: 'room', p: 'Rooms and Open-house', t: 'What is the difference between a room and an Open-house?',
     body: [
-      ['A room has a door and stays put. Up to 111 people, in by invite or by asking, and the conversation is still there when you come back. Its handle reads r/.'],
-      ['An Open-house is a live call with the door left open. Someone starts it, anyone on Relethe can walk in while it runs, and it ends when the call does.'],
-      ['Events sit between the two. A room can host one for up to 111,111 people, and you get in with an invite to your email or a passcode.'],
+      ['A room has a door and stays put. Up to 111 members, in by invite or by asking, and the conversation is still there when you come back. Its handle reads r/.'],
+      ['An Open-house is a live conversation, voice only, with the door left open. Someone starts it, anyone on Relethe can join in while it runs, and it ends when the call does.'],
+      ['A salon sits between the two. It is a call one room holds on one topic, at a set time. Everyone in the room is invited, unless the host takes someone off the list.'],
     ],
   },
   {
@@ -186,7 +186,7 @@ export const COMPLAINTS: Complaint[] = [
     lede: 'A page, a button or a flow that does not work.',
     sel: {
       label: 'Where it happened',
-      opts: ['For you', 'Matches', 'Messages', 'Rooms', 'Profile', 'Synthesizer', 'Settings', 'Signing in', 'Somewhere else'],
+      opts: ['Feed', 'Matches', 'Messages', 'Rooms', 'Profile', 'Synth', 'Settings', 'Signing in', 'Somewhere else'],
     },
     pick: { label: 'How bad', opts: ['Blocking me', 'Annoying', 'Minor'], one: true },
     ph: 'What you did, and what happened instead of what you expected.',

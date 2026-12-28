@@ -27,26 +27,26 @@ export function roomHandle(name: string) {
 export const ROOM_PAGES: Record<RoomRow, { title: string; body: string }> = {
   Rooms: {
     title: 'Rooms are almost here.',
-    body: `Small rooms of up to 111 people, built around what you care about. They open on ${ROOM_LAUNCH}.`,
+    body: `Small rooms of up to 111 members, built around what you care about. They open on ${ROOM_LAUNCH}.`,
   },
   Invites: {
     title: 'No room invites yet.',
-    body: 'When someone puts your name forward for a room, it will wait for you here.',
+    body: 'When someone invites you to a room, it will wait for you here.',
   },
   'Open-house': {
     title: 'Open-house is on its way.',
-    body: 'Live calls that anyone can walk into while they run. Create a room in the meantime.',
+    body: 'Live conversations, voice only, that anyone can join while they run. Create a room in the meantime.',
   },
-  Events: {
-    title: 'Events are on their way.',
-    body: 'Gatherings for your room, by invite or passcode. They arrive with Rooms.',
+  Salons: {
+    title: 'Salons are on their way.',
+    body: 'Gatherings for everyone in your room, on one topic. They arrive with Rooms.',
   },
   Manage: {
     title: 'Nothing to manage yet.',
     body: 'The rooms you create will be run from here.',
   },
-  'Create a room': {
-    title: 'Create your room.',
-    body: `Set it up now and it will be ready on ${ROOM_LAUNCH}, the day Rooms open.`,
+  Activity: {
+    title: 'No activity yet.',
+    body: 'What you clap for, reply to and save in your rooms will be kept here.',
   },
 };

@@ -1,4 +1,5 @@
 import { useState, type ReactNode, type Ref } from 'react';
+import { CountNob } from './CountNob';
 import { SeeAllModal } from './SeeAll';
 import type { AvatarName } from '../../assets/avatars';
 import { BadgeButton } from './BadgeButton';
@@ -7,16 +8,16 @@ import { Button, ButtonText } from './Button';
 import { Icon, type Glyph } from './Icon';
 import { UserHeader } from './Post';
 import { MessageAdd01Icon, PlusSignIcon, SearchIcon, Tick02Icon } from '../../assets/system-icons';
-import { useMessage } from './personLink';
+import { useFollowing, useMessage } from './personLink';
 import { OptionsMenu } from './OptionsMenu';
 import type { PanelRow } from './PanelDropdown';
 import adamArt from '../../assets/app/creation-of-adam.webp';
 import cafeArt from '../../assets/app/cafe-illustration.webp';
-import { BODY_3A, TITLE_2 } from './type';
+import { BODY_3A, BODY_4A, TITLE_2 } from './type';
 
 /**
  * THE RIGHT-COLUMN KIT — `search-bar`, `header-row` + `bar-content`,
- * `follow-profile`, `card-playful-illustrated` and `info-banner`.
+ * `follow-profile`, `card-playful-illustrated` and `panel-info-card`.
  *
  * Every one of these was written inline in `AppShell` for the feed and the
  * matches screen. They are here because the file reuses them everywhere, and an
@@ -55,11 +56,11 @@ const CARD = 'rounded-[16px] bg-[var(--surface-neutral-default)]';
  *   - it is the only one that works on BOTH surfaces. A white pill with no
  *     edge on a white panel is not a field, it is a gap with text in it.
  *   - its glyph is `icons/disabled/on-color`, which resolves to the same
- *     Neutral 300 as `text/default/placeholder`. The mark and the word
+ *     Grey 400 as `text/default/placeholder`. The mark and the word
  *     "Search" are one piece of placeholder, at one weight of grey, and they
  *     stop competing with the value once there is one.
  *
- * `icons/neutral/default` is Neutral 900 — full-strength ink on a control
+ * `icons/neutral/default` is Grey 900 — full-strength ink on a control
  * holding nothing. That is what the other half of the call sites were drawing.
  */
 export function SearchBar({
@@ -136,10 +137,12 @@ export function Panel({
   onAction,
   menu,
   seeAll,
-  page,
+  count,
   children,
 }: {
   title: string;
+  /** How many there are in all, in the yellow `CountNob` after the title. */
+  count?: number;
   /** `Button Text` "See all" on most panels, `more-options` on
    *  `Your availability` 1101:15937. `null` for a title on its own. */
   action?: 'see-all' | 'more' | ReactNode;
@@ -149,15 +152,17 @@ export function Panel({
   menu?: PanelRow[];
   /** The whole list, which "See all" opens in a modal (audit item 12). */
   seeAll?: ReactNode;
-  /** The list's own page, if it has one: the modal's "Go to page". */
-  page?: () => void;
   children: ReactNode;
 }) {
   const [seeing, setSeeing] = useState(false);
   return (
     <div className={'flex w-full flex-col ' + CARD}>
       <div className="flex items-center justify-between p-[16px] shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]">
-        <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>{title}</span>
+        <span className="flex items-center gap-[6px]">
+          <span className={'text-[var(--text-default-heading)] ' + TITLE_2}>{title}</span>
+          {count !== undefined && <CountNob tone="secondary">{count}</CountNob>}
+          {count !== undefined && <span className="sr-only">{count} in all</span>}
+        </span>
         {action === 'see-all' ? (
           <ButtonText onClick={seeAll ? () => setSeeing(true) : onAction}>See all</ButtonText>
         ) : action === 'more' ? (
@@ -170,7 +175,7 @@ export function Panel({
         {children}
       </div>
       {seeing && (
-        <SeeAllModal title={title} onClose={() => setSeeing(false)} onGoToPage={page}>
+        <SeeAllModal title={title} count={count} onClose={() => setSeeing(false)}>
           {seeAll}
         </SeeAllModal>
       )}
@@ -226,6 +231,7 @@ export function FollowRow({
   trailing?: ReactNode;
 }) {
   const message = useMessage({ name: person.name, handle: person.handle, avatar: person.avatar });
+  const [following, setFollowing] = useFollowing(person.handle);
   return (
     <div
       className={
@@ -255,7 +261,8 @@ export function FollowRow({
               doneGlyph={action === PlusSignIcon ? Tick02Icon : undefined}
               doneLabel={action === PlusSignIcon ? `Following ${person.name}` : undefined}
               /* A message glyph opens their chat (audit item 11). */
-              onClick={action === MessageAdd01Icon ? message : undefined}
+              onClick={action === MessageAdd01Icon ? message : action === PlusSignIcon ? () => setFollowing(!following) : undefined}
+              done={action === PlusSignIcon ? following : undefined}
             />
           ) : null)
         }
@@ -288,7 +295,6 @@ export function PeopleCard({
   actionLabel,
   onAction,
   more = [],
-  page,
 }: {
   title: string;
   people: PersonRow[];
@@ -297,13 +303,11 @@ export function PeopleCard({
   onAction?: () => void;
   /** Who the full list adds under the panel's few, in its See all modal. */
   more?: PersonRow[];
-  page?: () => void;
 }) {
   return (
     <Panel
       title={title}
       onAction={onAction}
-      page={page}
       seeAll={[...people, ...more].map((p) => (
         <FollowRow key={p.handle} person={p} action={action} actionLabel={actionLabel} />
       ))}
@@ -455,29 +459,23 @@ export function InviteCard({ onAction }: { onAction?: () => void }) {
 }
 
 /**
- * INFO BANNER — `info-banner` 1107:17298.
- *
- * `card-playful-illustrated` with the picture and the button taken away: a
- * tinted note at the bottom of a right column. `actions-row` is present in the
- * frame and HIDDEN on both placements, so it is absent here rather than
- * optional.
- *
- * THE RADIUS IS 8, NOT 16. `border/radius/md`, where every other card in the
- * column is 16. It is the one box in the right column that is not a card.
- *
- *     px-20, py-24, gap-8   →  24 + 20 + 8 + 60 + 24 = 136   ✓ 1107:17298
- *                              24 + 20 + 8 + 100 + 24 = 176  ✓ 1101:15983
+ * PANEL INFO CARD: something worth knowing, at the side of a page. A panel like
+ * the rest of the column, with the usual title bar and nothing in it to press but
+ * the words' own button, where they have one. Its model is "Rooms notification"
+ * on Manage; it replaced the Blue 50 `info-banner` everywhere (owner,
+ * 2026-12-26).
  */
-export function InfoBanner({ title, body }: { title: string; body: ReactNode }) {
+export function PanelInfoCard({ title, children, action }: {
+  title: string;
+  children: ReactNode;
+  action?: { label: string; onClick?: () => void };
+}) {
   return (
-    <div
-      className="flex w-full flex-col items-start rounded-[var(--border-radius-md)] bg-[var(--surface-primary-subtle)] px-[20px] py-[24px]"
-      data-node="1107:17298"
-    >
-      <div className="flex w-full flex-col items-start gap-[8px]">
-        <p className={'w-full text-[var(--text-default-heading)] ' + TITLE_2}>{title}</p>
-        <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_3A}>{body}</p>
+    <Panel title={title} action={null} pad={0}>
+      <div className="flex flex-col items-start gap-[12px] p-[16px]" data-component="panel-info-card">
+        <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>{children}</p>
+        {action && <Button tone="subtle" onClick={action.onClick}>{action.label}</Button>}
       </div>
-    </div>
+    </Panel>
   );
 }

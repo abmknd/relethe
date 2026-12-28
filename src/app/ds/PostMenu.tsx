@@ -3,18 +3,18 @@ import type { AvatarName } from '../../assets/avatars';
 import { Bin } from '../../assets/spot-illustrations';
 import {
   BlockIcon, CopyIcon, Delete02Icon, Flag02Icon, HideIcon, MoreHorizontalCircle01Icon, MuteIcon,
-  Tick02Icon, UserAdd02Icon, UserRemove02Icon,
+  Tick02Icon, UserAdd02Icon, UserCheck02Icon, UserRemove02Icon,
 } from '../../assets/system-icons';
 import { BadgeButton } from './BadgeButton';
 import { ConfirmDialog } from './ConfirmDialog';
 import { DisavowDialog, RetractDialog } from './Disavow';
 import { VerdictDialog } from './VerdictDialog';
-import { DisavowContext } from './personLink';
+import { BlockContext, DisavowContext, useFollowing } from './personLink';
 import { Icon } from './Icon';
 import { PanelDropdown, type PanelRow } from './PanelDropdown';
 import { useDismiss } from './useDismiss';
 import { Tooltip } from './Tooltip';
-import { undoToast } from './undoToast';
+import { blueUpdateToast } from './toast';
 
 /**
  * POST MENU — what a post's `more-options` opens (owner's reference,
@@ -51,6 +51,8 @@ export function PostMenu({
   own = false,
   link,
   onOutcome,
+  extra = [],
+  room = false,
   subject = 'post',
 }: {
   name: string;
@@ -67,10 +69,16 @@ export function PostMenu({
   /** What Copy link copies. */
   link: string;
   onOutcome?: (o: PostOutcome) => void;
+  /** Rows that only this place has, after Copy link: Pin, in a room you run. */
+  extra?: PanelRow[];
+  /** Said in a room: Follow, Copy link, Hide and Report. You share the room
+   *  with them, and a thumbs down answers a post you don't care for (owner,
+   *  2026-12-23 and 24). */
+  room?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [following, setFollowing] = useState(false);
+  const [following, setFollowing] = useFollowing(handle);
   const [asking, setAsking] = useState<null | 'unfollow' | 'block' | 'delete' | 'disavow' | 'retract' | 'report'>(null);
   /* A judgement is answered by the gavel, and only then folds the post: the
      fold unmounts this menu, and the gavel with it. */
@@ -81,7 +89,7 @@ export function PostMenu({
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
 
-  useDismiss(open, () => setOpen(false), menu);
+  useDismiss(open, () => setOpen(false), menu, wrap);
 
   useEffect(() => {
     if (!copied) return;
@@ -95,16 +103,19 @@ export function PostMenu({
   /* ON A PROFILE there is no post to fold away, so the choice says itself in
      a toast and the row turns into its own way back. */
   const [muted, setMuted] = useState(false);
-  const [blocked, setBlocked] = useState(false);
+  /* The app's list when there is one, so every page knows. */
+  const list = useContext(BlockContext);
+  const [blockedHere, setBlockedHere] = useState(false);
+  const blocked = list ? list.has(handle) : blockedHere;
+  const setBlocked = (on: boolean) => (list ? list.set(handle, on) : setBlockedHere(on));
   const mute = () => {
     if (!profile) {
       onOutcome?.('muted');
       return;
     }
     setMuted(!muted);
-    undoToast(muted ? `You’ll see ${handle}’s posts again.` : `You muted ${handle}. Their posts won’t show in your feed.`, () =>
-      setMuted(muted),
-    );
+    blueUpdateToast(muted ? `You’ll see ${handle}’s posts again.` : `You muted ${handle}. Their posts won’t show in your feed.`, { undo: () =>
+      setMuted(muted) });
   };
 
   const copy: Row = {
@@ -117,17 +128,32 @@ export function PostMenu({
     },
   };
 
+  const report: Row = {
+    label: profile ? 'Report profile' : 'Report post',
+    glyph: Flag02Icon,
+    danger: true,
+    onSelect: () => setAsking('report'),
+  };
+  const hide: Row = { label: 'Hide post', glyph: HideIcon, onSelect: () => onOutcome?.('hidden') };
+
   const rows: Row[] = own
     ? [
         copy,
+        ...extra,
         { label: 'Delete post', glyph: Delete02Icon, danger: true, onSelect: () => setAsking('delete') },
       ]
-    : [
+    : room ? [
+        following
+          ? { label: `Following ${handle}`, glyph: UserCheck02Icon, onSelect: () => setAsking('unfollow') }
+          : { label: `Follow ${handle}`, glyph: UserAdd02Icon, onSelect: () => setFollowing(true) },
+        copy, ...extra, hide, report,
+      ] : [
         copy,
+        ...extra,
         following
           ? { label: `Unfollow ${handle}`, glyph: UserRemove02Icon, onSelect: () => setAsking('unfollow') }
           : { label: `Follow ${handle}`, glyph: UserAdd02Icon, onSelect: () => setFollowing(true) },
-        ...(profile ? [] : [{ label: 'Hide post', glyph: HideIcon, onSelect: () => onOutcome?.('hidden') }]),
+        ...(profile ? [] : [hide]),
         { label: `${muted ? 'Unmute' : 'Mute'} ${handle}`, glyph: MuteIcon, danger: true, onSelect: mute },
         /* DISAVOW sits with the rows that act against someone, before Block:
            the lighter of the two (owner, 2026-12-17). */
@@ -137,12 +163,7 @@ export function PostMenu({
         blocked
           ? { label: `Unblock ${handle}`, glyph: BlockIcon, onSelect: () => setBlocked(false) }
           : { label: `Block ${handle}`, glyph: BlockIcon, danger: true, onSelect: () => setAsking('block') },
-        {
-          label: profile ? 'Report profile' : 'Report post',
-          glyph: Flag02Icon,
-          danger: true,
-          onSelect: () => setAsking('report'),
-        },
+        report,
       ];
 
   const confirm = {
@@ -157,7 +178,7 @@ export function PostMenu({
       body: `${name} won’t be able to see your posts or message you, and you won’t see theirs.`,
       action: 'BLOCK',
       run: () => {
-        if (profile) setBlocked(true);
+        if (profile || list) setBlocked(true);
         setVerdict({
           title: `${name.split(' ')[0]} is blocked`,
           body: 'Neither of you sees the other’s posts or messages now. You can unblock them from this menu.',

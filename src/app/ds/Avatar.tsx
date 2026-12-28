@@ -25,8 +25,8 @@ import { AVATARS, type AvatarName } from '../../assets/avatars';
  *     needs, and it is on EVERY avatar, not only stacked ones.
  *   - `border/width/sm` (1px) at 32 and below, `border/width/lg` (2px) at 40
  *     and above. Both are in the file; the small controls carry the thin one.
- *   - an initials fallback in 12/16 Light `text/default/subtle`, sitting under
- *     the image so a missing face degrades to two letters rather than a hole.
+ *   - with no picture, the person's two initials in Medium on Yellow 100
+ *     (owner, 2026-12-24; it was 12 Light on white). An email has one.
  *
  * The size scale is the design system's, not ours: `md` does not exist, so a
  * number is not accepted here. Passing 44 because a frame looked like 44 is how
@@ -45,6 +45,17 @@ export const AVATAR_SIZE = {
 } as const;
 
 export type AvatarSize = keyof typeof AVATAR_SIZE;
+
+/** Title 4C at 40, and in step with the disc either side of it. */
+const INITIALS: Record<AvatarSize, string> = {
+  xxs: 'text-[8px] leading-[8px]',
+  xs: 'text-[9px] leading-[12px]',
+  sm: 'text-[12px] leading-[16px]',
+  lg: 'text-[14px] leading-[16px]',
+  xl: 'text-[20px] leading-[24px]',
+  xxl: 'text-[24px] leading-[28px]',
+  xxxl: 'text-[30px] leading-[32px]',
+};
 
 const initialsOf = (name: string) =>
   name
@@ -72,19 +83,25 @@ export function Avatar({
 }) {
   const px = AVATAR_SIZE[size];
   const src = srcProp ?? (name ? AVATARS[name] : undefined);
+  const letters = src || !person ? '' : initialsOf(person);
 
   return (
     <span
       className={
         'relative inline-block shrink-0 overflow-hidden rounded-[var(--border-radius-round)] ' +
-        'border-[var(--border-primary-highlight)] bg-[var(--surface-neutral-default)] ' +
+        'border-[var(--border-primary-highlight)] ' +
+        (letters ? 'bg-[var(--surface-secondary-subtle-hover)] ' : 'bg-[var(--surface-neutral-default)] ') +
         (px >= 40 ? 'border-[length:var(--border-width-lg)]' : 'border-[length:var(--border-width-sm)]')
       }
       style={{ width: px, height: px }}
     >
-      {person && (
-        <span className="absolute inset-0 grid place-items-center text-[12px] font-light leading-[16px] text-[var(--text-default-subtle)]">
-          {initialsOf(person)}
+      {letters && (
+        <span
+          className={'absolute inset-0 grid place-items-center font-medium text-[var(--text-default-heading)] ' + INITIALS[size]}
+          role="img"
+          aria-label={person}
+        >
+          {letters}
         </span>
       )}
       {src && (
@@ -125,6 +142,7 @@ export function AvatarStack({
   people,
   size = 'md',
   more = 0,
+  moreTone = 'neutral',
 }: {
   /** A demo `name`, a live `src`, or neither — the initials carry it then. */
   people: { name?: AvatarName; src?: string; person: string }[];
@@ -135,6 +153,8 @@ export function AvatarStack({
    * medium "+N" (Insights redesign, 2026-12-16: the Patterns rows).
    */
   more?: number;
+  /** `on-color`: the disc is white, on a tinted card. */
+  moreTone?: 'neutral' | 'on-color';
 }) {
   const overlap = size === 'md' ? 16 : 10;
   const shown = people.slice(0, 3);
@@ -174,12 +194,14 @@ export function AvatarStack({
           className={
             'relative grid shrink-0 place-items-center rounded-[var(--border-radius-round)] ' +
             'border-[length:var(--border-width-sm)] border-[var(--border-primary-highlight)] ' +
-            'bg-[var(--surface-neutral-subtle-hover)] text-[12px] font-medium leading-[16px] text-[var(--text-default-body)]'
+            (moreTone === 'on-color' ? 'bg-[var(--surface-neutral-default)] ' : 'bg-[var(--surface-neutral-subtle-hover)] ') +
+            (size === 'md' ? 'text-[12px] ' : 'px-[4px] text-[10px] ') + 'font-medium leading-[16px] text-[var(--text-default-body)]'
           }
           style={{
-            width: AVATAR_SIZE[size === 'md' ? 'sm' : 'xs'],
+            minWidth: AVATAR_SIZE[size === 'md' ? 'sm' : 'xs'],
             height: AVATAR_SIZE[size === 'md' ? 'sm' : 'xs'],
-            marginLeft: -overlap,
+            /* The small disc has no room to lose: its number would sit under a face. */
+            marginLeft: size === 'md' ? -overlap : -4,
           }}
           aria-label={`and ${more} more`}
         >

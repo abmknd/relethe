@@ -16,7 +16,7 @@ import { BODY_6, TITLE_5 } from './type';
  * axis that filled the tile with `surface/primary/default` and inverted the
  * glyph to white, which produced the one thing the icon set does not contain:
  * a compact icon with a solid blue fill. Nowhere in the file does one exist.
- * Every tile in settings is a quiet tint behind a Neutral 900 glyph — the 32
+ * Every tile in settings is a quiet tint behind a Grey 900 glyph — the 32
  * grey one on `settings / notifications`, the 32 Blue 50 one on the social
  * rows, the 40 Blue 50 one on `settings / account` — and the blue-filled
  * version made the notifications tab the only page in the kit whose icons
@@ -49,7 +49,7 @@ const COMPACT_BOX = {
   48: 'rounded-[8px] p-[16px]',
 } as const;
 
-/** The ink does NOT move with the fill. Both tiles carry a Neutral 900 glyph;
+/** The ink does NOT move with the fill. Both tiles carry a Grey 900 glyph;
  *  a tint that also inverted its glyph was the blue-filled tile this component
  *  no longer has. */
 const COMPACT_FILL = {
@@ -68,7 +68,7 @@ export type CompactTile = keyof typeof COMPACT_BOX;
 /**
  * BANNER BADGE — the 32 compact icon that leads a `BannerAnnouncement`: `p-8`
  * on the 4 radius, a 16 OUTLINED glyph in Blue 600, Yellow 400 fill (owner,
- * 2026-12-21). It is the one tile whose glyph is not Neutral 900.
+ * 2026-12-21). It is the one tile whose glyph is not Grey 900.
  */
 export function BannerBadge({ glyph }: { glyph: Glyph }) {
   return <CompactIcon glyph={glyph} tile={32} tone="banner" />;

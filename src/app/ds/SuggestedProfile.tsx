@@ -1,4 +1,5 @@
 import { Avatar } from './Avatar';
+import { TAG_GLASS_LIGHT } from './glass';
 import { TITLE_6 } from './type';
 import type { AvatarName } from '../../assets/avatars';
 import focusRing from '../../assets/app/suggestion-bubble-focus.png';
@@ -14,8 +15,8 @@ import focusRing from '../../assets/app/suggestion-bubble-focus.png';
  *
  * TWO LAYERS, both of which the file draws in the default state:
  *
- *   long-bubble-layer  the filled shape, `surface/neutral/subtle`, with the
- *                      tail built into the path
+ *   long-bubble-layer  the filled shape, tag-glass-light (owner, 2026-12-24;
+ *                      it was a solid grey), with the tail in the path
  *   long-focus-layer   a dashed outline of the same shape
  *
  * THE LAYER NAME IS A MISNOMER — confirmed, not inferred. `long-focus-layer`
@@ -35,21 +36,13 @@ import focusRing from '../../assets/app/suggestion-bubble-focus.png';
 export function SuggestionBubble({ children = 'Would you like to meet?' }: { children?: string }) {
   return (
     <span className="relative flex h-[20px] w-[142px] items-center justify-center">
-      {/* The fill. Path is Figma's, verbatim; only the literal #FAFAFA became a
-          token, the same trade the icon importer makes. */}
-      <svg
-        viewBox="0 0 144.45 22.339"
-        width="144.45"
-        height="22.339"
-        fill="none"
+      {/* The fill. Path is Figma's, verbatim, and it cuts the glass, since a
+          blur can't be drawn inside an SVG shape. */}
+      <span
         aria-hidden
-        className="pointer-events-none absolute left-0 top-0 max-w-none"
-      >
-        <path
-          d="M136.001 0C139.314 0.000273574 142.001 2.80697 142.001 6.26917V11.0904C142.031 11.1621 142.057 11.237 142.077 11.3159L144.397 20.3646C144.696 21.53 143.676 22.5962 142.561 22.2839L134.225 19.9503H6C2.68664 19.95 0.000197927 17.1432 0 13.6812V6.26917C0 2.80697 2.68652 0.000275665 6 0H136.001Z"
-          fill="var(--surface-neutral-subtle)"
-        />
-      </svg>
+        className={'pointer-events-none absolute left-0 top-0 h-[22.339px] w-[144.45px] ' + TAG_GLASS_LIGHT}
+        style={{ clipPath: `path('M136.001 0C139.314 0.000273574 142.001 2.80697 142.001 6.26917V11.0904C142.031 11.1621 142.057 11.237 142.077 11.3159L144.397 20.3646C144.696 21.53 143.676 22.5962 142.561 22.2839L134.225 19.9503H6C2.68664 19.95 0.000197927 17.1432 0 13.6812V6.26917C0 2.80697 2.68652 0.000275665 6 0H136.001Z')` }}
+      />
       <img
         src={focusRing}
         alt=""

@@ -59,8 +59,9 @@ export function Bubble({
   children,
 }: {
   /** Off for every bubble of a run but its last: the squared corner points at
-   *  who spoke, and a run is signed once (`chatRuns.ts`). */
-  tail?: boolean;
+   *  who spoke, and a run is signed once (`chatRuns.ts`). `top`: the signature is
+   *  over the run, as in a salon's chat, so the corner under it is the square one. */
+  tail?: boolean | 'top';
   /** Omitted when the bubble's content is all `children` — the assistant's
    *  answers carry a heading and blue links, which a plain string cannot. */
   text?: string;
@@ -69,7 +70,7 @@ export function Bubble({
 }) {
   const paras = text ? text.split('\n') : [];
   return (
-    <div className={BUBBLE + ' flex flex-col gap-[4px] ' + BUBBLE_TONE[tone] + (tail ? '' : ' !rounded-[12px]')}>
+    <div className={BUBBLE + ' flex flex-col gap-[4px] ' + BUBBLE_TONE[tone] + (tail === 'top' ? ' !rounded-[12px] ' + (tone === 'out' ? '!rounded-tr-[4px]' : '!rounded-tl-[4px]') : tail ? '' : ' !rounded-[12px]')}>
       {paras.map((t, i) => (
         <p key={i}>{t}</p>
       ))}
@@ -82,6 +83,9 @@ export function Bubble({
  * `meta-data` 1163:16040 — a 20 mark and the time at a 4 gap, Body 6 in the
  * placeholder ink. Incoming reads mark-then-time; outgoing reads time-then-mark.
  *
+ * IN A GROUP CALL `name` says whose line it is, on both sides: the mark, the
+ * first name in dark ink, a comma and the time (owner, 2026-12-26).
+ *
  * The mark is passed in rather than resolved here: a thread puts an `Avatar`
  * or the `Brandmark` in it, and which one is the caller's fact, not the
  * component's.
@@ -90,13 +94,17 @@ export function MessageMeta({
   side,
   time,
   mark,
+  name,
 }: {
   side: 'in' | 'out';
   time: string;
+  name?: string;
   mark: ReactNode;
 }) {
   const stamp = (
-    <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_6}>{time}</span>
+    <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_6}>
+      {name && <span className="text-[var(--text-default-heading)]">{name}</span>}{name && ', '}{time}
+    </span>
   );
   return (
     <span
@@ -104,7 +112,7 @@ export function MessageMeta({
       data-node="1163:16040"
       data-part="meta"
     >
-      {side === 'in' ? <>{mark}{stamp}</> : <>{stamp}{mark}</>}
+      {side === 'in' || name ? <>{mark}{stamp}</> : <>{stamp}{mark}</>}
     </span>
   );
 }

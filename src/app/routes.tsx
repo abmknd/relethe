@@ -28,6 +28,7 @@ import OnboardingPrototypePage from "./OnboardingPrototypePage";
 import PrototypePage from "./PrototypePage";
 import FeedbackStatesPage from "./FeedbackStatesPage";
 import { AuthPage as PrototypeAuthPage } from "./screens/authPage";
+import EmailsPrototypePage from "./EmailsPrototypePage";
 import { DemoGateRoute } from "./screens/demoGate";
 
 const baseUrl = import.meta.env.BASE_URL;
@@ -56,6 +57,8 @@ export const router = createBrowserRouter([
       // The same screen both ways round. Sign up leads to the onboarding above.
       { path: "/prototype/sign-in", Component: PrototypeAuthPage, ErrorBoundary },
       { path: "/prototype/sign-up", Component: PrototypeAuthPage, ErrorBoundary },
+      // The emails that go with a match, to look at. Nothing is sent.
+      { path: "/prototype/emails", Component: EmailsPrototypePage, ErrorBoundary },
       // Every feedback state (empty, error, success, coming soon...) with its
       // illustration, for review.
       {

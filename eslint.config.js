@@ -29,7 +29,8 @@ export default tseslint.config(
   {
     files: [
       'src/app/ds/**/*.{ts,tsx}', 'src/app/screens/**/*.{ts,tsx}', 'src/app/components/landing/**/*.{ts,tsx}',
-      'src/app/{LandingPage,PrototypePage,OnboardingPrototypePage,FeedbackStatesPage,GalleryPage}.tsx',
+      'src/app/{LandingPage,PrototypePage,OnboardingPrototypePage,FeedbackStatesPage,GalleryPage,EmailsPrototypePage}.tsx',
+      'src/emails/**/*.ts',
       'src/assets/**/*.{ts,tsx}',
     ],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],

@@ -678,7 +678,9 @@ email's own page isn't designed.
 The call follows the owner's `Match call.html`, apart from its top bar.
 **A meeting that couldn't be scheduled is not a screen** (owner, 2026-12-28): Relethe
 finds a time you are both free or doesn't introduce you at all. The match emails are
-built apart from the app; the owner's examples are Lunchclub's.
+designed (`src/emails/matchEmails.ts`; look at them on `/prototype/emails`). The owner's
+examples were Lunchclub's. NOTHING SENDS THEM: Stage 2 swaps them into
+`supabase/functions/_shared/email.ts`, which still sends the old introduction.
 
 **Sign in and sign up** (`authPage.tsx`, from the owner's `Log in Sign up.html`):
 `/prototype/sign-in` and `/prototype/sign-up`; `?invite=marcusjin` is an invite's link.

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode, type Ref } from 'react';
-import { Calendar02Icon, Mic02Icon, PlusSignIcon, SentIcon } from '../../assets/system-icons';
+import { Calendar02Icon, Mic02Icon, Tick02Icon, PlusSignIcon, SentIcon } from '../../assets/system-icons';
 import { BadgeButton } from './BadgeButton';
 import { Icon } from './Icon';
 import { FieldCancel } from './Settings';
@@ -298,5 +298,44 @@ export function ChatComposer({
         )}
       </div>
     </form>
+  );
+}
+
+/** AN ANSWER UNDER A MESSAGE, never on its bubble: Synth's two choices, and what you
+ *  can do about a booked call in Messages (owner, 2026-12-28). They share the row, 8
+ *  apart and 8 under the bubble. The one we'd expect is blue and last. */
+export function ChatChoice({ label, tone, picked = false, retired = false, onClick }: {
+  label: string;
+  tone: 'grey' | 'blue';
+  picked?: boolean;
+  /** The other one was chosen and this one is closed. */
+  retired?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={retired || picked}
+      aria-pressed={picked || undefined}
+      className={
+        'flex h-[32px] min-w-0 flex-1 items-center justify-center gap-[6px] rounded-[12px] px-[12px] transition-colors ' + BODY_4A + ' ' +
+        (tone === 'blue'
+          ? 'bg-[var(--surface-primary-subtle)] enabled:hover:bg-[var(--surface-primary-subtle-hover)] '
+          : 'bg-[var(--surface-neutral-subtle)] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] enabled:hover:bg-[var(--surface-neutral-subtle-hover)] ') +
+        (picked
+          ? 'text-[var(--color-blue-400)]'
+          : retired
+            ? 'text-[var(--text-default-placeholder)]'
+            : 'text-[var(--text-default-body)]')
+      }
+    >
+      {picked && (
+        <span aria-hidden className="grid size-[16px] shrink-0 place-items-center rounded-full bg-[var(--color-blue-200)] text-[var(--icons-neutral-on-color)]">
+          <Icon as={Tick02Icon} size={12} />
+        </span>
+      )}
+      <span className="truncate">{label}</span>
+    </button>
   );
 }

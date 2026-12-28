@@ -102,7 +102,7 @@ function ConversationRow({
               {conv.name}
             </span>
             {conv.verified && <VerifiedBadge label={`${conv.name} is verified`} />}
-            <BadgeIcon size="xs" />
+            <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />
             <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>
               {conv.time}
             </span>

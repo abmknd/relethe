@@ -8,8 +8,8 @@ place dates and status are kept: **[Relethe Launch Plan](https://app.notion.com/
 in Notion. This file holds the rules and traps, not the schedule.
 
 **Folder:** `C:\Users\Beably\relethe` · **Branch:** `match-call-2`, cut
-from `main` on 2026-12-28 after PR #129 merged, with no PR yet (the owner asks for
-one). **relethe.com updates only
+from `main` on 2026-12-28 after PR #129 merged; its own PR into `main` was opened
+the same day. **relethe.com updates only
 when `main` does**: a merge into `front-end-demo-updates` makes a preview and
 nothing more. Merging is the owner's. Once it is merged, new work needs a new
 branch from `main` and a new PR. Run `gh pr list` and `git status -sb` for the

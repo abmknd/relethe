@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import {
   Avatar, AvatarStack, BadgeButton, BadgeText, BannerAnnouncement, Button, ButtonText, Check, ConfirmDialog, CopyTag, copyText, DateField, DiscardDialog, EditAvatarButton, EmailFields, EmptyState, FieldAction, FieldBadgeButton, FieldGroup, FieldLead, FloatPanel, isEmail,
-  Modal, ModalForm, PeoplePicker, PickField, readImage, RecipientsDropdown, RoomMark, RoomPicker, SaveButton, SeatField, SettingsBar, SettingsField, TimeField, greenSuccessToast, redErrorToast, useLeave, UserMeta, VerdictDialog, BODY_4A,
+  Modal, ModalForm, PeoplePicker, PickField, readImage, RecipientsDropdown, RoomMark, RoomPicker, SaveButton, SeatField, SettingsBar, SettingsField, SwitchButton, TimeField, greenSuccessToast, redErrorToast, useLeave, UserMeta, VerdictDialog, BODY_4A,
 } from '../ds';
 import {
   ArrowRight01SharpIcon, Camera02Icon, CopyIcon, Delete02Icon, Edit02Icon, GlobalIcon, Image02Icon, RoomsOutlinedIcon, Tick02Icon, VolleyballIcon,
@@ -165,11 +165,12 @@ function EditRoom({ r, shut }: { r: Room; shut: () => void }) {
   const [name, setName] = useState(r.name);
   const [about, setAbout] = useState(r.about);
   const [greeting, setGreeting] = useState(r.greeting ?? '');
+  const [card3d, setCard3d] = useState(!r.plainGreeting);
   const [pic, setPic] = useState(r.pic);
   const [bn, setBn] = useState(r.bn);
   const pickPic = useRef<HTMLInputElement>(null);
   const pickBn = useRef<HTMLInputElement>(null);
-  const dirty = name.trim() !== r.name || about.trim() !== r.about || greeting.trim() !== (r.greeting ?? '') || pic !== r.pic || bn !== r.bn;
+  const dirty = name.trim() !== r.name || about.trim() !== r.about || greeting.trim() !== (r.greeting ?? '') || card3d === Boolean(r.plainGreeting) || pic !== r.pic || bn !== r.bn;
   const guard = useLeave(dirty, shut);
   const pick = (put: (src: string) => void) => async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
@@ -193,10 +194,10 @@ function EditRoom({ r, shut }: { r: Room; shut: () => void }) {
           <SaveButton
             disabled={!dirty || name.trim().length < 2}
             onClick={() => {
-              const { name: n, about: a, greeting: g, pic: p, bn: b } = r;
-              editRoom(r.id, { name: name.trim(), about: about.trim(), greeting: greeting.trim() || undefined, pic, bn });
+              const { name: n, about: a, greeting: g, plainGreeting: pg, pic: p, bn: b } = r;
+              editRoom(r.id, { name: name.trim(), about: about.trim(), greeting: greeting.trim() || undefined, plainGreeting: !card3d, pic, bn });
               shut();
-              greenSuccessToast('Room updated', { undo: () => editRoom(r.id, { name: n, about: a, greeting: g, pic: p, bn: b }) });
+              greenSuccessToast('Room updated', { undo: () => editRoom(r.id, { name: n, about: a, greeting: g, plainGreeting: pg, pic: p, bn: b }) });
             }}
           />
         }
@@ -238,7 +239,12 @@ function EditRoom({ r, shut }: { r: Room; shut: () => void }) {
           />
         </FieldGroup>
         {/* The owner’s own words, so an admin doesn’t get to change them. */}
-        {owns(r) && <FieldGroup label="Greeting card" htmlFor="edit-room-greeting" note={`${greeting.length}/${GREETING_MAX}`} hint="Your members’ first impression of you as room owner.">
+        {owns(r) && <FieldGroup label="Greeting card" htmlFor="edit-room-greeting" note={`${greeting.length}/${GREETING_MAX}`} hint={(
+          <span className="flex items-center justify-between gap-[12px]">
+            Your members’ first impression of you as room owner.
+            <span className="flex shrink-0 items-center gap-[8px]"><SwitchButton label="3D card" on={card3d} onChange={setCard3d} /><span aria-hidden>3D card</span></span>
+          </span>
+        )}>
           <SettingsField
             id="edit-room-greeting"
             rows={96}

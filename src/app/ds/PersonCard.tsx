@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import { BadgeButton } from './BadgeButton';
-import { BadgeText, Tag } from './Tag';
+import { Tag } from './Tag';
 import { Icon } from './Icon';
 import { UserHeader } from './Post';
 import { ArrowLeft02RoundIcon, MessageAdd01Icon, PlusSignIcon } from '../../assets/system-icons';
@@ -113,7 +113,7 @@ export type PersonRecord = {
   verified?: boolean;
   /** The `Badge Text` inside `user-meta`. `matches` is the only page that sets
    *  it; endorsed, invited and disavowed leave the slot empty. */
-  status?: { label: string; tone: 'primary' | 'success' };
+  status?: ReactNode;
 };
 
 /**
@@ -180,11 +180,7 @@ export function PersonCard({
         /* Title 3, not Title 4B. A card's name is 16/20 where a 320-column
            list row's is 14/20 — see the axis on `UserHeader`. */
         size="big"
-        status={
-          person.status && (
-            <BadgeText tone={person.status.tone}>{person.status.label}</BadgeText>
-          )
-        }
+        status={person.status}
         trailing={
           trailing === undefined ? (
             <BadgeButton label={`Message ${person.name}`} glyph={MessageAdd01Icon} tone="subtle" onClick={message} />

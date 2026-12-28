@@ -4,7 +4,7 @@ import {
   ArrowExpandRoundIcon, ArrowRight01SharpIcon, BookOpen02Icon, Bookmark01Icon, ComputerIcon, MicOffIcon, MicOnIcon, PinFilledIcon, PinIcon, SearchIcon, Setting03Icon,
 } from '../../assets/system-icons';
 import { AVATARS } from '../../assets/avatars';
-import { BUTTON_GLASS_DARK } from '../ds/glass';
+import { TAG_GLASS_DARK } from '../ds/glass';
 import { ME, personOf } from './roomsSeed';
 import { camOn, firstOf, micOn, type Live } from './roomsStore';
 import { VoiceBars } from './callParts';
@@ -16,7 +16,7 @@ import { handUp, presenterOf, seatsOf, type Rect } from './salonLayout';
 const YELLOW_RING = 'pointer-events-none absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_2px_var(--color-yellow-400)] ';
 const box = ([left, top, width, height]: Rect) => ({ left, top, width: Math.max(0, width), height: Math.max(0, height) });
 const calledIn = (n: string) => (n === ME ? 'You' : firstOf(n));
-const roleIn = (l: Live, n: string) => (n === l.h.host ? 'Host' : l.h.co.includes(n) ? 'Co-host' : 'Attendee');
+const roleIn = (l: Live, n: string) => (l.h.meet ? '' : n === l.h.host ? 'Host' : l.h.co.includes(n) ? 'Co-host' : 'Attendee');
 
 /** Someone's camera. The prototype never opens a real one, so it is their picture:
  *  the library's are round, so each stands on its own blur. On a phone it is
@@ -49,7 +49,7 @@ const Bars = () => <span className="flex [&>*]:text-[var(--text-neutral-heading)
 
 /** One person. Pressing the picture keeps them large, and pressing it again goes
  *  back to following whoever speaks. */
-function Tile({ l, n, rect, lead, pinned, large, onPin }: { l: Live; n: string; rect?: Rect; lead: boolean; pinned: boolean; large: boolean; onPin: () => void }) {
+function Tile({ l, n, rect, lead, pinned, large, corner, onPin }: { l: Live; n: string; rect?: Rect; lead: boolean; pinned: boolean; large: boolean; corner: boolean; onPin: () => void }) {
   /* Off the stage, they fade where they stood. */
   const [last, setLast] = useState<Rect | undefined>(rect);
   if (rect && (!last || rect.some((v, i) => v !== last[i]))) setLast(rect);
@@ -65,7 +65,7 @@ function Tile({ l, n, rect, lead, pinned, large, onPin }: { l: Live; n: string; 
   const face: AvatarSize = h >= 300 ? 'xxxl' : h >= 170 ? 'xl' : h >= 92 ? 'lg' : 'sm';
   const roomy = h >= 300;
   const edge = slim ? 6 : 12;
-  const tip = pinned ? 'Follow the speaker' : 'Keep in the spotlight';
+  const tip = l.h.meet ? (pinned ? 'Same size' : 'Show large') : pinned ? 'Follow the speaker' : 'Keep in the spotlight';
   const shown = Boolean(rect);
   return (
     <button
@@ -77,9 +77,9 @@ function Tile({ l, n, rect, lead, pinned, large, onPin }: { l: Live; n: string; 
       style={{
         ...(at ? box(at) : { left: '50%', top: '50%', width: 0, height: 0 }),
         opacity: shown ? 1 : 0, pointerEvents: shown && !self ? 'auto' : 'none',
-        zIndex: self ? (large ? 1 : 3) : lead ? 2 : shown ? 1 : 0, borderRadius: self && !large ? 12 : 20,
+        zIndex: corner ? 3 : self ? (large ? 1 : 3) : lead ? 2 : shown ? 1 : 0, borderRadius: corner || (self && !large) ? 12 : 20,
       }}
-      className="salon-glide rb-hit-exempt absolute overflow-hidden bg-[var(--surface-primary-subtle)] focus-visible:shadow-[inset_0_0_0_2px_var(--border-primary-default)]"
+      className={'salon-glide rb-hit-exempt absolute overflow-hidden bg-[var(--surface-primary-subtle)] focus-visible:shadow-[inset_0_0_0_2px_var(--border-primary-default)]' + (corner ? ' shadow-[0_0_0_2px_var(--color-white),0_0_0_3px_var(--color-grey-200)]' : '')}
     >
       {cam ? <CameraPicture n={n} upright={Boolean(l.h.phones?.includes(n))} /> : (
         <span className="absolute inset-0 flex flex-col items-center justify-center px-[12px]">
@@ -95,7 +95,7 @@ function Tile({ l, n, rect, lead, pinned, large, onPin }: { l: Live; n: string; 
       )}
       <span aria-hidden className={YELLOW_RING + 'transition-opacity duration-[260ms] ' + (talking ? 'opacity-100' : 'opacity-0')} />
       {cam && (
-        <span className="absolute flex overflow-hidden" style={{ left: edge, bottom: edge, maxWidth: `calc(100% - ${edge * 2}px)` }}>
+        <span className="absolute flex overflow-hidden" style={{ [self && large && l.h.meet ? 'right' : 'left']: edge, bottom: edge, maxWidth: `calc(100% - ${edge * 2}px)` }}>
           <GlassTag>
             <span className="flex min-w-0 items-center gap-[6px]">
               {talking && !slim && <Bars />}
@@ -106,9 +106,9 @@ function Tile({ l, n, rect, lead, pinned, large, onPin }: { l: Live; n: string; 
         </span>
       )}
       {!self && !slim && (
-        <span data-on={pinned} className={'salon-pin absolute right-[12px] top-[12px] flex ' + (pinned ? '' : 'max-[740px]:hidden')}>
+        <span data-on={pinned} className={'salon-pin absolute top-[12px] flex ' + (l.h.meet && pinned ? 'left-[12px] ' : 'right-[12px] ') + (pinned ? '' : 'max-[740px]:hidden')}>
           <Tooltip label={tip}>
-            <span className={'grid size-[32px] place-items-center rounded-full ' + BUTTON_GLASS_DARK}><Icon as={pinned ? PinFilledIcon : PinIcon} size={16} /></span>
+            <span className={'grid size-[32px] place-items-center rounded-full ' + TAG_GLASS_DARK}><Icon as={pinned ? PinFilledIcon : PinIcon} size={16} /></span>
           </Tooltip>
         </span>
       )}
@@ -120,31 +120,47 @@ function Tile({ l, n, rect, lead, pinned, large, onPin }: { l: Live; n: string; 
   );
 }
 
-/** What is on a shared screen, in the prototype: a page of a book. */
-export function SharedBook({ whose }: { whose: string }) {
+/** What is on a shared screen, in the prototype: a page of a book. A salon's is the
+ *  owner's; a match talks about liberty, so theirs is Mill (both out of copyright). */
+const BOOKS = {
+  salon: {
+    by: 'FRIEDRICH NIETZSCHE', name: 'Beyond Good and Evil · PREFACE', next: 'CHAPTER I. PREJUDICES OF PHILOSOPHERS',
+    left: <>it is at its last gasp. But to speak seriously, there are good grounds for hoping that all dogmatizing in philosophy, whatever solemn, whatever conclusive and decided airs it has assumed, <mark className="b">may have been only a noble puerilism and tyronism</mark>; and probably the time is at hand when it will be once and again understood WHAT has actually sufficed for the basis of such imposing and absolute</>,
+    right: <>philosophical edifices as the dogmatists have hitherto reared: perhaps some popular superstition of immemorial time (such as the soul-superstition, which, in the form of subject- and ego-superstition, has not yet ceased doing mischief): <mark>perhaps some play upon words, a deception on the part of grammar</mark>, or an audacious generalization of very restricted, very</>,
+  },
+  meet: {
+    by: 'JOHN STUART MILL', name: 'On Liberty · INTRODUCTORY', next: 'CHAPTER II. OF THE LIBERTY OF THOUGHT AND DISCUSSION',
+    left: <>That principle is, that the sole end for which mankind are warranted, individually or collectively, in interfering with the liberty of action of any of their number, is self-protection. That <mark className="b">the only purpose for which power can be rightfully exercised over any member of a civilised community, against his will, is to prevent harm to others</mark>. His own good, either physical or moral, is not a sufficient warrant.</>,
+    right: <>The only part of the conduct of any one, for which he is amenable to society, is that which concerns others. In the part which merely concerns himself, his independence is, of right, absolute. <mark>Over himself, over his own body and mind, the individual is sovereign.</mark></>,
+  },
+};
+export function SharedBook({ whose, meet = false }: { whose: string; meet?: boolean }) {
+  const b = BOOKS[meet ? 'meet' : 'salon'];
   return (
     <div className="salon-book" role="img" aria-label={`${whose} screen: a book open in a reader, with two passages highlighted`}>
       <div>
         <div className="top">
           <span className="lib"><Icon as={BookOpen02Icon} size={16} />Library</span>
-          <span className="name"><small>FRIEDRICH NIETZSCHE</small><span>Beyond Good and Evil · PREFACE</span></span>
+          <span className="name"><small>{b.by}</small><span>{b.name}</span></span>
           <span className="tools"><b>EN</b><i>A<em>A</em></i><Icon as={SearchIcon} size={16} /><Icon as={Bookmark01Icon} size={16} /><Icon as={Setting03Icon} size={16} /></span>
         </div>
         <div className="spread">
-          <p>it is at its last gasp. But to speak seriously, there are good grounds for hoping that all dogmatizing in philosophy, whatever solemn, whatever conclusive and decided airs it has assumed, <mark className="b">may have been only a noble puerilism and tyronism</mark>; and probably the time is at hand when it will be once and again understood WHAT has actually sufficed for the basis of such imposing and absolute</p>
-          <p>philosophical edifices as the dogmatists have hitherto reared: perhaps some popular superstition of immemorial time (such as the soul-superstition, which, in the form of subject- and ego-superstition, has not yet ceased doing mischief): <mark>perhaps some play upon words, a deception on the part of grammar</mark>, or an audacious generalization of very restricted, very</p>
+          <p>{b.left}</p>
+          <p>{b.right}</p>
         </div>
         <div className="nums"><span>1 / 4</span><span>2 / 4</span></div>
-        <div className="foot">CHAPTER I. PREJUDICES OF PHILOSOPHERS<Icon as={ArrowRight01SharpIcon} size={16} /></div>
+        <div className="foot">{b.next}<Icon as={ArrowRight01SharpIcon} size={16} /></div>
       </div>
     </div>
   );
 }
 
 /** Your screen and you, in one frame: one large and the other in its corner. A
- *  press on the small one swaps them. You are drawn by your own `Tile`. */
-function YourScreen({ l, frame, mini, flipped, onFlip }: { l: Live; frame: Rect; mini: Rect; flipped: boolean; onFlip: () => void }) {
+ *  press on the small one swaps them. You are drawn by your own `Tile`. In a
+ *  match's call a press on the frame makes it large (`onLarge`). */
+function YourScreen({ l, frame, mini, flipped, large, onFlip, onLarge }: { l: Live; frame: Rect; mini: Rect; flipped: boolean; large: boolean; onFlip: () => void; onLarge?: () => void }) {
   const label = flipped ? 'Show your screen large' : 'Show yourself large';
+  const tip = large ? 'Same size' : 'Show large';
   return (
     <>
       <div className="salon-glide absolute grid place-items-center overflow-hidden bg-[var(--surface-neutral-default)]" style={{ ...box(flipped ? mini : frame), zIndex: flipped ? 3 : 1, borderRadius: flipped ? 12 : 20 }}>
@@ -153,10 +169,25 @@ function YourScreen({ l, frame, mini, flipped, onFlip }: { l: Live; frame: Rect;
             <span className="salon-wait flex text-[var(--icons-secondary-default)]"><Icon as={ComputerIcon} size={24} /></span>
             <span className={flipped && mini[2] < 180 ? 'sr-only' : ''}>Starting your screen share</span>
           </span>
-        ) : <SharedBook whose="Your" />}
+        ) : <SharedBook meet={Boolean(l.h.meet)} whose="Your" />}
         {flipped && !l.starting && mini[2] >= 96 && <span className="absolute bottom-[8px] left-[8px] flex"><GlassTag>Your screen</GlassTag></span>}
       </div>
       <span aria-hidden className={'salon-glide ' + YELLOW_RING} style={{ ...box(frame), zIndex: 2, borderRadius: 20 }} />
+      {onLarge && (
+        <button
+          type="button"
+          onClick={onLarge}
+          aria-label={`${flipped ? 'You' : 'Your screen'}. ${tip}`}
+          style={{ ...box(frame), zIndex: 3, borderRadius: 20 }}
+          className="salon-glide rb-hit-exempt absolute focus-visible:shadow-[inset_0_0_0_2px_var(--border-primary-default)]"
+        >
+          <span data-on={large} className={'salon-pin absolute left-[12px] top-[12px] flex ' + (large ? '' : 'max-[740px]:hidden')}>
+            <Tooltip label={tip}>
+              <span className={'grid size-[32px] place-items-center rounded-full ' + TAG_GLASS_DARK}><Icon as={large ? PinFilledIcon : PinIcon} size={16} /></span>
+            </Tooltip>
+          </span>
+        </button>
+      )}
       <button
         type="button"
         onClick={onFlip}
@@ -166,7 +197,7 @@ function YourScreen({ l, frame, mini, flipped, onFlip }: { l: Live; frame: Rect;
       >
         <span className="salon-pin absolute right-[8px] top-[8px] flex max-[740px]:hidden">
           <Tooltip label={label}>
-            <span className={'grid size-[24px] place-items-center rounded-full ' + BUTTON_GLASS_DARK}><Icon as={ArrowExpandRoundIcon} size={12} /></span>
+            <span className={'grid size-[24px] place-items-center rounded-full ' + TAG_GLASS_DARK}><Icon as={ArrowExpandRoundIcon} size={12} /></span>
           </Tooltip>
         </span>
       </button>
@@ -176,25 +207,25 @@ function YourScreen({ l, frame, mini, flipped, onFlip }: { l: Live; frame: Rect;
 
 export function Stage({ l, stage, pin, onPin, flipped, onFlip }: {
   l: Live;
-  stage: { lead?: string; out: Record<string, Rect>; frame: Rect; mini: Rect };
+  stage: { lead?: string; corner?: string; out: Record<string, Rect>; frame: Rect; mini: Rect };
   pin: string | null;
   onPin: (n: string) => void;
   flipped: boolean;
   onFlip: () => void;
 }) {
-  const { out, frame, mini, lead } = stage;
+  const { out, frame, mini, lead, corner } = stage;
   const presenter = presenterOf(l);
   return (
     <>
-      {l.sharing && <YourScreen l={l} frame={frame} mini={mini} flipped={flipped} onFlip={onFlip} />}
+      {l.sharing && <YourScreen l={l} frame={frame} mini={mini} flipped={flipped} large={pin === ME} onFlip={onFlip} onLarge={l.h.meet ? () => onPin(ME) : undefined} />}
       {presenter && (
         <div className="absolute overflow-hidden rounded-[20px]" style={box(frame)}>
-          <SharedBook whose={`${firstOf(presenter)}’s`} />
+          <SharedBook meet={Boolean(l.h.meet)} whose={`${firstOf(presenter)}’s`} />
           <span aria-hidden className={YELLOW_RING} />
         </div>
       )}
       {l.h.on.map((n) => (
-        <Tile key={n} l={l} n={n} rect={out[n]} lead={n === lead} pinned={pin === n && !(l.sharing && n === ME)} large={flipped} onPin={() => onPin(n)} />
+        <Tile key={n} l={l} n={n} rect={out[n]} lead={n === lead} pinned={pin === n && !(l.sharing && n === ME)} large={flipped} corner={n === corner} onPin={() => onPin(n)} />
       ))}
     </>
   );

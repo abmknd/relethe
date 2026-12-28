@@ -53,10 +53,10 @@ they don't hold up launch. Group chats are dropped for good.
 
 NEXT, IN THIS ORDER:
   1. The SALON'S CALL was rebuilt to the owner's own design (`Salon call.html`,
-     2026-12-27) and waits for their look. The design stands: don't redesign it
-     unasked, and don't start 1C before they have settled it.
-  2. Then batch 1C, the screens that don't exist yet, starting with the match
-     call: join screen and lobby. It reuses the salon call's parts.
+     2026-12-27). The design stands: don't redesign it unasked.
+  2. Batch 1C, the screens that don't exist yet. The match call is built (lobby
+     and call; 2026-12-28), with the owner's notes in. Next is the review
+     after a call, which also asks whether they were who you expected.
 HANDOFF.md section 1, "Batch 1C: before you start", has the detail. Desktop
 only: phones wait for 1E. On screen the feature is always ROOMS, though the
 owner may call it "communities". Read "Batch 1B" too: its audits are rules.
@@ -403,7 +403,12 @@ structure and words were kept; its hand-made parts became ours.
 | `openHouse.tsx` | The floating Open-house widget |
 | `salonCall.tsx` | A salon you have joined, full screen, and what shows after you leave or it ends |
 | `salonStage.tsx`, `salonLayout.ts` | The pictures, the shared screen and the listeners; the sizes they take |
-| `salonFloat.tsx`, `callDevices.tsx` | The small window while you present; the Mic and camera dialog |
+| `salonFloat.tsx`, `callDevices.tsx` | The small window while you present; the Test devices dialog |
+| `matchCall.tsx`, `matchDoor.tsx` | A match's call; the lobby before it |
+| `matchCallStore.ts`, `matchTalk.ts` | Its steps and the `?call=` scenes; sample talk |
+| `callPage.ts`, `callPageParts.tsx` | What the two full-screen calls share |
+| `captions.ts` | Captions: one line, at the speed of speech |
+| `meetingTag.tsx` | The four meeting tags, on Matches and Upcoming |
 | `salonTalk.ts` | Sample talk, chat and raised hand for "Portfolio review" |
 | `callParts.tsx` | What those two share: people, chat, mic, reactions, settings |
 | `roomsEvents.tsx` | Salons, and one salon's pop-up |
@@ -613,8 +618,6 @@ Member; "Host" is whoever opened an Open-house or a salon.
 **Not done:**
 - The owner's reference for the Room rules tab never arrived; it was built
   without one.
-- There is no screen for a match's own call, so refusing a salon because you're
-  in a meeting can't be shown yet (batch 1C). JOIN CALL is refused while you're in a salon.
 - Group chats are dropped, not owed (owner, 2026-12-26): people create a room.
 - Illustrations for "You're not in any rooms" and "No Open-house running". Both
   use the empty box for now.
@@ -653,19 +656,20 @@ check both.
 | The small widget | `openHouse.tsx` |
 | JOIN CALL and RESCHEDULE | `upcoming.tsx`, `meetingDialogs.tsx`, `upcomingStore.ts` |
 
-**What a match call is likely to need** (Claude's reading, told to the owner, not
-yet decided): the pictures, one large or even, mic, camera, screen, captions,
-reactions, clock, LEAVE, chat and the small widget. Not hosts and co-hosts,
-raising a hand, the invite link, the People list, or ending it for everyone.
+**The match call is built** (2026-12-28; rules in design.md 5.20, "A match's
+call"). To see it: Matches > Upcoming > JOIN CALL. `/prototype?call=late` (they
+don't turn up), `gone` (their connection drops), `lost` (yours does) and `failed`
+(it won't open) show the rest. JOIN CALL opens at any time in the prototype.
 
-**Ask the owner, or watch for it in their notes:**
-- A match call is always two: one large picture, or both the same size?
-- What one person sees while they wait for the other.
-- The lobby and join screen ("this is who I expected") lean on decision 1 in the
-  Launch Plan: whether a suggestion shows who the person is.
+**Decided (owner, 2026-12-28):** suggestions show the name and photo.
+"Is this who you expected?" is not asked before the call. It is a step of the
+review after it, and its design is still to be decided with the owner.
+**Claude's choices, for the owner to confirm:** two pictures the same size; the
+ice breakers as the conversation starters; the page on your shared screen in a
+match's call is Mill's On Liberty (Berlin is still in copyright).
 
-**The rest of 1C** is listed in the Launch Plan. Suggested order: the call, then
-the review after it, missed calls, a meeting that couldn't be scheduled,
+**The rest of 1C** is listed in the Launch Plan. Suggested order: the
+review after the call, missed calls, a meeting that couldn't be scheduled,
 sign-in, Premium activated, and admin last, since it is the first to be cut.
 
 ---

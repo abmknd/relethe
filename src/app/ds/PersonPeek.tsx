@@ -5,6 +5,8 @@ import { BadgeButton } from './BadgeButton';
 import { FollowButton } from './Follow';
 import { HoverCard, PeekCounts } from './HoverCard';
 import { PersonLinkContext, PersonPeekContext, useFollowing, type PersonPeekData, type PersonRef } from './personLink';
+import { GenderMeta, LocationMeta } from './Meta';
+import { Tag } from './Tag';
 import { VerifiedBadge } from './VerifiedBadge';
 import { BODY_4A, TITLE_3 } from './type';
 
@@ -41,7 +43,21 @@ export function PersonPeek({
   );
 }
 
-function PersonCardBody({ who, data, onClose }: { who: PersonRef; data: PersonPeekData; onClose: () => void }) {
+/** The same card standing in a page: beside a match's call, in its Brief. What
+ *  they do, where, and their pronouns, one under the other, in place of the bio
+ *  (owner, 2026-12-28). `onLeave`
+ *  runs before it opens their profile or your messages. */
+export function PersonGlance({ who, onLeave }: { who: PersonRef; onLeave: () => void }) {
+  const data = useContext(PersonPeekContext)?.lookup(who);
+  if (!data) return null;
+  return (
+    <section aria-label={`${data.name}, at a glance`} className="flex w-full flex-col overflow-hidden rounded-[16px] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)]">
+      <PersonCardBody who={who} data={data} onClose={onLeave} facts />
+    </section>
+  );
+}
+
+function PersonCardBody({ who, data, onClose, facts = false }: { who: PersonRef; data: PersonPeekData; onClose: () => void; facts?: boolean }) {
   const message = useContext(PersonPeekContext)?.message;
   const openProfile = useContext(PersonLinkContext);
   const [following, setFollowing] = useFollowing(data.handle);
@@ -92,7 +108,14 @@ function PersonCardBody({ who, data, onClose }: { who: PersonRef; data: PersonPe
           </button>
           <span className={'truncate text-[var(--text-default-placeholder)] ' + BODY_4A}>{data.handle}</span>
         </div>
-        {data.bio && <p className={'line-clamp-3 text-[var(--text-default-body)] ' + BODY_4A}>{data.bio}</p>}
+        {facts && (
+          <div className="flex flex-col items-start gap-[8px]">
+            {data.vocation && <Tag size="xs">{data.vocation}</Tag>}
+            {data.location && <LocationMeta>{data.location}</LocationMeta>}
+            {data.gender && <GenderMeta type={data.gender} size="md">{data.pronouns}</GenderMeta>}
+          </div>
+        )}
+        {!facts && data.bio && <p className={'line-clamp-3 text-[var(--text-default-body)] ' + BODY_4A}>{data.bio}</p>}
         {data.followers && data.following && (
           <PeekCounts items={[[data.following, 'Following'], [data.followers, 'Followers']]} />
         )}

@@ -6,7 +6,8 @@ import type { AvatarName } from '../../assets/avatars';
  * Split out of `upcoming.tsx` so that file exports components only and keeps
  * its fast-refresh boundary, the same reason `messagesData.ts` exists.
  *
- * EVERY STRING HERE IS THE FRAME'S. The three meetings, both date lines per
+ * EVERY STRING HERE IS THE FRAME'S, except the cities, which are the ones on
+ * their profiles (2026-12-28). The three meetings, both date lines per
  * card, the signal copy with its two highlighted spans, the six availability
  * rows and the footer note are transcribed rather than written.
  *
@@ -17,15 +18,15 @@ import type { AvatarName } from '../../assets/avatars';
  * build and the file drift apart.
  */
 
-/** One `meet-info` Tag. The frame runs `next up` green then `upcoming` amber. */
-export type MeetTag = { label: string; tone: 'success' | 'warning' };
+/** Where a meeting stands. The tags are in `meetingTag.tsx`. */
+export type MeetState = 'upcoming' | 'next' | 'live' | 'met';
 
 export type Meeting = {
   name: string;
   handle: string;
   avatar: AvatarName;
   verified?: boolean;
-  tag: MeetTag;
+  state: 'upcoming' | 'next';
   /** `oct 16, wed` — Regular, `text/default/caption`. */
   day: string;
   /** `7:00 PM (est)` — Medium, `text/default/body`. */
@@ -34,6 +35,11 @@ export type Meeting = {
   when: { day: string; time: string };
   /** `signal-banner` 1085:19219 — plain strings and highlighted spans. */
   signal: (string | { link: string })[];
+  /** What you both like, as the signal says it. */
+  shared: string[];
+  /** They said they're coming. Moving the meeting asks them again. */
+  confirmed?: boolean;
+  moved?: boolean;
   /** `action-buttons` 1094:12139. Only the next meeting carries them. */
   actions?: boolean;
 };
@@ -41,31 +47,34 @@ export type Meeting = {
 export const MEETINGS: Meeting[] = [
   {
     name: 'Iris Morrow', handle: '@irismorrow', avatar: 'iris-morrow', verified: true,
-    tag: { label: 'next up', tone: 'success' },
+    state: 'next',
     day: 'oct 16, wed', time: '7:00 PM (est)', when: { day: 'WED', time: '7:00 PM' },
     signal: [
-      'Meet ', { link: 'Iris' }, ', your next Relethe meeting; based in ', { link: 'London' },
+      'Meet ', { link: 'Iris' }, ', your next Relethe meeting; based in ', { link: 'Copenhagen' },
       '. You are both interested in Simulation Theory, AGI and Alignment Policies.',
     ],
+    shared: ['Simulation Theory', 'AGI', 'Alignment Policies'], confirmed: true,
     actions: true,
   },
   {
     name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark', verified: true,
-    tag: { label: 'upcoming', tone: 'warning' },
+    state: 'upcoming',
     day: 'oct 17, THU', time: '5:00 PM (est)', when: { day: 'THU', time: '5:00 PM' },
     signal: [
-      'Meet ', { link: 'Theo' }, ', your upcoming Relethe meeting; based in ', { link: 'New York' },
+      'Meet ', { link: 'Theo' }, ', your upcoming Relethe meeting; based in ', { link: 'San Francisco' },
       '. You are both interested in RPG, Running and Animal Rights.',
     ],
+    shared: ['RPG', 'Running', 'Animal Rights'],
   },
   {
     name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', verified: true,
-    tag: { label: 'upcoming', tone: 'warning' },
+    state: 'upcoming',
     day: 'oct 18, THU', time: '6:00 PM (est)', when: { day: 'THU', time: '6:00 PM' },
     signal: [
-      'Meet ', { link: 'Marcus' }, ', your upcoming Relethe meeting; based in ', { link: 'Tokyo' },
+      'Meet ', { link: 'Marcus' }, ', your upcoming Relethe meeting; based in ', { link: 'Lisbon' },
       '. You are both interested in Tennis, Turkish Coffee and Rembrandt.',
     ],
+    shared: ['Tennis', 'Turkish Coffee', 'Rembrandt'], moved: true,
   },
 ];
 

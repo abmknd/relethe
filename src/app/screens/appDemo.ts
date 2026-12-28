@@ -161,35 +161,42 @@ export const POSTS: PostRecord[] = [
 ];
 
 /**
- * `match-card-0` 908:23117's view model. `PersonRecord` is the shared shape
- * every page in the matches family renders; `signal` is the banner under it.
- *
- * THE LINK TONE IS PER-ROW. An upcoming call reads
- * `text/default/highlight-blue` because the date is actionable; a meeting that
- * already happened reads `text/default/subtle`. 908:23164 is the grey one.
+ * YOUR MATCHES. The Blue 50 card under a bio says two things only: when you were
+ * introduced and what has happened since, then when you are meeting or when you met
+ * (owner, 2026-12-28). When you are meeting is read from the meetings on Upcoming, so the two agree.
  */
 export type MatchRow = PersonRecord & {
-  signal: { pre: string; link: string; post: string; tone?: 'blue' | 'subtle' };
+  introduced: string;
+  /** Set once you have had the call, and whether you have spoken since. */
+  met?: string;
+  inTouch?: boolean;
 };
 
 export const MATCHES: MatchRow[] = [
   {
     name: 'Iris Morrow', handle: '@irismorrow', avatar: 'iris-morrow', verified: true,
-    status: { label: 'Upcoming', tone: 'primary' },
     bio: "I collect other people's decision-making habits, then borrow the ones that survive contact with a deadline.",
-    signal: { pre: 'Video ', link: 'call on 05 Mar, 12:00PM', post: '. Two people in your Monday cohort follow her.' },
+    introduced: 'Mon, Oct 14',
   },
   {
     name: 'Theo Lark', handle: '@theolark', avatar: 'theo-lark', verified: true,
-    status: { label: 'Upcoming', tone: 'primary' },
     bio: 'Ex-journalist writing about decision science. I ask one more question than is comfortable.',
-    signal: { pre: 'Voice ', link: 'call on 09 Mar, 8:30AM', post: '. You both wrote about the same idea a week apart.' },
+    introduced: 'Mon, Oct 14',
   },
   {
     name: 'Marcus Jin', handle: '@marcusjin', avatar: 'marcus-jin', verified: true,
-    status: { label: 'Met', tone: 'success' },
     bio: 'I write software early and walk the city late. Most of what I build gets designed in that quiet hour.',
-    signal: { pre: 'You ', link: 'met on 10 Feb', post: '. He endorsed you afterwards.', tone: 'subtle' },
+    introduced: 'Mon, Oct 14',
+  },
+  {
+    name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant', verified: true,
+    bio: 'I run small salons for people who would rather argue well than agree fast. Ten chairs, one question, no slides. Previously product at two Toronto startups.',
+    introduced: 'Mon, Oct 7', met: 'Thu, Oct 10, 5:00 PM', inTouch: true,
+  },
+  {
+    name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin', verified: true,
+    bio: 'I keep Relethe a place where people can be candid without being careless. Trust & Safety from Kuala Lumpur. Ask me how disavowals work.',
+    introduced: 'Mon, Sep 30', met: 'Wed, Oct 2, 7:00 PM',
   },
 ];
 

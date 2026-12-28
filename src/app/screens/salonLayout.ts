@@ -63,6 +63,30 @@ function layout(W: number, H: number, up: string[], { share, even, narrow, phone
   return { out, screen: big };
 }
 
+/** How wide a salon's pictures get in the same window, one large with four beside
+ *  it. A match's call keeps to it, so two pictures don't run to the edges. Its own
+ *  field is taller by the salon's name and listeners rows. */
+const SALON_ROWS = 104;
+const salonWide = (W: number, H: number) => {
+  const h = Math.min(H - SALON_ROWS, ((W - GAP) / WIDE + (GAP * 3) / 4) / 1.25);
+  return Math.min(W, h * WIDE + GAP + ((h - GAP * 3) / 4) * WIDE);
+};
+
+/** Them large and your frame smaller: beside each other, or one over the other
+ *  where it is narrow. */
+function pair(W: number, H: number, narrow: boolean): [Rect, Rect] {
+  const part = narrow ? 0.45 : 0.28;
+  const big = narrow ? Math.min(W, ((H - GAP) / (1 + part)) * WIDE) : Math.min((W - GAP) * (1 - part), H * WIDE);
+  const small = narrow ? big * part : Math.min((W - GAP) * part, big * 0.4);
+  const [a, b] = [small, big];
+  if (narrow) {
+    const y = (H - (a + b) / WIDE - GAP) / 2;
+    return [[(W - a) / 2, y, a, a / WIDE], [(W - b) / 2, y + a / WIDE + GAP, b, b / WIDE]];
+  }
+  const x = (W - a - b - GAP) / 2;
+  return [[x, (H - a / WIDE) / 2, a, a / WIDE], [x + a + GAP, (H - b / WIDE) / 2, b, b / WIDE]];
+}
+
 /** The stage's own size, and the whole call's width. */
 export function useSizes(root: RefObject<HTMLElement>, stage: RefObject<HTMLElement>, ready: boolean) {
   const [size, setSize] = useState({ W: 0, H: 0, vw: window.innerWidth });
@@ -92,7 +116,7 @@ export function useStage(l: Live, { W, H, phone, pin, even, flipped }: { W: numb
   const { on } = l.h;
   const sharing = Boolean(l.sharing);
   const showing = sharing || Boolean(presenterOf(l));
-  let up = on.filter((n) => !(sharing && n === ME) && (camOn(l, n) || n === l.talking || n === pin));
+  let up = on.filter((n) => !(sharing && n === ME) && (Boolean(l.h.meet) || camOn(l, n) || n === l.talking || n === pin));
   if (up.length === 0 && !showing) up = on.includes(l.h.host) ? [l.h.host] : on.slice(0, 1);
   const most = phone ? (showing && H < 330 ? 3 : MOST_PHONE) : MOST;
   while (up.length > most) {
@@ -111,7 +135,21 @@ export function useStage(l: Live, { W, H, phone, pin, even, flipped }: { W: numb
   }
   if (spots.join('|') !== was.join('|')) setWas(spots);
 
-  const { out, screen } = layout(W, H, spots, { share: showing, even, narrow: phone || W < H * 1.15, phone });
+  /* A match's call is two people: side by side, or whoever you pressed large
+     with the other in the corner. On a phone, one over the other. */
+  const corner = l.h.meet && !showing && pin && spots.length === 2 && spots.includes(pin) ? spots.find((n) => n !== pin) : undefined;
+  const narrow = phone || W < H * 1.15;
+  const wide = l.h.meet && !narrow ? salonWide(W, H) : W;
+  /* Sharing in a match's call: them large, or your frame large with them in its
+     bottom left corner. */
+  const theirs = l.h.meet && sharing ? spots[0] : undefined;
+  const guest = pin === ME ? theirs : undefined;
+  const two = theirs && pin === theirs ? pair(wide, H, narrow) : undefined;
+  const all = Math.min(wide, H * WIDE);
+  const placed = guest ? { out: {}, screen: [(wide - all) / 2, (H - all / WIDE) / 2, all, all / WIDE] as Rect } : two && theirs ? { out: { [theirs]: two[1] }, screen: two[0] } : layout(wide, H, corner && pin ? [pin] : spots, { share: showing, even: even || (Boolean(l.h.meet) && phone && !corner), narrow, phone });
+  const over = (r: Rect): Rect => [r[0] + (W - wide) / 2, r[1], r[2], r[3]];
+  const out = Object.fromEntries(Object.entries(placed.out).map(([n, r]) => [n, over(r)]));
+  const screen = placed.screen && over(placed.screen);
   /* While you share, you and your screen share one frame: one of you large, the
      other in its corner. */
   const frame: Rect = screen ?? [0, 0, 0, 0];
@@ -119,12 +157,14 @@ export function useStage(l: Live, { W, H, phone, pin, even, flipped }: { W: numb
   const inset = phone ? 8 : 16;
   const mini: Rect = [frame[0] + frame[2] - mw - inset, frame[1] + inset, mw, Math.round(mw / WIDE)];
   if (sharing) out[ME] = flipped ? frame : mini;
+  if (corner) out[corner] = mini;
+  if (guest) out[guest] = [frame[0] + inset, frame[1] + frame[3] - mini[3] - inset, mw, mini[3]];
   /* The room's name and the clock line up with the pictures' outer edges, and
      the captions sit close under them. */
   const boxes = [...spots.map((n) => out[n]), screen].filter((r): r is Rect => Boolean(r));
   const slack = boxes.length ? Math.max(0, Math.min(...boxes.map((b) => b[0]), (W - 300) / 2)) : 0;
   const rise = boxes.length ? -Math.round(Math.max(0, H - Math.max(...boxes.map((b) => b[1] + b[3]))) / 2) : 0;
-  return { up, lead, out, frame, mini, showing, slack: Math.round(slack), rise };
+  return { up, lead, corner: corner ?? guest, out, frame, mini, showing, slack: Math.round(slack), rise };
 }
 
 /** Everyone who isn't on the stage. You sit first, then a raised hand, then an

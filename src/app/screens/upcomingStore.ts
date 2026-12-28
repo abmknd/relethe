@@ -26,12 +26,12 @@ const inOrder = (ms: Meeting[]): Meeting[] =>
     .map((m, i) => ({
       ...m,
       actions: i === 0,
-      tag: i === 0 ? { label: 'next up', tone: 'success' } : { label: 'upcoming', tone: 'warning' },
+      state: i === 0 ? 'next' : 'upcoming',
     }));
 
 export const moveMeeting = (handle: string, when: When) =>
   meetings.set((ms) =>
-    inOrder(ms.map((m) => (m.handle === handle ? { ...m, when, day: DATE[when.day], time: `${when.time} (est)` } : m))),
+    inOrder(ms.map((m) => (m.handle === handle ? { ...m, when, moved: true, confirmed: false, day: DATE[when.day], time: `${when.time} (est)` } : m))),
   );
 export const cancelMeeting = (handle: string) =>
   meetings.set((ms) => inOrder(ms.filter((m) => m.handle !== handle)));

@@ -281,6 +281,7 @@ export default function PrototypePage() {
         const stat = (label: string) => p.stats.find((s) => s.label === label)?.value;
         return {
           name: p.name, handle: p.handle, avatar: p.avatar, verified: p.verified, bio: p.bio, banner: p.banner,
+          vocation: p.vocation, location: p.location, gender: p.gender, pronouns: p.pronouns,
           following: stat('Following'), followers: stat('Followers'),
         };
       },

@@ -1,20 +1,22 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Avatar, BREATHE_BUTTON, BREATHE_SURFACE, Button, Check, CopyTag, CountNob, EmptyState, FieldAction, FloatPanel, Icon, SearchBar, SwitchButton, Tooltip, useCopied,
-  type Glyph, BODY_4A, BODY_5A, TITLE_1, TITLE_2, TITLE_3, TITLE_4B,
+  Avatar, BREATHE_BUTTON, BREATHE_SURFACE, Button, Check, CopyTag, CountNob, EmptyState, FieldAction, FloatPanel, Icon, SearchBar, Tooltip, useCopied,
+  type Glyph, BODY_4A, BODY_5A, TITLE_2, TITLE_3, TITLE_4B,
 } from '../ds';
 import {
-  ArrowDown01SharpIcon, ArrowRight01SharpIcon, CallEndFilledIcon, ComputerIcon, CopyIcon, InformationDiamondIcon, LinkChainIcon, Message01Icon, MoreHorizontalCircle01Icon,
+  ArrowRight01SharpIcon, CallEndFilledIcon, ComputerIcon, CopyIcon, InformationDiamondIcon, LinkChainIcon, Message01Icon, MoreHorizontalCircle01Icon,
   RaiseHandIcon, SecurityIcon, SmileIcon, Tick02Icon, UserMultipleIcon,
 } from '../../assets/system-icons';
 import { ME, personOf } from './roomsSeed';
 import {
-  answerKnock, clock, firstOf, helps, houseOpen, leaveLive, leaveSalon, react, roomBy, roomModal, rooms, salonCode, salonLeft, salonLink, setDoor, stopPresenting, toggleCaptions,
+  answerKnock, clock, firstOf, helps, houseOpen, leaveLive, leaveSalon, roomBy, roomModal, rooms, salonCode, salonLeft, salonLink, setDoor, stopPresenting, toggleCaptions,
   toggleHand, toggleShare, walkIn, type Live,
 } from './roomsStore';
 import { CallChat, CallClock, CallPeople, CameraToggle, MicToggle, Tool, Waiting } from './callParts';
 import { MicAndCamera } from './callDevices';
+import { CALL_LINE, CALL_PAGE, useStill } from './callPage';
+import { Emojis, Fold, FootPop, Over, Said, Switch } from './callPageParts';
 import { Listeners, Stage } from './salonStage';
 import { presenterOf, useSizes, useStage } from './salonLayout';
 
@@ -32,8 +34,6 @@ import { presenterOf, useSizes, useStage } from './salonLayout';
 
 type Side = 'people' | 'chat' | null;
 type Pop = 'tools' | 'about' | 'link' | 'door' | null;
-const EMOJI: [string, string][] = [['👏', 'Clap'], ['❤️', 'Love'], ['😂', 'Laugh'], ['🔥', 'Fire'], ['🤔', 'Thinking']];
-const LINE = 'row-glare flex w-full cursor-pointer items-center gap-[12px] rounded-[8px] px-[12px] py-[10px] text-left text-[var(--text-default-heading)] ' + BODY_4A;
 
 function CopyLine({ text }: { text: string }) {
   const [copied, copy] = useCopied();
@@ -45,87 +45,11 @@ function CopyLine({ text }: { text: string }) {
   );
 }
 
-/** A bare 20 chevron: minimise, and close the panel. */
-function Fold({ label, tip, onClick }: { label: string; tip: string; onClick: () => void }) {
-  return (
-    <Tooltip label={tip}>
-      <button
-        type="button"
-        aria-label={label}
-        onClick={onClick}
-        className="rb-hit-exempt relative flex size-[20px] items-center justify-center text-[var(--icons-neutral-default)] before:absolute before:-inset-[10px] before:content-['']"
-      >
-        <Icon as={ArrowDown01SharpIcon} size={20} />
-      </button>
-    </Tooltip>
-  );
-}
-
-function Emojis({ done }: { done: () => void }) {
-  return (
-    <>
-      {EMOJI.map(([e, name]) => (
-        <button
-          key={e}
-          type="button"
-          aria-label={name}
-          onClick={() => {
-            react(e);
-            done();
-          }}
-          className={BREATHE_BUTTON + ' relative h-[44px] w-[46px] text-[24px] leading-[28px] transition-transform hover:scale-110'}
-        >
-          {e}
-        </button>
-      ))}
-    </>
-  );
-}
-
-/** A round button at the foot, and what opens over it. */
-function FootPop({ glyph, label, width, pill, children }: { glyph: Glyph; label: string; width: number; pill?: boolean; children: (shut: () => void) => ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const anchor = useRef<HTMLSpanElement>(null);
-  return (
-    <>
-      <span ref={anchor} className="flex"><Tool glyph={glyph} label={label} on={open} onClick={() => setOpen(!open)} /></span>
-      <FloatPanel open={open} onClose={() => setOpen(false)} anchor={anchor} label={label} width={width} align="center" pill={pill}>{children(() => setOpen(false))}</FloatPanel>
-    </>
-  );
-}
-
-const Switch = ({ name, on, onChange }: { name: string; on: boolean; onChange: () => void }) => (
-  <label className={LINE}><span className="flex-1">{name}</span><SwitchButton label={name} on={on} onChange={onChange} /></label>
-);
-
-/** Where the call was, once it is over for you. */
-function Over({ title, body, children }: { title: string; body: string; children: ReactNode }) {
-  return (
-    <div role="status" className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[8px] px-[24px] text-center">
-      <p className={'text-[var(--text-default-heading)] ' + TITLE_1}>{title}</p>
-      <p className={'text-[var(--color-grey-600)] ' + BODY_4A}>{body}</p>
-      <div className="mt-[16px] flex gap-[8px]">{children}</div>
-    </div>
-  );
-}
-const PAGE = 'app-root salon-call fixed inset-0 z-[90] flex overflow-hidden !bg-[var(--surface-neutral-default)] text-[var(--text-default-body)] ';
-
-/** The page behind stays put. */
-function useStill() {
-  useEffect(() => {
-    const was = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = was;
-    };
-  }, []);
-}
-
 /** You pressed LEAVE. The salon carries on. */
 export function SalonLeft({ id }: { id: string }) {
   useStill();
   return createPortal(
-    <section aria-label="You left the salon" className={PAGE}>
+    <section aria-label="You left the salon" className={CALL_PAGE}>
       <Over title="You left the salon" body="It carries on without you.">
         <Button tone="subtle" onClick={() => walkIn(id)}>GO BACK IN</Button>
         <Button
@@ -199,7 +123,7 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
     tools: (
       <div className="flex flex-col p-[8px]">
         {([['about', 'About this salon', InformationDiamondIcon], ['link', 'Address and invite code', LinkChainIcon], ...(runs ? [['door', 'Who can come in', SecurityIcon] as const] : [])] as const).map(([k, name, glyph]) => (
-          <button key={k} type="button" className={LINE} onClick={() => setPop(k)}><Icon as={glyph} size={16} />{name}</button>
+          <button key={k} type="button" className={CALL_LINE} onClick={() => setPop(k)}><Icon as={glyph} size={16} />{name}</button>
         ))}
       </div>
     ),
@@ -250,7 +174,7 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
   );
 
   return createPortal(
-    <section ref={root} aria-label={`Salon: ${h.title}`} data-component="salon-call" className={PAGE}>
+    <section ref={root} aria-label={`Salon: ${h.title}`} data-component="salon-call" className={CALL_PAGE}>
       {inIt ? (
         <>
           <main className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -316,15 +240,7 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
               </div>
             </div>
 
-            {l.captions ? (
-              <div aria-live="polite" className={'salon-ease grid shrink-0 place-items-center pb-[8px] pt-[16px] ' + (phone ? 'min-h-[84px]' : 'min-h-[64px]')} style={{ paddingInline: gutter, transform: `translateY(${stage.rise}px)` }}>
-                {l.talking && l.line && (
-                  <p key={l.talking + l.line} className="salon-said max-w-[min(68ch,100%)] text-balance rounded-[16px] bg-[var(--surface-secondary-subtle)] px-[20px] py-[8px] text-center text-[16px] font-medium leading-[24px] text-[var(--text-default-heading)] max-[740px]:px-[16px] max-[740px]:py-[6px]">
-                    <span className="text-[var(--text-primary-default)]">{firstOf(l.talking)}:</span> {l.line}
-                  </p>
-                )}
-              </div>
-            ) : <div className="h-[20px] shrink-0" />}
+            <Said l={l} width={W} phone={phone} gutter={gutter} rise={stage.rise} />
 
             <Listeners l={l} up={stage.up} width={W} phone={phone} onPin={keep} toPeople={() => setSide('people')} />
 
@@ -343,7 +259,7 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
                         <div role="group" aria-label="React" className="mb-[4px] flex justify-between border-b border-[var(--border-neutral-default)] pb-[4px]"><Emojis done={shut} /></div>
                         <button
                           type="button"
-                          className={LINE}
+                          className={CALL_LINE}
                           onClick={() => {
                             shut();
                             setSide('people');
@@ -358,13 +274,13 @@ export function SalonCall({ l, unread, onRead }: { l: Live; unread: number; onRe
                     {phone && <Switch name="Share your screen" on={Boolean(l.sharing)} onChange={share} />}
                     <button
                       type="button"
-                      className={LINE}
+                      className={CALL_LINE}
                       onClick={() => {
                         shut();
                         setGear(true);
                       }}
                     >
-                      <span className="flex-1">Mic and camera</span><Icon as={ArrowRight01SharpIcon} size={16} />
+                      <span className="flex-1">Test devices</span><Icon as={ArrowRight01SharpIcon} size={16} />
                     </button>
                   </div>
                 )}

@@ -1,9 +1,9 @@
 import type { HouseLine } from './roomsSeed';
 
 /** THE SAMPLE CONVERSATION in a salon that is on: who speaks, what the captions
- *  say, and for how long. What is said follows whoever has the screen (owner's
+ *  say. How long each takes is `captions.ts`. What is said follows whoever has the screen (owner's
  *  design, 2026-12-27). */
-export type Turn = [who: string, line: string, ms: number];
+export type Turn = [who: string, line: string];
 type Script = {
   talk: Turn[];
   /** Said while you share your screen, and while someone else does. */
@@ -20,23 +20,23 @@ type Script = {
 export const SALON_TALK: Record<string, Script> = {
   'portfolio-review': {
     talk: [
-      ['Anya Kurosawa', 'I kept the bad layer names. That is the honest part of the file.', 6400],
-      ['Theo Lark', 'So which part would you redo first?', 4600],
-      ['Anya Kurosawa', 'The empty state. I drew it last, and you can tell.', 5600],
-      ['River Castellano', 'Ours still says lorem ipsum. In production.', 5200],
-      ['Ana Duarte', 'Marcus, you are next. Open the real file, please.', 5600],
+      ['Anya Kurosawa', 'I kept the bad layer names. That is the honest part of the file.'],
+      ['Theo Lark', 'So which part would you redo first?'],
+      ['Anya Kurosawa', 'The empty state. I drew it last, and you can tell.'],
+      ['River Castellano', 'Ours still says lorem ipsum. In production.'],
+      ['Ana Duarte', 'Marcus, you are next. Open the real file, please.'],
     ],
     shown: [
-      ['Marcus Jin', 'It is not a portfolio. It is why I design the way I do.', 5800],
-      ['Theo Lark', 'I think a book counts as a slide, Marcus.', 4800],
-      ['Marcus Jin', 'Read the yellow part. That is every brief I ever got.', 5400],
-      ['Anya Kurosawa', 'A deception on the part of grammar. Yes.', 4600],
+      ['Marcus Jin', 'It is not a portfolio. It is why I design the way I do.'],
+      ['Theo Lark', 'I think a book counts as a slide, Marcus.'],
+      ['Marcus Jin', 'Read the yellow part. That is every brief I ever got.'],
+      ['Anya Kurosawa', 'A deception on the part of grammar. Yes.'],
     ],
     yours: [
-      ['Anya Kurosawa', 'So this is the book behind the whole portfolio?', 5200],
-      ['Theo Lark', 'I think a book counts as a slide.', 4600],
-      ['Ana Duarte', 'Read us the yellow part, please.', 4800],
-      ['River Castellano', 'A deception on the part of grammar. That is our homepage.', 5600],
+      ['Anya Kurosawa', 'So this is the book behind the whole portfolio?'],
+      ['Theo Lark', 'I think a book counts as a slide.'],
+      ['Ana Duarte', 'Read us the yellow part, please.'],
+      ['River Castellano', 'A deception on the part of grammar. That is our homepage.'],
     ],
     presenter: 'Marcus Jin',
     hand: 'Clara Tanaka',

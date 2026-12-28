@@ -5,7 +5,7 @@ import {
   type PanelRow, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_5,
 } from '../ds';
 import {
-  ArrowDown01SharpIcon, ArrowLeft02RoundIcon, CaptionsIcon, CaptionsOffIcon, CopyIcon, Edit02Icon, Flag02Icon, Message01Icon, MicOffIcon, RaiseHandIcon, SalonFilledIcon, Setting03Icon, SmileIcon,
+  ArrowDown01SharpIcon, ArrowLeft02RoundIcon, CaptionsIcon, CaptionsOffIcon, CopyIcon, Edit02Icon, Flag02Icon, Message01Icon, MicOffIcon, RaiseHandIcon, SalonFilledIcon, VideoOnFilledIcon, Setting03Icon, SmileIcon,
   Tick02Icon, UserGroupIcon, UserMultipleIcon, VolleyballFilledIcon, VolleyballIcon,
 } from '../../assets/system-icons';
 import { BUTTON_GLASS_LIGHT } from '../ds/glass';
@@ -20,6 +20,9 @@ import { LiveTag } from './roomsKit';
 import { houseName, useNow } from './roomsShared';
 import { SalonCall, SalonLeft } from './salonCall';
 import { SalonFloat } from './salonFloat';
+import { MatchCall, MatchLeft } from './matchCall';
+import { matchLeft } from './matchCallStore';
+import { useCue } from './captions';
 
 /**
  * THE OPEN-HOUSE YOU ARE IN (owner, 2026-12-24): voice only, and it floats, so
@@ -124,6 +127,7 @@ const TILES = 6;
 function Main({ l, toPeople }: { l: Live; toPeople: () => void }) {
   const { h } = l;
   const bare = l.captions;
+  const part = useCue(l.line, 38);
   /* The host, then you, so your raised hand and reactions always show; then the
      stage and whoever is listening. */
   const rank = (n: string) => (n === h.host ? 0 : n === ME ? 1 : onStage(h, n) ? 2 : 3);
@@ -164,10 +168,10 @@ function Main({ l, toPeople }: { l: Live; toPeople: () => void }) {
       )}
       {l.captions && (
         <div aria-live="polite" className="mt-auto min-h-[60px] rounded-[12px] bg-[var(--surface-neutral-subtle)] px-[14px] py-[12px]">
-          {l.line && l.talking ? (
+          {part && l.talking ? (
             <>
               <span className={'text-[var(--text-primary-default)] ' + TITLE_5}>{firstOf(l.talking)}</span>
-              <p className={'text-[var(--text-default-body)] ' + BODY_4A}>{l.line}</p>
+              <p className={'truncate text-[var(--text-default-body)] ' + BODY_4A}>{part}</p>
             </>
           ) : (
             <p className={'text-[var(--text-default-placeholder)] ' + BODY_4A}>Captions show here when someone speaks.</p>
@@ -225,17 +229,20 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
     else if (open) setFloat(false);
   }, [sharing, open, id]);
   const left = salonLeft.use();
+  const parted = matchLeft.use();
   if (!l && left) return <SalonLeft id={left} />;
+  if (!l && parted) return <MatchLeft h={parted} />;
   if (!l || !id) return null;
   const { h, phase } = l;
   if (open && h.salon) return <SalonCall key={id} l={l} unread={lines - read} onRead={() => setRead(lines)} />;
+  if (open && h.meet) return <MatchCall key={id} l={l} unread={lines - read} onRead={() => setRead(lines)} />;
   const host = h.host === ME;
   const unread = !chatting && lines > read;
   const place = 'fixed bottom-[24px] right-[calc(24px+var(--beside))] z-[50] max-[640px]:bottom-[calc(env(safe-area-inset-bottom)+96px)] max-[640px]:right-[16px] ';
   const crossed = 'fixed bottom-[24px] left-[24px] z-[50] ';
   const style = { '--beside': `${beside}px` } as CSSProperties;
 
-  if (!open && h.salon && float && phase === 'in') {
+  if (!open && (h.salon || h.meet) && float && phase === 'in') {
     return <SalonFloat l={l} className={away ? crossed : place} style={style} onShut={() => setFloat(false)} />;
   }
   if (!open) {
@@ -244,13 +251,13 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
         <button
           type="button"
           onClick={() => houseOpen.set(true)}
-          aria-label={`Open the ${h.salon ? 'salon' : 'Open-house'}: ${h.title}${unread ? ', new messages' : ''}`}
+          aria-label={`Open ${h.meet ? 'your call' : h.salon ? 'the salon' : 'the Open-house'}: ${h.title}${unread ? ', new messages' : ''}`}
           className={BREATHE_BUTTON + ' relative size-[48px] text-[var(--text-neutral-heading)]'}
         >
           {l.talking && <span aria-hidden className="absolute -inset-[6px] rounded-full bg-[var(--color-blue-200)] motion-safe:animate-[rb-pulse_2.4s_ease-in-out_infinite]" />}
           <span aria-hidden className={BREATHE_SURFACE + ' bg-[var(--surface-primary-default)] ' + DISC_SHADOW} />
-          <span className="relative flex"><Icon as={h.salon ? SalonFilledIcon : VolleyballFilledIcon} size={24} /></span>
-          <span className="absolute -right-[4px] -top-[4px] flex"><CountNob tone="secondary">{h.people}</CountNob></span>
+          <span className="relative flex"><Icon as={h.meet ? VideoOnFilledIcon : h.salon ? SalonFilledIcon : VolleyballFilledIcon} size={24} /></span>
+          {!h.meet && <span className="absolute -right-[4px] -top-[4px] flex"><CountNob tone="secondary">{h.people}</CountNob></span>}
         </button>
       </div>,
       document.body,

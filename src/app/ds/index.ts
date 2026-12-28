@@ -38,7 +38,7 @@ export { TipAt, TipLines, Tooltip } from './Tooltip';
 export {
   AppGoContext, BarredContext, BlockContext, DisavowContext, FollowContext, PersonLinkContext, PersonPeekContext, ReplyContext, useBarred, useFollowing, useMessage, usePersonLink, ViewerHandleContext, type AppPlace, type PersonPeekData, type PersonRef,
 } from './personLink';
-export { PersonPeek } from './PersonPeek';
+export { PersonGlance, PersonPeek } from './PersonPeek';
 export { DisavowDialog, RetractDialog } from './Disavow';
 export { VerdictDialog } from './VerdictDialog';
 export { PostMenu, type PostOutcome } from './PostMenu';

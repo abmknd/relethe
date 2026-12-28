@@ -72,7 +72,7 @@ export function SalonFloat({ l, className, style, onShut }: { l: Live; className
   const back = () => houseOpen.set(true);
   return createPortal(
     <section
-      aria-label="The salon, in a window that stays on top"
+      aria-label={`${h.meet ? 'Your call' : 'The salon'}, in a window that stays on top`}
       data-component="salon-float"
       style={style}
       className={'app-root salon-call flex h-[300px] w-[320px] flex-col overflow-hidden rounded-[12px] border border-[var(--border-neutral-subtle)] !bg-[var(--surface-neutral-default)] text-[var(--text-default-heading)] shadow-[0_8px_32px_0_rgba(0,0,0,0.24)] ' + className}
@@ -91,7 +91,7 @@ export function SalonFloat({ l, className, style, onShut }: { l: Live; className
                 {!large && (
                   <>
                     <span className={'mt-[8px] ' + TITLE_5}>{name}</span>
-                    <span className={'flex items-center gap-[4px] text-[var(--color-grey-600)] ' + BODY_6B}>{l.talking === who && <VoiceBars />}{who === h.host ? 'Host' : h.co.includes(who) ? 'Co-host' : 'Attendee'}</span>
+                    <span className={'flex items-center gap-[4px] text-[var(--color-grey-600)] ' + BODY_6B}>{l.talking === who && <VoiceBars />}{h.meet ? '' : who === h.host ? 'Host' : h.co.includes(who) ? 'Co-host' : 'Attendee'}</span>
                   </>
                 )}
               </span>
@@ -111,7 +111,7 @@ export function SalonFloat({ l, className, style, onShut }: { l: Live; className
           {l.sharing && (
             <>
               <div className={layer} style={large ? all : small}>
-                <SharedBook whose="Your" />
+                <SharedBook meet={Boolean(l.h.meet)} whose="Your" />
                 {large && <span className="absolute bottom-[8px] left-[8px] flex"><GlassTag>Your screen</GlassTag></span>}
               </div>
               <span className="absolute z-[4] flex" style={spot}>

@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import type { AvatarName } from '../../assets/avatars';
+import type { GenderType } from './Meta';
 import type { PostMediaSpec, PostRecord } from './Post';
 
 /**
@@ -41,6 +42,11 @@ export type PersonPeekData = {
   avatar?: AvatarName;
   verified?: boolean;
   bio?: string;
+  /** For the card that stands in a page: what they do, where, and who. */
+  vocation?: string;
+  location?: string;
+  gender?: GenderType;
+  pronouns?: string;
   /** The profile's banner, cropped as the profile crops it. */
   banner?: string;
   following?: string;

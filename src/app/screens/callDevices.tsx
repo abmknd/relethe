@@ -8,7 +8,7 @@ import { createStore } from './store';
 import { CameraToggle, MicToggle, VoiceBars } from './callParts';
 import { CameraPicture } from './salonStage';
 
-/** MIC AND CAMERA (owner's design, 2026-12-27): how you look, which devices are in
+/** TEST DEVICES (owner's design, 2026-12-27): how you look, which devices are in
  *  use, and whether they work. Sample devices; the prototype asks for none. */
 const DEVICES = {
   camera: ['MacBook Pro Camera', 'iPhone Camera'],
@@ -75,8 +75,8 @@ export function MicAndCamera({ l, open, onClose }: { l: Live; open: boolean; onC
   const [ringing, setRinging] = useState(false);
   const { avatar } = personOf(ME);
   return (
-    <Modal open={open} onClose={onClose} label="Mic and camera" width={440}>
-      <SettingsBar title="Mic and camera" action={<Button onClick={onClose}>DONE</Button>} />
+    <Modal open={open} onClose={onClose} label="Test devices" width={440}>
+      <SettingsBar title="Test devices" action={<Button onClick={onClose}>DONE</Button>} />
       <div className="flex w-full flex-col gap-[20px] p-[20px]">
         <div className="relative aspect-video shrink-0 overflow-hidden rounded-[12px] bg-[var(--surface-primary-subtle)]">
           {l.cam && avatar ? <CameraPicture n={ME} /> : (

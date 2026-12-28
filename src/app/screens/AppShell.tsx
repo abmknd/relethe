@@ -5,7 +5,7 @@ import {
   Button, CaughtUp, ComposePost, Divider, EmptyState, FloatingTabBar, Icon, InviteCard,
   MOBILE_TABBAR_CLEARANCE, MobileTopBar, RailStrip,
   NavItem, PageBar, PeopleCard, PersonCard, Post, ProfileMenu,
-  SectionLabel, BannerInfo, Sidebar, SuggestedProfile, TabBar as TabBarRow,
+  SectionLabel, SubCard, Sidebar, SuggestedProfile, TabBar as TabBarRow,
   Tag, TITLE_4B, TITLE_6,
   ToggleButton, type PostRecord,
 } from '../ds';
@@ -23,8 +23,12 @@ import {
 import {
   FEED_RAIL, FOLLOW, FOLLOW_MORE, MATCHES, ME, NAV, POSTS, RAILS,
   type Profile,
+  type MatchRow,
 } from './appDemo';
+import { MeetingTag } from './meetingTag';
 import { myPosts, postKey } from './profileStore';
+import type { Meeting } from './upcomingData';
+import { dateOf, meetings } from './upcomingStore';
 import { useInvite } from './useInvite';
 import { useProfilePin } from './useProfilePin';
 import { PageSearch } from './searching';
@@ -329,11 +333,23 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
 // Only `matches / matches` is built. The other four rails say so rather than
 // drawing this page under their name — see MATCH_PAGES in appDemo.
 
+/** What has happened since you were introduced. */
+const since = (m: MatchRow, call?: Meeting) => {
+  if (m.met) return m.inTouch ? 'You’ve kept in touch since.' : 'You haven’t been in touch since.';
+  if (!call) return 'You’ve cancelled the call.';
+  if (call.moved) return 'You’ve rescheduled since then.';
+  return call.confirmed ? 'They’ve confirmed the call.' : 'They haven’t confirmed yet.';
+};
+
 function MatchesView({ empty = false }: {
   /** PRODUCTION's new user, before any match. */
   empty?: boolean;
 } = {}) {
   const go = useContext(AppGoContext);
+  const booked = meetings.use();
+  /* Whoever you meet soonest first, as on Upcoming; the ones you have met after. */
+  const soon = (name: string) => (booked.findIndex((b) => b.name === name) + 1) || booked.length + 1;
+  const rows = [...MATCHES].sort((a, b) => soon(a.name) - soon(b.name)).map((m) => ({ m, call: booked.find((b) => b.name === m.name) }));
   const invite = useInvite();   /* before any return: hooks run in the same order every render */
   /* `Matches` in the copy spec, verbatim, with the handset (#11): it gives
      one polite nudge in its cradle, then rests. Nothing has called yet. */
@@ -354,9 +370,9 @@ function MatchesView({ empty = false }: {
   return (
     <div className="flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
       <PageBar title="Your matches" menu={[{ label: 'Invite someone', glyph: UserAdd02Icon, onSelect: invite }]} />
-      {MATCHES.map((m, i) => (
-        <PersonCard key={m.handle} person={m} divided={i < MATCHES.length - 1}>
-          <BannerInfo pre={m.signal.pre} link={m.signal.link} post={m.signal.post} tone={m.signal.tone} />
+      {rows.map(({ m, call }, i) => (
+        <PersonCard key={m.handle} person={{ ...m, status: (call || m.met) && <MeetingTag name={m.name} /> }} divided={i < rows.length - 1}>
+          <SubCard ruled line={m.met ? `Met ${m.met} (EST)` : call ? `Meeting ${dateOf(call.when)} (EST)` : 'No meeting booked'}>{`Introduced ${m.introduced}. ${since(m, call)}`}</SubCard>
         </PersonCard>
       ))}
     </div>

@@ -59,6 +59,8 @@ export type Room = {
   rules?: RoomRule[];
   /** The owner's greeting card, to everyone who comes in. */
   greeting?: string;
+  /** Shown as a plain note. Without it, the greeting is the 3D card. */
+  plainGreeting?: boolean;
   /** Created in this session, so it opens on the starter checklist. */
   made?: boolean;
   /** The starter checklist was put away. */
@@ -130,6 +132,8 @@ export type House = {
   id: string;
   /** The room, when the call is a salon and not an Open-house. */
   salon?: string;
+  /** When it was booked for, when the call is a match's meeting. */
+  meet?: string;
   host: string;
   title: string;
   /** When it went live. */

@@ -3,6 +3,8 @@ import { blueUpdateToast, greenSuccessToast, orangeDoneToast, redErrorToast } fr
 import type { PostMediaSpec, PostTag } from '../ds';
 import { createStore } from './store';
 import { SALON_TALK, type Turn } from './salonTalk';
+import { matchTalk } from './matchTalk';
+import { spoken } from './captions';
 import {
   COHOSTS_MAX, hourOf, isoOf, JOIN_MAX, ME, OWN_MAX, OWNS_MOST, personOf, ROOM_MAX, seedRooms, SPEAKERS_MAX, SUCCESSORS_MAX,
   type House, type WhoSpeaks, type Role, type Room, type RoomEvent, type RoomMember, type RoomPost, type RoomRule, type RoomsState,
@@ -304,7 +306,7 @@ export function createRoom(id: string, name: string, invited: string[]) {
   }));
   sendInvites(id, invited);
 }
-export const editRoom = (id: string, v: Pick<Room, 'name' | 'about' | 'pic' | 'bn' | 'greeting'>) => patchRoom(id, () => v);
+export const editRoom = (id: string, v: Pick<Room, 'name' | 'about' | 'pic' | 'bn' | 'greeting' | 'plainGreeting'>) => patchRoom(id, () => v);
 export const settleRoom = (id: string) => patchRoom(id, () => ({ set: true, handed: undefined }));
 export function muteRoom(r: Room) {
   patchRoom(r.id, () => ({ muted: !r.muted }));
@@ -467,7 +469,8 @@ export function dropCo(e: RoomEvent, n: string) {
  *  An Open-house is voice only (owner, 2026-12-24); a salon has the camera. */
 export type Live = {
   id: string;
-  phase: 'joining' | 'in' | 'lost' | 'failed' | 'ended';
+  /** `lobby` comes before a match's call opens. */
+  phase: 'lobby' | 'joining' | 'in' | 'lost' | 'failed' | 'ended';
   mic: boolean;
   cam: boolean;
   h: House;
@@ -493,6 +496,11 @@ export type Live = {
   asked?: string[];
   /** Each reaction once, to float up and go. */
   floats?: { id: number; n: string; e: string }[];
+  /** A MATCH'S OWN: where the other person is. `gone`
+   *  lost their connection. */
+  them?: 'away' | 'late' | 'here' | 'gone';
+  /** You pressed I'M READY before they came. */
+  ready?: boolean;
 };
 /** Who has you blocked. Nobody does until `?rooms=blocked`. */
 export const blocksMe = (handle?: string) => scene === 'blocked' && handle === personOf('Theo Lark').handle;
@@ -502,14 +510,14 @@ export const live = createStore<Live | null>(null);
 /** The salon you just left, until you go back in or close the page that says so. */
 export const salonLeft = createStore<string | null>(null);
 let timers: number[] = [];
-const later = (f: () => void, ms: number) => timers.push(window.setTimeout(f, ms));
+export const later = (f: () => void, ms: number) => timers.push(window.setTimeout(f, ms));
 const stop = () => {
   timers.forEach(clearTimeout);
   timers = [];
 };
 const now = () => new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-const tuneLive = (f: (l: Live) => Partial<Live>) => live.set((l) => (l ? { ...l, ...f(l) } : l));
-const tuneHouse = (f: (h: House) => Partial<House>) => {
+export const tuneLive = (f: (l: Live) => Partial<Live>) => live.set((l) => (l ? { ...l, ...f(l) } : l));
+export const tuneHouse = (f: (h: House) => Partial<House>) => {
   tuneLive((l) => ({ h: { ...l.h, ...f(l.h) } }));
   const l = live.get();
   if (l && !l.h.salon) patch((s) => ({ houses: s.houses.map((x) => (x.id === l.id ? l.h : x)) }));
@@ -552,8 +560,8 @@ let failNext = scene === 'failed';
 export function busy(next: string, id?: string) {
   const l = live.get();
   if (!l || l.id === id || l.phase === 'ended' || l.phase === 'failed') return false;
-  const out = l.h.salon ? 'Leave the salon' : l.h.host === ME ? 'End your Open-house' : 'Leave the Open-house';
-  redErrorToast(`You’re currently in ${l.h.salon ? 'a salon' : 'an Open-house'}.`, { description: `${out} to ${next}.` });
+  const out = l.h.meet ? `Leave your call with ${firstOf(l.h.host)}` : l.h.salon ? 'Leave the salon' : l.h.host === ME ? 'End your Open-house' : 'Leave the Open-house';
+  redErrorToast(`You’re currently in ${l.h.meet ? 'a call' : l.h.salon ? 'a salon' : 'an Open-house'}.`, { description: `${out} to ${next}.` });
   return true;
 }
 export function walkIn(id: string) {
@@ -775,7 +783,7 @@ const LINES = [
   'That’s the honest version. Start there.',
 ];
 /** The floor passes round, so the tiles and the captions have a voice. */
-function floor(turn: number) {
+function floor(turn: number, wait = 2400) {
   later(() => {
     const l = live.get();
     if (!l || l.phase === 'ended') return;
@@ -783,32 +791,33 @@ function floor(turn: number) {
     const all = l.mic ? [...voices, ME] : voices;
     /* A breath between two people. */
     const talking = turn % 4 === 3 ? undefined : all[Math.floor(turn / 4) % Math.max(1, all.length)];
-    tuneLive(() => ({ talking, line: talking && talking !== ME ? LINES[turn % LINES.length] : undefined }));
+    const line = talking && talking !== ME ? LINES[turn % LINES.length] : undefined;
+    tuneLive(() => ({ talking, line }));
     if (turn % 7 === 5) {
       const n = l.h.on.find((x) => x !== ME && x !== talking);
       if (n) react('👏', n);
     }
-    floor(turn + 1);
-  }, 2400);
+    floor(turn + 1, line ? spoken(line) : 2400);
+  }, wait);
 }
 
 /** A salon's talk: one person at a time, each for as long as their line takes.
  *  Anyone muted is passed over, and with your mic on you get a turn. */
-function talk(turn: number) {
+export function talk(turn: number) {
   const l = live.get();
   if (!l || l.phase === 'ended') return;
-  const script = SALON_TALK[l.id];
+  const script = l.h.meet ? matchTalk(l.h.host) : SALON_TALK[l.id];
   const turns: Turn[] = (script && (l.sharing ? script.yours : l.presenting ? script.shown : script.talk))
-    ?? l.h.on.filter((n) => n !== ME).map((n, i) => [n, LINES[i % LINES.length], 5000]);
+    ?? l.h.on.filter((n) => n !== ME).map((n, i) => [n, LINES[i % LINES.length]]);
   const able = turns.filter(([n]) => l.h.on.includes(n) && !l.h.muted.includes(n));
-  if (l.mic) able.push([ME, '', 3600]);
-  const [who, line, ms] = able[turn % Math.max(1, able.length)] ?? [undefined, '', 2400];
+  if (l.mic) able.push([ME, '']);
+  const [who, line] = able[turn % Math.max(1, able.length)] ?? [undefined, ''];
   tuneLive(() => ({ talking: who, line: line || undefined }));
   if (turn % 4 === 2) {
     const n = l.h.on.find((x) => x !== ME && x !== who);
     if (n) later(() => react('👏', n), 1800);
   }
-  later(() => talk(turn + 1), ms);
+  later(() => talk(turn + 1), line ? spoken(line) : 3000);
 }
 /** What happens in a salon while you are in it: a hand goes up, a line comes in,
  *  and whatever the review scene is about. */

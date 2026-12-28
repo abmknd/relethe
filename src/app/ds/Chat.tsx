@@ -59,8 +59,9 @@ export function Bubble({
   children,
 }: {
   /** Off for every bubble of a run but its last: the squared corner points at
-   *  who spoke, and a run is signed once (`chatRuns.ts`). */
-  tail?: boolean;
+   *  who spoke, and a run is signed once (`chatRuns.ts`). `top`: the signature is
+   *  over the run, as in a salon's chat, so the corner under it is the square one. */
+  tail?: boolean | 'top';
   /** Omitted when the bubble's content is all `children` — the assistant's
    *  answers carry a heading and blue links, which a plain string cannot. */
   text?: string;
@@ -69,7 +70,7 @@ export function Bubble({
 }) {
   const paras = text ? text.split('\n') : [];
   return (
-    <div className={BUBBLE + ' flex flex-col gap-[4px] ' + BUBBLE_TONE[tone] + (tail ? '' : ' !rounded-[12px]')}>
+    <div className={BUBBLE + ' flex flex-col gap-[4px] ' + BUBBLE_TONE[tone] + (tail === 'top' ? ' !rounded-[12px] ' + (tone === 'out' ? '!rounded-tr-[4px]' : '!rounded-tl-[4px]') : tail ? '' : ' !rounded-[12px]')}>
       {paras.map((t, i) => (
         <p key={i}>{t}</p>
       ))}

@@ -148,6 +148,8 @@ export type House = {
   muted: string[];
   /** Whose camera is off, in a salon. */
   dark?: string[];
+  /** Who joined a salon on a phone: their camera sends an upright picture. */
+  phones?: string[];
   who: WhoSpeaks;
   /** What people did to it in the list, before you. */
   up?: number;
@@ -329,7 +331,7 @@ export const seedRooms = (): RoomsState => attended({
     P('welcome', 'the-tuesday-room', ME,'June', 'Tuesdays at 7. Bring one thing you are stuck on, and say it in the first minute. If you have nothing, come anyway and ask better questions.', ['admin', 'salon'], [['Iris Morrow', 'June', 'Printing this out.']], { pin: true })
   ],
   events: [
-    { id: 'portfolio-review', name: 'Portfolio review, no slides allowed', room: 'design-leads-no-titles', no: 10, ...started(40, 90), by: 'Ana Duarte', co: [ME], out: [], going: 18, mine: true, about: 'Share your screen, open the real file, and talk about the part you would redo.', list: ['Ana Duarte', 'Anya Kurosawa', 'River Castellano', 'Theo Lark', 'Marcus Jin'] },
+    { id: 'portfolio-review', name: 'Portfolio review, no slides allowed', room: 'design-leads-no-titles', no: 10, ...started(40, 90), by: 'Ana Duarte', co: ['Theo Lark', ME], out: [], going: 18, mine: true, about: 'Share your screen, open the real file, and talk about the part you would redo.', list: ['Ana Duarte', 'Anya Kurosawa', 'River Castellano', 'Theo Lark', 'Marcus Jin', 'Priya Nair'] },
     { id: 'number-first', name: 'Give me the number first', room: 'climate-capital', no: 12, ...started(15, 60), by: 'Eleanor Hughes', co: ['Sofia Mendes'], out: [ME], going: 9, mine: false, about: 'Fund operators only this time. One metric each, then we argue about it.', list: ['Eleanor Hughes', 'Sofia Mendes', 'Anika Sharma', 'Remi Falade'] },
     { id: 'week-12', name: 'Tuesday Room, week 12', room: 'the-tuesday-room', no: 27, date: '2027-02-02', start: '19:00', end: '20:00', by: ME, co: ['Iris Morrow'], out: [], going: 7, mine: true, about: 'The weekly call. Bring the thing you have been avoiding.', list: ['Iris Morrow', 'Abel Kant', 'Maya Frost', 'Monty Wei', 'Lauren Shepard', 'George Tracy'] },
     { id: 'teardown-night', name: 'Teardown night, pricing pages', room: 'second-time-founders', no: 17, date: '2027-02-05', start: '18:00', end: '19:30', by: 'Priya Nair', co: [], out: [], going: 20, mine: true, about: 'Five pricing pages, ten minutes each. Bring yours if you can take it.', list: ['Priya Nair', 'Marcus Webb', 'Eleanor Hughes', 'Anika Sharma'] },

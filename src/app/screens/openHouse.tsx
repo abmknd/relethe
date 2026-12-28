@@ -12,13 +12,14 @@ import { BUTTON_GLASS_LIGHT } from '../ds/glass';
 import { SuccessFlutter } from '../../assets/spot-illustrations';
 import { HOUSE_TITLE_MAX, ME, personOf, type House } from './roomsSeed';
 import {
-  ago, denyFloor, firstOf, giveFloor, helps, houseLink, houseOpen, leaveLive, live, maySpeak, onStage, roomModal, setHouseTitle, startCreate, toggleCaptions, toggleHand,
+  ago, denyFloor, firstOf, giveFloor, helps, houseLink, houseOpen, leaveLive, live, maySpeak, onStage, roomModal, salonLeft, setHouseTitle, startCreate, toggleCaptions, toggleHand,
   useRoomsGo, walkIn, type Live,
 } from './roomsStore';
 import { CallChat, CallPeople, CallSettings, MicToggle, ReactTray, Tool, VoiceBars, Waiting } from './callParts';
 import { LiveTag } from './roomsKit';
 import { houseName, useNow } from './roomsShared';
-import { SalonCall } from './salonCall';
+import { SalonCall, SalonLeft } from './salonCall';
+import { SalonFloat } from './salonFloat';
 
 /**
  * THE OPEN-HOUSE YOU ARE IN (owner, 2026-12-24): voice only, and it floats, so
@@ -215,6 +216,16 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
   useEffect(() => {
     if (chatting) setRead(lines);
   }, [chatting, lines]);
+  /* While you present and the call is folded away, a small window stands in for
+     the disc, until you close it. */
+  const [float, setFloat] = useState(false);
+  const sharing = Boolean(l?.sharing);
+  useEffect(() => {
+    if (sharing) setFloat(true);
+    else if (open) setFloat(false);
+  }, [sharing, open, id]);
+  const left = salonLeft.use();
+  if (!l && left) return <SalonLeft id={left} />;
   if (!l || !id) return null;
   const { h, phase } = l;
   if (open && h.salon) return <SalonCall key={id} l={l} unread={lines - read} onRead={() => setRead(lines)} />;
@@ -224,6 +235,9 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
   const crossed = 'fixed bottom-[24px] left-[24px] z-[50] ';
   const style = { '--beside': `${beside}px` } as CSSProperties;
 
+  if (!open && h.salon && float && phase === 'in') {
+    return <SalonFloat l={l} className={away ? crossed : place} style={style} onShut={() => setFloat(false)} />;
+  }
   if (!open) {
     return createPortal(
       <div className={'app-root !bg-transparent ' + (away ? crossed + 'max-[640px]:bottom-auto max-[640px]:left-[16px] max-[640px]:top-[calc(env(safe-area-inset-top)+80px)]' : place)} style={style}>

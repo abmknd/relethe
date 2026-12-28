@@ -20,15 +20,17 @@ const OUT_MS = 120;
  * It opens under its anchor, or over it when the window ends first, and fades
  * and scales from 95% (150 in, 120 out).
  */
-export function FloatPanel({ open, onClose, anchor, label, width, align = 'left', children }: {
+export function FloatPanel({ open, onClose, anchor, label, width, align = 'left', pill = false, children }: {
   open: boolean;
   onClose: (why?: 'escape') => void;
   anchor: RefObject<HTMLElement>;
   /** Names the panel for assistive tech. */
   label: string;
   width: number;
-  /** Which edge of the anchor it lines up with. */
-  align?: 'left' | 'right';
+  /** Which edge of the anchor it lines up with, or its middle. */
+  align?: 'left' | 'right' | 'center';
+  /** Round-ended, for a single row of buttons (the salon's reactions). */
+  pill?: boolean;
   children: ReactNode;
 }) {
   const panel = useRef<HTMLDivElement>(null);
@@ -45,7 +47,7 @@ export function FloatPanel({ open, onClose, anchor, label, width, align = 'left'
     const w = card.offsetWidth;
     const under = window.innerHeight - r.bottom;
     const up = under < h + 16 && r.top > under;
-    const x = align === 'left' ? r.left : r.right - w;
+    const x = align === 'left' ? r.left : align === 'right' ? r.right - w : r.left + (r.width - w) / 2;
     setAt({
       left: Math.max(8, Math.min(x, window.innerWidth - w - 8)),
       top: Math.max(8, Math.min(up ? r.top - 8 - h : r.bottom + 8, window.innerHeight - h - 8)),
@@ -79,7 +81,7 @@ export function FloatPanel({ open, onClose, anchor, label, width, align = 'left'
         data-state={open ? 'open' : 'closed'}
         style={{ width, transformOrigin: `${at?.up ? 'bottom' : 'top'} ${align}` }}
         className={
-          'rb-float max-w-[calc(100vw-16px)] rounded-[16px] border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] ' +
+          'rb-float max-w-[calc(100vw-16px)] ' + (pill ? 'rounded-[28px]' : 'rounded-[16px]') + ' border border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] ' +
           'text-[var(--text-default-body)] shadow-[0_1px_10px_0_rgba(0,0,0,0.02),1px_0_10px_0_rgba(0,0,0,0.02)]'
         }
       >

@@ -58,6 +58,7 @@ export function Modal({
   onClose,
   label,
   top = 'compose',
+  width,
   children,
 }: {
   open: boolean;
@@ -66,6 +67,9 @@ export function Modal({
    *  heading — the card opens straight into the author row. */
   label: string;
   top?: keyof typeof OVERLAY_TOP;
+  /** Narrower than the 560 card. It then stands in the middle of the window, as a
+   *  dialog does. */
+  width?: number;
   children: ReactNode;
 }) {
   const card = useRef<HTMLDivElement>(null);
@@ -157,14 +161,15 @@ export function Modal({
         surface.css for the pin.
       */}
       <div
-        style={{ paddingTop: OVERLAY_TOP[top], paddingBottom: OVERLAY_TOP[top] }}
-        className="flex h-full w-full items-start justify-center px-[16px]"
+        style={width ? { paddingBlock: 12 } : { paddingTop: OVERLAY_TOP[top], paddingBottom: OVERLAY_TOP[top] }}
+        className={'flex h-full w-full justify-center px-[16px] ' + (width ? 'items-center' : 'items-start')}
       >
         <div
           ref={card}
           role="dialog"
           aria-modal="true"
           aria-label={label}
+          style={{ width }}
           className={
             'rb-modal-card flex max-h-full w-[560px] max-w-full flex-col items-start ' +
             'overflow-y-auto overscroll-contain rounded-[16px] bg-[var(--surface-neutral-default)] ' +

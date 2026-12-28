@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import { blueUpdateToast, greenSuccessToast, orangeDoneToast, redErrorToast } from '../ds';
 import type { PostMediaSpec, PostTag } from '../ds';
 import { createStore } from './store';
+import { SALON_TALK, type Turn } from './salonTalk';
 import {
   COHOSTS_MAX, hourOf, isoOf, JOIN_MAX, ME, OWN_MAX, OWNS_MOST, personOf, ROOM_MAX, seedRooms, SPEAKERS_MAX, SUCCESSORS_MAX,
   type House, type WhoSpeaks, type Role, type Room, type RoomEvent, type RoomMember, type RoomPost, type RoomRule, type RoomsState,
@@ -26,7 +27,10 @@ import {
 // ------------------------------------------------------------ review scenes
 /** `?rooms=` opens a state that takes a while to reach by hand. For looking at
  *  the prototype; nothing in the product links to it. */
-export type Scene = 'new' | 'full' | 'handed' | 'failed' | 'lost' | 'ended' | 'blocked';
+export type Scene = 'new' | 'full' | 'handed' | 'failed' | 'lost' | 'ended' | 'blocked'
+  /* In the salon that is on: people at the door, someone presenting, and the host
+     making you a co-host. */
+  | 'waiting' | 'presenting' | 'cohost';
 const scene = (typeof window === 'undefined'
   ? null
   : new URLSearchParams(window.location.search).get('rooms')) as Scene | null;
@@ -34,6 +38,7 @@ const scene = (typeof window === 'undefined'
 function start(): RoomsState {
   const s = seedRooms();
   if (scene === 'new') return { ...s, rooms: [], invites: [], sent: [], posts: [], events: [], houses: [], history: [], contributed: 0 };
+  if (scene === 'cohost') s.events = s.events.map((e) => (e.by === ME ? e : { ...e, co: e.co.filter((n) => n !== ME) }));
   if (scene === 'blocked') s.blocked = [personOf('Marcus Webb').handle];
   if (scene === 'full') {
     const room: Room = {
@@ -479,12 +484,23 @@ export type Live = {
   sharing?: boolean;
   door?: 'open' | 'ask';
   knocks?: string[];
+  /** For the first moment of it, your screen is still on its way. */
+  starting?: boolean;
+  /** Someone else has their screen up. */
+  presenting?: string;
+  /** Whose hand is up, besides yours, and who was asked to come in. */
+  hands?: string[];
+  asked?: string[];
+  /** Each reaction once, to float up and go. */
+  floats?: { id: number; n: string; e: string }[];
 };
 /** Who has you blocked. Nobody does until `?rooms=blocked`. */
 export const blocksMe = (handle?: string) => scene === 'blocked' && handle === personOf('Theo Lark').handle;
 /** Whether the call you are in is open, or a disc in the corner. */
 export const houseOpen = createStore(false);
 export const live = createStore<Live | null>(null);
+/** The salon you just left, until you go back in or close the page that says so. */
+export const salonLeft = createStore<string | null>(null);
 let timers: number[] = [];
 const later = (f: () => void, ms: number) => timers.push(window.setTimeout(f, ms));
 const stop = () => {
@@ -502,6 +518,8 @@ const arrive = (n: string, line?: string) =>
   tuneHouse((h) => ({
     on: [...h.on, n],
     people: h.people + 1,
+    /* Into someone else's salon, you come in muted. */
+    muted: h.salon && h.host !== ME && n !== ME ? [...h.muted, n] : h.muted,
     chat: line ? [...h.chat, { who: n, time: now(), text: line }] : h.chat,
   }));
 
@@ -520,7 +538,11 @@ function salonCall(id: string): House | undefined {
   const mine = e.by === ME;
   /* Your own opens empty, and people come in. */
   const on = mine ? [] : e.list;
-  return { id, salon: orgOf(s, e), host: e.by, title: e.name, at: e.at ?? Date.now(), people: on.length, on, chat: [], co: e.co, speakers: [], asks: [], muted: on.slice(4), dark: [...on.slice(2, 3), ...on.slice(5)], who: 'everyone' };
+  const said = mine ? [] : SALON_TALK[id]?.chat.filter((c) => on.includes(c.who)) ?? [];
+  return {
+    id, salon: orgOf(s, e), host: e.by, title: e.name, at: e.at ?? Date.now(), people: on.length, on, chat: said.map((c) => ({ ...c, time: now() })), co: e.co, speakers: [], asks: [],
+    muted: on.slice(4), dark: [...on.slice(2, 3), ...on.slice(6)], phones: on.slice(4, 6), who: 'everyone',
+  };
 }
 
 let failNext = scene === 'failed';
@@ -535,13 +557,14 @@ export function busy(next: string, id?: string) {
   return true;
 }
 export function walkIn(id: string) {
+  salonLeft.set(null);
   const h = rooms.get().houses.find((x) => x.id === id) ?? salonCall(id);
   if (live.get()?.id === id && live.get()?.phase === 'in') return;
   leaveLive(id);
   if (!h) return;
   if (h.salon) runDown(id);
   const fresh = h.on.length === 0;
-  live.set({ id, phase: 'joining', mic: false, cam: false, h, hand: false, captions: false, reacts: {} });
+  live.set({ id, phase: 'joining', mic: false, cam: false, h, hand: false, captions: Boolean(h.salon), reacts: {} });
   const fails = failNext;
   failNext = false;
   later(() => {
@@ -551,7 +574,10 @@ export function walkIn(id: string) {
     }
     tuneLive(() => ({ phase: 'in' }));
     if (!live.get()?.h.on.includes(ME)) arrive(ME);
-    floor(0);
+    if (h.salon) {
+      goingsOn(h);
+      talk(0);
+    } else floor(0);
     if (h.host === ME && fresh) {
       if (h.salon) orangeDoneToast('Your salon is on', { description: 'Everyone invited has been told. Its address and invite code are at the top of the call.' });
       const s = rooms.get();
@@ -602,6 +628,13 @@ export function leaveLive(keep?: string) {
   }
   else if (l && l.h.on.includes(ME)) tuneHouse((h) => ({ on: h.on.filter((n) => n !== ME), people: h.people - 1 }));
   live.set(null);
+}
+/** LEAVE, in a salon: out of it, with a page that says it carries on and takes
+ *  you back in. */
+export function leaveSalon() {
+  const id = live.get()?.id ?? null;
+  leaveLive();
+  salonLeft.set(id);
 }
 /** Off the list and into your history. */
 const closeHouse = (l: Live) =>
@@ -659,7 +692,13 @@ export function toggleMic() {
   tuneLive(() => ({ mic: !l.mic, hand: false }));
 }
 export const toggleCam = () => tuneLive((l) => ({ cam: !l.cam }));
-export const toggleShare = () => tuneLive((l) => ({ sharing: !l.sharing }));
+export function toggleShare() {
+  const on = !live.get()?.sharing;
+  tuneLive(() => ({ sharing: on, starting: on }));
+  if (on) later(() => tuneLive(() => ({ starting: false })), 1400);
+}
+/** Theirs, stopped by whoever runs the salon. */
+export const stopPresenting = () => tuneLive(() => ({ presenting: undefined }));
 /** Whether people walk in, or wait for a host. Set to wait, someone does. */
 export function setDoor(door: 'open' | 'ask') {
   const l = live.get();
@@ -685,6 +724,15 @@ export function awayFrom(l: Live) {
 }
 /** Asks one of them in. They turn up a moment later. */
 export function callIn(n: string) {
+  /* In a salon the row itself says Asked. */
+  if (live.get()?.h.salon) {
+    tuneLive((l) => ({ asked: [...(l.asked ?? []), n] }));
+    later(() => {
+      tuneLive((l) => ({ asked: l.asked?.filter((x) => x !== n) }));
+      if (!live.get()?.h.on.includes(n)) arrive(n);
+    }, 2600);
+    return;
+  }
   let asked = true;
   greenSuccessToast(`${n} has been asked in`, { undo: () => {
     asked = false;
@@ -710,7 +758,9 @@ export function toggleHand() {
   }, 3500);
 }
 export function react(emoji: string, n = ME) {
-  tuneLive((l) => ({ reacts: { ...l.reacts, [n]: emoji } }));
+  const id = ++uid;
+  tuneLive((l) => ({ reacts: { ...l.reacts, [n]: emoji }, floats: [...(l.floats ?? []), { id, n, e: emoji }] }));
+  later(() => tuneLive((l) => ({ floats: l.floats?.filter((x) => x.id !== id) })), 2300);
   later(() => tuneLive((l) => {
     const { [n]: was, ...rest } = l.reacts;
     return was === emoji ? { reacts: rest } : {};
@@ -742,6 +792,48 @@ function floor(turn: number) {
   }, 2400);
 }
 
+/** A salon's talk: one person at a time, each for as long as their line takes.
+ *  Anyone muted is passed over, and with your mic on you get a turn. */
+function talk(turn: number) {
+  const l = live.get();
+  if (!l || l.phase === 'ended') return;
+  const script = SALON_TALK[l.id];
+  const turns: Turn[] = (script && (l.sharing ? script.yours : l.presenting ? script.shown : script.talk))
+    ?? l.h.on.filter((n) => n !== ME).map((n, i) => [n, LINES[i % LINES.length], 5000]);
+  const able = turns.filter(([n]) => l.h.on.includes(n) && !l.h.muted.includes(n));
+  if (l.mic) able.push([ME, '', 3600]);
+  const [who, line, ms] = able[turn % Math.max(1, able.length)] ?? [undefined, '', 2400];
+  tuneLive(() => ({ talking: who, line: line || undefined }));
+  if (turn % 4 === 2) {
+    const n = l.h.on.find((x) => x !== ME && x !== who);
+    if (n) later(() => react('👏', n), 1800);
+  }
+  later(() => talk(turn + 1), ms);
+}
+/** What happens in a salon while you are in it: a hand goes up, a line comes in,
+ *  and whatever the review scene is about. */
+function goingsOn(h: House) {
+  const script = SALON_TALK[h.id];
+  if (h.host === ME) return;
+  if (script) {
+    later(() => tuneLive((l) => (l.h.on.includes(script.hand) ? { hands: [script.hand] } : {})), 9000);
+    later(() => tuneHouse((x) => ({ chat: x.chat.some((c) => c.text === script.later.text) ? x.chat : [...x.chat, { ...script.later, time: now() }] })), 12000);
+  }
+  if (scene === 'waiting') tuneLive((l) => ({ door: 'ask', knocks: awayFrom(l).slice(0, 2) }));
+  if (scene === 'presenting' && script) {
+    tuneHouse((x) => ({ muted: off(x.muted, script.presenter) }));
+    tuneLive(() => ({ presenting: script.presenter }));
+  }
+  if (scene === 'cohost') {
+    later(() => {
+      if (live.get()?.h.co.includes(ME)) return;
+      tuneHouse((x) => ({ co: [...x.co, ME] }));
+      patchEvent(h.id, (e) => ({ co: [...e.co, ME] }));
+      orangeDoneToast('You’re a co-host now', { description: `${firstOf(h.host)} made you one. You can let people in, mute or remove them, and end the salon.` });
+    }, 5000);
+  }
+}
+
 // ------------------------------------------------------------ hosting tools
 export const setHouseTitle = (title: string) => tuneHouse(() => ({ title }));
 export const setWhoSpeaks = (who: WhoSpeaks) => tuneHouse(() => ({ who }));
@@ -768,14 +860,26 @@ export function makeCoHost(n: string) {
   tuneHouse((h) => ({ co: [...off(h.co, n), n], speakers: off(h.speakers, n), asks: off(h.asks, n) }));
   greenSuccessToast(`${n} is a co-host now`, { undo: () => tuneHouse(() => ({ co, speakers })) });
 }
-export const dropCoHost = (n: string) => tuneHouse((h) => ({ co: off(h.co, n), speakers: h.salon ? h.speakers : [...off(h.speakers, n), n] }));
-export const muteThem = (n: string, on = true) => tuneHouse((h) => ({ muted: on ? [...off(h.muted, n), n] : off(h.muted, n) }));
+export function dropCoHost(n: string) {
+  const was = live.get()?.h;
+  if (!was) return;
+  tuneHouse((h) => ({ co: off(h.co, n), speakers: h.salon ? h.speakers : [...off(h.speakers, n), n] }));
+  if (was.salon) greenSuccessToast(`${n} is no longer a co-host`, { undo: () => tuneHouse(() => ({ co: was.co })) });
+}
+/** Whoever is stopped mid-sentence isn't speaking any more. */
+const hush = (n: string) => tuneLive((l) => (l.talking === n ? { talking: undefined, line: undefined } : {}));
+export function muteThem(n: string, on = true) {
+  tuneHouse((h) => ({ muted: on ? [...off(h.muted, n), n] : off(h.muted, n) }));
+  if (on) hush(n);
+}
 const sendOff = (n: string) =>
   tuneHouse((h) => ({
     on: off(h.on, n), people: h.people - 1, co: off(h.co, n), speakers: off(h.speakers, n), asks: off(h.asks, n), muted: off(h.muted, n),
   }));
 export function putOut(n: string) {
   sendOff(n);
+  hush(n);
+  tuneLive((l) => ({ hands: l.hands?.filter((x) => x !== n), presenting: l.presenting === n ? undefined : l.presenting }));
   greenSuccessToast(`${n} was removed`, { description: 'They can’t come back into this one.' });
 }
 /** Asks people in. The first of them turns up a moment later, with the floor. */

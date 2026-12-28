@@ -52,8 +52,9 @@ are built and APPROVED by the owner. Small flaws found later get fixed, but
 they don't hold up launch. Group chats are dropped for good.
 
 NEXT, IN THIS ORDER:
-  1. The SALON'S CALL is refined first, from the owner's notes. WAIT FOR THEM:
-     don't redesign it unasked, and don't start 1C before it is settled.
+  1. The SALON'S CALL was rebuilt to the owner's own design (`Salon call.html`,
+     2026-12-27) and waits for their look. The design stands: don't redesign it
+     unasked, and don't start 1C before they have settled it.
   2. Then batch 1C, the screens that don't exist yet, starting with the match
      call: join screen and lobby. It reuses the salon call's parts.
 HANDOFF.md section 1, "Batch 1C: before you start", has the detail. Desktop
@@ -400,7 +401,10 @@ structure and words were kept; its hand-made parts became ours.
 | `roomInside.tsx` | A room, its members, one post |
 | `roomsLive.tsx` | Open-house: the list, History, and one Open-house's pop-up |
 | `openHouse.tsx` | The floating Open-house widget |
-| `salonCall.tsx` | A salon you have joined, full screen |
+| `salonCall.tsx` | A salon you have joined, full screen, and what shows after you leave or it ends |
+| `salonStage.tsx`, `salonLayout.ts` | The pictures, the shared screen and the listeners; the sizes they take |
+| `salonFloat.tsx`, `callDevices.tsx` | The small window while you present; the Mic and camera dialog |
+| `salonTalk.ts` | Sample talk, chat and raised hand for "Portfolio review" |
 | `callParts.tsx` | What those two share: people, chat, mic, reactions, settings |
 | `roomsEvents.tsx` | Salons, and one salon's pop-up |
 | `roomsModals.tsx` | Every pop-up, mounted once; `roomModal` says which |
@@ -416,6 +420,8 @@ structure and words were kept; its hand-made parts became ours.
 then open ROOMS. `?rooms=new` (nothing yet), `full` (an invite to a room that
 fills first), `handed` (an owner left you their room), `failed`, `lost` and
 `ended` (a call that will not connect, drops, or is closed by its host),
+`waiting`, `presenting` and `cohost` (in "Portfolio review": people wait to come
+in, Marcus presents, or you join as a guest and are made a co-host),
 `blocked` (you blocked Marcus Webb, an admin of Second-time Founders). `?empty` shows the coming-soon cards from before Rooms open.
 
 **The rules in it:** 111 people a room, owner included; 111 rooms joined; 11
@@ -549,7 +555,7 @@ Member; "Host" is whoever opened an Open-house or a salon.
   Joining a second one is refused with a red toast (`busy` in `roomsStore.ts`).
 - **A host can leave and come back.** The call ends when its time is up, or
   when a host or co-host presses the red button or End call.
-- **Spotlight-view and grid-view** are the call's two layouts (design.md 5.20).
+- **The salon call's layout** is the owner's design of 2026-12-27 (design.md 5.20).
 - **Rooms and Open-houses are clapped, not liked.** Each clap counts.
 - **Postpone salon** keeps everything fixed and adds a new date under the old
   one. Only a host or co-host, and only before it starts.
@@ -631,28 +637,29 @@ there is a dark theme, which is after launch; hiding it was suggested on
 
 ### Batch 1C: before you start (written 2026-12-26)
 
-**First, the salon's call.** The owner is refining its design because the match
-call will reuse much of it. Their notes come first. To see it: Rooms > Salons >
+**First, the salon's call.** It was rebuilt to the owner's design on 2026-12-27,
+because the match call will reuse much of it. They settle it first. To see it: Rooms > Salons >
 "Portfolio review" > JOIN IN. The rules it follows now are in design.md 5.20 ("A
 salon's call"). A change to a shared part also changes the Open-house widget, so
 check both.
 
 | Part | Where |
 |---|---|
-| The boxes, the shared screen, spotlight-view and grid-view | `Seat`, `Screen`, `Stage` in `salonCall.tsx` |
+| The pictures, the shared screen and the listeners | `salonStage.tsx`, `salonLayout.ts` |
+| Choosing and testing mic and camera | `callDevices.tsx` |
+| The small window while you present | `salonFloat.tsx` |
 | Mic, camera, tools, reactions, clock, chat, people, settings | `callParts.tsx` |
 | The call that is on, and `busy` (one call at a time) | `roomsStore.ts` |
 | The small widget | `openHouse.tsx` |
 | JOIN CALL and RESCHEDULE | `upcoming.tsx`, `meetingDialogs.tsx`, `upcomingStore.ts` |
 
 **What a match call is likely to need** (Claude's reading, told to the owner, not
-yet decided): the boxes, spotlight-view, mic, camera, screen, captions,
+yet decided): the pictures, one large or even, mic, camera, screen, captions,
 reactions, clock, LEAVE, chat and the small widget. Not hosts and co-hosts,
 raising a hand, the invite link, the People list, or ending it for everyone.
 
 **Ask the owner, or watch for it in their notes:**
-- Two people in a salon take the top half and leave the bottom empty, on purpose.
-  A match call is always two, so does it keep that?
+- A match call is always two: one large picture, or both the same size?
 - What one person sees while they wait for the other.
 - The lobby and join screen ("this is who I expected") lean on decision 1 in the
   Launch Plan: whether a suggestion shows who the person is.

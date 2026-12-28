@@ -17,6 +17,7 @@
    card) inside the real app, so `.app-root` has to mean something here and
    not only in the gallery. Brings Parkinsans + Archivo with it. */
 @import './surface.css';
+@import './salon.css';
 @import './tailwind.css';
 @import './theme.css';
 /* legacy layer: unlayered CSS outranks every cascade layer, so while this file

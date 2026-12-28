@@ -63,7 +63,8 @@ export function BadgeButton({
   /** `neutral` is Grey 50, for the answer that turns something down. */
   tone?: 'outline' | 'subtle' | 'neutral';
   ink?: 'neutral' | 'primary';
-  dot?: boolean;
+  /** `yellow`: the salon call's, 8 across (owner's design, 2026-12-27). */
+  dot?: boolean | 'yellow';
   /**
    * The glyph inside an `md`, which is 16 everywhere except inside a `Fields`
    * 1280:24527, where the add control draws a 12. The BOX stays 32 either way
@@ -144,8 +145,8 @@ export function BadgeButton({
         </span>
         {doneGlyph && press.n > 0 && press.on && <Burst key={'burst' + press.n} />}
         {dot && (
-          <span className="absolute right-[1.5px] top-[1.5px] flex">
-            <BadgeIcon size="sm" ring />
+          <span className={'absolute flex ' + (dot === 'yellow' ? 'right-0 top-0' : 'right-[1.5px] top-[1.5px]')}>
+            <BadgeIcon size={dot === 'yellow' ? 'md' : 'sm'} status={dot === 'yellow' ? 'secondary' : 'default'} ring />
           </span>
         )}
       </button>

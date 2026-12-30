@@ -5,7 +5,10 @@ import {
 import { ChoiceRows } from './components/kyc/kycKit';
 import { SuccessFlutter } from '../assets/spot-illustrations';
 import { ADMIN_CARD, AdminShell, Effect, Face, Facts, Part, PickRow, QUIET } from './screens/adminKit';
+import { useOpenFile, useView } from './screens/adminView';
+import { caseAbout, VERDICT } from './screens/caseWords';
 import { decide, minutesNow, useCases, type Case, type Decision, type Verdict } from './screens/casesStore';
+import { personOf } from './screens/roomsSeed';
 import { firstOf } from './screens/roomsStore';
 
 /**
@@ -20,13 +23,6 @@ import { firstOf } from './screens/roomsStore';
 const DAY = 24 * 60;
 
 const CHOICES: Record<Case['kind'], Verdict[]> = { missed: ['clear', 'counts'], report: ['nothing', 'warn', 'pause'] };
-const LABEL: Record<Verdict, (c: Case) => string> = {
-  clear: () => 'Take the missed call off',
-  counts: () => 'The missed call counts',
-  nothing: () => 'Nothing to act on',
-  warn: (c) => `Warn ${firstOf(c.about)}`,
-  pause: (c) => `Pause ${firstOf(c.about)}’s matching`,
-};
 /** What the choice does, said before it is sent. */
 const EFFECT: Record<Verdict, (c: Case) => string> = {
   clear: (c) => `It comes off ${firstOf(c.by)}’s count, and a pause it caused is lifted. We tell ${firstOf(c.by)} in their messages.`,
@@ -36,7 +32,6 @@ const EFFECT: Record<Verdict, (c: Case) => string> = {
   pause: (c) => `${firstOf(c.about)} meets nobody new until we lift it, and isn’t told who told us. ${firstOf(c.by)} hears that we acted.`,
 };
 
-const about = (c: Case) => (c.kind === 'missed' ? `Disputes a missed call with ${firstOf(c.about)}` : `Reports ${firstOf(c.about)}: ${c.why.toLowerCase()}`);
 const ago = (at: number) => {
   const m = Math.max(0, minutesNow() - at);
   return m < 1 ? 'now' : m < 60 ? `${m}m` : m < DAY ? `${Math.floor(m / 60)}h` : `${Math.floor(m / DAY)}d`;
@@ -53,7 +48,7 @@ function Decide({ c }: { c: Case }) {
   return (
     <div className="flex w-full flex-col gap-[16px] p-[20px]">
       <h3 className="flex"><SectionLabel>YOUR DECISION</SectionLabel></h3>
-      <ChoiceRows one rows={CHOICES[c.kind].map((v) => ({ label: LABEL[v](c), on: v === verdict, onToggle: () => setVerdict(v) }))} />
+      <ChoiceRows one rows={CHOICES[c.kind].map((v) => ({ label: VERDICT[v](c), on: v === verdict, onToggle: () => setVerdict(v) }))} />
       {verdict && (
         <Effect>{EFFECT[verdict](c)}</Effect>
       )}
@@ -80,22 +75,26 @@ function Decide({ c }: { c: Case }) {
 function CaseCard({ c, d, onBack }: { c: Case; d?: Decision; onBack: () => void }) {
   /* A missed call counts against whoever disputes it; a report, against who it names. */
   const against = c.kind === 'missed' ? c.by : c.about;
+  const openFile = useOpenFile('solutions');
   return (
     <div className={ADMIN_CARD} data-component="case">
       <div className="min-[861px]:hidden"><SettingsBar title="Back" backLabel="Back" onBack={onBack} /></div>
       <div className="flex w-full items-center justify-between gap-[12px] border-b border-[var(--border-neutral-default)] p-[20px]">
-        <UserMeta size="small" art={<Face n={c.by} />} name={c.by} time={ago(c.at)} detail={about(c)} trailing={d ? <BadgeText tone="success">DECIDED</BadgeText> : <Due c={c} />} />
+        <UserMeta size="small" art={<Face n={c.by} />} name={c.by} onOpen={() => openFile(c.by)} time={ago(c.at)} detail={caseAbout(c)} trailing={d ? <BadgeText tone="success">DECIDED</BadgeText> : <Due c={c} />} />
       </div>
       <Part title={`WHAT ${firstOf(c.by).toUpperCase()} SAID`}>
         <p className={'text-[var(--text-default-heading)] ' + TITLE_4B}>{c.why}</p>
         <p className={(c.words ? 'text-[var(--text-default-heading)] ' : QUIET) + BODY_4A}>{c.words || 'They didn’t add anything.'}</p>
+      </Part>
+      <Part title={c.kind === 'missed' ? 'WHO THE CALL WAS WITH' : 'WHO IT’S ABOUT'}>
+        <UserMeta size="small" art={<Face n={c.about} />} name={c.about} detail={personOf(c.about).line} onOpen={() => openFile(c.about)} />
       </Part>
       <Part title="WHAT OUR RECORD SHOWS"><Facts rows={c.record} /></Part>
       <Part title={`ABOUT ${against.toUpperCase()}`}><Facts rows={c.history} /></Part>
       {d ? (
         <div className="flex w-full flex-col gap-[12px] p-[20px]">
           <h3 className="flex"><SectionLabel>THE DECISION</SectionLabel></h3>
-          <p className={'text-[var(--text-default-heading)] ' + TITLE_4B}>{LABEL[d.verdict](c)}</p>
+          <p className={'text-[var(--text-default-heading)] ' + TITLE_4B}>{VERDICT[d.verdict](c)}</p>
           <p className={'text-[var(--text-default-heading)] ' + BODY_4A}>{d.note}</p>
         </div>
       ) : <Decide key={c.id} c={c} />}
@@ -105,15 +104,12 @@ function CaseCard({ c, d, onBack }: { c: Case; d?: Decision; onBack: () => void 
 
 export default function AdminSolutionsPage() {
   const { cases, decided } = useCases();
-  const [done, setDone] = useState(false);
-  const [open, setOpen] = useState<string | null>(null);
+  const { tab: which, open, show } = useView();
+  const done = which === 'done';
   const list = cases.filter((c) => Boolean(decided[c.id]) === done);
   /* The one you picked stays, decided or not. On a wide window there is always one. */
   const at = cases.find((c) => c.id === open) ?? list[0];
-  const tab = (to: boolean) => () => {
-    setDone(to);
-    setOpen(null);
-  };
+  const tab = (to: boolean) => () => show({ tab: to ? 'done' : null, open: null });
   return (
     <AdminShell
       at="solutions"
@@ -130,15 +126,15 @@ export default function AdminSolutionsPage() {
         )}
         <ul>
           {list.map((c) => (
-            <PickRow key={c.id} on={c === at} onPick={() => setOpen(c.id)}>
-              <UserMeta size="small" art={<Face n={c.by} />} name={c.by} time={ago(c.at)} trailing={decided[c.id] ? undefined : <Due c={c} />} detail={about(c)} />
-              {decided[c.id] && <span className={QUIET + BODY_5A}>{LABEL[decided[c.id].verdict](c)}</span>}
+            <PickRow key={c.id} on={c === at} onPick={() => show({ open: c.id })}>
+              <UserMeta size="small" art={<Face n={c.by} />} name={c.by} time={ago(c.at)} trailing={decided[c.id] ? undefined : <Due c={c} />} detail={caseAbout(c)} />
+              {decided[c.id] && <span className={QUIET + BODY_5A}>{VERDICT[decided[c.id].verdict](c)}</span>}
             </PickRow>
           ))}
         </ul>
       </>}
     >
-      {at && <CaseCard key={at.id} c={at} d={decided[at.id]} onBack={() => setOpen(null)} />}
+      {at && <CaseCard key={at.id} c={at} d={decided[at.id]} onBack={() => show({ open: null })} />}
     </AdminShell>
   );
 }

@@ -6,6 +6,7 @@ import {
 import { ChoiceRows } from './components/kyc/kycKit';
 import { SuccessFlutter } from '../assets/spot-illustrations';
 import { ADMIN_CARD, AdminShell, Effect, Face, Facts, Part, PickRow, QUIET } from './screens/adminKit';
+import { useOpenFile, useView } from './screens/adminView';
 import {
   bandOf, bothHours, dayOf, MODES, oddOf, partsOf, REASONS, scoreOf, settle, SIGNALS, unsettle, useQueue, type MatchDecision, type Proposal, type Verdict,
 } from './screens/matchQueue';
@@ -31,9 +32,10 @@ const SAID: Record<Verdict, string> = { approve: 'Approved', change: 'Changed an
 
 function Person({ s }: { s: Proposal['a'] }) {
   const p = personaFor({ name: s.name });
+  const openFile = useOpenFile('connections');
   return (
     <div className="flex min-w-0 flex-col gap-[12px]">
-      <UserMeta size="small" art={<Face n={s.name} />} name={s.name} detail={p?.vocation} />
+      <UserMeta size="small" art={<Face n={s.name} />} name={s.name} detail={p?.vocation} onOpen={() => openFile(s.name)} />
       <div className={'flex flex-col gap-[8px] ' + BODY_4A}>
         <p className={INK}><span className={QUIET}>Asks for: </span>{s.asks}</p>
         <p className={INK}><span className={QUIET}>Offers: </span>{s.offers}</p>
@@ -193,8 +195,8 @@ const NONE: Record<Tab, [string, string]> = {
 
 export default function AdminConnectionsPage() {
   const queue = useQueue();
-  const [tab, setTab] = useState<Tab>('review');
-  const [open, setOpen] = useState<string | null>(null);
+  const { open, show, ...view } = useView();
+  const tab = TABS.find(([key]) => key === view.tab)?.[0] ?? 'review';
   const list = queue[tab];
   /* On a wide window there is always one open: the one you picked, or the next. */
   const at = list.find((m) => m.id === open) ?? list[0];
@@ -210,10 +212,7 @@ export default function AdminConnectionsPage() {
                 key={key}
                 fill
                 active={tab === key}
-                onClick={() => {
-                  setTab(key);
-                  setOpen(null);
-                }}
+                onClick={() => show({ tab: key, open: null })}
               >
                 {label}
               </ToggleButton>
@@ -223,7 +222,7 @@ export default function AdminConnectionsPage() {
         {list.length === 0 && <EmptyState small kind={tab === 'review' ? 'success' : 'empty'} art={tab === 'review' ? SuccessFlutter : undefined} title={NONE[tab][0]} body={NONE[tab][1]} />}
         <ul>
           {list.map((m) => (
-            <PickRow key={m.id} on={m === at} onPick={() => setOpen(m.id)}>
+            <PickRow key={m.id} on={m === at} onPick={() => show({ open: m.id })}>
               <UserMeta
                 size="small"
                 art={<Faces m={m} />}
@@ -241,7 +240,7 @@ export default function AdminConnectionsPage() {
         )}
       </>}
     >
-      {at && <MatchCard key={at.id} m={at} d={queue.settled[at.id]} held={queue.held(at)} onBack={() => setOpen(null)} />}
+      {at && <MatchCard key={at.id} m={at} d={queue.settled[at.id]} held={queue.held(at)} onBack={() => show({ open: null })} />}
     </AdminShell>
   );
 }

@@ -64,8 +64,10 @@ NEXT, IN THIS ORDER:
      pages, mapped in Notion ("Admin", https://app.notion.com/p/446c106a40088176a466e8969e5c5c4f):
      `/prototype/admin/connections` has the match queue and why each match was made;
      `/prototype/admin/solutions` has disputes and reports. `/prototype/admin` opens the
-     first. The rest of the map (suspensions, the review dial, the trust history, Your
-     cohort) comes after launch (owner, 2026-12-30). The queue's asks, offers and signals
+     first. A member's file (`AdminMembersPage.tsx`, `screens/members.ts`) opens from any name in
+     either, at `/prototype/admin/<manager>/members/<handle>`. The rest of the map
+     (standing, new members, outcomes, then the inbox, the review dial and the cohort map) is
+     next, on the branch `admin` (moved up from after launch, 2026-12-30). The queue's asks, offers and signals
      are written for the demo; its weights are the live matcher's. Its decisions are
      forgotten on reload, and approving sends nothing.
 HANDOFF.md section 1, "Batch 1C: before you start", has the detail. Desktop

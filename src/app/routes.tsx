@@ -30,6 +30,7 @@ import FeedbackStatesPage from "./FeedbackStatesPage";
 import { AuthPage as PrototypeAuthPage } from "./screens/authPage";
 import EmailsPrototypePage from "./EmailsPrototypePage";
 import AdminConnectionsPage from "./AdminConnectionsPage";
+import AdminMembersPage from "./AdminMembersPage";
 import AdminSolutionsPage from "./AdminSolutionsPage";
 import { DemoGateRoute } from "./screens/demoGate";
 
@@ -65,6 +66,8 @@ export const router = createBrowserRouter([
       { path: "/prototype/admin", element: <Navigate to="/prototype/admin/connections" replace /> },
       { path: "/prototype/admin/connections", Component: AdminConnectionsPage, ErrorBoundary },
       { path: "/prototype/admin/solutions", Component: AdminSolutionsPage, ErrorBoundary },
+      { path: "/prototype/admin/connections/members/:who?", element: <AdminMembersPage at="connections" />, ErrorBoundary },
+      { path: "/prototype/admin/solutions/members/:who?", element: <AdminMembersPage at="solutions" />, ErrorBoundary },
       // Every feedback state (empty, error, success, coming soon...) with its
       // illustration, for review.
       {

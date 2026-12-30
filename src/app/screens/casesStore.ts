@@ -49,9 +49,9 @@ const SEED: Case[] = [
     history: [['Missed calls', '3 of 3, so matching is paused'], ['Disputes before this', '2, both turned down'], ['Calls kept', '4 of 7']],
   },
   {
-    id: 's4', kind: 'missed', by: 'Remi Falade', about: 'Anya Kurosawa', at: start - 2900,
+    id: 's4', kind: 'missed', by: 'Remi Falade', about: 'George Tracy', at: start - 2900,
     why: 'I was in the call', words: 'We talked for the full half hour.',
-    record: [['Sun, 3:00 PM', 'They both joined the call.'], ['Sun, 3:31 PM', 'The call ended.'], ['Sun, 3:33 PM', 'Anya said Remi didn’t come.']],
+    record: [['Sun, 3:00 PM', 'They both joined the call.'], ['Sun, 3:31 PM', 'The call ended.'], ['Sun, 3:33 PM', 'George said Remi didn’t come.']],
     history: [['Missed calls', '1 of 3'], ['Disputes before this', 'None'], ['Calls kept', '12 of 13']],
   },
 ];

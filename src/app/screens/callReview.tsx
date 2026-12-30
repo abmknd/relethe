@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Button, ButtonText, EmptyState, FieldCancel, FieldGroup, LabelNote, Modal, SettingsBar, SettingsField, BODY_5A } from '../ds';
+import { Avatar, Button, ButtonText, EmptyState, FieldCancel, FieldGroup, LabelNote, Modal, SettingsBar, SettingsField, BODY_4A, BODY_5A } from '../ds';
 import { PeekingCat, SuccessFlutter } from '../../assets/spot-illustrations';
 import { ChoiceRows, Choices, Em, Step } from '../components/kyc/kycKit';
 import { SegmentedBar } from '../components/landing/primitives';
 import { CALL_PAGE, useStill } from './callPage';
 import { Over } from './callPageParts';
 import { Dispute } from './dispute';
+import { personOf } from './roomsSeed';
 import { firstOf } from './roomsStore';
 import { personaFor } from './personas';
 import { endorse, endorsed } from './endorsedStore';
@@ -46,14 +47,14 @@ const FEELINGS = [['🤩', 'Great'], ['🙂', 'Good'], ['😐', 'So-so'], ['🙁
 const OFF = ['Little in common', 'Felt like a pitch', 'Hard to talk to', 'They were late', 'Bad connection', 'Not who they said they were'];
 const LIKED = ['Plenty in common', 'Good questions', 'Learned something', 'Easy to talk to'];
 
-type At = 'showed' | 'who' | 'how' | 'off' | 'liked' | 'endorse' | 'thanks';
-const NAME: Record<At, string> = { showed: 'Your call', who: 'Who you met', how: 'How it went', off: 'What was off', liked: 'What was good', endorse: 'Your endorsement', thanks: 'Thank you' };
-const NUMBER: Record<At, number> = { showed: 1, who: 2, how: 3, off: 4, liked: 4, endorse: 4, thanks: 4 };
+type At = 'intro' | 'showed' | 'who' | 'how' | 'off' | 'liked' | 'endorse' | 'thanks';
+const NAME: Record<At, string> = { intro: 'Review your match', showed: 'Your call', who: 'Who you met', how: 'How it went', off: 'What was off', liked: 'What was good', endorse: 'Your endorsement', thanks: 'Thank you' };
+const NUMBER: Record<At, number> = { intro: 0, showed: 1, who: 2, how: 3, off: 4, liked: 4, endorse: 4, thanks: 4 };
 
 export function CallReview({ left }: { left: Parted }) {
   const who = left.h.host;
   const first = firstOf(who);
-  const [path, setPath] = useState<At[]>(['showed']);
+  const [path, setPath] = useState<At[]>([left.past ? 'intro' : 'showed']);
   const at = path[path.length - 1];
   const [showed, setShowed] = useState<boolean | null>(null);
   const [expected, setExpected] = useState<boolean | null>(null);
@@ -106,6 +107,20 @@ export function CallReview({ left }: { left: Parted }) {
       <div data-component="call-review" className="flex w-full flex-col">
         {at === 'thanks' ? (
           <EmptyState kind="success" art={SuccessFlutter} bleed title="Thanks for giving a review!" body="You’ve made our community consequentially better." action="DONE" onAction={() => closeReview(true)} />
+        ) : at === 'intro' && left.past ? (
+          <>
+            <SettingsBar title={NAME.intro} action={<FieldCancel label="Close" onClick={() => closeReview(false)} />} />
+            <div className="flex flex-col items-center px-[32px] py-[48px] text-center">
+              <Avatar name={personOf(who).avatar} person={who} size="xxxl" />
+              <h2 className="type-display mt-[16px] text-balance text-[30px] font-normal leading-[110%] text-[var(--text-default-heading)]">
+                {left.past.came ? 'You met' : 'You were due to meet'} <Em>{first}</Em> on {left.past.on}.
+              </h2>
+              <p className={'mt-[8px] max-w-[40ch] text-[var(--text-default-caption)] ' + BODY_4A}>
+                Leave feedback on the match to help us choose who you meet next. Only Relethe sees it.
+              </p>
+              <span className="mt-[24px] flex"><Button tone="fill" onClick={() => go('showed')}>REVIEW</Button></span>
+            </div>
+          </>
         ) : (
           <>
             <SettingsBar title={NAME[at]} onBack={path.length > 1 ? () => { setTags([]); setPath((p) => p.slice(0, -1)); } : undefined} action={<LabelNote>{NUMBER[at]} of 4</LabelNote>} />

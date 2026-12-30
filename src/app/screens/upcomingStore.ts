@@ -69,8 +69,15 @@ export function confirmMeeting(handle: string) {
     const now = byHandle(handle);
     if (!now?.mine || now.confirmed || now.when !== m.when) return;
     meetings.set((ms) => ms.map((x) => (x.handle === handle ? { ...x, confirmed: true } : x)));
-    say(m.name, `${firstOf(m)} confirmed too. ${both}`, { plan: true });
+    say(m.name, `${firstOf(m)} confirmed too. ${both}`, { plan: true, theirs: true });
   }, 5000);
+}
+/** I'M READY, 30 minutes before. It counts as confirming, if you hadn't. */
+export function readyFor(handle: string) {
+  const m = byHandle(handle);
+  if (!m) return;
+  meetings.set((ms) => ms.map((x) => (x.handle === handle ? { ...x, mine: true } : x)));
+  say(m.name, `You’re ready for the call. ${firstOf(m)} has been told.`, { yours: true, plan: true });
 }
 /** Whoever you have met this session, and when it was booked for. */
 export const metOn = createStore<Record<string, string>>({});

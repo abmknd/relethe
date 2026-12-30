@@ -58,7 +58,9 @@ NEXT, IN THIS ORDER:
   2. Batch 1C, the screens that don't exist yet. The match call is built (lobby
      and call; 2026-12-28), with the owner's notes in, and so are
      the review after it, a match's messages, missed calls, sign in and
-     sign up, the match emails and disputes. Next: Premium activated.
+     sign up, the match emails, disputes and Activate Synth (Plus).
+     The owner's seven-area audit of 30 Dec is in too. Karma's values for 39 of the
+     42 protocols are proposals (`karmaProtocols.ts`). Next: admin.
 HANDOFF.md section 1, "Batch 1C: before you start", has the detail. Desktop
 only: phones wait for 1E. On screen the feature is always ROOMS, though the
 owner may call it "communities". Read "Batch 1B" too: its audits are rules.
@@ -696,8 +698,13 @@ work except 000000. The live app's `/auth` is untouched.
 ice breakers as the conversation starters; the page on your shared screen in a
 match's call is Mill's On Liberty (Berlin is still in copyright).
 
-**The rest of 1C** is listed in the Launch Plan. Suggested order:
-Premium activated, and admin last, since it is the first to be cut.
+**Activate Synth** (`activatePlus.tsx`, 2026-12-29): the prototype now starts on Basic.
+`?plan=plus` starts on Plus with the five payments the page was drawn with. No real card is
+charged or kept: 4000 0000 0000 0002 is declined, any other number goes through. Plus is now
+up to 10 meetings a week, from the owner's draft. The draft's country and ZIP were left out:
+the payment provider asks for those.
+
+**The rest of 1C** is admin, which is the first to be cut.
 
 ---
 

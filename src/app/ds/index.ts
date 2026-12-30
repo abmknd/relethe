@@ -87,6 +87,7 @@ export {
   blueUpdateToast, clearToast, greenSuccessToast, greyUpdateToast, karmaToast, orangeDoneToast, redErrorToast, yellowMatchToast, type ToastOptions,
 } from './toast';
 export { readImage, type PickedImage } from './readImage';
+export { Dropzone } from './Dropzone';
 export { FollowButton } from './Follow';
 export { CHAT_GAP, RUN, chatRun, type Said } from './chatRuns';
 export { Bubble, ChatChoice, ChatComposer, MessageField, MessageMeta } from './Chat';

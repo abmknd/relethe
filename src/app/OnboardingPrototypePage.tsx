@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import '../styles/app.css';
 import { KYCFlow } from './components/kyc/KYCFlow';
 import { KYCGround } from './components/kyc/KYCGround';
@@ -19,6 +19,7 @@ import { KYCGround } from './components/kyc/KYCGround';
  */
 export default function OnboardingPrototypePage() {
   const navigate = useNavigate();
+  const firstName = (useLocation().state as { firstName?: string } | null)?.firstName;
   // The demo's entrance: the password opens here, and finishing (or
   // MAYBE LATER) goes on into the prototype.
   const enter = () => navigate('/prototype');
@@ -28,7 +29,7 @@ export default function OnboardingPrototypePage() {
     // a primary action ends up under the address bar.
     <div className="app-root h-[100dvh] w-full overflow-hidden">
       <KYCGround>
-        <KYCFlow preview onComplete={enter} onClose={enter} />
+        <KYCFlow preview firstName={firstName ?? 'Aby'} onComplete={enter} onClose={enter} />
       </KYCGround>
     </div>
   );

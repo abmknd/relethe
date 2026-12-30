@@ -1,18 +1,17 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import type { StepProps } from './kycData';
 import { supabase } from '../../../lib/supabase';
-import { Avatar, Button, Icon, readImage, redErrorToast, } from '../../ds';
-import { Image02Icon, UserAccountIcon } from '../../../assets/system-icons';
+import { Avatar, Dropzone, Icon, readImage, redErrorToast, } from '../../ds';
+import { UserAccountIcon } from '../../../assets/system-icons';
 import { Em, Step } from './kycKit';
 
-/** Step 7. The photo, or the place for it, and one button. */
+/** Step 7. The photo, or the place for it, in a box you can drop one on. */
 export function Step7ProfileImage({ data, updateData, userId, preview = false }: StepProps & { userId?: string; preview?: boolean }) {
   // `data.profileImage` is the public URL that will be persisted to
   // `users.avatar_url` in handleFinish. We keep `localPreview` for the
   // instant-feedback render between file-pick and Storage upload completing.
   const [localPreview, setLocalPreview] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const face = localPreview ?? data.profileImage ?? null;
 
@@ -20,21 +19,7 @@ export function Step7ProfileImage({ data, updateData, userId, preview = false }:
   // (public-read + owner-write via RLS). We mirror SettingsPage.handleAvatarFile
   // so the bucket layout is identical and a returning user editing in Settings
   // overwrites the same object.
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.currentTarget;
-    const file = input.files?.[0];
-    /* Cleared, so picking the same picture twice still counts. */
-    input.value = '';
-    if (!file) return;
-
-    if (!file.type.startsWith('image/')) {
-      redErrorToast('That file isn’t a picture we can open.');
-      return;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      redErrorToast('That picture is over 5 MB. Try a smaller one.');
-      return;
-    }
+  const handleFile = async (file: File) => {
     /* The prototype has no account to upload to: the picture stays in this tab. */
     if (preview) {
       const image = await readImage(file);
@@ -76,19 +61,22 @@ export function Step7ProfileImage({ data, updateData, userId, preview = false }:
 
   return (
     <Step heading={<>Add a profile <Em>image.</Em></>} body="Your matches see it every week. You can add it later.">
-      <div className="flex w-full flex-col items-center gap-[24px] rounded-[8px] border border-[var(--border-neutral-default)] px-[20px] py-[48px]">
-        {face ? (
-          <Avatar src={face} person="You" size="xxxl" />
-        ) : (
-          <span className="grid size-[88px] place-items-center rounded-full bg-[var(--surface-primary-subtle)] text-[var(--icons-neutral-default)]">
-            <Icon as={UserAccountIcon} size={32} />
-          </span>
-        )}
-        <Button tone="subtle" glyph={Image02Icon} disabled={uploading} onClick={() => fileInputRef.current?.click()}>
-          {uploading ? 'UPLOADING...' : face ? 'CHANGE IMAGE' : 'UPLOAD IMAGE'}
-        </Button>
-        <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} hidden />
-      </div>
+      <Dropzone
+        accept={['image/png', 'image/jpeg']}
+        maxMb={5}
+        busy={uploading}
+        action={face ? 'CHANGE IMAGE' : 'UPLOAD IMAGE'}
+        onFile={handleFile}
+        media={
+          face ? (
+            <Avatar src={face} person="You" size="xxxl" />
+          ) : (
+            <span className="grid size-[88px] place-items-center rounded-full bg-[var(--surface-primary-subtle)] text-[var(--icons-neutral-default)]">
+              <Icon as={UserAccountIcon} size={32} />
+            </span>
+          )
+        }
+      />
     </Step>
   );
 }

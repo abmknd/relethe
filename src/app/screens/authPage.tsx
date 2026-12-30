@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import '../../styles/app.css';
-import { AppleIcon, ArrowLeft02RoundIcon, GoogleIcon, Tick01Icon } from '../../assets/system-icons';
+import { AppleIcon, ArrowLeft02RoundIcon, GoogleIcon } from '../../assets/system-icons';
+import { ComingSoon } from '../../assets/spot-illustrations';
 import codeArt from '../../assets/auth/code.webp';
 import doneArt from '../../assets/auth/done.webp';
 import signInArt from '../../assets/auth/sign-in.webp';
 import signUpArt from '../../assets/auth/sign-up.webp';
-import { Avatar, BadgeButton, Button, ButtonTextCap, FieldGroup, Icon, SettingsField, BODY_3A, BODY_4A, BODY_5A } from '../ds';
+import { Avatar, BadgeButton, Button, ButtonTextCap, FieldGroup, SettingsField, BODY_3A, BODY_4A, BODY_5A } from '../ds';
 import { Em } from '../components/kyc/kycKit';
 import { personaFor } from './personas';
 import { firstOf } from './roomsStore';
@@ -253,18 +254,13 @@ export function AuthPage() {
               )}
               {at === 'done' && (
                 <div role="status" className="flex flex-col items-center gap-[24px] text-center">
-                  <span className="relative flex">
-                    <Avatar name={known ? personaFor({ name: ELENA })?.avatar : undefined} person={known ? ELENA : name.trim()} size="xxxl" />
-                    <span aria-hidden className="absolute bottom-[3px] right-[3px] grid size-[20px] place-items-center rounded-full bg-[var(--surface-success-default)] text-[var(--text-neutral-heading)] shadow-[0_0_0_3px_var(--surface-neutral-default)]">
-                      <Icon as={Tick01Icon} size={12} />
-                    </span>
-                  </span>
+                  {known ? <Avatar name={personaFor({ name: ELENA })?.avatar} person={ELENA} size="xxxl" /> : <ComingSoon size={180} />}
                   <div className="max-w-[300px]">
-                    <Heading body={known ? 'Your matches kept your seat warm.' : 'Ten short steps, then we start looking for your first match.'}>
-                      {known ? `Welcome back, ${firstOf(ELENA)}.` : `You’re in, ${firstOf(name.trim())}.`}
+                    <Heading body={known ? 'Your matches kept your seat warm.' : 'Welcome aboard. Let’s breeze through 10 quick steps to fly you to the moon.'}>
+                      {known ? `Welcome back, ${firstOf(ELENA)}.` : 'You’re ready to blast off!'}
                     </Heading>
                   </div>
-                  <Button tone="fill" size="lg" onClick={() => navigate(known ? '/prototype' : '/prototype/onboarding')}>{known ? 'GO TO MY FEED' : 'SET UP MY PROFILE'}</Button>
+                  <Button tone="fill" size="lg" onClick={() => (known ? navigate('/prototype') : navigate('/prototype/onboarding', { state: { firstName: firstOf(name.trim()) } }))}>{known ? 'GO TO MY FEED' : 'SET UP MY PROFILE'}</Button>
                 </div>
               )}
             </div>

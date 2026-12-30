@@ -1,6 +1,7 @@
 import { useContext } from 'react';
-import { Check, CompactItem, SaveButton, SettingsBar, SettingsBlock, SettingsList } from '../ds';
-import { BODY_4A } from '../ds/type';
+import { Check, CompactItem, Icon, SaveButton, SettingsBar, SettingsBlock, SettingsList } from '../ds';
+import { TITLE_5 } from '../ds/type';
+import { NotificationOff01Icon } from '../../assets/system-icons';
 import { NOTIFICATION_GROUPS } from './settingsNotificationsData';
 import { saveSettings, SettingsBack, useSettings } from './settingsStore';
 
@@ -41,40 +42,21 @@ import { saveSettings, SettingsBack, useSettings } from './settingsStore';
 const CARD = 'flex w-full flex-col overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]';
 
 /**
- * TURN OFF ALL — `Fields` 1328:34126, the red field that closes every group.
+ * TURN OFF ALL, the last row of every group (owner, 2026-12-30; it was a field of its own
+ * under the list). The rows' own box and square Check, in red, with a bare 16 icon standing
+ * where their tiles do.
  *
- * `Field Buttoned` on the error ramp and it is NOT a button: the control is a
- * 16 unchecked Check, so turning a group off is a toggle you can turn back on
- * rather than an action you fire.
- *
- *     8 + 4 + 2 + 20 + 2 + 4 + 8 = 48
- *
- * The 1px edge is `surface/error/subtle-hover` — a SURFACE token used as a
- * stroke, which is the file's own and is named here as the file names it. It
- * is inside the 48, so an inset ring rather than a border.
+ * It is NOT a button: turning a group off is a toggle you can turn back on.
  */
 function TurnOffAll({ on, onToggle, label }: { on: boolean; onToggle: (v: boolean) => void; label: string }) {
   return (
-    <div className="flex w-full items-start" data-node="1328:34126">
-      <label
-        className={
-          'flex min-w-0 flex-1 cursor-pointer items-center gap-[8px] rounded-[var(--border-radius-md)] px-[16px] py-[8px] ' +
-          'bg-[var(--surface-error-subtle)] shadow-[inset_0_0_0_1px_var(--surface-error-subtle-hover)]'
-        }
-      >
-        <span className="flex min-w-0 flex-1 items-center py-[4px]">
-          <span className={'min-w-0 flex-1 py-[2px] text-[var(--text-error-default-hover)] ' + BODY_4A}>
-            Turn off all
-          </span>
-        </span>
-        <Check
-          status="error"
-          checked={on}
-          onChange={onToggle}
-          name={`turn-off-${label}`}
-        />
-      </label>
-    </div>
+    <label data-node="1328:34126" className="flex w-full cursor-pointer items-center gap-[24px] bg-[var(--surface-error-subtle)] p-[12px]">
+      <span className="flex min-w-0 flex-1 items-center gap-[8px] text-[var(--text-error-default-hover)]">
+        <span aria-hidden className="grid h-[24px] w-[32px] shrink-0 place-items-center"><Icon as={NotificationOff01Icon} size={16} /></span>
+        <span className={TITLE_5}>Turn off all</span>
+      </span>
+      <Check status="error" checked={on} onChange={onToggle} name={`turn-off-${label}`} />
+    </label>
   );
 }
 
@@ -108,22 +90,21 @@ export function NotificationsSettingsView() {
                   shape="square"
                   title={row.title}
                   selected={on[`${gi}.${ri}`]}
-                  last={ri === group.rows.length - 1}
                   onSelect={(v) => set({ on: { ...on, [`${gi}.${ri}`]: v } })}
                 >
                   {row.sub}
                 </CompactItem>
               ))}
+              <TurnOffAll
+                label={group.label}
+                on={allOff}
+                onToggle={(v) =>
+                  set({
+                    on: { ...on, ...Object.fromEntries(group.rows.map((_, ri) => [`${gi}.${ri}`, !v])) },
+                  })
+                }
+              />
             </SettingsList>
-            <TurnOffAll
-              label={group.label}
-              on={allOff}
-              onToggle={(v) =>
-                set({
-                  on: { ...on, ...Object.fromEntries(group.rows.map((_, ri) => [`${gi}.${ri}`, !v])) },
-                })
-              }
-            />
           </SettingsBlock>
         );
       })}

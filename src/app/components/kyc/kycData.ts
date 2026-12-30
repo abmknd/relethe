@@ -8,6 +8,10 @@
 export interface KYCData {
   city: string | null;
   timezone: string | null;
+  /** The city's own time zone, as the browser names it: "Africa/Lagos". */
+  zone: string | null;
+  /** You chose the city, rather than us guessing it from your clock. */
+  citySure: boolean;
   objectives: Set<number>;
   meetWho: Set<number>;
   meetWhere: Set<number>;
@@ -37,6 +41,8 @@ export interface KYCData {
 export const emptyKYCData = (): KYCData => ({
   city: null,
   timezone: null,
+  zone: null,
+  citySure: false,
   objectives: new Set(),
   meetWho: new Set(),
   meetWhere: new Set(),

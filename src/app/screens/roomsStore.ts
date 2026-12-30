@@ -77,7 +77,7 @@ let uid = 10;
 export type RoomPlace =
   | { at: 'row'; row: 'Rooms' | 'Invites' | 'Open-house' | 'Salons' | 'Manage' | 'Activity' }
   /** `post`: one of its posts, open in the room's own middle column. */
-  | { at: 'room'; id: string; sub?: 'people'; post?: string }
+  | { at: 'room'; id: string; post?: string }
   /** A post opened from the Rooms feed, so Back returns there. */
   | { at: 'post'; id: string };
 export const roomPlace = createStore<RoomPlace>({ at: 'row', row: 'Rooms' });

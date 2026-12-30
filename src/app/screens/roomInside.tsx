@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  Avatar, AvatarStack, BadgeText, Button, ButtonText, CaughtUp, CompactIcon, ComposePost, ComposeReply, copyText, EmptyState, GlassTag, GreetingCard, Icon, OptionsMenu, Panel, PanelCount, PanelInfoCard, Reply,
+  Avatar, AvatarStack, BadgeText, Button, ButtonText, CaughtUp, CompactIcon, ComposePost, ComposeReply, copyText, EmptyState, GlassTag, GreetingCard, Icon, OptionsMenu, Panel, PanelCount, Reply,
   ReplyContext, SearchBar, SeatField, SectionLabel, SeeAllModal, SettingsBar, StretchRow, blueUpdateToast, redErrorToast,
   type Glyph, type PanelRow, type PostExtras, type PostTag, BODY_3A, BODY_4A, BODY_5A, POST_TAGS, TITLE_1, TITLE_2, TITLE_4B, TITLE_6,
 } from '../ds';
@@ -13,10 +13,10 @@ import { ReplyComposer } from './post';
 import { NothingMatches } from './searching';
 import { personOf, picOf, ROOM_MAX, type Role, type Room, type RoomAnswer, type RoomPost } from './roomsSeed';
 import {
-  addAnswer, addPost, dropAnswer, eventsOf, firstOf, folded, heirsOf, isBlocked, leftIn, markRead, muteRoom, onNow, owns, peopleOf, roleIn, roomBy, roomFrom, roomModal, roomQuery,
+  addAnswer, addPost, dropAnswer, eventsOf, firstOf, folded, isBlocked, leftIn, markRead, muteRoom, onNow, owns, peopleOf, roleIn, roomBy, roomFrom, roomModal, roomQuery,
   rooms, RoomsGoContext, runs, settleRoom, shownPosts, sinceOf, toCome, useRoomsGo, type RoomPlace,
 } from './roomsStore';
-import { Band, Composer, Hidden, MemberRow, Quiet, RoleBadge, RoomArt, RoomPostItem, SalonCard, SalonTag, Seats, SentRow } from './roomsKit';
+import { Composer, Hidden, MemberRow, Quiet, RoleBadge, RoomArt, RoomPostItem, SalonCard, SalonTag, Seats } from './roomsKit';
 import { ROOM_CARD, RULED, facesOf, recordOf, shownRole } from './roomsShared';
 
 /** INSIDE A ROOM: the owner's words and the rules, its card, its posts, one of
@@ -382,70 +382,6 @@ export function RoomPage({ id, post }: { id: string; post?: string }) {
 }
 
 // -------------------------------------------------------------------- people
-/** EVERYONE IN IT, for whoever runs it. Reached from Manage. */
-function PeopleView({ r }: { r: Room }) {
-  const s = rooms.use();
-  const go = useRoomsGo();
-  const [find, setFind] = useState('');
-  const q = find.trim().toLowerCase();
-  const list = peopleOf(r).filter((x) => !q || (x.n + ' ' + personOf(x.n).handle + ' ' + x.role).toLowerCase().includes(q));
-  const waiting = runs(r) ? s.sent.filter((x) => x.room === r.id && x.state === 'waiting') : [];
-  return (
-    <div className={ROOM_CARD}>
-      <SettingsBar
-        title={`Members of ${r.name}`}
-        count={r.m.length}
-        onBack={() => go({ at: 'room', id: r.id })}
-        action={runs(r) && leftIn(r) > 0
-          ? <Button tone="fill" onClick={() => roomModal.set({ k: 'invite', room: r.id })}>INVITE</Button>
-          : undefined}
-      />
-      <div className="flex flex-col gap-[12px] border-b border-[var(--border-neutral-default)] p-[20px]">
-        <Seats room={r} />
-        {r.m.length > 12 && <SearchBar placeholder="Name or handle" value={find} onChange={setFind} />}
-      </div>
-      {list.map((x) => <MemberRow key={x.n} r={r} x={x} page />)}
-      {list.length === 0 && <Quiet>No member by that name or handle.</Quiet>}
-      {waiting.length > 0 && (
-        <div className="border-t border-[var(--border-neutral-default)]">
-          <Band>Invited, not in yet</Band>
-          {waiting.map((x) => <SentRow key={x.id} x={x} here />)}
-        </div>
-      )}
-    </div>
-  );
-}
-
-export function RoomPeopleView({ id }: { id: string }) {
-  const r = roomBy(rooms.use(), id);
-  return r ? <PeopleView key={id} r={r} /> : <RoomGone />;
-}
-
-const POWERS: [Role, string][] = [
-  ['owner', 'Everything an admin can, plus making admins, appointing successors and deleting the room.'],
-  ['admin', 'Invite and remove members, edit the room, pin a post and create salons.'],
-  ['member', 'Post, reply, message anyone here, and join its salons.'],
-];
-
-export function RoomSubAside({ id }: { id: string }) {
-  const r = roomBy(rooms.use(), id);
-  return (
-    <>
-      <Panel title="Who can do what" action={null} pad={0}>
-        {POWERS.map(([role, can]) => (
-          <div key={role} className={'flex flex-col items-start gap-[8px] p-[16px] ' + RULED}>
-            <RoleBadge role={role} />
-            <p className={'text-[var(--text-default-caption)] ' + BODY_4A}>{can}</p>
-          </div>
-        ))}
-      </Panel>
-      {r && owns(r) && heirsOf(r).length === 0 && (
-        <PanelInfoCard title="No successor yet">Appoint one in Room settings. If you leave without one, the room is deleted.</PanelInfoCard>
-      )}
-    </>
-  );
-}
-
 // ------------------------------------------------------------------ one post
 const answerExtras = (post: RoomPost, a: RoomAnswer, still: boolean, role?: Role): PostExtras => ({
   room: { still },

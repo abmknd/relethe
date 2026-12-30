@@ -3,7 +3,8 @@ import { exploreQuery } from './screens/exploreData';
 import { resetSettings, SettingsBack, settingsDirty } from './screens/settingsStore';
 import { PassDialog } from './screens/PassDialog';
 import { shouldAskToPass } from './screens/passing';
-import { warmPosters } from '../assets/spot-illustrations';
+import { warmPosters, warmShaders } from '../assets/spot-illustrations';
+import { startReminders } from './screens/reminder';
 import { OpenHouseWidget } from './screens/openHouse';
 import { RoomModals } from './screens/roomsModals';
 import { roomsScreenFor } from './screens/roomsScreen';
@@ -57,6 +58,8 @@ import {
 } from './ds';
 import { follows, setFollows } from './screens/followStore';
 import { MatchingHeld } from './screens/missedCall';
+import { ActivatePlus } from './screens/activatePlus';
+import { activating } from './screens/planStore';
 import { useMatching } from './screens/missedStore';
 
 /**
@@ -103,6 +106,7 @@ export default function PrototypePage() {
   const [idx, setIdx] = useState(0);
   const [done, setDone] = useState(1);
   const { held: onHold } = useMatching();
+  const upgrading = activating.use();
   // The `Profile Menu` destinations are not rail rows, so they are their own
   // bit of state: a menu pick opens a surface OVER the rail's, and the rail
   // keeps its selection underneath for when you come back.
@@ -210,8 +214,8 @@ export default function PrototypePage() {
         navigate('/');
         return;
       }
-      if (to === 'synth' || to === 'signal-log') {
-        setSynthTab(to === 'synth' ? 'Synth' : 'Signal log');
+      if (to === 'synth' || to === 'signal-log' || to === 'subscription') {
+        setSynthTab(to === 'synth' ? 'Synth' : to === 'subscription' ? 'Subscription' : 'Signal log');
         setMenu('Synth');
         return;
       }
@@ -227,12 +231,17 @@ export default function PrototypePage() {
         window.setTimeout(() => document.getElementById('ledger')?.scrollIntoView({ block: 'start' }), 80);
         return;
       }
+      if (to === 'rooms' || to === 'feed') {
+        setNav(to === 'rooms' ? 2 : 0);
+        setRail(0);
+        return;
+      }
       if (to === 'matches' || to === 'disavowed' || to === 'upcoming') {
         setNav(1);
         setRail(to === 'matches' ? 0 : RAILS[1].indexOf(to === 'upcoming' ? 'Upcoming' : 'Disavowed'));
         return;
       }
-      setSettingsTab(to === 'availability' ? 'Availability' : to === 'privacy' ? 'Privacy' : 'Notifications');
+      setSettingsTab(to === 'availability' ? 'Availability' : to === 'privacy' ? 'Privacy' : to === 'account' ? 'Account' : 'Notifications');
       setMenu('Settings');
     },
     [navigate],
@@ -337,6 +346,8 @@ export default function PrototypePage() {
   };
   const [loggingOut, setLoggingOut] = useState(false);
   useEffect(warmPosters, []);
+  useEffect(warmShaders, []);
+  useEffect(startReminders, []);
   /* PASS on Suggested: asked once a visit, see `passing.ts`. */
   const [passing, setPassing] = useState(false);
 
@@ -390,7 +401,7 @@ export default function PrototypePage() {
     const was = roomPlace.get();
     /* A room's Back goes to wherever you came into it from. */
     if (to.at === 'room' && was.at !== 'room') roomFrom.set(was);
-    const within = to.at === 'room' && was.at === 'room' && to.id === was.id && !to.sub && !was.sub;
+    const within = to.at === 'room' && was.at === 'room' && to.id === was.id;
     roomPlace.set(to);
     /* The floating Open-house calls this from anywhere in the app. */
     closeOverlays();
@@ -494,7 +505,7 @@ export default function PrototypePage() {
     Karma: { view: <KarmaView empty={prodEmpty} onBack={backFromKarma} />, aside: <KarmaAside empty={prodEmpty} /> },
     Activity: { view: <ActivityView />, aside: <HomeAside /> },
     // matches
-    Matches: { view: <MatchesView empty={prodEmpty} />, aside: prodEmpty ? undefined : <MatchesAside onReview={showProfile} /> },
+    Matches: { view: <MatchesView empty={prodEmpty} />, aside: prodEmpty ? undefined : <MatchesAside /> },
     // `911:4246` has no right-hand column and the grid drops to two to match.
     Suggested: {
       view: prodEmpty ? (
@@ -667,7 +678,7 @@ export default function PrototypePage() {
   // 1200 and drop the rail.
   const wide =
     messages ||
-    (roomsOpen && !menu && !openPost && place.at === 'room' && !place.sub) ||
+    (roomsOpen && !menu && !openPost && place.at === 'room') ||
     (menu === 'View profile' && !openPost) ||
     (openProfile !== null && openPost === null);
   const bare =
@@ -854,6 +865,7 @@ export default function PrototypePage() {
       />
     )}
     {editing && <EditProfileModal onClose={() => setEditing(false)} />}
+    {upgrading && <ActivatePlus />}
     {creatingRoom && <CreateRoomModal onClose={() => setCreatingRoom(false)} />}
     </ViewerHandleContext.Provider>
     {!prodEmpty && <RoomModals />}

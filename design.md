@@ -1205,11 +1205,22 @@ Added 2026-12-16 on the owner's direction.
 - **The Karma page** (`screens/karma.tsx`; owner's draft, 2026-12-25): `KarmaHero`
   is a Blue 900 card with the count, the tier, a segmented bar and the tier's
   body drawn in dither (`KarmaSky`, `karmaBodies.ts`, painted from the tokens).
-  Then the **Ledger** (the total by source) and the history; on the right, how to
-  earn it and the six tiers. An invite earns 3 and then 6; being endorsed earns 10
-  (owner, 2026-12-28; `endorsedYou.ts`), said by a `karmaToast`, a line under the bell
-  and one in your messages with them. Under 1000 how to earn it follows the hero and the
-  tiers come last (owner, 2026-12-26).
+  Under it, what karma is, in a `SubCard`'s Blue 50 and text. Then the **Karmic ledger**
+  (the total by category) and **Karmic events**; on the right, how to earn it and the six
+  tiers. Under 1000 how to earn it follows the hero and the tiers come last.
+  - **Karma measures what you helped make possible, never how much you used Relethe**
+    (owner, 2026-12-30). Every point comes from one recorded event (`KarmaLine`): the
+    protocol, whose it was, why, and whether it is pending or reversed. Insights reads the
+    same events. Engagement never earns.
+  - **The 42 protocols** (`karmaProtocols.ts`, from *Karma mechanics* in Notion), in six
+    categories. ONLY THREE VALUES ARE AGREED: 3 and 6 for an invite, 10 for being endorsed.
+    The other 39 are proposals.
+  - **How to earn it** shows what is left in the first category you haven't finished, and
+    its outline button starts the one on top. See all lists the 42 as a salon's people are
+    listed, a rule between categories and none between rows.
+  - **Tiers you have reached**, and the one you are in, wear a white check on Green 600.
+  - **Being endorsed** (`endorsedYou.ts`): a `karmaToast`, a line under the bell and one in
+    your messages. Two a month earn; after that it is still said, without karma.
 - **`KarmaCount`** (`ds/KarmaMark.tsx`): a number of karma on its own. The filled
   mark at 16 and the figure in Title 4B, both dark, on Yellow 50, 24 tall. `plus`
   for what something earns ("+3"). The Ledger's total and How to earn it.
@@ -1244,6 +1255,15 @@ Added 2026-12-16 on the owner's direction.
   - **After three, matching is on pause.** Suggested is the white `EmptyState` with choo-paused, never a blue box; Your matches says it in a `BannerInfo` with no button, whose *Availability* is a link; a yellow-match-toast and the bell say it once. Calls already booked stay on. **Pause matching, in Settings under Availability, is the one switch**: Upcoming's Pause and Resume, and the three misses, all turn it, and turning it off starts the count over (owner, 2026-12-28). The total ever missed (`missedInAll`) is never reset: it is for karma and Synth, and nothing shows it yet.
   - **The review opens on "Did they show up?"** (owner, 2026-12-28), then who you expected, how it went, and an endorsement or what was off: four steps. "No, I waited" skips the rest and goes to the thank you. HOW'D IT GO? is there whether or not they came.
   - **When something went wrong** (`dispute.tsx`, 2026-12-28): one step in the review's parts, for two things that are never mixed. **Dispute missed call** ("That's wrong" under the message, or the chat's 3 dots): it counts until a person decides, the answer comes in the messages, and a yes takes it off both counts and lifts a pause it caused. **Report someone** (the 3 dots, or "Something more serious?" in the review): Support's own reasons. They are never told, and nothing about it shows in the thread.
+  - **Activate Synth** (`activatePlus.tsx`, 2026-12-30, from the owner's second draft): one 760 pop-up, one page. Left, how you pay; right, Blue 50 with the order and what it comes to, no picture. Saved cards are offered with their network's logo (`CardLogo`). The card's fields are `CardFields`, shared with Update your card. While it is paying, nothing closes it. It ends on `PremiumActivated`. `planStore` is the one answer to which plan you are on. `?card=saved` shows it with cards saved.
+  - **Thirty minutes before a call** (`reminder.ts`, 2026-12-30) your messages with them ask "Will you be joining?", with *Let's reschedule* and *I'm ready*, in place of the call's own message, so only one asks. `?call=soon` shows it at once.
+  - **Last seen has one source** (`presence.ts`): the latest of when they opened Relethe, wrote, posted or did something with you. Never typed beside a conversation. In a call with you they are here. *Read* is said once, under your last message.
+  - **Message settings** (`messageSettings.tsx`): the 3 dots over the list open it. One list, a page for each row, and it takes effect as you pick. What reaches you stays in Settings, Notifications, which its last row opens.
+  - **Review matches** is for calls you were there for and haven't reviewed. REVIEW opens the review on who you met and when, then its first step. Someone who missed the call themselves is never asked.
+- **`Dropzone`** (`ds/Dropzone.tsx`, 2026-12-30): a file, dropped or browsed for. `media` in a circle, what to drop, the formats and size, and one button. It refuses a wrong file and says why.
+- **The square `Check`** has a radius of 4 (owner, 2026-12-30).
+- **Turn off all**, in Notifications, is the last row of its group: the rows' own box in red, with a bare 16 icon.
+- **A room's members, from Manage** (`roomMembers.tsx`, 2026-12-30): a pop-up titled Members, with a second bar on Blue 50 holding the room's name. Both stay put as the list scrolls.
   - **The match emails** (`src/emails/matchEmails.ts`, 2026-12-28; seen at `/prototype/emails`): the introduction, a new time, waiting for you, and a missed call for whoever waited, whoever missed it, and a third miss. One white 480 card on Grey 50, the logomark, and their face opposite it. Three sizes (24 heading, 15 to read, 13 quiet) in two weights, regular and semibold. One Blue 600 button and at most one Blue 50 beside it. Tables and inline styles only, because inboxes read little else; most show the device's own font. A button only opens a page: inboxes open links by themselves, so none may confirm or move a call.
   - **Sign in and sign up** (`authPage.tsx`, owner's design, 2026-12-28; `/prototype/sign-in`, `/prototype/sign-up`). One 1120 by 724 card on Yellow 100, the form left and a drawing right that changes with the step; on a phone the drawing is a 200 band on top. Email and a 6-digit code, or Google or Apple, never a password. Its buttons are the `lg` (40) size, used nowhere else. Signing in with an unknown email asks for a name and makes the account.
   - **The call you have booked** is a message that says when it is; the tag is in the title bar, not on the bubble. Under the bubble, never on it, what you can do, as Synth puts its answers (`ChatChoice`, 32 tall, sharing the row): Reschedule, Confirm until you have, Join call on the next one. The last is Blue 50, the rest Grey 50. There is only ever one: after the introduction, again under each change of plan, and the next call comes back today. In the call it goes: the call's own window is there. Both of you confirm, with the same button.
@@ -1473,7 +1493,7 @@ one-line sub or none.
 | # | Step | Built from |
 |---|---|---|
 | 1 | Getting started | `Labyrinth` at 180, then a `SettingsList` of three `SettingRow`s, tile 40 |
-| 2 | Your location | `SettingsField` search; city rows with a flag in a `CompactIcon`, a DaylightBand and a circle `Check` |
+| 2 | Your timezone | A dithered globe turned to where you are, a guess to confirm, and a search over cities (`Step2Timezone`, `timezone/`; owner's draft, 2026-12-30) |
 | 3 | Your intent | `ChoiceTile` `big` (64 icons, 108 tall; owner, 2026-12-28), two across, capped at three. Edit goals keeps 24 |
 | 4 | Your match | ruled rows with a square `Check`, then region chips |
 | 5 | Your texture | chips, and a field that adds to them |
@@ -1495,17 +1515,11 @@ answer is optional (7, 8), Finish later everywhere else, which goes to Paused.
 200ms. Blue 50 across a whole row reads as picked. The search field stands 12
 clear of the city list.
 
-**The city list keeps 16 under its hour axis**, so the axis reads as a header
-and not as the first row. The picked row stays white, because a band's empty
-hours disappear on Blue 50.
+### Step 2 asks one thing (owner, 2026-12-30)
 
-### Step 2 is a redesign, not a restyle
-
-The old step was a search box over a flat list: it asked for a city and gave
-nothing back. Location matters here only because it decides who you can actually
-meet, so the row now carries that answer — each city's 6–9pm drawn on YOUR
-24-hour clock. Picking a city re-frames every other row against it. This is
-where DaylightBand (5.12) came from.
+It was a search over city rows, each with its evening drawn on your clock: more than
+the step needed. Now we guess the city from the device, show it on a globe, and ask if
+it is right. Someone elsewhere searches; nothing else is on the step.
 
 ### Data: role families, not job titles
 

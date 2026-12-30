@@ -232,7 +232,8 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
   const parted = matchLeft.use();
   if (!l && left) return <SalonLeft id={left} />;
   if (!l && parted?.missed) return <MatchMissed left={parted} />;
-  if (!l && parted) return parted.asking || parted.later ? <CallReview key={parted.h.host} left={parted} /> : <MatchLeft left={parted} />;
+  /* One opened from Review matches is drawn there, so it opens during a call too. */
+  if (!l && parted && !parted.past) return parted.asking || parted.later ? <CallReview key={parted.h.host} left={parted} /> : <MatchLeft left={parted} />;
   if (!l || !id) return null;
   const { h, phase } = l;
   if (open && h.salon) return <SalonCall key={id} l={l} unread={lines - read} onRead={() => setRead(lines)} />;

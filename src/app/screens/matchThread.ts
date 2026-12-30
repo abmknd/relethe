@@ -20,6 +20,8 @@ export const introLine = (name: string) => `Elena, please meet ${name}.`;
  *  change of plan, and the next call you have comes back today. */
 export function withMeeting(before: ChatEntry[], now: ChatEntry[], next: boolean): { before: ChatEntry[]; now: ChatEntry[] } {
   const at = now.map((e) => e.kind === 'status' && Boolean(e.plan)).lastIndexOf(true);
+  /* Asked if you're ready: that is the call now, until you answer. */
+  if (now.map((e) => e.kind).lastIndexOf('ready') > at) return { before, now };
   if (at >= 0) {
     const e = now[at];
     return { before, now: [...now.slice(0, at + 1), { kind: 'meeting', time: (e.kind === 'status' && e.time) || '09:30 AM' }, ...now.slice(at + 1)] };

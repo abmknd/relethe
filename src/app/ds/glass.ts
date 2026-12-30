@@ -38,6 +38,12 @@ export const BAR_GLASS_ON_BLUE =
   'shadow-[inset_0_0_0_1px_rgb(255_255_255/0.28),inset_0_1px_1px_0_rgb(255_255_255/0.6),0_8px_24px_0_rgb(0_0_0/0.16)] ' +
   'text-[var(--text-neutral-heading)]';
 
+/** A card over the same artworks: the bar's glass, deeper on its left where its words
+ *  start, with white ink (the owner's waiting room, 2026-12-30). */
+export const CARD_GLASS_ON_BLUE =
+  'bg-[linear-gradient(100deg,rgb(0_0_242/0.72),rgb(0_0_242/0.5))] backdrop-blur-[16px] ' +
+  'shadow-[inset_0_0_0_1px_rgb(255_255_255/0.4)] text-[var(--text-neutral-heading)]';
+
 export const TAG_GLASS_DARK = 'bg-[rgb(0_0_0/0.4)] backdrop-blur-[4px] text-[var(--text-neutral-heading)]';
 
 export const TAG_GLASS_LIGHT = 'bg-[rgb(255_255_255/0.6)] backdrop-blur-[4px]';

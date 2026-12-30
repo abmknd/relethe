@@ -9,7 +9,7 @@ import { Tick02Icon } from '../../assets/system-icons';
  *
  *     Status  default · hover · focus · disabled · success · error · warning
  *     State   selected | unselected
- *     Shape   square (radius 2) | circle
+ *     Shape   square (radius 4; 2 until 2026-12-30) | circle
  *     Size    sm 16 | md 20
  *
  * Unselected default is a 1px `border/neutral/deep` box with `p-2` and no fill.
@@ -70,7 +70,7 @@ export function Check({
           // p-2 in both states: selected is 2 + a 12 tick + 2 = 16, which is how
           // the filled variant reaches the same box without declaring a size.
           'grid size-full place-items-center p-[2px] transition-colors ' +
-          (shape === 'circle' ? 'rounded-[var(--border-radius-round)] ' : 'rounded-[var(--border-radius-xs)] ') +
+          (shape === 'circle' ? 'rounded-[var(--border-radius-round)] ' : 'rounded-[4px] ') +
           (checked
             ? 'bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)] '
             : 'bg-[var(--surface-neutral-default)] ' + STATUS[disabled ? 'disabled' : status])

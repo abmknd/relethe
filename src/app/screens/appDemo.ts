@@ -309,12 +309,14 @@ export const DISAVOWED: DisavowedRow[] = [
   },
 ];
 
-/** `review-past-matches` 1116:19201, from the export: rows with NO note. */
-export const REVIEW_MATCHES: PersonRow[] = [
-  { name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant' },
-  { name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin' },
-  { name: 'Eleanor Hughes', handle: '@eleanorhughes', avatar: 'eleanor-hughes' },
-  { name: 'Lauren Shepard', handle: '@laurenshepard', avatar: 'lauren-shepard' },
+/** `review-past-matches` 1116:19201, from the export: rows with NO note. Calls you were
+ *  booked for and never gave feedback on: you met and skipped it, or they didn't come. Never
+ *  one YOU missed (owner, 2026-12-30). `came: false`: nobody was there but you. */
+export const REVIEW_MATCHES: (PersonRow & { on: string; came?: boolean })[] = [
+  { name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant', on: 'Tuesday, Oct 8' },
+  { name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin', on: 'Friday, Oct 4' },
+  { name: 'Eleanor Hughes', handle: '@eleanorhughes', avatar: 'eleanor-hughes', on: 'Thursday, Sep 26', came: false },
+  { name: 'Lauren Shepard', handle: '@laurenshepard', avatar: 'lauren-shepard', on: 'Monday, Sep 23' },
 ];
 
 /** `matches / invited`'s right column, 1107:17771: "Consider endorsing",

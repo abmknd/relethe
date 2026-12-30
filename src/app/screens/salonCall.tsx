@@ -8,6 +8,7 @@ import {
   ArrowRight01SharpIcon, CallEndFilledIcon, ComputerIcon, CopyIcon, InformationDiamondIcon, LinkChainIcon, Message01Icon, MoreHorizontalCircle01Icon,
   RaiseHandIcon, SecurityIcon, SmileIcon, Tick02Icon, UserMultipleIcon,
 } from '../../assets/system-icons';
+import { Orbit } from '../../assets/spot-illustrations';
 import { ME, personOf } from './roomsSeed';
 import {
   answerKnock, clock, firstOf, helps, houseOpen, leaveLive, leaveSalon, micOn, roomBy, roomModal, rooms, salonCode, salonLeft, salonLink, setDoor, stopPresenting, toggleCaptions,
@@ -50,7 +51,7 @@ export function SalonLeft({ id }: { id: string }) {
   useStill();
   return createPortal(
     <section aria-label="You left the salon" className={CALL_PAGE}>
-      <Over title="You left the salon" body="It carries on without you.">
+      <Over art={<Orbit size={120} />} title="You left the salon" body="It carries on without you.">
         <Button tone="subtle" onClick={() => walkIn(id)}>GO BACK IN</Button>
         <Button
           tone="neutral"

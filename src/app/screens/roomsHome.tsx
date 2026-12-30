@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 import {
   AppGoContext, BannerInfo, ButtonPair, ButtonTextCap, CaughtUp, EmptyState, IllustratedCard, PanelInfoCard, ModeDropdown, OptionsMenu, OverviewPanel, PageBar, Panel,
   PoolBar, SearchBar, SeatField, StretchRow, BODY_4A, BODY_5A,
@@ -13,6 +13,7 @@ import {
   runs, saidByMe, seatsLeft, shownPosts, sinceOf, toCome, sizeOf, startCreate, useRoomsGo,
 } from './roomsStore';
 import { InviteItem, Quiet, RoleBadge, RoomFoot, RoomMeta, RoomPostItem, SalonTag, SentRow } from './roomsKit';
+import { RoomMembers } from './roomMembers';
 import { ROOM_CARD, RULED } from './roomsShared';
 
 const has = (q: string, ...words: string[]) => words.some((w) => w.toLowerCase().includes(q));
@@ -239,8 +240,10 @@ export function RoomInvitesAside() {
 function ManageItem({ r }: { r: Room }) {
   const go = useRoomsGo();
   const mine = owns(r);
+  const [members, setMembers] = useState(false);
   return (
     <div className={'flex w-full flex-col gap-[12px] p-[20px] ' + RULED}>
+      {members && <RoomMembers id={r.id} onClose={() => setMembers(false)} />}
       <RoomMeta
         r={r}
         onOpen={() => go({ at: 'room', id: r.id })}
@@ -265,7 +268,7 @@ function ManageItem({ r }: { r: Room }) {
       />
       <ButtonPair
         quiet={[
-          { label: 'MEMBERS', onClick: () => go({ at: 'room', id: r.id, sub: 'people' }) },
+          { label: 'MEMBERS', onClick: () => setMembers(true) },
           { label: 'EDIT', onClick: () => roomModal.set({ k: 'edit', room: r.id }) },
         ]}
         main={leftIn(r) > 0 ? { label: 'INVITE', onClick: () => roomModal.set({ k: 'invite', room: r.id }) } : null}

@@ -4,10 +4,12 @@ import {
   BODY_4A, BODY_6B, TITLE_1, TITLE_2, blueUpdateToast,
 } from '../ds';
 import { PanelBar } from './synthKit';
-import { CardModal, LeavePlusDialog, type Card } from './planDialogs';
+import { CardLogo } from './cardLogo';
+import { CardModal, LeavePlusDialog } from './planDialogs';
+import { activating, costOf, plan as planStore, renewsOf } from './planStore';
 import { downloadText } from './downloadText';
 import {
-  BASIC_INCLUDES, FEATURES, PAYMENTS, PLAN, PLANS, type Feature,
+  BASIC_INCLUDES, FEATURES, PAYMENTS, PLAN, PLANS, PLUS_MEETINGS, type Feature, type Payment,
 } from './subscriptionData';
 
 /**
@@ -63,13 +65,13 @@ function Link({ children, size = BODY_6B, onClick }: { children: string; size?: 
  * `your-plan` 1545:51382 — 232: a 52 bar in Blue 50, then a `p-16` body
  * holding a 412 box beside a 288 column at a 32 gap.
  */
-function YourPlan({ ending, onAsk, onKeep }: {
-  /** Plus is on its last month: cancelled, or on its way to Basic. */
-  ending: boolean;
+function YourPlan({ onAsk, onKeep }: {
   onAsk: (kind: 'cancel' | 'switch') => void;
   onKeep: () => void;
 }) {
-  const [card, setCard] = useState<Card>(PLAN.card);
+  const { plus, yearly, ending, card } = planStore.use();
+  const setCard = (c: typeof card) => planStore.set((p) => ({ ...p, card: c }));
+  const renews = renewsOf(yearly);
   const [updating, setUpdating] = useState(false);
   return (
     <section className={CARD} data-node="1545:51382">
@@ -92,33 +94,41 @@ function YourPlan({ ending, onAsk, onKeep }: {
       <div className="flex w-full items-start gap-[32px] p-[16px]">
         {/* 412 x 132 — `p-20` on Blue 50 at a 16 radius. */}
         <div className="flex w-[412px] shrink-0 flex-col gap-[16px] rounded-[16px] bg-[var(--surface-primary-subtle)] p-[20px]">
-          <h3 className={'text-[var(--text-primary-default)] ' + TITLE_2}>{PLAN.name}</h3>
+          <h3 className={'text-[var(--text-primary-default)] ' + TITLE_2}>{plus ? PLAN.name : 'Basic'}</h3>
           {/* 56, which is the price's own line box. The column beside it is
               `items-start` so its first line sits on the price's top rather
               than on its baseline. */}
           <div className="flex items-start gap-[8px]">
             <span className="shrink-0 text-[44px] font-medium leading-[56px] text-[var(--text-default-body)]">
-              {PLAN.price}
+              {!plus ? '$0' : yearly ? '$100' : PLAN.price}
             </span>
             <span className="flex min-w-0 flex-col gap-[2px]">
-              <span className={'text-[var(--text-default-subtle)] ' + BODY_4A}>{PLAN.per}</span>
+              <span className={'text-[var(--text-default-subtle)] ' + BODY_4A}>{plus && yearly ? 'USD / year' : PLAN.per}</span>
               <span className="flex items-center gap-[8px]">
-                <span className={'shrink-0 text-[var(--text-default-subtle)] ' + BODY_4A}>{PLAN.year}</span>
+                <span className={'shrink-0 text-[var(--text-default-subtle)] ' + BODY_4A}>{!plus ? 'No card needed' : yearly ? '$8.33 / month' : PLAN.year}</span>
                 {/* White on the Blue 50 box, which is the page's inversion. */}
-                <BadgeText tone="on-color" round>{PLAN.offer}</BadgeText>
+                {plus && <BadgeText tone="on-color" round>{yearly ? 'You save $20' : PLAN.offer}</BadgeText>}
               </span>
             </span>
           </div>
         </div>
 
         {/* 288: a title, the card on file, and the renewal line. */}
+        {!plus ? (
+          <div className="flex min-w-0 flex-1 flex-col items-start gap-[16px]">
+            <h3 className={'text-[var(--text-default-heading)] ' + TITLE_2}>Go further with Plus</h3>
+            <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_4A}>
+              Twice the meetings, and Synth working for you. $10 a month, or $100 a year.
+            </p>
+            <Button tone="outline" onClick={() => activating.set(true)}>ACTIVATE</Button>
+          </div>
+        ) : (
         <div className="flex min-w-0 flex-1 flex-col gap-[16px]">
           <h3 className={'text-[var(--text-default-heading)] ' + TITLE_2}>Payment</h3>
 
           {/* 64 — `p-12` around two 20 lines, on Blue 50 at the kit's 8. */}
           <div className="flex w-full items-center gap-[12px] rounded-[var(--border-radius-md)] bg-[var(--surface-primary-subtle)] p-[12px]">
-            {/* The one solid badge in the set: a card network's own mark. */}
-            <BadgeText tone="primary-solid" round>{card.network}</BadgeText>
+            <CardLogo network={card.network} />
             {/* TWO 20 LINES, which is what makes the box 64 — `p-12` around
                 40. The second is Body 5A's 13px SET ON A 20 LINE rather than
                 its own 16: the frame puts the two baselines 20 apart and the
@@ -144,12 +154,12 @@ function YourPlan({ ending, onAsk, onKeep }: {
           <p className={'w-full text-[var(--text-default-subtle)] ' + BODY_6B}>
             {ending ? (
               <>
-                {`Plus ends on ${PLAN.renews}. Changed your mind? `}
+                {`Plus ends on ${renews}. Changed your mind? `}
                 <Link onClick={onKeep}>Keep Plus</Link>
               </>
             ) : (
               <>
-                {`Renews on ${PLAN.renews}. `}
+                {`Renews on ${renews}. `}
                 <Link onClick={() => onAsk('cancel')}>Cancel</Link>
                 {' or '}
                 <Link onClick={() => onAsk('switch')}>switch</Link>
@@ -158,6 +168,7 @@ function YourPlan({ ending, onAsk, onKeep }: {
             )}
           </p>
         </div>
+        )}
       </div>
     </section>
   );
@@ -208,8 +219,12 @@ function FeatureRow({ f, on }: { f: Feature; on: boolean }) {
  * one and the card you could move to is the lighter — which is the right way
  * round, because the one you are on is a statement and the other is an offer.
  */
-function PlanCard({ plan, onPick, ending }: { plan: (typeof PLANS)[number]; onPick: () => void; ending: boolean }) {
-  const onColor = plan.current;
+function PlanCard({ plan, onPick }: { plan: (typeof PLANS)[number]; onPick: () => void }) {
+  const mine = planStore.use();
+  const onColor = plan.id === 'plus';
+  const current = mine.plus === onColor;
+  /* Leaving Plus: Basic says the day it starts. */
+  const waiting = !current && mine.ending;
   return (
     <div
       className={
@@ -237,9 +252,9 @@ function PlanCard({ plan, onPick, ending }: { plan: (typeof PLANS)[number]; onPi
           className="absolute left-0 top-0 aspect-square w-full max-w-none object-cover"
           style={{ translate: '0 ' + plan.artShift }}
         />
-        {plan.current && (
+        {current && (
           <span className="absolute right-[16px] top-[16px] flex">
-            <BadgeText tone="primary" round>{plan.badge}</BadgeText>
+            <BadgeText tone="primary" round>CURRENT</BadgeText>
           </span>
         )}
       </div>
@@ -260,7 +275,7 @@ function PlanCard({ plan, onPick, ending }: { plan: (typeof PLANS)[number]; onPi
           >
             {plan.title}
           </h3>
-          {!plan.current && <BadgeText tone="on-color" round>{plan.badge}</BadgeText>}
+          {plan.badge && <BadgeText tone="on-color" round>{plan.badge}</BadgeText>}
         </div>
 
         <p
@@ -295,8 +310,8 @@ function PlanCard({ plan, onPick, ending }: { plan: (typeof PLANS)[number]; onPi
         </div>
 
         <span className="mt-[16px] flex w-full">
-          <Button tone="on-color" block disabled={plan.current || ending} onClick={onPick}>
-            {!plan.current && ending ? 'FROM DECEMBER 11' : plan.action}
+          <Button tone="on-color" block disabled={current || waiting} onClick={onPick}>
+            {current ? 'CURRENT PLAN' : waiting ? `FROM ${renewsOf(mine.yearly).split(',')[0].toUpperCase()}` : plan.action}
           </Button>
         </span>
       </div>
@@ -309,21 +324,21 @@ function PlanCard({ plan, onPick, ending }: { plan: (typeof PLANS)[number]; onPi
         }
       >
         {FEATURES.map((f, i) => (
-          <FeatureRow key={f.t} f={f} on={plan.current || i < BASIC_INCLUDES} />
+          <FeatureRow key={f.t} f={onColor && i === 0 ? { ...f, t: PLUS_MEETINGS } : f} on={onColor || i < BASIC_INCLUDES} />
         ))}
       </ul>
     </div>
   );
 }
 
-function Plans({ onPick, ending }: { onPick: () => void; ending: boolean }) {
+function Plans({ onLeave }: { onLeave: () => void }) {
   return (
     <section className={CARD} data-node="1545:51400">
       <div className="flex w-full flex-col gap-[16px] p-[16px]">
         <h2 className={'text-[var(--text-default-heading)] ' + TITLE_2}>Plans</h2>
         <div className="flex w-full items-stretch gap-[16px]">
           {PLANS.map((p) => (
-            <PlanCard key={p.id} plan={p} onPick={onPick} ending={ending} />
+            <PlanCard key={p.id} plan={p} onPick={p.id === 'plus' ? () => activating.set(true) : onLeave} />
           ))}
         </div>
       </div>
@@ -342,20 +357,22 @@ function Plans({ onPick, ending }: { onPick: () => void; ending: boolean }) {
  * row's right, 20 from the card.
  */
 function BillingHistory() {
+  const { since, yearly } = planStore.use();
+  const payments: Payment[] = since === 'before' ? PAYMENTS : [{ on: PAYMENTS[0].on, what: yearly ? 'Plus, yearly' : 'Plus, monthly', amount: costOf(yearly) }];
   return (
     <section className={CARD} data-node="1545:51476">
       <PanelBar
         title="Billing history"
         height={60}
         border
-        action={<BadgeText round>{`${PAYMENTS.length} payments`}</BadgeText>}
+        action={<BadgeText round>{`${payments.length} ${payments.length === 1 ? 'payment' : 'payments'}`}</BadgeText>}
       />
-      {PAYMENTS.map((p, i) => (
+      {payments.map((p, i) => (
         <div
           key={p.on}
           className={
             'flex h-[52px] w-full items-center px-[20px] ' +
-            (i === PAYMENTS.length - 1 ? '' : 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]')
+            (i === payments.length - 1 ? '' : 'shadow-[inset_0_-1px_0_0_var(--border-neutral-default)]')
           }
         >
           <span className={'w-[237px] shrink-0 truncate text-[var(--text-default-heading)] ' + BODY_4A}>
@@ -388,12 +405,14 @@ function BillingHistory() {
 
 export function SubscriptionView() {
   const [asking, setAsking] = useState<null | 'cancel' | 'switch'>(null);
-  const [ending, setEnding] = useState(false);
+  const { plus, yearly } = planStore.use();
+  const setEnding = (ending: boolean) => planStore.set((p) => ({ ...p, ending }));
   return (
     <div className="flex w-full flex-col gap-[16px]" data-node="1545:51381">
       {asking && (
         <LeavePlusDialog
           kind={asking}
+          until={renewsOf(yearly)}
           onConfirm={() => {
             setEnding(true);
             setAsking(null);
@@ -402,15 +421,14 @@ export function SubscriptionView() {
         />
       )}
       <YourPlan
-        ending={ending}
         onAsk={setAsking}
         onKeep={() => {
           setEnding(false);
           blueUpdateToast('You’re staying on Plus.', { undo: () => setEnding(true) });
         }}
       />
-      <Plans onPick={() => setAsking('switch')} ending={ending} />
-      <BillingHistory />
+      <Plans onLeave={() => setAsking('switch')} />
+      {plus && <BillingHistory />}
     </div>
   );
 }

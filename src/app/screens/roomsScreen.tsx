@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { RoomPlace } from './roomsStore';
-import { RoomPage, RoomPostView, RoomPeopleView, RoomSubAside } from './roomInside';
+import { RoomPage, RoomPostView } from './roomInside';
 import { RoomInvitesAside, RoomInvitesView, RoomsHomeAside, RoomsHomeView, RoomsManageAside, RoomsManageView } from './roomsHome';
 import { RoomEventsAside, RoomEventsView } from './roomsEvents';
 import { RoomsActivityView } from './roomsActivity';
@@ -19,9 +19,7 @@ export function roomsScreenFor(p: RoomPlace): { view: ReactNode; aside?: ReactNo
 function pageOf(p: RoomPlace): { view: ReactNode; aside?: ReactNode } {
   switch (p.at) {
     case 'room':
-      return p.sub
-        ? { view: <RoomPeopleView id={p.id} />, aside: <RoomSubAside id={p.id} /> }
-        : { view: <RoomPage key={p.id} id={p.id} post={p.post} /> };
+      return { view: <RoomPage key={p.id} id={p.id} post={p.post} /> };
     case 'post':
       return { view: <RoomPostView key={p.id} id={p.id} />, aside: <RoomsHomeAside search={false} /> };
     default:

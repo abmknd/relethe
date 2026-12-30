@@ -33,6 +33,17 @@ export const FEATURES: Feature[] = [
   { t: 'Deep behavioral reading', glyph: ChartRadarIcon },
 ];
 
+/** The first row again on Plus, which meets twice as many (owner's draft, 2026-12-29). */
+export const PLUS_MEETINGS = 'Weekly matching, up to 10 meetings';
+
+/** What Plus adds, as Activate Synth says it. */
+export const ADDS: (Feature & { say: string })[] = [
+  { t: 'Up to 10 meetings a week', say: 'Twice as many as Basic.', glyph: Calendar03Icon },
+  { t: 'Synth deep sessions', say: 'Talk through who you’d like to meet next.', glyph: SynthesizerOutlinedIcon },
+  { t: 'Public profile signals', say: 'What you share publicly helps Synth know you.', glyph: UserAccountIcon },
+  { t: 'Deep behavioral reading', say: 'Synth learns from what holds your attention.', glyph: ChartRadarIcon },
+];
+
 /** How many of the seven the Basic plan lights up. The rest render greyed. */
 export const BASIC_INCLUDES = 4;
 
@@ -56,19 +67,17 @@ export const PLANS = [
      * 98/357, which is a different band for each and not a shared rule.
      */
     artShift: '-30%',
-    current: false,
   },
   {
     id: 'plus',
     title: 'Plus',
-    badge: 'CURRENT',
+    badge: null,
     say: 'The sharpest matches Relethe can make.',
     price: '$10',
     per: '/ month',
-    action: 'CURRENT PLAN',
+    action: 'ACTIVATE',
     art: adamArt,
     artShift: '-27.45%',
-    current: true,
   },
 ] as const;
 

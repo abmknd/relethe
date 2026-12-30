@@ -95,8 +95,8 @@ export function useFollowing(handle: string): [boolean, (on: boolean) => void] {
  * knowing the prototype's router; the prototype answers these.
  */
 export type AppPlace =
-  | 'availability' | 'notifications' | 'messages' | 'explore' | 'synth' | 'signal-log'
-  | 'matches' | 'upcoming' | 'following' | 'disavowed' | 'privacy' | 'karma'
+  | 'availability' | 'notifications' | 'messages' | 'explore' | 'synth' | 'signal-log' | 'subscription'
+  | 'matches' | 'upcoming' | 'following' | 'disavowed' | 'privacy' | 'karma' | 'account' | 'rooms' | 'feed'
   /** Out of the app, to the landing: a deactivated or deleted account. */
   | 'signed-out';
 export const AppGoContext = createContext<((to: AppPlace, who?: PersonRef) => void) | null>(null);

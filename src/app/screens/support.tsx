@@ -4,6 +4,9 @@ import {
   DiscardDialog, Label, Modal, ModalForm, SearchBar, SettingsBar, SettingsField, useLeave, VerdictDialog, BODY_3A, BODY_4A, TITLE_4B,
 } from '../ds';
 import { ArrowDown01SharpIcon } from '../../assets/system-icons';
+import type { Step } from './casesStore';
+import { useMyStanding } from './myStanding';
+import { AppealModal } from './standingMine';
 import { PanelBar, RULE } from './synthKit';
 import jazzArt from '../../assets/app/jazz-in-town.webp';
 import {
@@ -232,6 +235,9 @@ export function SupportView({ query }: { query: string }) {
  *  same as a question the assistant hands over. */
 export function SupportComplaints({ onSent }: { onSent?: (what: string, said: string) => void }) {
   const [open, setOpen] = useState<Complaint | null>(null);
+  /* An appeal is about something we did. When there is one, it goes to that decision. */
+  const { latest } = useMyStanding();
+  const [against, setAgainst] = useState<Step | null>(null);
   return (
     <>
       <div className={CARD}>
@@ -240,7 +246,7 @@ export function SupportComplaints({ onSent }: { onSent?: (what: string, said: st
           <button
             key={c.id}
             type="button"
-            onClick={() => setOpen(c)}
+            onClick={() => (c.id === 'k4' && latest ? setAgainst(latest) : setOpen(c))}
             className={
               'row-glare flex w-full items-center gap-[12px] p-[12px] text-left ' + (i === COMPLAINTS.length - 1 ? '' : RULE)
             }
@@ -259,6 +265,7 @@ export function SupportComplaints({ onSent }: { onSent?: (what: string, said: st
       </div>
       {/* Keyed by the complaint, so opening a second one starts a fresh form
           rather than inheriting the first one's answers. */}
+      {against && <AppealModal s={against} onClose={() => setAgainst(null)} />}
       {open && <ComplaintModal key={open.id} c={open} onSent={onSent} onClose={() => setOpen(null)} />}
     </>
   );

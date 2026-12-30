@@ -8,10 +8,12 @@ import { ADMIN_CARD, AdminShell, Effect, Face, Facts, Part, PickRow, QUIET } fro
 import { useFile, useOpenFile, type Manager } from './screens/adminView';
 import { caseAbout, VERDICT } from './screens/caseWords';
 import { bandOf, dayOf, scoreOf, useQueue } from './screens/matchQueue';
-import { correct, dayName, MEMBERS, MISSES, uncorrect, useMembers, type CallRow, type Line, type Member } from './screens/members';
+import { dayName } from './screens/demoDays';
+import { correct, MEMBERS, MISSES, uncorrect, useMembers, type CallRow, type Line, type Member } from './screens/members';
 import { personaFor } from './screens/personas';
 import { personOf } from './screens/roomsSeed';
 import { firstOf } from './screens/roomsStore';
+import { StandingPart } from './screens/standingPart';
 
 /**
  * A MEMBER'S FILE (owner, 2026-12-30): who they are, their matches and calls, their cases,
@@ -21,7 +23,10 @@ import { firstOf } from './screens/roomsStore';
  */
 const INK = 'text-[var(--text-default-heading)] ';
 
-function Status({ m }: { m: Member }) {
+/** Connections hears that matching is off, and no more. */
+function Status({ m, at }: { m: Member; at: Manager }) {
+  if (at === 'solutions' && m.on.some((s) => s.kind === 'suspend')) return <BadgeText tone="error">SUSPENDED</BadgeText>;
+  if (at === 'solutions' && m.on.some((s) => s.kind === 'limit')) return <BadgeText>LIMITED</BadgeText>;
   if (m.paused) return <BadgeText>PAUSED</BadgeText>;
   return m.held ? <BadgeText>ON HOLD</BadgeText> : null;
 }
@@ -44,6 +49,7 @@ const CALL: Record<CallRow['how'], { tag: string; tone: 'neutral' | 'error' | 's
   missed: { tag: 'MISSED', tone: 'error', say: (on) => `Was due on ${on}` },
   cleared: { tag: 'TAKEN OFF', tone: 'neutral', say: (on) => `Was due on ${on}. The miss doesn’t count` },
   booked: { tag: 'UPCOMING', tone: 'secondary', say: (on) => `Meeting on ${on}` },
+  off: { tag: 'CALLED OFF', tone: 'neutral', say: (on) => `Was due on ${on}` },
 };
 
 function Matches({ m, at }: { m: Member; at: Manager }) {
@@ -151,12 +157,12 @@ function HistoryLine({ l, m, at }: { l: Line; m: Member; at: Manager }) {
 
 function File({ m, at, onBack, always }: { m: Member; at: Manager; onBack: () => void; always: boolean }) {
   const p = personaFor({ name: m.name });
-  const history = at === 'solutions' ? m.history : m.history.filter((l) => !l.private);
+  const history = at === 'solutions' ? m.history : m.history.filter((l) => !l.private).map((l) => ({ ...l, what: l.plain ?? l.what }));
   return (
     <div className={ADMIN_CARD} data-component="member-file">
       <div className={always ? '' : 'min-[861px]:hidden'}><SettingsBar title="Back" backLabel="Back" onBack={onBack} /></div>
       <div className="border-b border-[var(--border-neutral-default)] p-[20px]">
-        <UserMeta size="big" art={<Face n={m.name} />} name={m.name} detail={personOf(m.name).line} trailing={<Status m={m} />} />
+        <UserMeta size="big" art={<Face n={m.name} />} name={m.name} detail={personOf(m.name).line} trailing={<Status m={m} at={at} />} />
         <StatTiles>
           <StatTile value={`${m.kept} of ${m.of}`} label="Calls kept" />
           <StatTile value={`${m.misses} of ${MISSES}`} label="Missed calls" />
@@ -169,6 +175,7 @@ function File({ m, at, onBack, always }: { m: Member; at: Manager; onBack: () =>
       </Part>
       <Matches m={m} at={at} />
       {at === 'solutions' && <Cases m={m} />}
+      {at === 'solutions' && <StandingPart m={m} />}
       <Part title="TRUST HISTORY" last>
         <Few most={8} none="Nothing has happened yet." rows={history.map((l) => <HistoryLine key={l.id} l={l} m={m} at={at} />)} />
       </Part>
@@ -198,7 +205,7 @@ export default function AdminMembersPage({ at }: { at: Manager }) {
         <ul>
           {list.map((n) => (
             <PickRow key={n} on={n === on} onPick={() => go(`${base}/${personOf(n).handle.slice(1)}`, { replace: Boolean(name) })}>
-              <UserMeta size="small" art={<Face n={n} />} name={n} detail={personOf(n).line} trailing={<Status m={read(n)} />} />
+              <UserMeta size="small" art={<Face n={n} />} name={n} detail={personOf(n).line} trailing={<Status m={read(n)} at={at} />} />
             </PickRow>
           ))}
         </ul>

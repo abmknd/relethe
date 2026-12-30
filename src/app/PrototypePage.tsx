@@ -63,6 +63,8 @@ import { MatchingHeld } from './screens/missedCall';
 import { ActivatePlus } from './screens/activatePlus';
 import { activating } from './screens/planStore';
 import { useMatching } from './screens/missedStore';
+import { startStanding, useMyStanding } from './screens/myStanding';
+import { RoomsShut, Suspended, Warning } from './screens/standingMine';
 
 /**
  * THE DEMO COMPOSITION, AND THE PROTOTYPE'S ROUTER.
@@ -108,6 +110,8 @@ export default function PrototypePage() {
   const [idx, setIdx] = useState(0);
   const [done, setDone] = useState(1);
   const { held: onHold } = useMatching();
+  const standing = useMyStanding();
+  const roomsShut = standing.shut('rooms');
   const upgrading = activating.use();
   // The `Profile Menu` destinations are not rail rows, so they are their own
   // bit of state: a menu pick opens a surface OVER the rail's, and the rail
@@ -366,6 +370,7 @@ export default function PrototypePage() {
   useEffect(warmShaders, []);
   useEffect(startReminders, []);
   useEffect(startAnswers, []);
+  useEffect(startStanding, []);
   /* PASS on Suggested: asked once a visit, see `passing.ts`. */
   const [passing, setPassing] = useState(false);
 
@@ -677,7 +682,7 @@ export default function PrototypePage() {
   /* ROOMS, OPEN (owner's draft, 2026-12-23). On `?empty` you are in none yet
      (`roomsStore`), but what others are holding is there. */
   const roomsOpen = nav === 2;
-  const roomsScreen: Screen | undefined = roomsOpen ? roomsScreenFor(place) : undefined;
+  const roomsScreen: Screen | undefined = roomsOpen ? (roomsShut ? { view: <RoomsShut s={roomsShut} /> } : roomsScreenFor(place)) : undefined;
 
   const screen = messagesScreen ?? postScreen ?? profileScreen ?? menuScreen ?? roomsScreen ?? SCREENS[railLabel];
   const unbuilt =
@@ -691,12 +696,20 @@ export default function PrototypePage() {
   // 1200 and drop the rail.
   const wide =
     messages ||
-    (roomsOpen && !menu && !openPost && place.at === 'room') ||
+    (roomsOpen && !roomsShut && !menu && !openPost && place.at === 'room') ||
     (menu === 'View profile' && !openPost) ||
     (openProfile !== null && openPost === null);
   const bare =
     wide ||
     (!menu && !openPost && (railLabel === 'Suggested' || railLabel === 'Explore'));
+
+  const leave = () => {
+    // Shuts the demo door: the next visit asks for the password and
+    // walks the KYC again (owner, 2026-12-17).
+    forgetDemo();
+    navigate('/');
+  };
+  if (standing.suspended) return <Suspended s={standing.suspended} onLogout={leave} />;
 
   return (
     /* `InviteProvider` WRAPS THE WHOLE PAGE, because INVITE is in six places
@@ -866,12 +879,7 @@ export default function PrototypePage() {
         title="Log out?"
         body="You’ll need your password to come back in."
         action="LOG OUT"
-        onConfirm={() => {
-          // Shuts the demo door: the next visit asks for the password and
-          // walks the KYC again (owner, 2026-12-17).
-          forgetDemo();
-          navigate('/');
-        }}
+        onConfirm={leave}
         onCancel={() => setLoggingOut(false)}
       />
     )}
@@ -887,6 +895,7 @@ export default function PrototypePage() {
     )}
     {editing && <EditProfileModal onClose={() => setEditing(false)} />}
     {upgrading && <ActivatePlus />}
+    <Warning />
     {creatingRoom && <CreateRoomModal onClose={() => setCreatingRoom(false)} />}
     </ViewerHandleContext.Provider>
     <RoomModals />

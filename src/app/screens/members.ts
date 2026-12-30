@@ -1,5 +1,7 @@
-import { minutesNow, useCases, type Case, type Decision } from './casesStore';
+import { useCases, type Case, type Decision, type Step } from './casesStore';
+import { dayAt, dayName, TODAY } from './demoDays';
 import { PERSONAS } from './personas';
+import { matchingOff, onNow, overName, stepName } from './standing';
 import { createStore } from './store';
 
 /**
@@ -10,7 +12,6 @@ import { createStore } from './store';
  *
  * Every call is written once and read by both people in it, so two files can't disagree.
  */
-const TODAY = '2024-10-16';
 export const MISSES = 3;
 export const MEMBERS = Object.values(PERSONAS).map((p) => p!.name).sort((a, b) => a.localeCompare(b));
 
@@ -46,13 +47,15 @@ export type Line = {
   why?: string;
   /** Comes from a case: Connections never sees it. */
   private?: boolean;
+  /** What Connections reads in its place. */
+  plain?: string;
   /** Can be put right. */
   can?: boolean;
   /** Is one of the calls behind the numbers. */
   counts?: boolean;
   corrected?: boolean;
 };
-export type CallRow = { with: string; on: string; how: 'met' | 'missed' | 'waited' | 'cleared' | 'booked' };
+export type CallRow = { with: string; on: string; how: 'met' | 'missed' | 'waited' | 'cleared' | 'booked' | 'off' };
 
 /** From before the cases that are open now. */
 const EARLIER: Record<string, Line[]> = {
@@ -68,14 +71,6 @@ const fixes = createStore<{ who: string; line: string; what: string; why: string
 export const correct = (who: string, l: Line, why: string) => fixes.set((all) => [...all, { who, line: l.id, what: l.what, why }]);
 export const uncorrect = (who: string, line: string) => fixes.set((all) => all.filter((f) => f.who !== who || f.line !== line));
 
-/** Cases run on the real clock. Read them as days before the demo's today. */
-const dayAt = (at: number) => {
-  const d = new Date(`${TODAY}T12:00Z`);
-  d.setUTCDate(d.getUTCDate() - Math.max(0, Math.floor((minutesNow() - at) / 1440)));
-  return d.toISOString().slice(0, 10);
-};
-export const dayName = (on: string) => new Date(`${on}T12:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
-
 function fromCase(c: Case, d: Decision | undefined, who: string): Line[] {
   const said = d && dayAt(d.at);
   if (c.kind === 'missed') {
@@ -87,19 +82,35 @@ function fromCase(c: Case, d: Decision | undefined, who: string): Line[] {
         : { id: `${c.id}-out`, on: said, what: `We looked again. The missed call with ${c.about} counts`, why: d.note, private: true }] : []),
     ];
   }
+  if (c.kind === 'appeal') {
+    if (c.by !== who) return [];
+    return [
+      { id: `${c.id}-in`, on: dayAt(c.at), what: 'Appealed', why: `${c.why}.`, private: true },
+      ...(d && said && d.verdict === 'keep' ? [{ id: `${c.id}-out`, on: said, what: 'We looked again. It stays as it is', why: d.note, private: true }] : []),
+    ];
+  }
   if (c.about !== who) return [];
   return [
     { id: `${c.id}-in`, on: dayAt(c.at), what: `Reported: ${c.why.toLowerCase()}`, why: `By ${c.by}.`, private: true },
-    ...(d && said ? [d.verdict === 'pause'
-      ? { id: `${c.id}-out`, on: said, what: 'Matching paused', why: `By us. ${d.note}` }
-      : { id: `${c.id}-out`, on: said, what: d.verdict === 'warn' ? 'We warned them' : 'The report was looked at. Nothing to act on', why: d.note, private: true, can: true }] : []),
+    /* What we did about it is a step, and says so itself. */
+    ...(d && said && d.verdict === 'nothing' ? [{ id: `${c.id}-out`, on: said, what: 'The report was looked at. Nothing to act on', why: d.note, private: true, can: true }] : []),
+  ];
+}
+/** A step, and what became of it. Connections hears about matching, and no more. */
+function fromStep(s: Step): Line[] {
+  const off = matchingOff(s);
+  return [
+    { id: s.id, on: dayAt(s.at), what: stepName({ ...s, forGood: undefined }, s.until), why: s.why, ...(off ? { plain: 'Matching paused' } : { private: true }) },
+    ...(s.shorter ? [{ id: `${s.id}-less`, on: dayAt(s.shorter.at), what: `It ends sooner, on ${dayName(s.shorter.to)}`, why: s.shorter.why, private: true }] : []),
+    ...(s.forGood === 'yes' ? [{ id: `${s.id}-good`, on: TODAY, what: 'The owner suspended them for good', private: true }] : []),
+    ...(s.over ? [{ id: `${s.id}-over`, on: dayAt(s.over.at), what: `${overName(s)}${s.over.appeal ? ', on appeal' : ''}`, why: s.over.why, ...(off ? { plain: 'Matching allowed again' } : { private: true }) }] : []),
   ];
 }
 
 export type Member = ReturnType<ReturnType<typeof useMembers>>;
 /** Reads one member's file. */
 export function useMembers() {
-  const { cases, decided } = useCases();
+  const { cases, decided, steps } = useCases();
   const fixed = fixes.use();
   return (who: string) => {
     const mine = fixed.filter((f) => f.who === who);
@@ -134,9 +145,9 @@ export function useMembers() {
       }
       calls.push({ with: other, on: x.on, how: !x.missedBy ? 'met' : cleared(x) || (x.missedBy === who && !live) ? 'cleared' : x.missedBy === who ? 'missed' : 'waited' });
     });
-    BOOKED.filter((x) => x.a === who || x.b === who).forEach((x) => calls.push({ with: x.a === who ? x.b : x.a, on: x.on, how: 'booked' }));
+    BOOKED.filter((x) => x.a === who || x.b === who).forEach((x) => calls.push({ with: x.a === who ? x.b : x.a, on: x.on, how: [x.a, x.b].some((n) => onNow(steps, n).some((s) => s.kind === 'suspend')) ? 'off' : 'booked' }));
 
-    lines.push(...(EARLIER[who] ?? []), ...theirs.flatMap((c) => fromCase(c, decided[c.id], who)));
+    lines.push(...(EARLIER[who] ?? []), ...theirs.flatMap((c) => fromCase(c, decided[c.id], who)), ...steps.filter((s) => s.who === who).flatMap(fromStep));
     /* Same day: the later one was added later. Newest first. */
     const dated = lines.map((l, i) => ({ l: { ...l, corrected: off.has(l.id) }, i })).sort((x, y) => y.l.on.localeCompare(x.l.on) || y.i - x.i).map((x) => x.l);
     const fixedLines: Line[] = mine.map((f) => ({ id: `fix-${f.line}`, on: TODAY, what: `Corrected: “${f.what}”`, why: f.why, private: lines.find((l) => l.id === f.line)?.private })).reverse();
@@ -144,6 +155,7 @@ export function useMembers() {
     /* The pause happened, so its line stays. Put a miss right and another line lifts it. */
     const lifted: Line[] = ever >= MISSES && misses < MISSES ? [{ id: 'lifted', on: TODAY, what: 'Pause lifted. They’re back under three missed calls' }] : [];
 
+    const on = onNow(steps, who);
     const reports = theirs.filter((c) => c.kind === 'report' && c.about === who);
     return {
       name: who,
@@ -155,7 +167,11 @@ export function useMembers() {
       of: kept + misses,
       misses,
       /** Matching is off, by us or after three missed calls. */
-      paused: misses >= MISSES || reports.some((c) => decided[c.id]?.verdict === 'pause'),
+      paused: misses >= MISSES || on.some(matchingOff),
+      /** By itself, after three missed calls: theirs to end. */
+      byMisses: misses >= MISSES,
+      /** The steps that hold right now. */
+      on,
       /** A report about them is still open. */
       held: reports.some((c) => !decided[c.id]),
     };

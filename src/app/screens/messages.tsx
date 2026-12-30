@@ -35,6 +35,8 @@ import { Dispute } from './dispute';
 import { MissedMessage } from './missedCall';
 import { proposeTime } from './missedStore';
 import { MeetingTag } from './meetingTag';
+import { useMyStanding } from './myStanding';
+import { ShutLine } from './standingMine';
 import { FILL_WINDOW } from './fillPanel';
 
 /**
@@ -622,6 +624,8 @@ export function MessagesView({
   const sent = dms.use();
   const [draft, setDraft] = useState('');
   const [picking, setPicking] = useState(false);
+  /* Closed to you for now: you can read, and answer about a booked call. */
+  const shut = useMyStanding().shut('messages');
   const field = useRef<HTMLInputElement>(null);
 
   /* MARK ALL AS READ clears the dots; MARK AS UNREAD closes the thread and
@@ -832,7 +836,7 @@ export function MessagesView({
                 }
               />
             )}
-            <ChatComposer
+            {shut ? <div className="sticky bottom-0 mt-auto bg-[var(--surface-neutral-default)] p-[20px]"><ShutLine s={shut} /></div> : <ChatComposer
               inputRef={field}
               value={draft}
               onChange={setDraft}
@@ -840,7 +844,7 @@ export function MessagesView({
               onAttach={() => attach.current?.click()}
               onSchedule={() => setScheduling(true)}
               onVoice={(voice) => send('', { voice })}
-            />
+            />}
             </div>
           </>
         ) : (

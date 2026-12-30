@@ -1,6 +1,7 @@
 import { useCases } from './casesStore';
 import { personaFor } from './personas';
 import { firstOf } from './roomsStore';
+import { matchingOff, onNow } from './standing';
 import { createStore } from './store';
 
 /**
@@ -161,11 +162,11 @@ export const unsettle = (id: string) => store.set(({ [id]: _gone, ...rest }) => 
 /** What Solutions is doing about someone, as far as Connections may know: an open report
  *  holds their matches, and a pause takes them out of the queue. Never why, or who said. */
 export function useQueue() {
-  const { cases, decided } = useCases();
+  const { cases, decided, steps } = useCases();
   const settled = store.use();
   const reports = cases.filter((c) => c.kind === 'report');
   const open = new Set(reports.filter((c) => !decided[c.id]).map((c) => c.about));
-  const paused = new Set(reports.filter((c) => decided[c.id]?.verdict === 'pause').map((c) => c.about));
+  const paused = new Set(QUEUE.flatMap((m) => [m.a.name, m.b.name]).filter((n) => onNow(steps, n).some(matchingOff)));
   const has = (s: Set<string>, m: Proposal) => s.has(m.a.name) || s.has(m.b.name);
   const waiting = QUEUE.filter((m) => !settled[m.id]);
   const held = (m: Proposal) => !settled[m.id] && has(open, m);

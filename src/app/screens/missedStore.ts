@@ -1,7 +1,8 @@
-import { clearToast, orangeDoneToast, yellowMatchToast } from '../ds';
+import { clearToast, orangeDoneToast, redErrorToast, yellowMatchToast } from '../ds';
 import { PauseIcon } from '../../assets/system-icons';
 import { decide, file, startCases } from './casesStore';
 import { clockNow, note, reported, tell, unmeet } from './dmStore';
+import { appealKept, matchingShut, useMyStanding } from './myStanding';
 import { ME, personOf } from './roomsSeed';
 import { firstOf } from './roomsStore';
 import { PAUSE, pauseNow, savedAvailability, useSettings } from './settingsStore';
@@ -29,7 +30,9 @@ const heldStore = createStore(false);
 export function useMatching() {
   const paused = useSettings('Availability').saved.status[PAUSE];
   const held = heldStore.use();
-  return { paused, held: paused && held };
+  /* `ours`: Relethe paused it, and only Relethe turns it back on. */
+  const ours = useMyStanding().matching;
+  return { paused, held: paused && (held || Boolean(ours)), ours };
 }
 
 const bell = (id: string, lead: Parameters<typeof addNotification>[0]['lead'], text: Parameters<typeof addNotification>[0]['text']) =>
@@ -99,6 +102,10 @@ function say(text: string, undo?: () => void) {
  *  2026-12-30). On again after three misses, the count starts over; UNDO brings it back. */
 export function setMatching(on: boolean) {
   if (savedAvailability().status[PAUSE] === !on) return;
+  if (on && matchingShut()) {
+    redErrorToast('Matching is closed to you for now.', { description: 'Matches says why, and how to appeal.' });
+    return;
+  }
   const held = heldStore.get();
   const missed = misses.get();
   pauseNow(!on);
@@ -148,6 +155,10 @@ export const startAnswers = () =>
       decideMiss(c.about, d.verdict === 'clear');
       return;
     }
+    if (c.kind === 'appeal') {
+      if (d.verdict === 'keep') appealKept();
+      return;
+    }
     const lead = { person: c.about, avatar: personOf(c.about).avatar };
     bell(`report-${c.id}`, lead, d.verdict === 'nothing'
       ? ['We read your report about ', { strong: c.about }, ' and found nothing to act on.']
@@ -167,7 +178,7 @@ function decideMiss(name: string, agreed: boolean) {
   const lift = heldStore.get();
   if (lift) {
     heldStore.set(false);
-    pauseNow(false);
+    if (!matchingShut()) pauseNow(false);
     say('Matching is back on. That call no longer counts as missed.');
   }
   note(name, lift ? 'We looked at the call again. It no longer counts as missed, and matching is back on.' : 'We looked at the call again. It no longer counts as missed.');

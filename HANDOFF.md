@@ -63,7 +63,7 @@ NEXT, IN THIS ORDER:
      42 trails are proposals (`karmaTrails.ts`). Admin is two
      pages, mapped in Notion ("Admin", https://app.notion.com/p/446c106a40088176a466e8969e5c5c4f):
      `/prototype/admin/connections` has the match queue and why each match was made;
-     `/prototype/admin/solutions` has disputes and reports. `/prototype/admin` opens the
+     `/prototype/admin/solutions` has disputes, reports, appeals and standing. `/prototype/admin` opens the
      first. A member's file (`AdminMembersPage.tsx`, `screens/members.ts`) opens from any name in
      either, at `/prototype/admin/<manager>/members/<handle>`. The rest of the map
      (standing, new members, outcomes, then the inbox, the review dial and the cohort map) is
@@ -697,6 +697,12 @@ examples were Lunchclub's. NOTHING SENDS THEM: Stage 2 swaps them into
 decide it on `/prototype/admin/solutions` in another tab of the same browser (`casesStore.ts`): the
 answer lands in the first tab. `?call=held` and `?call=upheld` answer by themselves in
 about 12 seconds, a yes and a no. Reloading the prototype forgets what was filed.
+
+**Standing** (`standing.ts`, `myStanding.ts`, `standingMine.tsx`, `standingPart.tsx`): open Elena's file on
+`/prototype/admin/solutions/members/elenavoss`, TAKE A STEP, and watch `/prototype` in another tab of the same
+browser. To look at one: `?standing=warned`, `paused`, `messages`, `rooms`, `matching`, `suspended`. A step taken
+about Elena is forgotten when the prototype is opened an hour later. There are no admin roles yet, so FOR GOOD is
+on the page for whoever opens it: only the owner should have it.
 
 **Sign in and sign up** (`authPage.tsx`, from the owner's `Log in Sign up.html`):
 `/prototype/sign-in` and `/prototype/sign-up`; `?invite=marcusjin` is an invite's link.

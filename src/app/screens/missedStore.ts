@@ -115,7 +115,7 @@ export function setMatching(on: boolean) {
 
 /** YOU SAY A MISSED CALL IS WRONG. It counts until a person decides, so saying so is no
  *  way round the pause. If they agree it comes off both counts, and a pause it caused is
- *  lifted. The admin page decides (`/prototype/admin`). On `?call=held` and `?call=upheld`
+ *  lifted. The admin page decides (`/prototype/admin/solutions`). On `?call=held` and `?call=upheld`
  *  the answer comes by itself in 12 seconds, a yes and a no. */
 export function disputeMiss(name: string, why: string, words: string) {
   if (missedCalls.get()[name]?.by !== 'you') return;

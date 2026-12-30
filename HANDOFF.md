@@ -60,12 +60,14 @@ NEXT, IN THIS ORDER:
      the review after it, a match's messages, missed calls, sign in and
      sign up, the match emails, disputes and Activate Synth (Plus).
      The owner's seven-area audit of 30 Dec is in too. Karma's values for 39 of the
-     42 trails are proposals (`karmaTrails.ts`). Disputes and reports, the one admin
-     screen for launch, is at `/prototype/admin`; suspensions, the review dial, the trust
-     history and Your cohort come after launch (owner, 2026-12-30). Admin is two
-     pages, `/prototype/admin/solutions` and `/prototype/admin/connections`, mapped in
-     Notion: "Admin", https://app.notion.com/p/446c106a40088176a466e8969e5c5c4f. Neither is
-     built; today's `/prototype/admin` moves into Solutions.
+     42 trails are proposals (`karmaTrails.ts`). Admin is two
+     pages, mapped in Notion ("Admin", https://app.notion.com/p/446c106a40088176a466e8969e5c5c4f):
+     `/prototype/admin/connections` has the match queue and why each match was made;
+     `/prototype/admin/solutions` has disputes and reports. `/prototype/admin` opens the
+     first. The rest of the map (suspensions, the review dial, the trust history, Your
+     cohort) comes after launch (owner, 2026-12-30). The queue's asks, offers and signals
+     are written for the demo; its weights are the live matcher's. Its decisions are
+     forgotten on reload, and approving sends nothing.
 HANDOFF.md section 1, "Batch 1C: before you start", has the detail. Desktop
 only: phones wait for 1E. On screen the feature is always ROOMS, though the
 owner may call it "communities". Read "Batch 1B" too: its audits are rules.
@@ -690,7 +692,7 @@ examples were Lunchclub's. NOTHING SENDS THEM: Stage 2 swaps them into
 `supabase/functions/_shared/email.ts`, which still sends the old introduction.
 
 **Disputes** (`dispute.tsx`): `?call=youmissed`, then "That's wrong" in Iris's messages, then
-decide it on `/prototype/admin` in another tab of the same browser (`casesStore.ts`): the
+decide it on `/prototype/admin/solutions` in another tab of the same browser (`casesStore.ts`): the
 answer lands in the first tab. `?call=held` and `?call=upheld` answer by themselves in
 about 12 seconds, a yes and a no. Reloading the prototype forgets what was filed.
 

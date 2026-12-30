@@ -1,8 +1,10 @@
-import { blueUpdateToast, clearToast, orangeDoneToast, yellowMatchToast } from '../ds';
+import { clearToast, orangeDoneToast, yellowMatchToast } from '../ds';
 import { PauseIcon } from '../../assets/system-icons';
-import { clockNow, note, tell, unmeet } from './dmStore';
-import { personOf } from './roomsSeed';
-import { applyNow, savedAvailability, useSettings } from './settingsStore';
+import { decide, file, startCases } from './casesStore';
+import { clockNow, note, reported, tell, unmeet } from './dmStore';
+import { ME, personOf } from './roomsSeed';
+import { firstOf } from './roomsStore';
+import { PAUSE, pauseNow, savedAvailability, useSettings } from './settingsStore';
 import { createStore } from './store';
 import { dateOf, dropMeeting, meetings, metOn, missedCalls, type When } from './upcomingStore';
 import { addNotification } from './useNotifications';
@@ -17,8 +19,8 @@ import { addNotification } from './useNotifications';
 export const MISSES_ALLOWED = 3;
 
 /** IS MATCHING ON? Pause matching, in Settings under Availability, is the one answer.
- *  Upcoming's menu and three misses turn the same switch. `held`: the misses did it. */
-const PAUSE = 2;
+ *  Upcoming's menu, the empty pages and three misses turn the same switch. `held`: the
+ *  misses did it. */
 const misses = createStore(0);
 /** Every call you have ever missed. Turning matching back on starts `misses` over, never
  *  this one: it is for karma and Synth (owner, 2026-12-28). */
@@ -29,8 +31,6 @@ export function useMatching() {
   const held = heldStore.use();
   return { paused, held: paused && held };
 }
-const turn = (paused: boolean) =>
-  applyNow('Availability', { status: savedAvailability().status.map((x, i) => (i === PAUSE ? paused : x)) });
 
 const bell = (id: string, lead: Parameters<typeof addNotification>[0]['lead'], text: Parameters<typeof addNotification>[0]['text']) =>
   addNotification({
@@ -83,44 +83,76 @@ export function youMissed(name: string) {
   missedInAll.set((all) => all + 1);
   if (!held) return;
   heldStore.set(true);
-  turn(true);
+  pauseNow(true);
   bell('matching-held', { glyph: PauseIcon }, [{ strong: 'Matching is on pause' }, ' after three missed calls. Turn it back on in Availability.']);
-  paused = yellowMatchToast('Matching is on pause.');
+  say('Matching is on pause.');
 }
 
-/** Its toast, so starting again takes it away. */
-let paused: string | number | undefined;
-
-/** Availability was saved. With matching on again there is nothing to explain, and the
- *  count starts over. */
-export function matchingSaved() {
-  if (savedAvailability().status[PAUSE] || !heldStore.get()) return;
-  heldStore.set(false);
-  misses.set(0);
-  if (paused !== undefined) clearToast(paused);
-  paused = undefined;
+/** One toast about matching at a time: the next takes the last one away. */
+let said: string | number | undefined;
+function say(text: string, undo?: () => void) {
+  if (said !== undefined) clearToast(said);
+  said = yellowMatchToast(text, { undo });
 }
 
-/** Pause and Resume, in Upcoming's menu. */
-export function pauseMatching() {
-  turn(true);
-  blueUpdateToast('Paused. Nobody new is booked until you resume.', { undo: () => turn(false) });
-}
-export function resumeMatching() {
-  turn(false);
-  matchingSaved();
-  blueUpdateToast('New matches are back on.');
+/** TURN MATCHING ON OR OFF, from anywhere. It happens at once and always says so (owner,
+ *  2026-12-30). On again after three misses, the count starts over; UNDO brings it back. */
+export function setMatching(on: boolean) {
+  if (savedAvailability().status[PAUSE] === !on) return;
+  const held = heldStore.get();
+  const missed = misses.get();
+  pauseNow(!on);
+  if (on && held) {
+    heldStore.set(false);
+    misses.set(0);
+  }
+  say(on ? 'Matching is on. We’ll look for people you should meet.' : 'Matching is on pause. No new match is made until you turn it back on.', () => {
+    pauseNow(on);
+    heldStore.set(held);
+    misses.set(missed);
+  });
 }
 
 /** YOU SAY A MISSED CALL IS WRONG. It counts until a person decides, so saying so is no
  *  way round the pause. If they agree it comes off both counts, and a pause it caused is
- *  lifted. In the prototype the answer takes seconds, and is yes except on `?call=upheld`. */
-export function disputeMiss(name: string) {
+ *  lifted. The admin page decides (`/prototype/admin`). On `?call=held` and `?call=upheld`
+ *  the answer comes by itself in 12 seconds, a yes and a no. */
+export function disputeMiss(name: string, why: string, words: string) {
   if (missedCalls.get()[name]?.by !== 'you') return;
   missedCalls.set((all) => ({ ...all, [name]: { ...all[name], disputed: true } }));
   note(name, 'You disputed the missed call. We’ll answer within a day.', { yours: true });
-  window.setTimeout(() => decideMiss(name, scene !== 'upheld'), 12000);
+  const first = name.split(' ')[0];
+  const n = misses.get();
+  const id = file({
+    kind: 'missed', by: ME, about: name, why, words,
+    record: [['At the start', `${first} joined.`], ['30 minutes later', `The time ran out. ${firstOf(ME)} hadn’t joined.`]],
+    history: [['Missed calls', `${n} of ${MISSES_ALLOWED}${n >= MISSES_ALLOWED ? ', so matching is paused' : ''}`], ['Disputes before this', 'None']],
+  });
+  if (scene === 'held' || scene === 'upheld')
+    window.setTimeout(() => decide(id, scene === 'upheld' ? 'counts' : 'clear', 'Answered by the prototype.'), 12000);
 }
+/** You tell us about someone. They are never told, and neither do your messages say so. */
+export function reportPerson(name: string, why: string, words: string) {
+  reported.set((all) => [...all, name]);
+  const met = metOn.get()[name];
+  file({
+    kind: 'report', by: ME, about: name, why, words,
+    record: [met ? [met, 'They met.'] : ['So far', 'They haven’t met.']],
+    history: [['Reports before this', 'None'], ['Warnings', 'None']],
+  });
+}
+/** The team's answers, as they come. */
+export const startAnswers = () =>
+  startCases((c, d) => {
+    if (c.kind === 'missed') {
+      decideMiss(c.about, d.verdict === 'clear');
+      return;
+    }
+    const lead = { person: c.about, avatar: personOf(c.about).avatar };
+    bell(`report-${c.id}`, lead, d.verdict === 'nothing'
+      ? ['We read your report about ', { strong: c.about }, ' and found nothing to act on.']
+      : ['We read your report about ', { strong: c.about }, ' and acted on it. Thank you for telling us.']);
+  });
 function decideMiss(name: string, agreed: boolean) {
   const p = personOf(name);
   const lead = { person: name, avatar: p.avatar };
@@ -135,9 +167,8 @@ function decideMiss(name: string, agreed: boolean) {
   const lift = heldStore.get();
   if (lift) {
     heldStore.set(false);
-    turn(false);
-    if (paused !== undefined) clearToast(paused);
-    paused = undefined;
+    pauseNow(false);
+    say('Matching is back on. That call no longer counts as missed.');
   }
   note(name, lift ? 'We looked at the call again. It no longer counts as missed, and matching is back on.' : 'We looked at the call again. It no longer counts as missed.');
   bell(`dispute-${p.handle}-${Date.now()}`, lead, ['Your call with ', { strong: name }, ' no longer counts as missed.']);

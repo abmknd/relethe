@@ -67,7 +67,7 @@ export { FloatPanel, HelpPopover, PeoplePicker, RoomPicker } from './FloatPanel'
 export { DateField, PickField, TimeField } from './DateTime';
 export { KarmaHero } from './KarmaHero';
 export { KarmaSky } from './KarmaSky';
-export { KarmaCount, KarmaMark, type KarmaShape, type KarmaTone } from './KarmaMark';
+export { KarmaMark, KarmaScore, KarmaToken, type KarmaShape, type KarmaTone } from './KarmaMark';
 export { Tilt } from './Tilt';
 export { BREATHE_BUTTON, BREATHE_GLYPH, BREATHE_SURFACE } from './breathe';
 
@@ -75,6 +75,7 @@ export { Icon, type Glyph } from './Icon';
 export { HOVER_GLYPH, HOVER_PRESS, RippleLabel } from './Hover';
 export { GlassButton, GlassPill, GlassTag, MediaViewer, VideoPlayer, type MediaGlyphName } from './Media';
 
+export { AvatarDotContext, type AvatarDot } from './avatarDot';
 export { Avatar, AvatarStack, AVATAR_SIZE, type AvatarSize } from './Avatar';
 export { BadgeButton } from './BadgeButton';
 export { BadgeIcon } from './BadgeIcon';
@@ -149,3 +150,4 @@ export { ThemeSwitch, type Theme } from './ThemeSwitch';
 export { NumberSymbol, Symbols } from './Symbols';
 export { NavButtonText, TabBar, ToggleButton, type NavButtonColor } from './TabBar';
 export { BadgeText, Tag } from './Tag';
+

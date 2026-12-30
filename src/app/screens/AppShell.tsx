@@ -2,7 +2,7 @@ import { useContext, useState, type ReactNode } from 'react';
 import { Brandmark } from '../components/landing/brand';
 import {
   AppGoContext, Avatar, AvatarStack, BadgeButton, BODY_3A, BODY_4A, BODY_5A, BODY_5B,
-  Button, CaughtUp, ComposePost, Divider, EmptyState, FloatingTabBar, Icon, InviteCard,
+  Button, CaughtUp, Divider, EmptyState, FloatingTabBar, Icon, InviteCard,
   MOBILE_TABBAR_CLEARANCE, MobileTopBar, RailStrip,
   NavItem, PageBar, PeopleCard, PersonCard, Post, ProfileMenu,
   SectionLabel, SubCard, useMessage, Sidebar, SuggestedProfile, TabBar as TabBarRow,
@@ -21,17 +21,19 @@ import {
   UserCheck02Icon, RoomsOutlinedIcon, SalonOutlinedIcon, UserMultipleIcon, UserRemove02Icon, VolleyballIcon,
 } from '../../assets/system-icons';
 import {
-  FEED_RAIL, FOLLOW, FOLLOW_MORE, MATCHES, ME, NAV, POSTS, RAILS,
+  FEED_RAIL, FOLLOW, FOLLOW_MORE, MATCHES, ME, NAV, POSTS, RAILS, WELCOME,
   type Profile,
   type MatchRow,
 } from './appDemo';
 import { MeetingTag } from './meetingTag';
 import { myPosts, postKey } from './profileStore';
+import { WritePost } from './writePost';
 import type { Meeting } from './upcomingData';
 import { dateOf, meetings, metOn, missedCalls } from './upcomingStore';
 import { MatchingHeldLine } from './missedCall';
-import { useMatching } from './missedStore';
+import { setMatching, useMatching } from './missedStore';
 import { dms, wroteSince } from './dmStore';
+import { useAnyUnread } from './unread';
 import { useInvite } from './useInvite';
 import { useProfilePin } from './useProfilePin';
 import { PageSearch } from './searching';
@@ -122,6 +124,7 @@ function Header({
   // otherwise carry a handler all the way through for one pill. See
   // `inviteModal` for why the opener is a context at all.
   const invite = useInvite();
+  const unread = useAnyUnread();
   return (
     <header className="sticky top-0 z-40 flex h-[64px] items-center justify-between border-b border-[var(--border-neutral-default)] bg-[var(--surface-neutral-default)] px-[32px] max-[640px]:hidden">
       <div className="flex min-w-0 flex-1 items-center">
@@ -139,7 +142,7 @@ function Header({
         {/* Bell first, chat second, and the dot is on the chat — which is the
             order and the placement the frame draws, not the reverse. */}
         <BadgeButton label="Notifications" glyph={Notification01Icon} onClick={onBell} />
-        <BadgeButton label="Messages" glyph={Message01Icon} dot onClick={onChat} />
+        <BadgeButton label="Messages" glyph={Message01Icon} dot={unread} onClick={onChat} />
         {/* `Profile Menu` 1124:13151. It was a static avatar button, which is
             why nothing happened on click: the component's `State=opened` holds
             the whole dropdown, and every page frame shows only the 32 closed
@@ -225,14 +228,14 @@ function Rail({ items, active, onPick, counts }: {
 //         post-header  ·  post-caption  ·  post-media
 //       action-bar     28 tall
 
-function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }: {
+/** The same posts, none of them liked, echoed or saved yet. */
+const NEW_FEED = [WELCOME, ...POSTS.map((p) => ({ ...p, liked: false, echoed: false, saved: false }))];
+
+function FeedView({ onOpenPost, onOpenProfile, empty = false }: {
   onOpenPost?: (p: PostRecord) => void;
   onOpenProfile?: (p: PostRecord) => void;
-  /** PRODUCTION's new user: no edition yet. The composer stays, because a
-   *  new user can still post; the edition is what has not arrived. */
+  /** PRODUCTION's new user: what others have posted, under our hello. */
   empty?: boolean;
-  /** FINISH YOUR PROFILE. */
-  onFinishProfile?: () => void;
 }) {
   const [composing, setComposing] = useState(false);
   const drafts = myPosts.use();
@@ -266,19 +269,8 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
       {/* The rows are `ds/Post`, which carries its own bottom rule. The last one
           keeps it: the component always draws it, the frame's last instance is
           no exception, and the card clips it to its own edge. */}
-      {/* `Feed` in the copy spec, verbatim, with Orbit (#2). Anything the
-          user posts this session still lands above it. */}
-      {empty && drafts.length === 0 && (
-        <EmptyState
-          kind="empty"
-          art={Orbit}
-          title="Your first edition is on its way"
-          body="Each day brings a short, finite set of posts. Yours starts once you've told us a little about you."
-          action="Finish your profile"
-          onAction={onFinishProfile}
-        />
-      )}
-      {[...drafts, ...(empty ? [] : POSTS)].map((post) => (
+      {/* Anything you post this session lands above it. */}
+      {[...drafts, ...(empty ? NEW_FEED : POSTS)].map((post) => (
         <Post
           key={post.handle + postKey(post)}
           post={post}
@@ -287,28 +279,9 @@ function FeedView({ onOpenPost, onOpenProfile, empty = false, onFinishProfile }:
           onProfile={onOpenProfile && (() => onOpenProfile(post))}
         />
       ))}
-      {!(empty && drafts.length === 0) && <CaughtUp />}
+      <CaughtUp />
 
-      <ComposePost
-        open={composing}
-        onClose={() => setComposing(false)}
-        name={ME.name}
-        handle={ME.handle}
-        avatar={ME.avatar}
-        /* The prototype has no backend, so a post lands at the top of the
-           column and lives for the session. That is what a pitch build needs
-           it to do; nothing here pretends to persist. */
-        onPost={(body, _nsfw, media) =>
-          myPosts.set((d) => [
-            {
-              name: ME.name, handle: ME.handle, time: 'now', body, media,
-              avatar: ME.avatar, verified: true,
-              likes: 0, replies: 0, echoes: 0,
-            },
-            ...d,
-          ])
-        }
-      />
+      <WritePost open={composing} onClose={() => setComposing(false)} />
     </div>
   );
 }
@@ -367,7 +340,7 @@ function MatchesView({ empty = false }: {
 } = {}) {
   const go = useContext(AppGoContext);
   const booked = meetings.use();
-  const { held } = useMatching();
+  const { held, paused } = useMatching();
   /* Whoever you meet soonest first, as on Upcoming; the ones you have met after. */
   const soon = (name: string) => (booked.findIndex((b) => b.name === name) + 1) || booked.length + 1;
   const lately = metOn.use();
@@ -382,9 +355,11 @@ function MatchesView({ empty = false }: {
           kind="empty"
           art={Handset}
           title="You haven't had any matches yet"
-          body="Turn on matching and set your availability. Up to five introductions a week, scheduled for you."
-          action="Turn on matching"
-          onAction={() => go?.('availability')}
+          body={paused
+            ? 'Turn on matching and set your availability. Up to five introductions a week, scheduled for you.'
+            : 'Matching is on. Up to five introductions a week, scheduled for the times you’re free.'}
+          action={paused ? 'Turn on matching' : 'Set availability'}
+          onAction={() => (paused ? setMatching(true) : go?.('availability'))}
         />
       </div>
     );
@@ -837,6 +812,7 @@ export function AppShell({
 }) {
   const railItems = RAILS[nav] ?? FEED_RAIL;
   const invite = useInvite();
+  const unread = useAnyUnread();
 
   return (
     <div className="app-root min-h-screen bg-[var(--surface-page-beta)] text-[var(--text-default-body)]">
@@ -846,7 +822,7 @@ export function AppShell({
           sections, messages and bell in the floating tab bar at the foot. */}
       <MobileTopBar
         onInvite={invite}
-        menu={<ProfileMenu name={ME.name} avatar={ME.avatar} onSelect={onMenu} dot />}
+        menu={<ProfileMenu name={ME.name} avatar={ME.avatar} onSelect={onMenu} dot={unread} />}
       />
 
       {/* THE 1080 MAINFRAME (design.md 3): 1080 wide INCLUDING a 20 padding on
@@ -963,7 +939,7 @@ export function AppShell({
           { label: 'Feed', glyph: Home01Icon, active: nav === 0, onClick: () => onNav(0) },
           { label: 'Matches', glyph: PuzzleIcon, active: nav === 1, onClick: () => onNav(1) },
           { label: 'Rooms', glyph: RoomsOutlinedIcon, active: nav === 2, onClick: () => onNav(2) },
-          { label: 'Messages', glyph: Message01Icon, dot: true, onClick: onChat },
+          { label: 'Messages', glyph: Message01Icon, dot: unread, onClick: onChat },
           { label: 'Notifs', glyph: Notification01Icon, onClick: onBell },
         ]}
       />

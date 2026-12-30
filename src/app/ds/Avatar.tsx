@@ -1,3 +1,6 @@
+import { useContext } from 'react';
+import { AvatarDotContext, dotInset } from './avatarDot';
+import { BadgeIcon } from './BadgeIcon';
 import { Tooltip } from './Tooltip';
 import { AVATARS, type AvatarName } from '../../assets/avatars';
 
@@ -84,8 +87,10 @@ export function Avatar({
   const px = AVATAR_SIZE[size];
   const src = srcProp ?? (name ? AVATARS[name] : undefined);
   const letters = src || !person ? '' : initialsOf(person);
+  const dotFor = useContext(AvatarDotContext);
+  const dot = person && px >= 40 ? dotFor?.(person) : null;
 
-  return (
+  const face = (
     <span
       className={
         'relative inline-block shrink-0 overflow-hidden rounded-[var(--border-radius-round)] ' +
@@ -111,6 +116,16 @@ export function Avatar({
           className="absolute inset-0 size-full rounded-[var(--border-radius-round)] object-cover"
         />
       )}
+    </span>
+  );
+  if (!dot) return face;
+  const at = dotInset(px, px >= 64 ? 12 : 8);
+  return (
+    <span className="relative inline-flex shrink-0" title={dot === 'online' ? 'Online' : 'New message'}>
+      {face}
+      <span className="absolute flex" style={{ top: at, right: at }}>
+        <BadgeIcon size={px >= 64 ? 'lg' : 'md'} status={dot === 'online' ? 'success' : 'warning'} ring />
+      </span>
     </span>
   );
 }

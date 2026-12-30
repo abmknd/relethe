@@ -18,12 +18,12 @@ import { openCall, quitCall } from './matchCallStore';
  *  after the call, in its review (owner, 2026-12-28). */
 
 /** The two of you, as two cards of blue glass the same size: you, then where they are.
- *  Each has its buttons in a foot, under a 1px line. They were white until the owner's
+ *  Each has its buttons in a foot, with no line over it. They were white until the owner's
  *  redraw (2026-12-30). */
 const CARD = 'relative aspect-video w-full overflow-hidden';
 const MIDDLE = 'absolute inset-0 flex flex-col items-center justify-center gap-[12px] px-[20px] text-center text-[var(--color-blue-100)] ' + BODY_4A;
 const SIDE = 'flex w-full flex-col overflow-hidden rounded-[20px] ' + CARD_GLASS_ON_BLUE;
-const ROW = 'flex min-h-[64px] flex-wrap items-center justify-center gap-[8px] border-t border-[rgb(255_255_255/0.4)] p-[16px] max-[740px]:px-[8px]';
+const ROW = 'flex min-h-[64px] flex-wrap items-center justify-center gap-[8px] px-[16px] pb-[20px] max-[740px]:px-[8px]';
 
 function You({ l }: { l: Live }) {
   const [gear, setGear] = useState(false);

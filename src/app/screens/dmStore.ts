@@ -16,7 +16,7 @@ export const tell = (name: string, entry: ChatEntry, preview: string) =>
     ...all,
     [name]: {
       entries: [...(all[name]?.entries ?? []), entry], preview,
-      heard: entry.kind === 'in' || (entry.kind === 'status' && entry.theirs) ? Date.now() : all[name]?.heard,
+      heard: entry.kind === 'in' || (entry.kind === 'status' && (entry.theirs || entry.met)) ? Date.now() : all[name]?.heard,
     },
   }));
 
@@ -35,7 +35,7 @@ export const note = (name: string, text: string, how: { bad?: boolean; yours?: b
 
 /** You say they never came, so the record that you met goes. */
 export const unmeet = (name: string) =>
-  dms.set((all) => (all[name] ? { ...all, [name]: { ...all[name], entries: all[name].entries.filter((e) => !(e.kind === 'status' && e.met)) } } : all));
+  dms.set((all) => (all[name] ? { ...all, [name]: { ...all[name], heard: undefined, entries: all[name].entries.filter((e) => !(e.kind === 'status' && e.met)) } } : all));
 
 /** Who you have reported. Nothing in the thread says so, but we stop suggesting what to
  *  say to them. */

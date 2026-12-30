@@ -260,7 +260,11 @@ export function AuthPage() {
                       {known ? `Welcome back, ${firstOf(ELENA)}.` : 'You’re ready to blast off!'}
                     </Heading>
                   </div>
-                  <Button tone="fill" size="lg" onClick={() => (known ? navigate('/prototype') : navigate('/prototype/onboarding', { state: { firstName: firstOf(name.trim()) } }))}>{known ? 'GO TO MY FEED' : 'SET UP MY PROFILE'}</Button>
+                  {/* Two buttons, as wide as the first one's words. */}
+                  <div className="flex w-fit flex-col gap-[12px]">
+                  <Button tone="fill" size="lg" block onClick={() => (known ? navigate('/prototype') : navigate('/prototype/onboarding', { state: { firstName: firstOf(name.trim()) } }))}>{known ? 'GO TO MY FEED' : 'SET UP MY PROFILE'}</Button>
+                  {!known && <Button tone="outline-deep" size="lg" block onClick={() => navigate('/prototype?empty')}>ONBOARD LATER</Button>}
+                  </div>
                 </div>
               )}
             </div>

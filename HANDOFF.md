@@ -60,7 +60,12 @@ NEXT, IN THIS ORDER:
      the review after it, a match's messages, missed calls, sign in and
      sign up, the match emails, disputes and Activate Synth (Plus).
      The owner's seven-area audit of 30 Dec is in too. Karma's values for 39 of the
-     42 protocols are proposals (`karmaProtocols.ts`). Next: admin.
+     42 trails are proposals (`karmaTrails.ts`). Disputes and reports, the one admin
+     screen for launch, is at `/prototype/admin`; suspensions, the review dial, the trust
+     history and Your cohort come after launch (owner, 2026-12-30). Admin is two
+     pages, `/prototype/admin/solutions` and `/prototype/admin/connections`, mapped in
+     Notion: "Admin", https://app.notion.com/p/446c106a40088176a466e8969e5c5c4f. Neither is
+     built; today's `/prototype/admin` moves into Solutions.
 HANDOFF.md section 1, "Batch 1C: before you start", has the detail. Desktop
 only: phones wait for 1E. On screen the feature is always ROOMS, though the
 owner may call it "communities". Read "Batch 1B" too: its audits are rules.
@@ -435,7 +440,7 @@ fills first), `handed` (an owner left you their room), `failed`, `lost` and
 `ended` (a call that will not connect, drops, or is closed by its host),
 `waiting`, `presenting` and `cohost` (in "Portfolio review": people wait to come
 in, Marcus presents, or you join as a guest and are made a co-host),
-`blocked` (you blocked Marcus Webb, an admin of Second-time Founders). `?empty` shows the coming-soon cards from before Rooms open.
+`blocked` (you blocked Marcus Webb, an admin of Second-time Founders). `?empty` shows Rooms for someone in none yet.
 
 **The rules in it:** 111 people a room, owner included; 111 rooms joined; 11
 owned. Owner and admins invite, remove members, edit, pin and create salons. Only the owner makes admins, appoints successors or deletes
@@ -684,9 +689,10 @@ designed (`src/emails/matchEmails.ts`; look at them on `/prototype/emails`). The
 examples were Lunchclub's. NOTHING SENDS THEM: Stage 2 swaps them into
 `supabase/functions/_shared/email.ts`, which still sends the old introduction.
 
-**Disputes** (`dispute.tsx`): `?call=held` or `youmissed`, then "That's wrong" in Iris's
-messages; the answer comes in about 12 seconds and is yes. `?call=upheld` is a no. The
-admin's side of it isn't built.
+**Disputes** (`dispute.tsx`): `?call=youmissed`, then "That's wrong" in Iris's messages, then
+decide it on `/prototype/admin` in another tab of the same browser (`casesStore.ts`): the
+answer lands in the first tab. `?call=held` and `?call=upheld` answer by themselves in
+about 12 seconds, a yes and a no. Reloading the prototype forgets what was filed.
 
 **Sign in and sign up** (`authPage.tsx`, from the owner's `Log in Sign up.html`):
 `/prototype/sign-in` and `/prototype/sign-up`; `?invite=marcusjin` is an invite's link.

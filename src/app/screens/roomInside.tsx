@@ -14,7 +14,7 @@ import { NothingMatches } from './searching';
 import { personOf, picOf, ROOM_MAX, type Role, type Room, type RoomAnswer, type RoomPost } from './roomsSeed';
 import {
   addAnswer, addPost, dropAnswer, eventsOf, firstOf, folded, isBlocked, leftIn, markRead, muteRoom, onNow, owns, peopleOf, roleIn, roomBy, roomFrom, roomModal, roomQuery,
-  rooms, RoomsGoContext, runs, settleRoom, shownPosts, sinceOf, toCome, useRoomsGo, type RoomPlace,
+  rooms, RoomsGoContext, runs, settleRoom, shownPosts, sinceOf, toCome, useRoomsGo, writeIn, type RoomPlace,
 } from './roomsStore';
 import { Composer, Hidden, MemberRow, Quiet, RoleBadge, RoomArt, RoomPostItem, SalonCard, SalonTag, Seats } from './roomsKit';
 import { ROOM_CARD, RULED, facesOf, recordOf, shownRole } from './roomsShared';
@@ -299,7 +299,8 @@ export function RoomPage({ id, post }: { id: string; post?: string }) {
   const go = useRoomsGo();
   const back = useBack();
   const q = roomQuery.use().trim().toLowerCase();
-  const [writing, setWriting] = useState(false);
+  const [writing, setWriting] = useState(() => writeIn.get() === id);
+  useEffect(() => writeIn.set(null), []);
   const middle = useRef<HTMLDivElement>(null);
   const kept = useRef(0);
   const was = useRef(post);

@@ -1,6 +1,6 @@
 import type { AvatarName } from '../../assets/avatars';
 import { sumOf, type KarmaLine } from './karmaData';
-import { categoryOf, PROTOCOLS } from './karmaProtocols';
+import { categoryOf, TRAILS } from './karmaTrails';
 import type {
   DayState, GaugeRun, KeyItem, KpiSpec, MetricSpec, RangeRow, RankedPerson, SieveStage, StreamSeries,
 } from '../ds';
@@ -288,7 +288,7 @@ export const SIEVE_KEY: KeyItem[] = [
 export function karmaLately(log: KarmaLine[]) {
   const from = new Date(Date.now() - 30 * 864e5).toLocaleDateString('en-CA');
   const now = log.filter((x) => x.on >= from);
-  const parts = PROTOCOLS.map((c) => ({ label: c.title, points: sumOf(now.filter((x) => x.points > 0 && x.id && categoryOf(x.id) === c)) }))
+  const parts = TRAILS.map((c) => ({ label: c.title, points: sumOf(now.filter((x) => x.points > 0 && x.id && categoryOf(x.id) === c)) }))
     .concat({ label: 'Lost', points: sumOf(now.filter((x) => x.points < 0)) })
     .filter((x) => x.points !== 0);
   return { parts, of: Math.max(1, ...parts.map((x) => Math.abs(x.points))), net: sumOf(now), total: sumOf(log) };

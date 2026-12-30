@@ -1,7 +1,5 @@
-import type { AppPlace } from '../ds';
-
 /**
- * THE 42 KARMA PROTOCOLS, from the owner's "Karma mechanics" in Notion (2026-12-30), in
+ * THE 42 KARMA TRAILS, from the owner's "Karma mechanics" in Notion (2026-12-30), in
  * its six categories and its numbers, worded for Relethe as it is built.
  *
  * Karma measures what you helped make possible, never how much you used Relethe: every one
@@ -12,14 +10,14 @@ import type { AppPlace } from '../ds';
  * doc's order: setting up is low, a call or an answer moderate, a room or a salon high,
  * and keeping one going the most. Change them here and nowhere else.
  */
-export type Protocol = { id: number; title: string; how: string; karma: number };
-export type Category = { key: string; title: string; does: { label: string; to: AppPlace | 'invite' | 'new-room' }; items: Protocol[] };
+export type Trail = { id: number; title: string; how: string; karma: number };
+export type Category = { key: string; title: string; items: Trail[] };
 
-const p = (id: number, karma: number, title: string, how: string): Protocol => ({ id, karma, title, how });
+const p = (id: number, karma: number, title: string, how: string): Trail => ({ id, karma, title, how });
 
-export const PROTOCOLS: Category[] = [
+export const TRAILS: Category[] = [
   {
-    key: 'account', title: 'Building your signal', does: { label: 'FINISH SETTING UP', to: 'account' },
+    key: 'account', title: 'Building your signal',
     items: [
       p(1, 2, 'Verify your account', 'Confirm your email, or sign in with a verified account.'),
       p(2, 2, 'Complete your onboarding', 'Finish all ten steps.'),
@@ -30,7 +28,7 @@ export const PROTOCOLS: Category[] = [
     ],
   },
   {
-    key: 'matches', title: 'Turning introductions into relationships', does: { label: 'SEE YOUR MATCHES', to: 'matches' },
+    key: 'matches', title: 'Turning introductions into relationships',
     items: [
       p(7, 5, 'Have your first match call', 'You both join, and you both stay.'),
       p(8, 5, 'Have another match call', 'Up to five a week.'),
@@ -43,7 +41,7 @@ export const PROTOCOLS: Category[] = [
     ],
   },
   {
-    key: 'invites', title: 'Bringing valuable people in', does: { label: 'INVITE SOMEONE', to: 'invite' },
+    key: 'invites', title: 'Bringing valuable people in',
     items: [
       p(15, 3, 'Your invite signs up', 'Each person you bring in.'),
       p(16, 6, 'Your invite has their first call', 'Each person you bring in.'),
@@ -52,7 +50,7 @@ export const PROTOCOLS: Category[] = [
     ],
   },
   {
-    key: 'rooms', title: 'Building places to belong', does: { label: 'CREATE A ROOM', to: 'new-room' },
+    key: 'rooms', title: 'Building places to belong',
     items: [
       p(19, 5, 'Bring a room to life', 'The first person joins a room you made.'),
       p(20, 5, 'Start its first conversation', 'Two or more members talk it through.'),
@@ -65,7 +63,7 @@ export const PROTOCOLS: Category[] = [
     ],
   },
   {
-    key: 'salons', title: 'Hosting worthwhile gatherings', does: { label: 'OPEN YOUR ROOMS', to: 'rooms' },
+    key: 'salons', title: 'Hosting worthwhile gatherings',
     items: [
       p(27, 10, 'Host your first salon', 'Four or more others come.'),
       p(28, 15, 'Host a salon of six', 'Six or more people come.'),
@@ -77,7 +75,7 @@ export const PROTOCOLS: Category[] = [
     ],
   },
   {
-    key: 'giving', title: 'Making the network better', does: { label: 'GO TO FEED', to: 'feed' },
+    key: 'giving', title: 'Making the network better',
     items: [
       p(34, 5, 'Publish a valuable post', 'Three people mark it as valuable.'),
       p(35, 5, 'Give a helpful answer', 'Whoever asked says it helped.'),
@@ -92,6 +90,6 @@ export const PROTOCOLS: Category[] = [
   },
 ];
 
-export const PROTOCOL_COUNT = PROTOCOLS.reduce((n, c) => n + c.items.length, 0);
-export const protocol = (id: number) => PROTOCOLS.flatMap((c) => c.items).find((x) => x.id === id) as Protocol;
-export const categoryOf = (id: number) => PROTOCOLS.find((c) => c.items.some((x) => x.id === id));
+export const TRAIL_COUNT = TRAILS.reduce((n, c) => n + c.items.length, 0);
+export const trail = (id: number) => TRAILS.flatMap((c) => c.items).find((x) => x.id === id) as Trail;
+export const categoryOf = (id: number) => TRAILS.find((c) => c.items.some((x) => x.id === id));

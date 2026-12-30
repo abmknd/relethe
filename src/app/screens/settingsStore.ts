@@ -1,6 +1,6 @@
 import { createContext } from 'react';
 import { blueUpdateToast, } from '../ds';
-import { createStore } from './store';
+import { createStore, isNew } from './store';
 import { ACCOUNT, type SettingsTab } from './settingsData';
 import { NOTIFICATION_GROUPS } from './settingsNotificationsData';
 
@@ -35,7 +35,8 @@ const INITIAL: SettingsValues = {
        One time per day: five days, the 5/5 cap exactly. Upcoming also lists
        Monday 5 PM; the settings frame has no Monday. */
     times: { Wednesday: '19:00', Thursday: '17:00', Friday: '18:00', Saturday: '11:00', Sunday: '11:00' },
-    frequency: 'Every week', length: '30 mins', format: [true, false, true], status: [false, true, false],
+    frequency: 'Every week', length: '30 mins', format: [true, false, true], /* Someone who has just joined hasn't turned matching on yet. */
+    status: [false, true, isNew],
   },
   Preferences: { sensitive: false, verifiedOnly: false, mode: '', ranking: '' },
   Privacy: {
@@ -69,7 +70,22 @@ export const resetSettings = (tab: SettingsTab) =>
 export const saveSettings = (tab: SettingsTab) => {
   const before = store.get().saved[tab];
   store.set((s) => ({ ...s, saved: { ...s.saved, [tab]: s.draft[tab] } }));
-  blueUpdateToast('Saved.', { undo: () => applyNow(tab, before) });
+  blueUpdateToast('Saved.', {
+    undo: () => {
+      const paused = savedAvailability().status[PAUSE];
+      applyNow(tab, before);
+      pauseNow(paused);
+    },
+  });
+};
+
+/** PAUSE MATCHING acts the moment it is pressed and is no part of SAVE, so both copies
+ *  take it and whatever else is being edited stays as it is. `missedStore` calls it. */
+export const PAUSE = 2;
+export const pauseNow = (paused: boolean) => {
+  const put = (s: SettingsValues): SettingsValues =>
+    ({ ...s, Availability: { ...s.Availability, status: s.Availability.status.map((x, i) => (i === PAUSE ? paused : x)) } });
+  store.set((s) => ({ saved: put(s.saved), draft: put(s.draft) }));
 };
 
 /** Out of Settings, to whatever page it was opened over. */

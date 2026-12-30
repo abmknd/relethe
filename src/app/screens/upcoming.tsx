@@ -15,7 +15,7 @@ import {
 import { dateOf, meetings, weekWith } from './upcomingStore';
 import { meet } from './matchCallStore';
 import { MeetingTag } from './meetingTag';
-import { pauseMatching, resumeMatching, useMatching } from './missedStore';
+import { setMatching, useMatching } from './missedStore';
 import { MoveMeeting } from './meetingDialogs';
 
 /**
@@ -170,9 +170,9 @@ function AvailabilityPanel() {
       menu={[
         { label: 'Edit availability', glyph: CalendarSetting02Icon, onSelect: () => go?.('availability') },
         {
-          label: paused ? 'Resume new matches' : 'Pause new matches',
+          label: paused ? 'Turn on matching' : 'Pause matching',
           glyph: paused ? PlayIcon : PauseIcon,
-          onSelect: paused ? resumeMatching : pauseMatching,
+          onSelect: () => setMatching(paused),
         },
         {
           label: 'Copy as text',

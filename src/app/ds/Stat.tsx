@@ -1,3 +1,4 @@
+import { KarmaScore } from './KarmaMark';
 import { Children, Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown01SharpIcon } from '../../assets/system-icons';
 import type { AvatarName } from '../../assets/avatars';
@@ -658,7 +659,7 @@ export function RankRows({ people, from = 4 }: { people: RankedPerson[]; from?: 
   );
 }
 
-/** KARMA ROW — one source of points: what it was, the signed total, and a
+/** KARMA ROW — one source of points: what it was, its karma score, and a
  *  pill bar of it against the largest source, lost points in Orange 600.
  *  `note`, under the bar, says what the total is made of. */
 export function KarmaRow({ label, points, of, note }: { label: string; points: number; of: number; note?: string }) {
@@ -666,17 +667,9 @@ export function KarmaRow({ label, points, of, note }: { label: string; points: n
   const n = Math.abs(points);
   return (
     <div>
-      <span className={'flex items-baseline gap-[8px] text-[var(--text-default-body)] ' + BODY_5L}>
+      <span className={'flex items-center justify-between gap-[8px] text-[var(--text-default-body)] ' + BODY_5L}>
         {label}
-        <b
-          className={
-            'ml-auto tabular-nums ' + TITLE_4B + ' ' +
-            (up ? 'text-[var(--data-positive)]' : 'text-[var(--data-negative)]')
-          }
-        >
-          {up ? '+' : '−'}
-          {n}
-        </b>
+        <KarmaScore value={points} />
       </span>
       <PillBar
         className="mt-[8px]"

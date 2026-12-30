@@ -526,7 +526,7 @@ function DisavowSomeone({ gone, onClose }: {
       <div className="w-full px-[16px] pt-[16px]">
         <SearchBar autoFocus placeholder="Find someone" value={q} onChange={setQ} />
       </div>
-      <div className="app-scroll flex h-[min(480px,calc(100vh-280px))] w-full flex-col overflow-y-auto py-[8px]">
+      <div className="app-scroll relative flex h-[min(480px,calc(100vh-280px))] w-full flex-col overflow-y-auto py-[8px]">
         {people.map((p) => (
           <FollowRow
             key={p.handle}

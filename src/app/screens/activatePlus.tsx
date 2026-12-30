@@ -160,8 +160,8 @@ export function ActivatePlus() {
         noValidate
         onSubmit={pay}
         data-component="activate-plus"
-        style={{ height: saved && !done ? 592 : 688 }}
-        className="flex w-full flex-col min-[760px]:max-h-[calc(100dvh-24px)] min-[760px]:flex-row max-[759px]:!h-auto"
+        style={{ height: saved ? 592 : 688 }}
+        className={'relative flex w-full flex-col min-[760px]:max-h-[calc(100dvh-24px)] max-[759px]:!h-auto ' + (done ? '' : 'min-[760px]:flex-row')}
       >
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {done ? (
@@ -177,13 +177,13 @@ export function ActivatePlus() {
                   close();
                   go?.('subscription');
                 }}
-                extra={<p className={'mt-[16px] text-[var(--text-default-subtle)] ' + BODY_5A}>{cost} paid with {CARD_NAME[paying.network] ?? 'the card'} {paying.ending.toLowerCase()}</p>}
               />
+              <span className="absolute right-[20px] top-[20px] flex">{x('flex')}</span>
             </div>
           ) : (
             <>
               <SettingsBar title="Activate Synth" action={x('hidden max-[759px]:flex')} />
-              <div className="app-scroll flex min-h-0 flex-1 flex-col gap-[24px] overflow-y-auto overscroll-contain p-[20px]">
+              <div className="app-scroll relative flex min-h-0 flex-1 flex-col gap-[24px] overflow-y-auto overscroll-contain p-[20px]">
                 <div className="flex flex-col gap-[8px]">
                   <h2 className="type-display text-[30px] font-normal leading-[110%] text-[var(--text-default-heading)]">Let Synth work <Em>for you.</Em></h2>
                   <p className={'text-[var(--text-default-caption)] ' + BODY_4A}>Plus adds up to 10 meetings a week, Synth deep sessions, public profile signals and deep behavioral reading.</p>
@@ -234,21 +234,33 @@ export function ActivatePlus() {
           )}
         </div>
 
+        {done ? (
+          /* The receipt, along the foot (owner, 2026-12-30). */
+          <dl className={'flex w-full shrink-0 flex-col gap-[12px] bg-[var(--surface-primary-subtle)] px-[32px] py-[24px] max-[480px]:px-[20px] ' + BODY_4A}>
+            {([
+              ['Plan', yearly ? 'Plus, yearly' : 'Plus, monthly'],
+              ['Paid today', `${cost} with ${CARD_NAME[paying.network] ?? 'your card'} ${paying.ending.toLowerCase()}`],
+              ['Renews', `${renewsOf(yearly)}, for ${cost}`],
+            ] as const).map(([what, is]) => (
+              <div key={what} className="flex w-full flex-wrap gap-x-[4px]">
+                <dt className="shrink-0 text-[var(--text-default-placeholder)]">{what}:</dt>
+                <dd className="tabular-nums text-[var(--text-default-heading)]">{is}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
         <aside aria-label="Order details" className="flex w-full shrink-0 flex-col bg-[var(--surface-primary-subtle)] min-[760px]:w-[340px]">
           <div className="flex h-[54px] shrink-0 items-center justify-between gap-[12px] border-b border-[var(--color-blue-100)] px-[20px]">
-            <h3 className="text-[18px] font-medium leading-[20px] text-[var(--text-default-heading)]">{done ? 'Plus plan' : 'Order details'}</h3>
-            <span className="flex items-center gap-[12px]">
-              {done && <BadgeText tone="success" round>ACTIVE</BadgeText>}
-              {x('flex ' + (done ? '' : 'max-[759px]:hidden'))}
-            </span>
+            <h3 className="text-[18px] font-medium leading-[20px] text-[var(--text-default-heading)]">Order details</h3>
+            {x('flex max-[759px]:hidden')}
           </div>
-          <div className="app-scroll flex min-h-0 w-full flex-1 flex-col gap-[20px] overflow-y-auto p-[20px]">
+          <div className="app-scroll relative flex min-h-0 w-full flex-1 flex-col gap-[20px] overflow-y-auto p-[20px]">
             <dl className="flex w-full flex-col gap-[16px]">
               <Line what="Plus plan" note={yearly ? 'Yearly' : 'Monthly'} cost={yearly ? '$120.00' : cost} />
               {yearly && <Line what="Two months free" note="For paying yearly" cost="-$20.00" />}
               {yearly && <Line strong what="Subtotal" cost={cost} />}
               <div className="flex w-full items-center justify-between gap-[16px] border-t border-[var(--color-blue-100)] pt-[16px]">
-                <dt className={'text-[var(--text-default-heading)] ' + TITLE_4B}>Total {done ? 'paid' : 'due'} today</dt>
+                <dt className={'text-[var(--text-default-heading)] ' + TITLE_4B}>Total due today</dt>
                 <dd className="type-display text-[30px] leading-[33px] tabular-nums text-[var(--text-default-heading)]">{cost}</dd>
               </div>
             </dl>
@@ -256,17 +268,16 @@ export function ActivatePlus() {
               <span className="flex shrink-0 text-[var(--icons-primary-default)]"><Icon as={InformationDiamondIcon} size={16} /></span>
               Renews automatically on {renewsOf(yearly)} for {cost} a {yearly ? 'year' : 'month'}, plus any tax.
             </p>
-            {!done && (
               <div className="mt-auto flex w-full flex-col gap-[16px]">
                 <label className={'flex cursor-pointer items-start gap-[10px] text-[var(--text-default-body)] ' + BODY_5A}>
                   <Check checked={agreed} disabled={busy} onChange={setAgreed} />
                   <span>I agree that Relethe will charge my card {cost} now and every {yearly ? 'year' : 'month'} until I cancel, under the terms. I can cancel any time in Subscription.</span>
                 </label>
-                <Button type="submit" tone="fill" size="lg" block disabled={!ready || !agreed || busy}>{busy ? 'PAYING...' : `PAY ${cost}`}</Button>
+                <Button type="submit" tone="fill" size="lg" block offOnTint disabled={!ready || !agreed || busy}>{busy ? 'PAYING...' : `PAY ${cost}`}</Button>
               </div>
-            )}
           </div>
         </aside>
+        )}
       </form>
     </Modal>
   );

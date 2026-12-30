@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import {
-  Avatar, AvatarStack, BadgeButton, BadgeIcon, Bubble, ChatComposer, Check, chatRun, RUN, type Said, ConfirmDialog, EmptyState, Icon, Modal, readImage, blueUpdateToast, greenSuccessToast,
+  Avatar, AvatarDotContext, AvatarStack, BadgeButton, BadgeIcon, Bubble, ChatComposer, Check, chatRun, RUN, type Said, ConfirmDialog, EmptyState, Icon, Modal, readImage, blueUpdateToast, greenSuccessToast,
   MessageMeta, SettingsBar, SearchBar, TabBar, Tag,
   OptionsMenu, PersonLinkContext, ToggleButton, VerifiedBadge, type PersonRef,
   BODY_4A, BODY_5A, TITLE_2, TITLE_4B, TITLE_6, 
@@ -23,10 +23,11 @@ import { MoveMeeting, PickTimeDialog } from './meetingDialogs';
 import { meetings, missedCalls } from './upcomingStore';
 import { MEETINGS } from './upcomingData';
 import { live } from './roomsStore';
-import { clockNow, dmOpen, dms, markRead, readTo, tell } from './dmStore';
+import { clockNow, dmOpen, dms, markRead, tell } from './dmStore';
 import { MessageSettings } from './messageSettings';
 import { messageSettings } from './messageSettingsStore';
-import { usePresence } from './presence';
+import { usePresence, usePresences } from './presence';
+import { readMarks, useUnread } from './unread';
 import { matchOf, matchThread, withMeeting } from './matchThread';
 import { MatchFoot, MeetingMessage, ReadyMessage } from './matchDm';
 import { useCall } from './matchCallStore';
@@ -69,7 +70,7 @@ const CARD = 'flex min-w-0 flex-col overflow-hidden rounded-[16px] bg-[var(--sur
  * This is `user-header` 1173:18152, which is NOT the post's `user-header`
  * 1183:5401. Same name in Figma, different component: the handle line is
  * replaced by a message preview at Body 5A, the two lines sit at a 2 gap
- * rather than flush, and the avatar carries a 6px unread mark. Building it
+ * rather than flush, and an unread one's preview is dark with a 6px mark. Building it
  * here rather than adding a mode to `Post`'s header keeps the two apart.
  */
 function ConversationRow({
@@ -93,15 +94,8 @@ function ConversationRow({
       data-node="1211:53017"
     >
       <span className="flex min-w-0 flex-1 items-center gap-[6px]">
-        <span className="relative flex shrink-0">
-          <Avatar name={conv.avatar} person={conv.name} size="lg" />
-          {/* `Badge Icon` `Size=sm` pinned 3 from the top right of the 40. */}
-          {conv.unread && (
-            <span className="absolute right-[3px] top-[3px] flex">
-              <BadgeIcon size="sm" ring />
-            </span>
-          )}
-        </span>
+        {/* Its dot says they are online. Unread is said by the words (owner, 2026-12-30). */}
+        <Avatar name={conv.avatar} person={conv.name} size="lg" />
         <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
           <span className="flex w-full items-center gap-[6px]">
             <span className={'shrink-0 text-[var(--text-default-heading)] ' + TITLE_4B}>
@@ -113,8 +107,11 @@ function ConversationRow({
               {conv.time}
             </span>
           </span>
-          <span className={'w-full truncate text-[var(--text-default-placeholder)] ' + BODY_5A}>
-            {conv.preview}
+          <span className="flex w-full items-center gap-[8px]">
+            <span className={'min-w-0 flex-1 truncate ' + (conv.unread ? 'font-medium text-[var(--text-default-heading)] ' : 'text-[var(--text-default-placeholder)] ') + BODY_5A}>
+              {conv.preview}
+            </span>
+            {conv.unread && <span role="img" aria-label="Unread" className="flex"><BadgeIcon size="sm" /></span>}
           </span>
         </span>
       </span>
@@ -195,7 +192,7 @@ function ConversationsPanel({
                 <ToggleButton
                   key={t}
                   fill
-                  dot={t === 'ALL'}
+                  dot={t === 'ALL' && conversations.some((c) => c.unread)}
                   active={t === tab}
                   onClick={() => onTab(t)}
                 >
@@ -629,21 +626,22 @@ export function MessagesView({
 
   /* MARK ALL AS READ clears the dots; MARK AS UNREAD closes the thread and
      puts its dot back (audit item 19). */
-  const [readAll, setReadAll] = useState(false);
-  const [unread, setUnread] = useState<string[]>([]);
+  const isUnread = useUnread();
+  const presence = usePresences();
+  const setUnread = (next: (u: string[]) => string[]) => readMarks.set((m) => ({ ...m, unread: next(m.unread) }));
   /* Deleted threads: writing to that person again starts empty. */
   const [cleared, setCleared] = useState<string[]>([]);
-  const seenTo = readTo.use();
-  /** Something came from them, or from us, since you last had it open. */
-  const arrived = (name: string) => (sent[name]?.entries.slice(seenTo[name] ?? 0) ?? []).some((e) => e.kind === 'in' || e.kind === 'ready' || e.kind === 'missed' || (e.kind === 'status' && !e.yours));
   const list = empty
     ? []
-    : [...Object.keys(sent).filter((n) => !convs.some((c) => c.name === n) && !cleared.includes(n)).map(freshWith), ...convs].map((c) => ({ ...c, ...(sent[c.name] ? { preview: sent[c.name].preview, time: 'now' } : {}), unread: c.name !== open && (unread.includes(c.name) || arrived(c.name) || (!readAll && !(c.name in seenTo) && c.unread)) }));
+    : [...Object.keys(sent).filter((n) => !convs.some((c) => c.name === n) && !cleared.includes(n)).map(freshWith), ...convs].map((c) => ({ ...c, ...(sent[c.name] ? { preview: sent[c.name].preview, time: 'now' } : {}), unread: c.name !== open && isUnread(c.name) }));
   const current = list.find((c) => c.name === open) ?? null;
   const showThread = !empty && current !== null;
   const lines = open ? sent[open]?.entries.length ?? 0 : 0;
   useEffect(() => {
-    if (open) markRead(open);
+    if (!open) return;
+    markRead(open);
+    /* Reading it ends MARK AS UNREAD too. */
+    if (readMarks.get().unread.includes(open)) readMarks.set((m) => ({ ...m, unread: m.unread.filter((x) => x !== open) }));
   }, [open, lines]);
 
   /** Open a thread with someone, starting one if there is none, and put
@@ -729,6 +727,7 @@ export function MessagesView({
   }, [open, entries.length, alone]);
 
   return (
+    <AvatarDotContext.Provider value={(name) => (presence(name)?.here ? 'online' : null)}>
     <div
       className={
         'grid w-full items-start gap-[20px] max-[860px]:grid-cols-[minmax(0,1fr)] ' +
@@ -751,14 +750,10 @@ export function MessagesView({
         onRequests={() => setRequests(true)}
         onSettings={() => setSettings(true)}
         onReadAll={() => {
-          const before = { readAll, unread };
-          setReadAll(true);
+          const before = readMarks.get();
           Object.keys(sent).forEach(markRead);
-          setUnread([]);
-          blueUpdateToast('Everything is marked as read.', { undo: () => {
-            setReadAll(before.readAll);
-            setUnread(before.unread);
-          } });
+          readMarks.set({ all: true, unread: [] });
+          blueUpdateToast('Everything is marked as read.', { undo: () => readMarks.set(before) });
         }}
       />
 
@@ -894,6 +889,7 @@ export function MessagesView({
         />
       )}
     </div>
+    </AvatarDotContext.Provider>
   );
 }
 

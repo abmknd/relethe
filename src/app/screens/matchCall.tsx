@@ -217,7 +217,7 @@ export function MatchCall({ l, unread, onRead }: { l: Live; unread: number; onRe
                 <Fold label="Close this panel" tip="Close" onClick={() => setSide(null)} />
               </div>
               {side === 'brief' && (
-                <div className="app-scroll flex min-h-0 flex-1 flex-col gap-[20px] overflow-y-auto p-[20px]">
+                <div className="app-scroll relative flex min-h-0 flex-1 flex-col gap-[20px] overflow-y-auto p-[20px]">
                   <PersonGlance who={{ name: h.host, handle: personOf(h.host).handle }} onLeave={() => houseOpen.set(false)} />
                   <Starters who={h.host} />
                 </div>

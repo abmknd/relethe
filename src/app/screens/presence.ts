@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { CONVERSATIONS } from './messagesData';
 import { dms } from './dmStore';
 import { messageSettings } from './messageSettingsStore';
@@ -15,8 +16,10 @@ const DAY = 24 * HOUR;
 
 /** When they last opened Relethe, in minutes before you arrived. */
 const OPENED: Record<string, number> = {
-  'Iris Morrow': HOUR, 'Marcus Jin': 3, 'Anika Sharma': 12 * HOUR, 'Daniel Hartmann': 4 * HOUR, 'Theo Lark': 17 * HOUR, 'River Castellano': 26 * HOUR,
+  'Iris Morrow': HOUR, 'Anika Sharma': 12 * HOUR, 'Daniel Hartmann': 4 * HOUR, 'Theo Lark': 17 * HOUR, 'River Castellano': 26 * HOUR,
 };
+/** On Relethe for as long as you are. */
+const ONLINE = ['Marcus Jin'];
 const arrived = Date.now();
 
 /** "3h" or "1d" on a post, in minutes. A dated one is too old to matter. */
@@ -37,13 +40,28 @@ function minutesAway(name: string) {
 
 /** Under their name: "Active now", or "Last seen: 3hrs ago". Nothing when one of you hides
  *  it, or when it has been so long that it says nothing. */
-export function usePresence(name: string): { here: boolean; text: string } | null {
+export function usePresence(name: string) {
+  return usePresences()(name);
+}
+
+/** The same for anyone, so the green dot and the line can never disagree. */
+export function usePresences(): (name: string) => { here: boolean; text: string } | null {
   dms.use();
   const l = live.use();
   const { lastSeen } = messageSettings.use();
+  /* "Active now" runs out by itself. */
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = window.setInterval(() => tick((n) => n + 1), 30000);
+    return () => window.clearInterval(t);
+  }, []);
+  return (name) => presenceOf(name, l, lastSeen);
+}
+
+function presenceOf(name: string, l: ReturnType<typeof live.get>, lastSeen: boolean): { here: boolean; text: string } | null {
   if (l?.h.on.includes(name) || (l?.h.host === name && l.them === 'here')) return { here: true, text: l.h.meet ? 'In your call' : 'Active now' };
   if (!lastSeen) return null;
-  const m = minutesAway(name);
+  const m = ONLINE.includes(name) ? 0 : minutesAway(name);
   if (m < 2) return { here: true, text: 'Active now' };
   if (m === Infinity) return null;
   const n = Math.floor(m < HOUR ? m : m < DAY ? m / HOUR : m / DAY);

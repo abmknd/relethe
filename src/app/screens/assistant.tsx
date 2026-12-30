@@ -233,7 +233,7 @@ export function Assistant({
         ref={log}
         role="log"
         aria-live="polite"
-        className="app-scroll flex min-h-0 flex-1 flex-col overflow-y-auto p-[16px]"
+        className="app-scroll relative flex min-h-0 flex-1 flex-col overflow-y-auto p-[16px]"
       >
         {turns.map((turn, i) => {
           const { gap, signs } = chatRun(said, i);

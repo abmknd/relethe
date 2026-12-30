@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Button, ButtonText, EmptyState, FieldGroup, Modal, SettingsBar, SettingsField } from '../ds';
 import { SuccessFlutter } from '../../assets/spot-illustrations';
 import { ChoiceRows, Em, Step } from '../components/kyc/kycKit';
-import { reported } from './dmStore';
-import { disputeMiss } from './missedStore';
+import { disputeMiss, reportPerson } from './missedStore';
 import { firstOf } from './roomsStore';
 import { COMPLAINTS } from './supportData';
 
@@ -63,8 +62,7 @@ export function Dispute({ name, about, onClose }: { name: string; about: 'miss' 
                 tone="fill"
                 disabled={!ready}
                 onClick={() => {
-                  if (miss) disputeMiss(name);
-                  else reported.set((all) => [...all, name]);
+                  (miss ? disputeMiss : reportPerson)(name, why ?? ELSE, words.trim());
                   setSent(true);
                 }}
               >

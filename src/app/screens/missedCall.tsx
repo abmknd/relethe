@@ -8,7 +8,7 @@ import { Dispute } from './dispute';
 import { write } from './dmStore';
 import { matchLeft, type Parted } from './matchCallStore';
 import { PickTimeDialog } from './meetingDialogs';
-import { answerMiss, proposeTime } from './missedStore';
+import { setMatching, answerMiss, proposeTime } from './missedStore';
 import { personOf } from './roomsSeed';
 import { firstOf } from './roomsStore';
 import { missedCalls } from './upcomingStore';
@@ -106,7 +106,6 @@ export function MissedMessage({ name, text, tail }: { name: string; text: string
 /** MATCHING IS ON PAUSE, in Suggested's place: the white card every other page has, with
  *  the braking train. Not a blue box (owner, 2026-12-28). */
 export function MatchingHeld() {
-  const go = useContext(AppGoContext);
   return (
     <section aria-label="Matching is on pause" data-component="matching-held" className="w-full overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]">
       <EmptyState
@@ -116,7 +115,7 @@ export function MatchingHeld() {
         title="Matching is on pause."
         body="You missed three calls, and someone waited each time. The calls you’ve booked are still on."
         action="Turn on matching"
-        onAction={() => go?.('availability')}
+        onAction={() => setMatching(true)}
       />
     </section>
   );

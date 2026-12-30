@@ -1,7 +1,7 @@
 /** KARMA: what it is made of, from the owner's draft (2026-12-25). An invite
  *  earns 3 when they sign up and 6 when they first meet; being endorsed earns 10
- *  (owner, 2026-12-28). What each protocol earns is in `karmaProtocols.ts`. */
-import { protocol } from './karmaProtocols';
+ *  (owner, 2026-12-28). What each trail earns is in `karmaTrails.ts`. */
+import { trail } from './karmaTrails';
 import { createStore } from './store';
 
 export const TIERS = [
@@ -14,12 +14,12 @@ export const TIERS = [
 ] as const;
 
 /** ONE KARMIC EVENT. Every point comes from one, and it says what it was for: `id` is the
- *  protocol that earned it, `who` or `name` where it came from, `what` why. `pending`: it
+ *  trail that earned it, `who` or `name` where it came from, `what` why. `pending`: it
  *  has not happened yet, so it is not in the total. A reversal says its reason. */
 export type KarmaLine = { on: string; id?: number; who?: string; name?: string; what: string; points: number; pending?: boolean; kind?: 'disavowed' };
 
-/** A protocol of your own, met: the protocol names it and the reason says how. */
-const did = (on: string, id: number, what: string): KarmaLine => ({ on, id, name: protocol(id).title, what, points: protocol(id).karma });
+/** A trail of your own, met: the trail names it and the reason says how. */
+const did = (on: string, id: number, what: string): KarmaLine => ({ on, id, name: trail(id).title, what, points: trail(id).karma });
 
 const joined = (on: string, who: string): KarmaLine => ({ on, id: 15, who, what: 'Signed up from your invite', points: 3 });
 const met = (on: string, who: string): KarmaLine => ({ on, id: 16, who, what: 'Had their first match call', points: 6 });
@@ -98,7 +98,7 @@ export const NEW_LOG: KarmaLine[] = KARMA_LOG.filter((x) => x.id && [1, 2, 3, 4,
 export const karmaLog = createStore(KARMA_LOG);
 
 export const sumOf = (list: KarmaLine[]) => list.reduce((t, x) => t + (x.pending ? 0 : x.points), 0);
-/** The protocols you have met at least once. */
+/** The trails you have met at least once. */
 export const metOf = (list: KarmaLine[]) => new Set(list.filter((x) => x.points > 0 && !x.pending && x.id).map((x) => x.id as number));
 /** Two endorsements a month earn, so praise can't outrun what you've done. */
 export const ENDORSED_CAP = 2;

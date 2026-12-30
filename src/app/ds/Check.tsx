@@ -13,7 +13,8 @@ import { Tick02Icon } from '../../assets/system-icons';
  *     Size    sm 16 | md 20
  *
  * Unselected default is a 1px `border/neutral/deep` box with `p-2` and no fill.
- * Selected fills with `surface/primary/default` and drops a tick in.
+ * Selected fills with `surface/primary/default` and drops a tick in, or with
+ * `surface/error/default` where the status is error (owner, 2026-12-30).
  *
  * `Shape` is the only thing separating a checkbox from a radio here, which is
  * why the input `type` follows it: a circle that behaves like a checkbox is a
@@ -72,7 +73,7 @@ export function Check({
           'grid size-full place-items-center p-[2px] transition-colors ' +
           (shape === 'circle' ? 'rounded-[var(--border-radius-round)] ' : 'rounded-[4px] ') +
           (checked
-            ? 'bg-[var(--surface-primary-default)] text-[var(--text-neutral-heading)] '
+            ? (status === 'error' ? 'bg-[var(--surface-error-default)]' : 'bg-[var(--surface-primary-default)]') + ' text-[var(--text-neutral-heading)] '
             : 'bg-[var(--surface-neutral-default)] ' + STATUS[disabled ? 'disabled' : status])
         }
       >

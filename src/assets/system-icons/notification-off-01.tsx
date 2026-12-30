@@ -14,7 +14,7 @@ export function NotificationOff01Icon({ size = 20, strokeWidth, className }: {
     <svg
       width={size}
       height={size}
-      viewBox="-0.5 -0.5 20 20"
+      viewBox="0 0 21 21"
       fill="none"
       strokeWidth={strokeWidth}
       strokeLinecap="round"

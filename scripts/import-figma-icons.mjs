@@ -233,6 +233,8 @@ for (const entry of manifest.icons) {
   let glyph, viewBox;
   try {
     ({ glyph, viewBox } = extractGlyph(raw, name, size, { wholeDocument: Boolean(localFile) }));
+    // A drawing a hair bigger than its box says its own frame, or loses its edge.
+    viewBox = entry.viewBox ?? viewBox;
   } catch (err) {
     skipped.push(err.message);
     continue;

@@ -630,9 +630,12 @@ export function SettingsField({
   onBlur,
   describedBy,
   label,
+  autoComplete,
   children,
 }: {
   value?: string;
+  /** What the browser may fill in: `name`, `email`. */
+  autoComplete?: string;
   /** Names the input where no `Label` stands over it (a dialog's field). */
   label?: string;
   onChange?: (v: string) => void;
@@ -723,6 +726,8 @@ export function SettingsField({
                 <input
                   id={id}
                   type={type}
+                  name={autoComplete}
+                  autoComplete={autoComplete}
                   value={value}
                   placeholder={placeholder}
                   aria-invalid={invalid || undefined}
@@ -757,8 +762,9 @@ export function SettingsField({
  * container. `BadgeButton` and `CompactIcon` never go in one.
  */
 export function FieldAction({
-  glyph, label, onClick, done = false, doneGlyph, doneLabel,
+  glyph, label, onClick, done = false, doneGlyph, doneLabel, size = 16,
 }: {
+  size?: 16 | 20;
   glyph: Glyph;
   label: string;
   onClick?: () => void;
@@ -776,20 +782,21 @@ export function FieldAction({
         onClick={onClick}
         className={
           /* The glyph is 16; the target reaches 8 past it on every side. */
-          'relative flex size-[16px] shrink-0 items-center justify-center transition-colors ' +
+          'relative flex shrink-0 items-center justify-center transition-colors ' + (size === 20 ? 'size-[20px] ' : 'size-[16px] ') +
           'before:absolute before:-inset-[8px] before:content-[""] hover:text-[var(--icons-primary-default)] ' +
           (done ? 'text-[var(--icons-primary-default)]' : 'text-[var(--icons-neutral-default)]')
         }
       >
-        <Icon as={done && doneGlyph ? doneGlyph : glyph} size={16} />
+        <Icon as={done && doneGlyph ? doneGlyph : glyph} size={size} />
       </button>
     </Tooltip>
   );
 }
 
 /** The cross that clears or removes what a field holds. */
-export function FieldCancel({ label, onClick }: { label: string; onClick?: () => void }) {
-  return <FieldAction glyph={Cancel01Icon} label={label} onClick={onClick} />;
+/** `size` 20 where it closes a whole page rather than a field: the waiting room's bar. */
+export function FieldCancel({ label, onClick, size }: { label: string; onClick?: () => void; size?: 16 | 20 }) {
+  return <FieldAction glyph={Cancel01Icon} label={label} onClick={onClick} size={size} />;
 }
 
 /**

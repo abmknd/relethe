@@ -1,4 +1,5 @@
 import type { AvatarName } from '../../assets/avatars';
+import { APP_HANDLE } from '../ds/personLink';
 import type { PersonRecord, PersonRow, PostRecord } from '../ds';
 
 /** Re-exported so screens get a row's shape from one place. `note` is optional
@@ -103,6 +104,15 @@ const MEDIA = {
  * 1478x1064 and 384/1.389 is 276.438; a 2:3 or 9:16 file gets a portrait
  * frame instead of being cropped into that one.
  */
+/** What a new member's feed opens on: other people's posts are there already, and we say
+ *  hello above them (owner, 2026-12-30). A feed is never empty, because nothing in it
+ *  waits for you to do something. */
+export const WELCOME: PostRecord = {
+  name: 'Relethe', handle: APP_HANDLE, time: 'now', likes: 0, replies: 0, echoes: 0,
+  avatarSrc: '/logomark.png', verified: true, media: null,
+  body: 'Welcome to Relethe. We introduce you to a few people each week who are worth an hour of your time, and we find a time you’re both free. While we look for your first, read what people here are thinking about, and say hello.',
+};
+
 export const POSTS: PostRecord[] = [
   {
     name: 'Abel Kant', handle: '@abelkant', time: '2h', likes: 48, replies: 12, echoes: 6,
@@ -309,12 +319,14 @@ export const DISAVOWED: DisavowedRow[] = [
   },
 ];
 
-/** `review-past-matches` 1116:19201, from the export: rows with NO note. */
-export const REVIEW_MATCHES: PersonRow[] = [
-  { name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant' },
-  { name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin' },
-  { name: 'Eleanor Hughes', handle: '@eleanorhughes', avatar: 'eleanor-hughes' },
-  { name: 'Lauren Shepard', handle: '@laurenshepard', avatar: 'lauren-shepard' },
+/** `review-past-matches` 1116:19201, from the export: rows with NO note. Calls you were
+ *  booked for and never gave feedback on: you met and skipped it, or they didn't come. Never
+ *  one YOU missed (owner, 2026-12-30). `came: false`: nobody was there but you. */
+export const REVIEW_MATCHES: (PersonRow & { on: string; came?: boolean })[] = [
+  { name: 'Abel Kant', handle: '@abelkant', avatar: 'abel-kant', on: 'Tuesday, Oct 8' },
+  { name: 'Nadia El-Amin', handle: '@nadiaelamin', avatar: 'nadia-el-amin', on: 'Friday, Oct 4' },
+  { name: 'Eleanor Hughes', handle: '@eleanorhughes', avatar: 'eleanor-hughes', on: 'Thursday, Sep 26', came: false },
+  { name: 'Lauren Shepard', handle: '@laurenshepard', avatar: 'lauren-shepard', on: 'Monday, Sep 23' },
 ];
 
 /** `matches / invited`'s right column, 1107:17771: "Consider endorsing",

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Profile } from './profile';
+import { VERT } from './vert';
 
 /**
  * SPOT ILLUSTRATION — the WebGL host every animated asset renders through.
@@ -40,13 +41,6 @@ import type { Profile } from './profile';
  * NO WEBGL, NO PROBLEM: the still stays. The asset is never the only carrier
  * of meaning.
  */
-
-const VERT = `
-attribute vec2 a_pos;
-void main(){ gl_Position = vec4(a_pos, 0.0, 1.0); }
-`;
-
-
 
 /**
  * THE TEMPORAL DITHER, from the retired hero (31d2b93).
@@ -110,6 +104,7 @@ export function SpotIllustration({
   still,
   poster,
   field,
+  prompt = false,
   className,
   bleed = false,
   surface = 'light',
@@ -130,6 +125,9 @@ export function SpotIllustration({
   /** An outer edge read from a file, for the prelude's `profile()`. Keep the
    *  function stable: a new one rebuilds the canvas. */
   field?: () => Profile;
+  /** Its clock starts when it is mounted, not when its shader is ready, so something
+   *  arriving is that much further in when it first shows. At most a second. */
+  prompt?: boolean;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [bleedW, setBleedW] = useState<number | null>(null);
@@ -183,6 +181,8 @@ export function SpotIllustration({
     let built = false;
     let waiting = 0;
     let clock = 0;
+    let owed = prompt;
+    const since = performance.now();
     let last = performance.now();
     let gl: WebGLRenderingContext | null = null;
     let prog: WebGLProgram | null = null;
@@ -331,6 +331,8 @@ export function SpotIllustration({
     };
     const onRestored = () => build(begin);
     const begin = () => {
+      if (owed && visible) clock = Math.min(1, (performance.now() - since) / 1000);
+      owed = false;
       if (visible) start();
     };
     canvas.addEventListener('webglcontextlost', onLost);
@@ -388,7 +390,7 @@ export function SpotIllustration({
         gl = null;
       }
     };
-  }, [source, size, width, still, poster, bleedW, surface, field]);
+  }, [source, size, width, still, poster, bleedW, surface, field, prompt]);
 
   return (
     <canvas

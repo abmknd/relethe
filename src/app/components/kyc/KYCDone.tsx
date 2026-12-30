@@ -1,16 +1,17 @@
 import { EmptyState } from '../../ds';
-import { Orbit } from '../../../assets/spot-illustrations';
+import { BlastOff } from '../../../assets/spot-illustrations';
 
-/** The end of sign-up. The orbit is the engine at work, and it is: it has your
- *  answers now (owner, 2026-12-21; it was a tick). */
-export function KYCDone({ onFinish }: { onFinish: () => void }) {
+/** The end of sign-up: the rocket that waited at the start goes (owner, 2026-12-30; it
+ *  was the orbit). */
+export function KYCDone({ firstName, onFinish }: { firstName?: string; onFinish: () => void }) {
   return (
     <div className="flex flex-1 flex-col justify-center">
       <EmptyState
         kind="success"
-        art={Orbit}
-        title="You’re live."
-        body="Your first match arrives next week. Until then, the feed is yours."
+        art={BlastOff}
+        bleed
+        title={firstName ? `Blast off, ${firstName}!` : 'Blast off!'}
+        body="Your first contact arrives next week. Until then, the entire space is yours to explore!"
         action="GO TO MY FEED"
         onAction={onFinish}
       />

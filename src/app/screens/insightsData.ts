@@ -1,4 +1,6 @@
 import type { AvatarName } from '../../assets/avatars';
+import { sumOf, type KarmaLine } from './karmaData';
+import { categoryOf, TRAILS } from './karmaTrails';
 import type {
   DayState, GaugeRun, KeyItem, KpiSpec, MetricSpec, RangeRow, RankedPerson, SieveStage, StreamSeries,
 } from '../ds';
@@ -281,13 +283,16 @@ export const SIEVE_KEY: KeyItem[] = [
 
 // ---------------------------------------------------------------- karma
 
-/** The last 30 days of the Karma page's own record (`karmaData.ts`): only an
- *  invite earns. Out of the largest source, so the bars compare. */
-export const KARMA_OF = 12;
-export const KARMA_SOURCES: { label: string; points: number }[] = [
-  { label: 'Sign-ups from your invites', points: 12 },
-  { label: 'First meetings', points: 6 },
-];
+/** The last 30 days of the Karma page's own ledger, by category, so the two always agree.
+ *  Bars are out of the largest, so they compare. */
+export function karmaLately(log: KarmaLine[]) {
+  const from = new Date(Date.now() - 30 * 864e5).toLocaleDateString('en-CA');
+  const now = log.filter((x) => x.on >= from);
+  const parts = TRAILS.map((c) => ({ label: c.title, points: sumOf(now.filter((x) => x.points > 0 && x.id && categoryOf(x.id) === c)) }))
+    .concat({ label: 'Lost', points: sumOf(now.filter((x) => x.points < 0)) })
+    .filter((x) => x.points !== 0);
+  return { parts, of: Math.max(1, ...parts.map((x) => Math.abs(x.points))), net: sumOf(now), total: sumOf(log) };
+}
 
 /** Where a read-back or panel link on Insights goes. The preview routes each
  *  to the page that owns it. */

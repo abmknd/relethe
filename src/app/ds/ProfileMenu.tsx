@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { AvatarName } from '../../assets/avatars';
+import { dotInset } from './avatarDot';
 import { BadgeIcon } from './BadgeIcon';
 import { Avatar } from './Avatar';
 import { Icon, type Glyph } from './Icon';
@@ -146,8 +147,8 @@ export function ProfileMenu({
       >
         <Avatar name={avatar} src={avatarSrc} person={name} size="sm" />
         {dot && (
-          <span className="absolute -right-px -top-px flex">
-            <BadgeIcon size="md" ring />
+          <span className="absolute flex" style={{ top: dotInset(32, 8), right: dotInset(32, 8) }}>
+            <BadgeIcon size="md" status="warning" ring />
           </span>
         )}
       </button>

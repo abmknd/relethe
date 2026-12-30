@@ -10,10 +10,11 @@ import {
 } from '../ds';
 import {
   BOOKED, CONVERSATIONS, CONVERSATIONS_KEY, DAY_NAMES, DAYPICK, DAYS_CLOSED, ENDORSE, FIRST_MOVE, GROUPS,
-  INITIATIVE, KARMA_OF, KARMA_SOURCES, KPI, MORE, ORBIT, ORBIT_SCOPES, OUTCOMES, PARTS, PATTERNS_KEY, PERIODS,
+  INITIATIVE, karmaLately, KPI, MORE, ORBIT, ORBIT_SCOPES, OUTCOMES, PARTS, PATTERNS_KEY, PERIODS,
   RHYTHM, RHYTHM_KEY, SESSIONS, SIEVE_KEY, SIGNAL_STREAM, SIGNALS, STAGES, WHEN_CELLS, WK12, endorseLine,
   type InsightsLink, type OrbitScope, type Period,
 } from './insightsData';
+import { karmaLog } from './karmaData';
 import { EndorsedList } from './pages';
 
 /**
@@ -316,7 +317,8 @@ export function InsightsAside({ onGo }: { onGo?: (to: InsightsLink) => void }) {
   const [scope, setScope] = useState<OrbitScope>('month');
   const people = ORBIT[scope];
   const outTotal = OUTCOMES.reduce((t, o) => t + o.value, 0);
-  const net = KARMA_SOURCES.reduce((t, k) => t + k.points, 0);
+  const karma = karmaLately(karmaLog.use());
+  const net = karma.net;
 
   return (
     <aside className="flex w-full min-w-0 flex-col gap-[20px]">
@@ -373,7 +375,7 @@ export function InsightsAside({ onGo }: { onGo?: (to: InsightsLink) => void }) {
       >
         <div className="flex items-baseline gap-[8px]">
           <span className={'inline-flex items-center gap-[8px] text-[var(--text-default-heading)] ' + DATA_1}>
-            156
+            {karma.total}
             <KarmaMark label="karma" />
           </span>
           <span className="ml-auto flex">
@@ -382,8 +384,8 @@ export function InsightsAside({ onGo }: { onGo?: (to: InsightsLink) => void }) {
           <span className={'whitespace-nowrap text-[var(--text-default-subtle)] ' + BODY_6B}>in 30 days</span>
         </div>
         <div className="mt-[20px] flex flex-col gap-[16px]">
-          {KARMA_SOURCES.map((k) => (
-            <KarmaRow key={k.label} label={k.label} points={k.points} of={KARMA_OF} />
+          {karma.parts.map((k) => (
+            <KarmaRow key={k.label} label={k.label} points={k.points} of={karma.of} />
           ))}
         </div>
         <div

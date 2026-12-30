@@ -35,6 +35,10 @@ const BUTTON_TONE = {
   outline:
     'font-medium shadow-[inset_0_0_0_1.5px_var(--border-primary-default)] ' +
     'text-[var(--text-primary-default)]',
+  /** Its darker twin, under a solid button it is the lesser half of: a Blue 700 line and
+   *  ink, and no fill (owner, 2026-12-30). ONBOARD LATER at the end of sign up. */
+  'outline-deep':
+    'font-medium shadow-[inset_0_0_0_1.5px_var(--color-blue-700)] text-[var(--color-blue-700)]',
   /** Outline on a coloured surface — the blue banner's action, which carries its
    *  own white fill so the card does not show through the label. */
   'outline-on-color':
@@ -148,6 +152,10 @@ const BUTTON_DISABLED_ON_COLOR =
   'font-medium cursor-not-allowed bg-[var(--surface-primary-subtle)] ' +
   'text-[var(--text-primary-subtle)]';
 
+/** Disabled on Blue 50, where Grey 100 looks dirty (owner, 2026-12-30). */
+const BUTTON_DISABLED_ON_TINT =
+  'font-medium cursor-not-allowed bg-[var(--surface-neutral-default)] text-[var(--text-default-placeholder)]';
+
 /**
  * `md` is the 32-tall control; `sm` is the 20-tall one on a list row, which
  * drops to Body 5C (13/16) rather than shrinking Button 2A. `xs` is also 20
@@ -156,6 +164,8 @@ const BUTTON_DISABLED_ON_COLOR =
  * (`xs-fill-subtle` 1306:7628, 78x20 at its widest variant label).
  */
 const BUTTON_SIZE = {
+  /** 40 tall: the one action of sign in and sign up (owner's design, 2026-12-28). */
+  lg: 'px-[20px] py-[12px] text-[14px] uppercase leading-[16px] tracking-[0px]',
   md: 'px-[12px] py-[8px] text-[14px] uppercase leading-[16px] tracking-[0px]',
   sm: 'px-[12px] py-[2px] text-[13px] uppercase leading-[16px] tracking-[0px]',
   /** 24 tall: a row's own buttons, inside a panel. See `ButtonPair`. */
@@ -185,6 +195,7 @@ export function Button({
   glyph,
   wide = false,
   block = false,
+  offOnTint = false,
   onClick,
   type = 'button',
   disabled,
@@ -221,6 +232,8 @@ export function Button({
    * should say so in one word.
    */
   block?: boolean;
+  /** On Blue 50, where it waits for something: disabled is white, not grey. */
+  offOnTint?: boolean;
   onClick?: () => void;
   type?: 'button' | 'submit';
   disabled?: boolean;
@@ -233,13 +246,13 @@ export function Button({
       className={
         // NO FILL CHANGE ON HOVER: the label rolls and the glyph lifts. See
         // `Hover.tsx`. Disabled drops the group so a dead button stays still.
-        'inline-flex items-center gap-[2px] whitespace-nowrap ' +
+        'inline-flex items-center whitespace-nowrap ' + (size === 'lg' ? 'gap-[8px] ' : 'gap-[2px] ') +
         (disabled ? '' : HOVER_PRESS + ' ') +
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-primary-default)] ' +
         (block ? 'w-full justify-center ' : 'shrink-0 ') +
         BUTTON_STYLE[style] + ' ' + BUTTON_SIZE[size] + ' ' +
         (disabled && tone !== 'fill-off'
-          ? tone === 'on-color' ? BUTTON_DISABLED_ON_COLOR : BUTTON_DISABLED
+          ? tone === 'on-color' ? BUTTON_DISABLED_ON_COLOR : offOnTint ? BUTTON_DISABLED_ON_TINT : BUTTON_DISABLED
           : BUTTON_TONE[tone]) +
         (wide ? ' px-[16px]' : '')
       }

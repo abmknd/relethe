@@ -1,5 +1,9 @@
 import { useSyncExternalStore } from 'react';
 
+/** `?empty`: someone who has just joined. They have nothing of their own yet; what other
+ *  people post and host is there. */
+export const isNew = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('empty');
+
 /**
  * A VALUE TWO COLUMNS READ. A page's middle column and its aside are siblings
  * with no parent of their own, so a change in one (an interest picked, a
@@ -22,5 +26,5 @@ export function createStore<T>(initial: T) {
     };
   };
   const useValue = () => useSyncExternalStore(subscribe, get);
-  return { get, set, use: useValue };
+  return { get, set, use: useValue, watch: subscribe };
 }

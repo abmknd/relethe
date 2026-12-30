@@ -1,5 +1,6 @@
 import { useContext, useState } from 'react';
-import { saveSettings, SettingsBack, useSettings } from './settingsStore';
+import { PAUSE, saveSettings, SettingsBack, useSettings } from './settingsStore';
+import { setMatching } from './missedStore';
 import type { Glyph } from '../ds/Icon';
 import {
   SaveButton, SettingRow, SettingsBanner, SettingsBar, SettingsBlock,
@@ -26,8 +27,8 @@ import {
  *       MEETING PREFS     143   two Tag Selections, no rule
  *     (gap)                20
  *     bottom-stack   764x250    two 372 cards on a 20 gap
+ *       MATCHING STATUS         three 64 rows, first (owner, 2026-12-30)
  *       MEETING FORMAT          three 64 rows
- *       MATCHING STATUS         three 64 rows
  *
  *     main-content   764x867 = 597 + 20 + 250
  *
@@ -92,7 +93,7 @@ const FORMAT: Row[] = [
   { title: 'In-person', sub: 'Meet face-to-face in person.', glyph: Agreement01Icon },
 ];
 
-/** The right card. TWO OF THESE SUB-LINES HAVE NO FULL STOP — "Only meet
+/** The left card. TWO OF THESE SUB-LINES HAVE NO FULL STOP — "Only meet
  *  people within your location" and "Stay anonymous before intro" — where the
  *  third does. Checked against the 3x export rather than tidied, because a
  *  copy pass is the designer's to make. */
@@ -104,7 +105,7 @@ const STATUS: Row[] = [
   },
   { title: 'Go private', sub: 'Stay anonymous before intro', glyph: IncognitoIcon },
   {
-    title: 'Pause meetings',
+    title: 'Pause matching',
     sub: 'Take a break from introductions.',
     glyph: Timer01Icon,
   },
@@ -236,17 +237,18 @@ export function AvailabilitySettingsView() {
 
       {/* `bottom-stack` 1317:46438 — 372 + 20 + 372 = 764. */}
       <div className="grid w-full grid-cols-2 gap-[20px]">
+        {/* Status first (owner, 2026-12-30). Pausing acts at once; the rest wait for SAVE. */}
+        <DetailCard
+          label="matching status"
+          rows={STATUS}
+          state={status}
+          onToggle={(i, v) => (i === PAUSE ? setMatching(!v) : set({ status: status.map((x, j) => (j === i ? v : x)) }))}
+        />
         <DetailCard
           label="meeting format"
           rows={FORMAT}
           state={format}
           onToggle={(i, v) => set({ format: format.map((x, j) => (j === i ? v : x)) })}
-        />
-        <DetailCard
-          label="matching status"
-          rows={STATUS}
-          state={status}
-          onToggle={(i, v) => set({ status: status.map((x, j) => (j === i ? v : x)) })}
         />
       </div>
     </div>

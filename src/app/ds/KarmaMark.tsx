@@ -51,16 +51,28 @@ export function KarmaMark({
   );
 }
 
-/**
- * KARMA COUNT: a number of karma, wherever one stands on its own (owner,
- * 2026-12-26). The filled mark and the figure, both dark, on Yellow 50. `plus`:
- * what something earns, "+3".
- */
-export function KarmaCount({ value, plus = false }: { value: number; plus?: boolean }) {
+const TAG = 'inline-flex h-[24px] shrink-0 items-center gap-[4px] rounded-[var(--border-radius-md)] px-[8px] text-[var(--text-default-heading)] ';
+
+/** KARMA TOKEN: what a trail CAN earn you, "+3" (owner's name, 2026-12-30). The filled
+ *  mark, then the figure, both dark, on Yellow 50. */
+export function KarmaToken({ value }: { value: number }) {
   return (
-    <span className="inline-flex h-[24px] shrink-0 items-center gap-[4px] rounded-[var(--border-radius-md)] bg-[var(--surface-secondary-subtle)] px-[8px] text-[var(--text-default-heading)]" data-component="karma-count">
+    <span className={TAG + 'bg-[var(--surface-secondary-subtle)]'} data-component="karma-token">
       <KarmaMark tone="neutral" size={16} />
-      <span className={'tabular-nums ' + TITLE_4B}>{plus ? '+' : ''}{value.toLocaleString('en-US')}</span>
+      <span className={'tabular-nums ' + TITLE_4B}>+{value.toLocaleString('en-US')}</span>
+      <span className="sr-only">karma</span>
+    </span>
+  );
+}
+
+/** KARMA SCORE: what you HAVE earned, in the ledger and the events (owner's name,
+ *  2026-12-30). The token turned round: the figure, then the mark, on Green 50, or on
+ *  Red 50 when it was lost. `total`: no sign, because it is where you stand. */
+export function KarmaScore({ value, total = false }: { value: number; total?: boolean }) {
+  return (
+    <span className={TAG + (value < 0 ? 'bg-[var(--surface-error-subtle)]' : 'bg-[var(--surface-success-subtle)]')} data-component="karma-score">
+      <span className={'tabular-nums ' + TITLE_4B}>{value < 0 ? '−' : total ? '' : '+'}{Math.abs(value).toLocaleString('en-US')}</span>
+      <KarmaMark tone="neutral" size={16} />
       <span className="sr-only">karma</span>
     </span>
   );

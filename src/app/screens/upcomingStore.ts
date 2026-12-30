@@ -42,12 +42,16 @@ export function moveMeeting(handle: string, when: When, note = '') {
     inOrder(ms.map((m) => (m.handle === handle ? { ...m, when, moved: 'you' as const, mine: true, confirmed: false, day: DATE[when.day], time: `${when.time} (est)` } : m))),
   );
 }
-const drop = (handle: string) => meetings.set((ms) => inOrder(ms.filter((m) => m.handle !== handle)));
+/** Calls nobody had, by person: who didn't come, when it was for, and whether you have
+ *  answered what we asked about it. `disputed`: you said it was wrong. `cleared`: we
+ *  agreed, so it never counted. */
+export const missedCalls = createStore<Record<string, { by: 'you' | 'them'; when?: When; answered?: boolean; disputed?: boolean; cleared?: boolean }>>({});
+export const dropMeeting = (handle: string) => meetings.set((ms) => inOrder(ms.filter((m) => m.handle !== handle)));
 export function cancelMeeting(handle: string, note = '') {
   const was = byHandle(handle);
   if (was) say(was.name, `You cancelled the call. ${firstOf(was)} has been told.`, { bad: true, yours: true });
   if (was && note) write(was.name, note);
-  drop(handle);
+  dropMeeting(handle);
 }
 /** CONFIRM CALL, in your messages. It takes both of you, and the thread says who has. */
 export function confirmMeeting(handle: string) {
@@ -65,17 +69,24 @@ export function confirmMeeting(handle: string) {
     const now = byHandle(handle);
     if (!now?.mine || now.confirmed || now.when !== m.when) return;
     meetings.set((ms) => ms.map((x) => (x.handle === handle ? { ...x, confirmed: true } : x)));
-    say(m.name, `${firstOf(m)} confirmed too. ${both}`, { plan: true });
+    say(m.name, `${firstOf(m)} confirmed too. ${both}`, { plan: true, theirs: true });
   }, 5000);
+}
+/** I'M READY, 30 minutes before. It counts as confirming, if you hadn't. */
+export function readyFor(handle: string) {
+  const m = byHandle(handle);
+  if (!m) return;
+  meetings.set((ms) => ms.map((x) => (x.handle === handle ? { ...x, mine: true } : x)));
+  say(m.name, `You’re ready for the call. ${firstOf(m)} has been told.`, { yours: true, plan: true });
 }
 /** Whoever you have met this session, and when it was booked for. */
 export const metOn = createStore<Record<string, string>>({});
-export function meetingDone(name: string, mins: number) {
+export function meetingDone(name: string, mins?: number) {
   const m = meetings.get().find((x) => x.name === name);
   if (!m) return;
   metOn.set((all) => ({ ...all, [name]: dateOf(m.when) }));
-  say(name, `You and ${firstOf(m)} met for ${mins} ${mins === 1 ? 'minute' : 'minutes'}.`, { met: true });
-  drop(m.handle);
+  say(name, `You and ${firstOf(m)} met${mins ? ` for ${mins} ${mins === 1 ? 'minute' : 'minutes'}` : ''}.`, { met: true });
+  dropMeeting(m.handle);
 }
 
 /** The week as the meetings leave it: a slot with someone in it is booked, a
@@ -100,10 +111,11 @@ export function weekWith(ms: Meeting[]): WeekRow[] {
   });
 }
 
-/** The windows you have offered and nobody holds. */
+/** The windows you have offered and nobody holds. One whose call was missed has gone. */
 export const openSlots = (ms: Meeting[]): When[] =>
   weekWith(ms)
     .flatMap((r) => r.slots.filter((s) => s.state === 'open').map((s) => ({ day: r.day, time: s.time })))
+    .filter((s) => !Object.values(missedCalls.get()).some((x) => x.when?.day === s.day && x.when.time === s.time))
     .sort(sooner);
 
 /** "Fri, Oct 18, 6:00 PM", for a chip or a sentence. */

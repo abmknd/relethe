@@ -15,6 +15,7 @@ import {
 import { dateOf, meetings, weekWith } from './upcomingStore';
 import { meet } from './matchCallStore';
 import { MeetingTag } from './meetingTag';
+import { setMatching, useMatching } from './missedStore';
 import { MoveMeeting } from './meetingDialogs';
 
 /**
@@ -158,7 +159,7 @@ function WeekRowItem({ row }: { row: WeekRow }) {
  */
 function AvailabilityPanel() {
   const go = useContext(AppGoContext);
-  const [paused, setPaused] = useState(false);
+  const { paused } = useMatching();
   const week = weekWith(meetings.use());
   const asText = week.map((r) => `${r.day} ${r.slots.map((x) => x.time).join(', ')}`).join('\n');
   return (
@@ -169,13 +170,9 @@ function AvailabilityPanel() {
       menu={[
         { label: 'Edit availability', glyph: CalendarSetting02Icon, onSelect: () => go?.('availability') },
         {
-          label: paused ? 'Resume new matches' : 'Pause new matches',
+          label: paused ? 'Turn on matching' : 'Pause matching',
           glyph: paused ? PlayIcon : PauseIcon,
-          onSelect: () => {
-            setPaused((p) => !p);
-            blueUpdateToast(paused ? 'New matches are back on.' : 'Paused. Nobody new is booked until you resume.', { undo: () =>
-              setPaused(paused) });
-          },
+          onSelect: () => setMatching(paused),
         },
         {
           label: 'Copy as text',

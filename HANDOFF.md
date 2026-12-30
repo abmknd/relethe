@@ -7,9 +7,9 @@ the rules that govern it, and the things that were learned the hard way.
 place dates and status are kept: **[Relethe Launch Plan](https://app.notion.com/p/43dc106a400881b48505dc2ef5fb7bf4)**
 in Notion. This file holds the rules and traps, not the schedule.
 
-**Folder:** `C:\Users\Beably\relethe` · **Branch:** `match-call-2`, cut
-from `main` on 2026-12-28 after PR #129 merged; its own PR into `main` was opened
-the same day. **relethe.com updates only
+**Folder:** `C:\Users\Beably\relethe` · **Branch:** `missed-calls`, cut
+from `match-call-2` on 2026-12-28 while its PR (#130, into `main`) was open. Once
+that is merged, this one needs its own PR into `main`. **relethe.com updates only
 when `main` does**: a merge into `front-end-demo-updates` makes a preview and
 nothing more. Merging is the owner's. Once it is merged, new work needs a new
 branch from `main` and a new PR. Run `gh pr list` and `git status -sb` for the
@@ -27,7 +27,7 @@ self-contained.
 
 ```text
 We are working on Relethe's front end in C:\Users\Beably\relethe (the ONE
-folder; a standalone git clone on branch match-call-2). Read these
+folder; a standalone git clone on branch missed-calls). Read these
 before touching anything, in this order:
 
   1. HANDOFF.md            state, rules, traps, open flags. START HERE.
@@ -57,7 +57,15 @@ NEXT, IN THIS ORDER:
      2026-12-27). The design stands: don't redesign it unasked.
   2. Batch 1C, the screens that don't exist yet. The match call is built (lobby
      and call; 2026-12-28), with the owner's notes in, and so are
-     the review after it and a match's messages. Next: missed calls.
+     the review after it, a match's messages, missed calls, sign in and
+     sign up, the match emails, disputes and Activate Synth (Plus).
+     The owner's seven-area audit of 30 Dec is in too. Karma's values for 39 of the
+     42 trails are proposals (`karmaTrails.ts`). Disputes and reports, the one admin
+     screen for launch, is at `/prototype/admin`; suspensions, the review dial, the trust
+     history and Your cohort come after launch (owner, 2026-12-30). Admin is two
+     pages, `/prototype/admin/solutions` and `/prototype/admin/connections`, mapped in
+     Notion: "Admin", https://app.notion.com/p/446c106a40088176a466e8969e5c5c4f. Neither is
+     built; today's `/prototype/admin` moves into Solutions.
 HANDOFF.md section 1, "Batch 1C: before you start", has the detail. Desktop
 only: phones wait for 1E. On screen the feature is always ROOMS, though the
 owner may call it "communities". Read "Batch 1B" too: its audits are rules.
@@ -432,7 +440,7 @@ fills first), `handed` (an owner left you their room), `failed`, `lost` and
 `ended` (a call that will not connect, drops, or is closed by its host),
 `waiting`, `presenting` and `cohost` (in "Portfolio review": people wait to come
 in, Marcus presents, or you join as a guest and are made a co-host),
-`blocked` (you blocked Marcus Webb, an admin of Second-time Founders). `?empty` shows the coming-soon cards from before Rooms open.
+`blocked` (you blocked Marcus Webb, an admin of Second-time Founders). `?empty` shows Rooms for someone in none yet.
 
 **The rules in it:** 111 people a room, owner included; 111 rooms joined; 11
 owned. Owner and admins invite, remove members, edit, pin and create salons. Only the owner makes admins, appoints successors or deletes
@@ -665,7 +673,8 @@ check both.
 call"). To see it: Matches > Upcoming > JOIN CALL. `/prototype?call=late` (they
 don't turn up), `gone` (their connection drops), `lost` (yours does) and `failed`
 (it won't open) show the rest; `presenting` has them share their screen, and `alone` lets you
-go in before they come (then press NUDGE, which goes through Messages). JOIN CALL opens at
+go in before they come (then press NUDGE, which goes through Messages). `missed`: they never
+come. `youmissed` and `held` need no call: you miss Iris's, for the first time or the third. JOIN CALL opens at
 any time in the prototype. Shrinking is two steps in both calls: the floating
 window, then the disc. One person shares a screen at a time.
 
@@ -674,13 +683,34 @@ window, then the disc. One person shares a screen at a time.
 review after it (`callReview.tsx`), built 2026-12-28 with the owner's notes in. Emails are only named in the prototype: none is sent, and the introduction
 email's own page isn't designed.
 The call follows the owner's `Match call.html`, apart from its top bar.
-**Claude's choices, for the owner to confirm:** the
+**A meeting that couldn't be scheduled is not a screen** (owner, 2026-12-28): Relethe
+finds a time you are both free or doesn't introduce you at all. The match emails are
+designed (`src/emails/matchEmails.ts`; look at them on `/prototype/emails`). The owner's
+examples were Lunchclub's. NOTHING SENDS THEM: Stage 2 swaps them into
+`supabase/functions/_shared/email.ts`, which still sends the old introduction.
+
+**Disputes** (`dispute.tsx`): `?call=youmissed`, then "That's wrong" in Iris's messages, then
+decide it on `/prototype/admin` in another tab of the same browser (`casesStore.ts`): the
+answer lands in the first tab. `?call=held` and `?call=upheld` answer by themselves in
+about 12 seconds, a yes and a no. Reloading the prototype forgets what was filed.
+
+**Sign in and sign up** (`authPage.tsx`, from the owner's `Log in Sign up.html`):
+`/prototype/sign-in` and `/prototype/sign-up`; `?invite=marcusjin` is an invite's link.
+The demo's password now opens onto sign up, then the KYC. Nothing is sent: any six digits
+work except 000000. The live app's `/auth` is untouched.
+
+**Claude's choices, for the owner to confirm:** the four drawings on sign in and sign up
+(the draft came without them); the
 ice breakers as the conversation starters; the page on your shared screen in a
 match's call is Mill's On Liberty (Berlin is still in copyright).
 
-**The rest of 1C** is listed in the Launch Plan. Suggested order: the
-missed calls, a meeting that couldn't be scheduled,
-sign-in, Premium activated, and admin last, since it is the first to be cut.
+**Activate Synth** (`activatePlus.tsx`, 2026-12-29): the prototype now starts on Basic.
+`?plan=plus` starts on Plus with the five payments the page was drawn with. No real card is
+charged or kept: 4000 0000 0000 0002 is declined, any other number goes through. Plus is now
+up to 10 meetings a week, from the owner's draft. The draft's country and ZIP were left out:
+the payment provider asks for those.
+
+**The rest of 1C** is admin, which is the first to be cut.
 
 ---
 

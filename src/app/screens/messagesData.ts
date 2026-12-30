@@ -28,9 +28,9 @@ export type Conversation = {
   unread?: boolean;
   /** Started in this session (a MESSAGE button, NEW CHAT): no history. */
   fresh?: boolean;
-  /** Under the name in the title bar, after "Last seen:". Minutes, then hours,
-   *  then the date. */
-  seen?: string;
+  /** Minutes since `preview` was sent. `time` says the same thing shorter. When they were
+   *  last here is worked out in `presence.ts`, never typed here. */
+  ago?: number;
   /** When the preview's message was sent, for the thread it opens on. */
   day?: string;
   at?: string;
@@ -45,28 +45,28 @@ export type Conversation = {
  *  falls back to her initials, which `Avatar` already draws. */
 export const CONVERSATIONS: Conversation[] = [
   {
-    name: 'Iris Morrow', avatar: 'iris-morrow', verified: true, time: '2h', unread: true, seen: '1hr ago',
+    name: 'Iris Morrow', avatar: 'iris-morrow', verified: true, time: '2h', ago: 120, unread: true,
     preview: 'Iris confirmed the call.', quiet: true,
   },
   {
-    name: 'Marcus Jin', avatar: 'marcus-jin', verified: true, time: '5h', unread: true, seen: '3 minutes ago',
-    preview: 'Looking forward to our meeting Thursda...',
+    name: 'Marcus Jin', avatar: 'marcus-jin', verified: true, time: '5h', ago: 300, unread: true, day: 'Today', at: '09:31 AM',
+    preview: 'Looking forward to our meeting Thursday.',
   },
   {
-    name: 'Anika Sharma', avatar: 'anika-sharma', verified: true, time: '1d', seen: '12hrs ago', day: 'Yesterday', at: '06:40 PM',
-    preview: "That's a really interesting take on it.",
-  },
-  {
-    name: 'Daniel Hartmann', avatar: 'daniel-hartmann', verified: true, time: '5h', seen: '5hrs ago', day: 'Today', at: '09:12 AM',
+    name: 'Daniel Hartmann', avatar: 'daniel-hartmann', verified: true, time: '5h', ago: 319, day: 'Today', at: '09:12 AM',
     preview: 'Let me know what time works for you.',
   },
   {
-    name: 'Theo Lark', avatar: 'theo-lark', verified: true, time: '1d', seen: 'yesterday', day: 'Yesterday', at: '08:05 PM',
+    name: 'Theo Lark', avatar: 'theo-lark', verified: true, time: '18h', ago: 1106, day: 'Yesterday', at: '08:05 PM',
     full: 'I read your post about memory - really good.',
     preview: 'I read your post about memory - really',
   },
   {
-    name: 'River Castellano', avatar: 'river-castellano', time: '1d', seen: 'yesterday', day: 'Yesterday', at: '11:48 AM',
+    name: 'Anika Sharma', avatar: 'anika-sharma', verified: true, time: '19h', ago: 1191, day: 'Yesterday', at: '06:40 PM',
+    preview: "That's a really interesting take on it.",
+  },
+  {
+    name: 'River Castellano', avatar: 'river-castellano', time: '1d', ago: 1603, day: 'Yesterday', at: '11:48 AM',
     preview: 'Same. We should talk more about this.',
   },
 ];
@@ -78,6 +78,8 @@ export const CONVERSATIONS: Conversation[] = [
  *   `automated`   Relethe speaking: a stack of grey bubbles under ONE mark and
  *                 ONE time, which is why `text` is a list rather than a string
  *   `meeting`     Relethe again, with the call you have booked (`matchDm.tsx`)
+ *   `ready`       Relethe again, 30 minutes before that call: will you be there?
+ *   `missed`      Relethe again: a call somebody didn't come to (`missedCall.tsx`)
  *   `in` / `out`  a person. `out` indents 36 and hangs its meta on the right
  *   `status`      something happened between you: the `status-bubble` 1163:16220,
  *                 Yellow 100, no mark and no time
@@ -100,7 +102,9 @@ export type ChatEntry =
       emailed?: boolean;
     }
   | { kind: 'meeting'; time: string }
-  | { kind: 'status'; text: string; time?: string; bad?: boolean; yours?: boolean; plan?: boolean; met?: boolean };
+  | { kind: 'ready'; time: string }
+  | { kind: 'missed'; text: string[]; time: string }
+  | { kind: 'status'; text: string; time?: string; bad?: boolean; yours?: boolean; plan?: boolean; met?: boolean; theirs?: boolean };
 
 /** What you and Marcus have said since the introduction. */
 export const THREAD: ChatEntry[] = [
@@ -121,6 +125,8 @@ export const THREAD: ChatEntry[] = [
     text: "Honestly it started as a shower thought and I couldn't let it go. The best ones usually do.",
     time: '11:27 AM',
   },
+  { kind: 'date', label: 'Today' },
+  { kind: 'in', text: 'Looking forward to our meeting Thursday.', time: '09:31 AM' },
 ];
 
 /** `main-content` 1163:15576 — the right column, which is the person you are
@@ -130,7 +136,6 @@ export const CHAT_PARTNER = {
   avatar: 'marcus-jin' as AvatarName,
   verified: true,
   vocation: 'Software Engineer',
-  seen: '3 minutes ago',
   bio: 'I build at the intersection of design and systems thinking. Happiest in rooms where someone disagrees with me. Currently focused on ethical design frameworks for emerging tech.',
   interests: [
     'Design Ethics', 'Systems Thinking', 'Effective Altruism', 'Coffee',

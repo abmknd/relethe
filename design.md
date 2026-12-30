@@ -1205,14 +1205,26 @@ Added 2026-12-16 on the owner's direction.
 - **The Karma page** (`screens/karma.tsx`; owner's draft, 2026-12-25): `KarmaHero`
   is a Blue 900 card with the count, the tier, a segmented bar and the tier's
   body drawn in dither (`KarmaSky`, `karmaBodies.ts`, painted from the tokens).
-  Then the **Ledger** (the total by source) and the history; on the right, how to
-  earn it and the six tiers. An invite earns 3 and then 6; being endorsed earns 10
-  (owner, 2026-12-28; `endorsedYou.ts`), said by a `karmaToast`, a line under the bell
-  and one in your messages with them. Under 1000 how to earn it follows the hero and the
-  tiers come last (owner, 2026-12-26).
-- **`KarmaCount`** (`ds/KarmaMark.tsx`): a number of karma on its own. The filled
-  mark at 16 and the figure in Title 4B, both dark, on Yellow 50, 24 tall. `plus`
-  for what something earns ("+3"). The Ledger's total and How to earn it.
+  Under it, what karma is, in a `SubCard`'s Blue 50 and text. Then the **Karmic ledger**
+  (the total by category) and **Karmic events**; on the right, how to earn it and the six
+  tiers. Under 1000 how to earn it follows the hero and the tiers come last.
+  - **Karma measures what you helped make possible, never how much you used Relethe**
+    (owner, 2026-12-30). Every point comes from one recorded event (`KarmaLine`): the
+    trail, whose it was, why, and whether it is pending or reversed. Insights reads the
+    same events. Engagement never earns.
+  - **The 42 karmic trails** (`karmaTrails.ts`, from *Karma mechanics* in Notion), in six
+    categories; the pop-up is titled "All 42 trails". ONLY THREE VALUES ARE AGREED: 3 and 6 for an invite, 10 for being endorsed.
+    The other 39 are proposals. What never earns is a Blue 50 note that closes the list.
+  - **How to earn it** always shows the next three you haven't done, in order, and its
+    outline button DOES the one of them worth the most that can be done now (`karmaActions.ts`): it confirms a call, starts a
+    salon, creates a room. It never only takes you to a page to look. See all lists the 42 as a salon's people are
+    listed, a rule between categories and none between rows.
+  - **Tiers you have reached**, and the one you are in, wear a 12 white check on Green 700.
+  - **Being endorsed** (`endorsedYou.ts`): a `karmaToast`, a line under the bell and one in
+    your messages. Two a month earn; after that it is still said, without karma.
+- **Karma token and karma score** (`KarmaToken`, `KarmaScore` in `ds/KarmaMark.tsx`; owner's names, 2026-12-30). Both 24 tall, the figure in Title 4B and the filled mark at 16, dark.
+  - **Token**: what a trail CAN earn. Mark first, then "+3", on Yellow 50.
+  - **Score**: what you HAVE earned, in the Karmic ledger, Karmic events and Insights. "+3" first, then the mark, on Green 50. Lost karma is "−3" on Red 50. The ledger's total has no sign.
 - **`DropdownButton`** (`ds/Dropdown.tsx`): a choice among a few options in
   a title row. The blue Button Text with a DOWN chevron (turns up while
   open), labelled with the chosen option ("Week", "All time"); the list is
@@ -1240,6 +1252,27 @@ Added 2026-12-16 on the owner's direction.
 - **A match in your messages** (`matchThread.ts`, `matchDm.tsx`, `dmStore.ts`; owner, 2026-12-28).
   - **Two kinds of system message, and only two.** *Relethe talking to you*: Grey 50, with its mark and the time. The introduction and the call you have booked; the only kind that can ask something of you, with answers under it. *What happened between you*: a Yellow 100 bubble with no mark, time or button. Confirming, moving, proposing, cancelling, having met and endorsing, theirs or yours, wherever they were done (Red 50 for a call that is off or that they moved).
   - **The introduction** (also sent by email; the thread doesn't say so): who they are, what you both like, that a time was found.
+  - **A missed call** (built 2026-12-28, `missedStore.ts` and `missedCall.tsx`). A call is missed when its 30 minutes run out with one person in it, or when that person leaves and answers "No, I waited" in the review (owner, 2026-12-28). Moving or cancelling beforehand is never a miss. *They miss it:* the wait becomes a page (the handset, FIND ANOTHER TIME, MESSAGE), or an orange toast if you had shrunk the call. *You miss it:* you are told once, kindly, with what happens after three. Either way the meeting leaves Upcoming, the tag is Intro'd, Matches says who missed it, and the thread has a Red 50 record, then Relethe asking whether you want another time (Not now, Find another time). A missed time is never offered again.
+  - **After three, matching is on pause.** Suggested is the white `EmptyState` with choo-paused, never a blue box; Your matches says it in a `BannerInfo` with no button, whose *Availability* is a link; a yellow-match-toast and the bell say it once. Calls already booked stay on. **Pause matching, in Settings under Availability, is the one switch** (`setMatching`): Upcoming's menu, TURN ON MATCHING on the empty Matches and paused Suggested pages, and the three misses all turn it, there and then, with no trip to Settings and no SAVE. Every turn shows a yellow-match-toast with UNDO (owner, 2026-12-30). On again after three misses, the count starts over (owner, 2026-12-28). The total ever missed (`missedInAll`) is never reset: it is for karma and Synth, and nothing shows it yet.
+  - **The review opens on "Did they show up?"** (owner, 2026-12-28), then who you expected, how it went, and an endorsement or what was off: four steps. "No, I waited" skips the rest and goes to the thank you. HOW'D IT GO? is there whether or not they came.
+  - **When something went wrong** (`dispute.tsx`, 2026-12-28): one step in the review's parts, for two things that are never mixed. **Dispute missed call** ("That's wrong" under the message, or the chat's 3 dots): it counts until a person decides, the answer comes in the messages, and a yes takes it off both counts and lifts a pause it caused. The team decides both on **Disputes and reports** (`AdminPrototypePage.tsx`, `/prototype/admin`, 2026-12-30): longest wait first, what they said, what our record shows, who it could count against, then a decision that says what it does and needs a reason. Whoever asked is told; someone reported never learns who told us. **Report someone** (the 3 dots, or "Something more serious?" in the review): Support's own reasons. They are never told, and nothing about it shows in the thread.
+  - **Activate Synth** (`activatePlus.tsx`, 2026-12-30, from the owner's second draft): one 760 pop-up, one page. Left, how you pay; right, Blue 50 with the order and what it comes to, no picture. Saved cards are offered with their network's logo (`CardLogo`). The card's fields are `CardFields`, shared with Update your card. While it is paying, nothing closes it. PAY that can't be pressed yet is white (`offOnTint`), being on Blue 50. Paid, the pop-up keeps its size: `PremiumActivated` above, and the receipt on Blue 50 along the foot, on the left, as "Plan: Plus, monthly" with the name in grey. `planStore` is the one answer to which plan you are on. `?card=saved` shows it with cards saved.
+  - **Thirty minutes before a call** (`reminder.ts`, 2026-12-30) your messages with them ask "Will you be joining?", with *Let's reschedule* and *I'm ready*, in place of the call's own message, so only one asks. `?call=soon` shows it at once.
+  - **Last seen has one source** (`presence.ts`): the latest of when they opened Relethe, wrote, posted or did something with you. Never typed beside a conversation. In a call with you they are here. *Read* is said once, under your last message.
+  - **Message settings** (`messageSettings.tsx`): the 3 dots over the list open it. One list, a page for each row, and it takes effect as you pick. What reaches you stays in Settings, Notifications, which its last row opens.
+  - **Review matches** is for calls you were there for and haven't reviewed. REVIEW opens the review on who you met and when, then its first step. Someone who missed the call themselves is never asked.
+- **`Dropzone`** (`ds/Dropzone.tsx`, 2026-12-30): a file, dropped or browsed for. `media` in a circle, what to drop, the formats and size, and one button. It refuses a wrong file and says why.
+- **The square `Check`** has a radius of 4 (owner, 2026-12-30).
+- **Turn off all**, in Notifications, is the last row of its group: the rows' own box in red, with a bare 16 icon, and a red `Check` when it is on. Opened from Message settings, Notifications goes Back to Messages.
+- **The dot on an avatar means one of two things** (`ds/avatarDot.ts`; owner, 2026-12-30). In Messages, Green 600: they are here now, the same answer as *Active now* (`presence.ts`). Everywhere else, Orange 600: they left you a message. Never in a call. Its middle sits on the picture's edge (`dotInset`); on a `BadgeButton`, on the icon's corner. Messages has its dot only when something is unread.
+- **The prototype is the full app, with everything filled in.** `?empty` is only for looking at empty states, which are for the real app we build next (owner, 2026-12-30).
+- **An empty state is only for what waits on you** (owner, 2026-12-30): your matches, rooms, invites. The feed and Open-houses are other people's, so a new member (`?empty`) finds them full, with a welcome from Relethe first.
+- **A list that scrolls is `relative`**: without it, labels only a screen reader hears spill out and the pop-up scrolls on into nothing.
+- An unread conversation is dark words and a small blue mark at the row's end, not a dot on the face.
+- **`Button` `outline-deep`**: Blue 700 line and words, no fill. The second choice under a solid button, as wide as it (sign up's ONBOARD LATER).
+- **A room's members, from Manage** (`roomMembers.tsx`, 2026-12-30): a pop-up titled Members, with a second bar on Blue 50 holding the room's name. Both stay put as the list scrolls.
+  - **The match emails** (`src/emails/matchEmails.ts`, 2026-12-28; seen at `/prototype/emails`): the introduction, a new time, waiting for you, and a missed call for whoever waited, whoever missed it, and a third miss. One white 480 card on Grey 50, the logomark, and their face opposite it. Three sizes (24 heading, 15 to read, 13 quiet) in two weights, regular and semibold. One Blue 600 button and at most one Blue 50 beside it. Tables and inline styles only, because inboxes read little else; most show the device's own font. A button only opens a page: inboxes open links by themselves, so none may confirm or move a call.
+  - **Sign in and sign up** (`authPage.tsx`, owner's design, 2026-12-28; `/prototype/sign-in`, `/prototype/sign-up`). One 1120 by 724 card on Yellow 100, the form left and a drawing right that changes with the step; on a phone the drawing is a 200 band on top. Email and a 6-digit code, or Google or Apple, never a password. Its buttons are the `lg` (40) size, used nowhere else. Signing in with an unknown email asks for a name and makes the account.
   - **The call you have booked** is a message that says when it is; the tag is in the title bar, not on the bubble. Under the bubble, never on it, what you can do, as Synth puts its answers (`ChatChoice`, 32 tall, sharing the row): Reschedule, Confirm until you have, Join call on the next one. The last is Blue 50, the rest Grey 50. There is only ever one: after the introduction, again under each change of plan, and the next call comes back today. In the call it goes: the call's own window is there. Both of you confirm, with the same button.
   - **Over the field**: a nudge, REVIEW YOUR CALL, and openers for before, after or a cancelled call. The openers never show beside a question: not while a call waits for your Confirm, nor while you owe a review. They go once you write or do anything (propose, confirm, move, cancel), so what you did is the last thing there; having met brings the next ones.
   - **The tag** in the title bar is the one in Matches (`MeetingTag`): Next up, Upcoming, In progress, Met, or Intro'd for a match you never met. Someone Relethe didn't introduce has none.
@@ -1467,7 +1500,7 @@ one-line sub or none.
 | # | Step | Built from |
 |---|---|---|
 | 1 | Getting started | `Labyrinth` at 180, then a `SettingsList` of three `SettingRow`s, tile 40 |
-| 2 | Your location | `SettingsField` search; city rows with a flag in a `CompactIcon`, a DaylightBand and a circle `Check` |
+| 2 | Your timezone | A dithered globe turned to where you are, a guess to confirm, and a search over cities (`Step2Timezone`, `timezone/`; owner's draft, 2026-12-30) |
 | 3 | Your intent | `ChoiceTile` `big` (64 icons, 108 tall; owner, 2026-12-28), two across, capped at three. Edit goals keeps 24 |
 | 4 | Your match | ruled rows with a square `Check`, then region chips |
 | 5 | Your texture | chips, and a field that adds to them |
@@ -1489,17 +1522,11 @@ answer is optional (7, 8), Finish later everywhere else, which goes to Paused.
 200ms. Blue 50 across a whole row reads as picked. The search field stands 12
 clear of the city list.
 
-**The city list keeps 16 under its hour axis**, so the axis reads as a header
-and not as the first row. The picked row stays white, because a band's empty
-hours disappear on Blue 50.
+### Step 2 asks one thing (owner, 2026-12-30)
 
-### Step 2 is a redesign, not a restyle
-
-The old step was a search box over a flat list: it asked for a city and gave
-nothing back. Location matters here only because it decides who you can actually
-meet, so the row now carries that answer — each city's 6–9pm drawn on YOUR
-24-hour clock. Picking a city re-frames every other row against it. This is
-where DaylightBand (5.12) came from.
+It was a search over city rows, each with its evening drawn on your clock: more than
+the step needed. Now we guess the city from the device, show it on a globe, and ask if
+it is right. Someone elsewhere searches; nothing else is on the step.
 
 ### Data: role families, not job titles
 

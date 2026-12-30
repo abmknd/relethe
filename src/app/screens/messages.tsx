@@ -2,14 +2,14 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import {
-  AppGoContext, Avatar, AvatarStack, BadgeButton, BadgeIcon, Bubble, ChatComposer, Check, chatRun, RUN, type Said, ConfirmDialog, EmptyState, Icon, Modal, readImage, blueUpdateToast, greenSuccessToast,
+  Avatar, AvatarDotContext, AvatarStack, BadgeButton, BadgeIcon, Bubble, ChatComposer, Check, chatRun, RUN, type Said, ConfirmDialog, EmptyState, Icon, Modal, readImage, blueUpdateToast, greenSuccessToast,
   MessageMeta, SettingsBar, SearchBar, TabBar, Tag,
   OptionsMenu, PersonLinkContext, ToggleButton, VerifiedBadge, type PersonRef,
   BODY_4A, BODY_5A, TITLE_2, TITLE_4B, TITLE_6, 
 } from '../ds';
 import {
-  ArrowLeft02RoundIcon, Delete02Icon, FileAttachmentIcon, Mail01Icon, Mic02Icon, MailOpenIcon, MessageAdd01Icon, MessageUser01Icon, MuteIcon,
-  PlusSignIcon, Setting01Icon, ViewIcon,
+  ArrowLeft02RoundIcon, Delete02Icon, FileAttachmentIcon, Flag02Icon, Mail01Icon, Mic02Icon, MailOpenIcon, MessageAdd01Icon, MessageUser01Icon, MuteIcon,
+  PlusSignIcon, Setting01Icon, TelephoneIcon, ViewIcon,
 } from '../../assets/system-icons';
 import { Brandmark } from '../components/landing/brand';
 import { PeekingCat } from '../../assets/spot-illustrations';
@@ -20,13 +20,20 @@ import {
 import { ME } from './appDemo';
 import { PERSONAS, personaFor } from './personas';
 import { MoveMeeting, PickTimeDialog } from './meetingDialogs';
-import { dateOf, meetings } from './upcomingStore';
+import { meetings, missedCalls } from './upcomingStore';
 import { MEETINGS } from './upcomingData';
 import { live } from './roomsStore';
-import { clockNow, dmOpen, dms, note as say, tell } from './dmStore';
+import { clockNow, dmOpen, dms, markRead, tell } from './dmStore';
+import { MessageSettings } from './messageSettings';
+import { messageSettings } from './messageSettingsStore';
+import { usePresence, usePresences } from './presence';
+import { readMarks, useUnread } from './unread';
 import { matchOf, matchThread, withMeeting } from './matchThread';
-import { MatchFoot, MeetingMessage } from './matchDm';
+import { MatchFoot, MeetingMessage, ReadyMessage } from './matchDm';
 import { useCall } from './matchCallStore';
+import { Dispute } from './dispute';
+import { MissedMessage } from './missedCall';
+import { proposeTime } from './missedStore';
 import { MeetingTag } from './meetingTag';
 import { FILL_WINDOW } from './fillPanel';
 
@@ -63,7 +70,7 @@ const CARD = 'flex min-w-0 flex-col overflow-hidden rounded-[16px] bg-[var(--sur
  * This is `user-header` 1173:18152, which is NOT the post's `user-header`
  * 1183:5401. Same name in Figma, different component: the handle line is
  * replaced by a message preview at Body 5A, the two lines sit at a 2 gap
- * rather than flush, and the avatar carries a 6px unread mark. Building it
+ * rather than flush, and an unread one's preview is dark with a 6px mark. Building it
  * here rather than adding a mode to `Post`'s header keeps the two apart.
  */
 function ConversationRow({
@@ -87,15 +94,8 @@ function ConversationRow({
       data-node="1211:53017"
     >
       <span className="flex min-w-0 flex-1 items-center gap-[6px]">
-        <span className="relative flex shrink-0">
-          <Avatar name={conv.avatar} person={conv.name} size="lg" />
-          {/* `Badge Icon` `Size=sm` pinned 3 from the top right of the 40. */}
-          {conv.unread && (
-            <span className="absolute right-[3px] top-[3px] flex">
-              <BadgeIcon size="sm" ring />
-            </span>
-          )}
-        </span>
+        {/* Its dot says they are online. Unread is said by the words (owner, 2026-12-30). */}
+        <Avatar name={conv.avatar} person={conv.name} size="lg" />
         <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
           <span className="flex w-full items-center gap-[6px]">
             <span className={'shrink-0 text-[var(--text-default-heading)] ' + TITLE_4B}>
@@ -107,8 +107,11 @@ function ConversationRow({
               {conv.time}
             </span>
           </span>
-          <span className={'w-full truncate text-[var(--text-default-placeholder)] ' + BODY_5A}>
-            {conv.preview}
+          <span className="flex w-full items-center gap-[8px]">
+            <span className={'min-w-0 flex-1 truncate ' + (conv.unread ? 'font-medium text-[var(--text-default-heading)] ' : 'text-[var(--text-default-placeholder)] ') + BODY_5A}>
+              {conv.preview}
+            </span>
+            {conv.unread && <span role="img" aria-label="Unread" className="flex"><BadgeIcon size="sm" /></span>}
           </span>
         </span>
       </span>
@@ -128,8 +131,9 @@ const CONV_TABS = ['ALL', 'DIRECT', 'UNREAD'] as const;
  *     messages-nav        128    16 + 40 + 16 + 40 + 16
  */
 function ConversationsPanel({
-  conversations, active, onPick, tab, onTab, searchRef, onNewChat, onReadAll, onRequests,
+  conversations, active, onPick, tab, onTab, searchRef, onNewChat, onReadAll, onRequests, onSettings,
 }: {
+  onSettings?: () => void;
   onRequests?: () => void;
   /** Passed in, not read from the data module: `MessagesView`'s `empty` had
    *  never reached this column, so the empty frame drew a full inbox. */
@@ -145,7 +149,6 @@ function ConversationsPanel({
   onNewChat?: () => void;
   onReadAll?: () => void;
 }) {
-  const go = useContext(AppGoContext);
   const [q, setQ] = useState('');
   const list = (tab === 'UNREAD' ? conversations.filter((c) => c.unread) : conversations).filter((c) =>
     (c.name + ' ' + c.preview).toLowerCase().includes(q.trim().toLowerCase()),
@@ -174,7 +177,7 @@ function ConversationsPanel({
                 glyph: MessageUser01Icon,
                 onSelect: () => onRequests?.(),
               },
-              { label: 'Message settings', glyph: Setting01Icon, onSelect: () => go?.('notifications') },
+              { label: 'Message settings', glyph: Setting01Icon, onSelect: () => onSettings?.() },
             ]}
           />
         </div>
@@ -189,7 +192,7 @@ function ConversationsPanel({
                 <ToggleButton
                   key={t}
                   fill
-                  dot={t === 'ALL'}
+                  dot={t === 'ALL' && conversations.some((c) => c.unread)}
                   active={t === tab}
                   onClick={() => onTab(t)}
                 >
@@ -259,8 +262,11 @@ function ChatHeader({ p, onBack, onLeave, onDelete }: {
   const [deleting, setDeleting] = useState(false);
   const [both, setBoth] = useState(false);
   const first = p.name.split(' ')[0];
+  const seen = usePresence(p.name);
   const openProfile = useContext(PersonLinkContext);
   const [muted, setMuted] = useState(false);
+  const missed = missedCalls.use()[p.name];
+  const [telling, setTelling] = useState<'miss' | 'person' | null>(null);
   const visit = () => openProfile?.({ avatar: p.avatar, name: p.name });
   return (
     <div
@@ -288,7 +294,7 @@ function ChatHeader({ p, onBack, onLeave, onDelete }: {
             {matchOf(p.name) && <MeetingTag name={p.name} />}
           </div>
           <span className={'mt-[2px] truncate text-[var(--text-default-placeholder)] ' + BODY_5A}>
-            Last seen: {p.seen}
+            {seen ? seen.text : matchOf(p.name)?.handle ?? personaFor({ name: p.name })?.handle}
           </span>
         </div>
       </div>
@@ -312,6 +318,10 @@ function ChatHeader({ p, onBack, onLeave, onDelete }: {
                 onLeave?.();
               },
             },
+            ...(missed?.by === 'you' && !missed.disputed
+              ? [{ label: 'Dispute missed call', glyph: TelephoneIcon, onSelect: () => setTelling('miss') }]
+              : []),
+            { label: `Report ${first}`, glyph: Flag02Icon, danger: true, onSelect: () => setTelling('person') },
             {
               label: 'Delete conversation',
               glyph: Delete02Icon,
@@ -320,6 +330,7 @@ function ChatHeader({ p, onBack, onLeave, onDelete }: {
             },
           ]}
         />
+        {telling && <Dispute name={p.name} about={telling} onClose={() => setTelling(null)} />}
         {deleting && (
           /* The owner's reference (2026-12-21): the question, the warning, and
              the copy they keep unless you say otherwise. Its auto-delete link
@@ -349,7 +360,7 @@ function ChatHeader({ p, onBack, onLeave, onDelete }: {
 
 /** Who said an entry, for the chat rule. Dates and notices end a run. */
 const saidBy = (e: ChatEntry): Said =>
-  e.kind === 'date' || e.kind === 'status' ? null : { who: e.kind === 'meeting' ? 'automated' : e.kind, time: e.time };
+  e.kind === 'date' || e.kind === 'status' ? null : { who: e.kind === 'meeting' || e.kind === 'ready' || e.kind === 'missed' ? 'automated' : e.kind, time: e.time };
 
 /** `messages-area` 1145:10394 — the thread, in a 20 gutter. What is signed and
  *  how far apart things sit is `ds/chatRuns.ts`, not this file. */
@@ -364,6 +375,11 @@ function ChatThread({
   foot?: ReactNode;
 }) {
   const said = entries.map(saidBy);
+  /* READ is said once, under your last message, when they have been here since. */
+  const { receipts } = messageSettings.use();
+  const here = usePresence(partner.name)?.here;
+  const mine = entries.map((e) => e.kind).lastIndexOf('out');
+  const read = receipts && mine >= 0 && (here || entries.slice(mine).some((e) => e.kind === 'in' || (e.kind === 'status' && e.theirs)));
   return (
     <div className="flex w-full flex-1 shrink-0 flex-col px-[20px] pt-[20px]" data-node="1145:10394">
       {entries.map((e, i) => {
@@ -390,6 +406,22 @@ function ChatThread({
           return (
             <div key="meeting" className={RUN + ' ' + gap}>
               <MeetingMessage name={partner.name} tail={signs} />
+              {signs && <MessageMeta side="in" time={e.time} mark={<ReletheMark />} />}
+            </div>
+          );
+        }
+        if (e.kind === 'ready') {
+          return (
+            <div key={i} className={RUN + ' ' + gap}>
+              <ReadyMessage name={partner.name} tail={signs} />
+              {signs && <MessageMeta side="in" time={e.time} mark={<ReletheMark />} />}
+            </div>
+          );
+        }
+        if (e.kind === 'missed') {
+          return (
+            <div key={i} className={RUN + ' ' + gap}>
+              <MissedMessage name={partner.name} text={e.text} tail={signs} />
               {signs && <MessageMeta side="in" time={e.time} mark={<ReletheMark />} />}
             </div>
           );
@@ -429,7 +461,7 @@ function ChatThread({
             {signs && (
               <MessageMeta
                 side={e.kind}
-                time={e.emailed ? `${e.time}, also by email` : e.time}
+                time={e.time + (e.emailed ? ', also by email' : '') + (read && i === mine ? ', read' : '')}
                 mark={
                   out ? (
                     <Avatar name="elena-voss" person="Elena Voss" size="xs" />
@@ -527,14 +559,12 @@ type Partner = typeof CHAT_PARTNER;
 function partnerFor(c: Conversation): Partner {
   if (c.name === CHAT_PARTNER.name) return CHAT_PARTNER;
   const p = personaFor({ avatar: c.avatar, name: c.name });
-  const seen = c.seen ?? '1hr ago';
-  if (!p) return { ...CHAT_PARTNER, name: c.name, avatar: c.avatar, seen };
+  if (!p) return { ...CHAT_PARTNER, name: c.name, avatar: c.avatar };
   return {
     name: p.name,
     avatar: p.avatar ?? c.avatar,
     verified: p.verified ?? false,
     vocation: p.vocation,
-    seen,
     bio: p.bio,
     interests: MEETINGS.find((m) => m.name === c.name)?.shared ?? p.interests,
     endorsers: p.endorsers,
@@ -596,15 +626,23 @@ export function MessagesView({
 
   /* MARK ALL AS READ clears the dots; MARK AS UNREAD closes the thread and
      puts its dot back (audit item 19). */
-  const [readAll, setReadAll] = useState(false);
-  const [unread, setUnread] = useState<string[]>([]);
+  const isUnread = useUnread();
+  const presence = usePresences();
+  const setUnread = (next: (u: string[]) => string[]) => readMarks.set((m) => ({ ...m, unread: next(m.unread) }));
   /* Deleted threads: writing to that person again starts empty. */
   const [cleared, setCleared] = useState<string[]>([]);
   const list = empty
     ? []
-    : [...Object.keys(sent).filter((n) => !convs.some((c) => c.name === n) && !cleared.includes(n)).map(freshWith), ...convs].map((c) => ({ ...c, ...(sent[c.name] ? { preview: sent[c.name].preview, time: 'now' } : {}), unread: unread.includes(c.name) || (!readAll && c.unread) }));
+    : [...Object.keys(sent).filter((n) => !convs.some((c) => c.name === n) && !cleared.includes(n)).map(freshWith), ...convs].map((c) => ({ ...c, ...(sent[c.name] ? { preview: sent[c.name].preview, time: 'now' } : {}), unread: c.name !== open && isUnread(c.name) }));
   const current = list.find((c) => c.name === open) ?? null;
   const showThread = !empty && current !== null;
+  const lines = open ? sent[open]?.entries.length ?? 0 : 0;
+  useEffect(() => {
+    if (!open) return;
+    markRead(open);
+    /* Reading it ends MARK AS UNREAD too. */
+    if (readMarks.get().unread.includes(open)) readMarks.set((m) => ({ ...m, unread: m.unread.filter((x) => x !== open) }));
+  }, [open, lines]);
 
   /** Open a thread with someone, starting one if there is none, and put
    *  the greeting in the field. */
@@ -668,6 +706,7 @@ export function MessagesView({
   const attach = useRef<HTMLInputElement>(null);
   const [scheduling, setScheduling] = useState(false);
   const [requests, setRequests] = useState(false);
+  const [settings, setSettings] = useState(false);
 
   const partner = current ? partnerFor(current) : null;
   const booked = meetings.use().find((m) => m.name === current?.name);
@@ -688,6 +727,7 @@ export function MessagesView({
   }, [open, entries.length, alone]);
 
   return (
+    <AvatarDotContext.Provider value={(name) => (presence(name)?.here ? 'online' : null)}>
     <div
       className={
         'grid w-full items-start gap-[20px] max-[860px]:grid-cols-[minmax(0,1fr)] ' +
@@ -708,14 +748,12 @@ export function MessagesView({
         onTab={setTab}
         onNewChat={newChat}
         onRequests={() => setRequests(true)}
+        onSettings={() => setSettings(true)}
         onReadAll={() => {
-          const before = { readAll, unread };
-          setReadAll(true);
-          setUnread([]);
-          blueUpdateToast('Everything is marked as read.', { undo: () => {
-            setReadAll(before.readAll);
-            setUnread(before.unread);
-          } });
+          const before = readMarks.get();
+          Object.keys(sent).forEach(markRead);
+          readMarks.set({ all: true, unread: [] });
+          blueUpdateToast('Everything is marked as read.', { undo: () => readMarks.set(before) });
         }}
       />
 
@@ -767,7 +805,7 @@ export function MessagesView({
                 action="PROPOSE THIS TIME"
                 onConfirm={(when, note) => {
                   setScheduling(false);
-                  say(current.name, `You proposed ${dateOf(when)}. Waiting for ${partner.name.split(' ')[0]}.`, { yours: true });
+                  proposeTime(current.name, when);
                   if (note) send(note);
                 }}
                 onCancel={() => setScheduling(false)}
@@ -831,6 +869,7 @@ export function MessagesView({
 
       {showThread && partner && <PartnerPanel p={partner} />}
 
+      {settings && <MessageSettings onClose={() => setSettings(false)} />}
       {requests && (
         <Modal open onClose={() => setRequests(false)} label="Message requests" top="tall">
           <SettingsBar
@@ -850,6 +889,7 @@ export function MessagesView({
         />
       )}
     </div>
+    </AvatarDotContext.Provider>
   );
 }
 

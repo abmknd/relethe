@@ -132,7 +132,10 @@ float map(vec3 p){
 }
 
 void main(){
-  gT = u_time;
+  /* It was slow to get going (owner, 2026-12-30): the birth runs 2.4 times faster, so it
+     bursts one second in, and the confetti 1.5 times. The times above are the drawing's. */
+  float born = BURST_T / 2.4;
+  gT = u_time < born ? u_time * 2.4 : BURST_T + (u_time - born) * 1.5;
   float t = gT;
   /* on a modal the canvas bleeds to the dialog's width: rain across all of it */
   gRW = 0.33 + max(0.0, halfWidth(1.50, 3.00) - 0.5 * (220.0 / 180.0) * 1.50 / 3.00);
@@ -181,10 +184,10 @@ void main(){
 
 /**
  * Premium is on: a star is born from a point, swells round, strains, and
- * bursts into confetti. Still at 2.85 s: the burst flying out.
+ * bursts into confetti. Still at 1.3 s: the burst flying out.
  */
 export function PremiumActivated(props: SpotProps) {
-  return <SpotIllustration source={PREMIUM_ACTIVATED} width={220} still={2.85} {...props} />;
+  return <SpotIllustration source={PREMIUM_ACTIVATED} width={220} still={1.3} {...props} />;
 }
 
 export const PREMIUM_ACTIVATED_SOURCE = PREMIUM_ACTIVATED;

@@ -19,13 +19,17 @@ import { BODY_4A } from './type';
  * `SettingsBanner` is the fourth drawing, the tip in a settings aside, and
  * stays in the settings kit: it has no icon and no variant.
  */
-export type BannerPart = string | { link: string };
+export type BannerPart = string | {
+  link: string;
+  /** Makes it a real link, for a place in the app. */
+  go?: () => void;
+};
 
 const BLUE = 'text-[var(--text-default-highlight-blue)]';
 
 function words(parts: readonly BannerPart[], ink = BLUE): ReactNode {
   return parts.map((part, i) =>
-    typeof part === 'string' ? part : <span key={i} className={ink}>{part.link}</span>,
+    typeof part === 'string' ? part : part.go ? <button key={i} type="button" onClick={part.go} className={'rb-hit-exempt inline hover:underline ' + BODY_4A + ' ' + ink}>{part.link}</button> : <span key={i} className={ink}>{part.link}</span>,
   );
 }
 

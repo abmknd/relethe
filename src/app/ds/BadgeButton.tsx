@@ -96,6 +96,9 @@ export function BadgeButton({
   done?: boolean;
 }) {
   const sm = size === 'sm';
+  /* The dot's middle is on the glyph's own corner. On the button's edge, which is a faint
+     line, it looked adrift (owner, 2026-12-30). */
+  const dotAt = ((sm ? 20 : size === 'action' ? 28 : 32) - (sm ? 12 : glyphSize ?? 16)) / 2 - (dot === 'yellow' ? 4 : 3);
   const [press, setPress] = useState({ n: 0, on: Boolean(doneProp) });
   const controlled = doneProp !== undefined;
   const last = useRef(doneProp);
@@ -151,7 +154,7 @@ export function BadgeButton({
         </span>
         {doneGlyph && press.n > 0 && press.on && <Burst key={'burst' + press.n} />}
         {dot && (
-          <span className={'absolute flex ' + (dot === 'yellow' ? 'right-0 top-0' : 'right-[1.5px] top-[1.5px]')}>
+          <span className="absolute flex" style={{ top: dotAt, right: dotAt }}>
             <BadgeIcon size={dot === 'yellow' ? 'md' : 'sm'} status={dot === 'yellow' ? 'secondary' : 'default'} ring />
           </span>
         )}

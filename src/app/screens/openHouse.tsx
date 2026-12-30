@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  AvatarDotContext,
   Avatar, BannerInfo, BREATHE_BUTTON, BREATHE_SURFACE, Button, CountNob, EmptyState, FieldCancel, GlassPill, Icon, OptionsMenu, SaveButton, SettingsField, Tooltip, useCopied,
   type PanelRow, BODY_4A, BODY_5A, BODY_6, TITLE_2, TITLE_5,
 } from '../ds';
@@ -23,6 +24,7 @@ import { SalonFloat } from './salonFloat';
 import { MatchCall } from './matchCall';
 import { CallReview, MatchLeft } from './callReview';
 import { matchLeft } from './matchCallStore';
+import { MatchMissed } from './missedCall';
 import { useCue } from './captions';
 
 /**
@@ -136,7 +138,7 @@ function Main({ l, toPeople }: { l: Live; toPeople: () => void }) {
   const seen = order.slice(0, order.length > TILES ? TILES - 1 : TILES);
   const rest = order.length - seen.length;
   return (
-    <div className="app-scroll flex min-h-0 flex-1 flex-col gap-[16px] overflow-y-auto p-[16px]">
+    <div className="app-scroll relative flex min-h-0 flex-1 flex-col gap-[16px] overflow-y-auto p-[16px]">
       <Title h={h} />
       <div className={'grid grid-cols-3 gap-[8px] ' + (bare ? 'gap-y-[12px]' : '')}>
         {seen.map((n) => <Tile key={n} l={l} n={n} bare={bare} />)}
@@ -230,11 +232,14 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
   const left = salonLeft.use();
   const parted = matchLeft.use();
   if (!l && left) return <SalonLeft id={left} />;
-  if (!l && parted) return parted.asking || parted.later ? <CallReview key={parted.h.host} left={parted} /> : <MatchLeft left={parted} />;
+  if (!l && parted?.missed) return <MatchMissed left={parted} />;
+  /* One opened from Review matches is drawn there, so it opens during a call too. */
+  if (!l && parted && !parted.past) return parted.asking || parted.later ? <CallReview key={parted.h.host} left={parted} /> : <MatchLeft left={parted} />;
   if (!l || !id) return null;
   const { h, phase } = l;
-  if (open && h.salon) return <SalonCall key={id} l={l} unread={lines - read} onRead={() => setRead(lines)} />;
-  if (open && h.meet) return <MatchCall key={id} l={l} unread={lines - read} onRead={() => setRead(lines)} />;
+  /* Nobody's picture carries a message dot in a call. */
+  if (open && h.salon) return <AvatarDotContext.Provider value={null}><SalonCall key={id} l={l} unread={lines - read} onRead={() => setRead(lines)} /></AvatarDotContext.Provider>;
+  if (open && h.meet) return <AvatarDotContext.Provider value={null}><MatchCall key={id} l={l} unread={lines - read} onRead={() => setRead(lines)} /></AvatarDotContext.Provider>;
   const host = h.host === ME;
   const unread = !chatting && lines > read;
   const place = 'fixed bottom-[24px] right-[calc(24px+var(--beside))] z-[50] max-[640px]:bottom-[calc(env(safe-area-inset-bottom)+96px)] max-[640px]:right-[16px] ';
@@ -337,7 +342,7 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
           <Foot l={l} view={view} setView={setView} unread={unread} />
         </>
       ) : (
-        <div className="app-scroll flex min-h-0 flex-1 flex-col justify-center overflow-y-auto">
+        <div className="app-scroll relative flex min-h-0 flex-1 flex-col justify-center overflow-y-auto">
           {phase === 'joining' && <EmptyState small kind="empty" art={Waiting} title={host ? 'Opening the door' : 'Joining in'} body={host ? 'You’re live in a moment, with your mic off.' : `Connecting you to ${firstOf(h.host)}’s Open-house.`} />}
           {phase === 'lost' && <EmptyState small kind="empty" art={Waiting} title="Reconnecting" body="Your connection dropped. Your spot is kept." />}
           {phase === 'failed' && (

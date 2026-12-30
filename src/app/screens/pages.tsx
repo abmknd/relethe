@@ -8,11 +8,14 @@ import { Cancel01Icon, HelpCircleIcon, KarmaOutlinedIcon, MessageAdd01Icon, Plus
 import { useInvite } from './useInvite';
 import { endorsed, unendorse } from './endorsedStore';
 import { matching } from './exploreData';
+import { CallReview } from './callReview';
+import { matchLeft, reviewPast, useToReview } from './matchCallStore';
+import { activating, plan } from './planStore';
 import { NothingMatches, PageSearch } from './searching';
 import { NothingSent } from '../../assets/spot-illustrations';
 import {
   ACTIVITY_REPLIES, CONSIDER_ENDORSING, DISAVOWED, ENDORSED_BY_INVITE,
-  FOLLOW, FOLLOW_MORE, INVITED, INVITED_TAGS, ME, POSTS, REVIEW_MATCHES, type DisavowedRow,
+  FOLLOW, FOLLOW_MORE, INVITED, INVITED_TAGS, ME, POSTS, type DisavowedRow,
 } from './appDemo';
 import { PERSONAS } from './personas';
 
@@ -523,7 +526,7 @@ function DisavowSomeone({ gone, onClose }: {
       <div className="w-full px-[16px] pt-[16px]">
         <SearchBar autoFocus placeholder="Find someone" value={q} onChange={setQ} />
       </div>
-      <div className="app-scroll flex h-[min(480px,calc(100vh-280px))] w-full flex-col overflow-y-auto py-[8px]">
+      <div className="app-scroll relative flex h-[min(480px,calc(100vh-280px))] w-full flex-col overflow-y-auto py-[8px]">
         {people.map((p) => (
           <FollowRow
             key={p.handle}
@@ -550,27 +553,34 @@ export function DisavowedAside() {
 
 /** People you have met, each with REVIEW: `review-past-matches` 1116:19201. It
  *  stood on Disavowed until 2026-12-26. */
-export function MatchesAside({ onReview }: { onReview?: (who: (typeof REVIEW_MATCHES)[number]) => void }) {
-  const go = useContext(AppGoContext);
-  const rows = REVIEW_MATCHES.map((p) => (
+export function MatchesAside() {
+  const { plus } = plan.use();
+  const open = matchLeft.use();
+  const rows = useToReview().map((p) => (
     <FollowRow
       key={p.handle}
       person={p}
-      trailing={<Button size="sm" tone="subtle" onClick={onReview && (() => onReview(p))}>REVIEW</Button>}
+      trailing={<Button size="sm" tone="subtle" onClick={() => reviewPast(p.name, p.on, p.came)}>REVIEW</Button>}
     />
   ));
   return (
     <Aside>
-      <IllustratedCard
-        variant="blue"
-        title="Activate Synth"
-        action="ACTIVATE"
-        onAction={() => go?.('synth')}
-        body="Set your own standards for who reaches you, meet beyond your weekly five, and let the engine work a wider circle on your behalf."
-      />
-      <Panel title="Review matches" pad={0} seeAll={rows}>
-        <div className="flex flex-col pb-[8px]">{rows}</div>
-      </Panel>
+      {/* An offer, so it goes once you have taken it. */}
+      {!plus && (
+        <IllustratedCard
+          variant="blue"
+          title="Activate Synth"
+          action="ACTIVATE"
+          onAction={() => activating.set(true)}
+          body="Set your own standards for who reaches you, meet beyond your weekly five, and let the engine work a wider circle on your behalf."
+        />
+      )}
+      {open?.past && <CallReview key={open.h.host} left={open} />}
+      {rows.length > 0 && (
+        <Panel title="Review matches" pad={0} seeAll={rows}>
+          <div className="flex flex-col pb-[8px]">{rows.slice(0, 4)}</div>
+        </Panel>
+      )}
     </Aside>
   );
 }

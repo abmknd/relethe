@@ -16,9 +16,13 @@ export type PersonRef = { avatar?: AvatarName; handle?: string; name?: string };
 
 export const PersonLinkContext = createContext<((who: PersonRef) => void) | null>(null);
 
+/** Relethe's own account, which posts but is nobody, so it opens no profile. */
+export const APP_HANDLE = '@relethe';
+
 /** `onProfile` if the caller set one, else the app's opener for this person. */
 export function usePersonLink(who: PersonRef, onProfile?: () => void): (() => void) | undefined {
   const open = useContext(PersonLinkContext);
+  if (who.handle === APP_HANDLE) return undefined;
   if (onProfile) return onProfile;
   if (!open || (!who.avatar && !who.handle)) return undefined;
   return () => open(who);
@@ -95,8 +99,8 @@ export function useFollowing(handle: string): [boolean, (on: boolean) => void] {
  * knowing the prototype's router; the prototype answers these.
  */
 export type AppPlace =
-  | 'availability' | 'notifications' | 'messages' | 'explore' | 'synth' | 'signal-log'
-  | 'matches' | 'upcoming' | 'following' | 'disavowed' | 'privacy' | 'karma'
+  | 'availability' | 'notifications' | 'messages' | 'explore' | 'synth' | 'signal-log' | 'subscription'
+  | 'matches' | 'upcoming' | 'following' | 'disavowed' | 'privacy' | 'karma' | 'account' | 'rooms' | 'feed' | 'edit-profile'
   /** Out of the app, to the landing: a deactivated or deleted account. */
   | 'signed-out';
 export const AppGoContext = createContext<((to: AppPlace, who?: PersonRef) => void) | null>(null);

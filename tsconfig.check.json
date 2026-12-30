@@ -35,7 +35,7 @@
     "src/app/LandingPage.tsx",
     "src/app/PrototypePage.tsx",
     "src/app/OnboardingPrototypePage.tsx",
-    "src/app/FeedbackStatesPage.tsx",
+    "src/app/FeedbackStatesPage.tsx", "src/app/EmailsPrototypePage.tsx", "src/emails",
     "src/app/GalleryPage.tsx",
     "src/assets",
     "src/styles"

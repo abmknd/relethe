@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import {
-  Avatar, BadgeText, Button, ButtonTextCap, CaughtUp, CompactIcon, EmptyState, KarmaCount, KarmaHero, KarmaRow, KarmaSky, ModeDropdown, PageBar, Panel, PersonPeek, SectionLabel,
-  StretchRow, UserMeta, usePersonLink, BODY_3A, BODY_4A, BODY_5A, TITLE_4B,
+  Avatar, BadgeText, Button, ButtonTextCap, CaughtUp, CompactIcon, EmptyState, KarmaHero, KarmaRow, KarmaScore, KarmaSky, KarmaToken, Icon, ModeDropdown, PageBar, Panel, PersonPeek, SectionLabel, SeeAllModal,
+  StretchRow, UserMeta, usePersonLink, type Glyph, BODY_4A, BODY_5A, TITLE_4B,
 } from '../ds';
-import { MessageMultiple02Icon, RoomsOutlinedIcon, SalonOutlinedIcon, UserAccountIcon } from '../../assets/system-icons';
-import { ENDORSED_KARMA, karmaLog, sumOf, TIERS, type KarmaLine } from './karmaData';
+import { PuzzleIcon, MessageMultiple02Icon, RoomsOutlinedIcon, SalonOutlinedIcon, Tick02Icon, UserAccountIcon, UserAdd02Icon } from '../../assets/system-icons';
+import { karmaLog, metOf, NEW_LOG, sumOf, TIERS, type KarmaLine } from './karmaData';
+import { CALLS, COMEBACK, useKarmaAction, useNextCall } from './karmaActions';
+import { categoryOf, TRAIL_COUNT, TRAILS, type Trail } from './karmaTrails';
+import { MoveMeeting } from './meetingDialogs';
+import { useMatching } from './missedStore';
 import { personaFor } from './personas';
-import { useInvite } from './useInvite';
+import { WritePost } from './writePost';
 
 /**
  * KARMA (owner's draft, 2026-12-25), where the rail had Bookmarks. The total and
@@ -18,24 +22,27 @@ import { useInvite } from './useInvite';
  */
 const CARD = 'w-full overflow-hidden rounded-[16px] bg-[var(--surface-neutral-default)]';
 const NARROW = 'flex w-full flex-col min-[1001px]:hidden';
+/** An event with nobody to show wears its category's icon. */
+const GLYPH: Record<string, Glyph> = {
+  account: UserAccountIcon, matches: PuzzleIcon, invites: UserAdd02Icon, rooms: RoomsOutlinedIcon, salons: SalonOutlinedIcon, giving: MessageMultiple02Icon,
+};
 const num = (n: number) => n.toLocaleString('en-US');
 const signed = (n: number) => (n < 0 ? `−${num(-n)}` : `+${num(n)}`);
 
-/** THE LEDGER: what the total is made of, source by source. */
+/** THE KARMIC LEDGER: what the total is made of, by what you helped make possible. */
 function Ledger({ log }: { log: KarmaLine[] }) {
-  const meets = log.filter((x) => x.points === 6);
-  const joins = log.filter((x) => x.points === 3);
-  const back = log.filter((x) => x.points < 0 && !x.kind);
-  const lost = log.filter((x) => x.kind === 'disavowed');
-  const praise = log.filter((x) => x.kind === 'endorsed');
-  const most = Math.max(sumOf(meets), sumOf(joins), sumOf(praise));
+  const kept = log.filter((x) => !x.pending);
+  const back = kept.filter((x) => x.points < 0 && !x.kind);
+  const lost = kept.filter((x) => x.kind === 'disavowed');
+  const parts = TRAILS.map((c) => ({ c, list: kept.filter((x) => x.points > 0 && x.id && categoryOf(x.id) === c) })).filter((x) => x.list.length > 0);
+  const most = Math.max(...parts.map((x) => sumOf(x.list)));
   const count = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
   return (
-    <Panel title="Ledger" pad={0} action={<span className="-my-[2px] flex"><KarmaCount value={sumOf(log)} /></span>}>
+    <Panel title="Karmic ledger" pad={0} action={<span className="-my-[2px] flex"><KarmaScore total value={sumOf(log)} /></span>}>
       <div className="flex w-full flex-col gap-[20px] p-[20px]">
-        <KarmaRow label="First meetings" points={sumOf(meets)} of={most} note={`${count(meets.length, 'person', 'people')} you invited, 6 each`} />
-        <KarmaRow label="Sign-ups from your invites" points={sumOf(joins)} of={most} note={`${count(joins.length, 'account', 'accounts')}, 3 each`} />
-        {praise.length > 0 && <KarmaRow label="Endorsements" points={sumOf(praise)} of={most} note={`${count(praise.length, 'person', 'people')} endorsed you, ${ENDORSED_KARMA} each`} />}
+        {parts.map(({ c, list }) => (
+          <KarmaRow key={c.key} label={c.title} points={sumOf(list)} of={most} note={`${count(list.length, 'event', 'events')}, ${metOf(list).size} of ${c.items.length} trails`} />
+        ))}
         {back.length > 0 && <KarmaRow label="Reversed" points={sumOf(back)} of={most} note={`${count(back.length, 'sign-up', 'sign-ups')} that didn’t count`} />}
         {lost.length > 0 && <KarmaRow label="Disavowed" points={sumOf(lost)} of={most} note={`${count(lost.length, 'person', 'people')}. We never say who`} />}
       </div>
@@ -51,12 +58,12 @@ function HistoryRow({ x }: { x: KarmaLine }) {
     <StretchRow className="px-[20px] py-[12px]">
       <UserMeta
         size="small"
-        art={x.who ? <PersonPeek who={who}><Avatar name={p?.avatar} person={x.who} size="lg" /></PersonPeek> : <CompactIcon glyph={UserAccountIcon} tone="neutral" />}
+        art={x.who ? <PersonPeek who={who}><Avatar name={p?.avatar} person={x.who} size="lg" /></PersonPeek> : <CompactIcon glyph={(x.id && GLYPH[categoryOf(x.id)?.key ?? '']) || UserAccountIcon} tone="neutral" />}
         name={x.who ?? x.name}
         time={x.kind === 'disavowed' ? undefined : new Date(`${x.on}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
         detail={x.what}
         onOpen={x.who ? open : undefined}
-        trailing={<span className={'tabular-nums ' + (x.points < 0 ? 'text-[var(--data-negative)] ' : 'text-[var(--data-positive)] ') + TITLE_4B}>{signed(x.points)}</span>}
+        trailing={x.pending ? <BadgeText>{`${signed(x.points)} pending`}</BadgeText> : <KarmaScore value={x.points} />}
       />
     </StretchRow>
   );
@@ -68,7 +75,7 @@ type Which = (typeof WHICH)[number]['key'];
 function History({ log }: { log: KarmaLine[] }) {
   const [which, setWhich] = useState<Which>('all');
   const [many, setMany] = useState(6);
-  const list = log.filter((x) => which === 'all' || (which === 'earned') === x.points > 0);
+  const list = log.filter((x) => which === 'all' || (!x.pending && (which === 'earned') === x.points > 0));
   const shown = list.slice(0, many);
   const months = [...new Set(shown.map((x) => x.on.slice(0, 7)))];
   return (
@@ -76,7 +83,7 @@ function History({ log }: { log: KarmaLine[] }) {
       {/* Not clipped, so the menu can hang past the card. */}
       <div className="[&>div]:rounded-t-[16px]">
         <PageBar
-          title="History"
+          title="Karmic events"
           trailing={
             <ModeDropdown
               label="Which karma"
@@ -96,7 +103,7 @@ function History({ log }: { log: KarmaLine[] }) {
           <div className="flex items-center justify-between border-b border-[var(--border-neutral-default)] px-[20px] py-[12px]">
             <h3 className="flex"><SectionLabel>{new Date(`${m}-15T12:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase()}</SectionLabel></h3>
             {/* The whole month, whether or not all of it is on show. */}
-            <SectionLabel>{signed(sumOf(list.filter((x) => x.on.startsWith(m))))} KARMA</SectionLabel>
+            <KarmaScore value={sumOf(list.filter((x) => x.on.startsWith(m)))} />
           </div>
           {shown.filter((x) => x.on.startsWith(m)).map((x) => <HistoryRow key={x.on + (x.who ?? x.name) + x.what} x={x} />)}
         </div>
@@ -107,29 +114,38 @@ function History({ log }: { log: KarmaLine[] }) {
   );
 }
 
+const LEDE = 'text-[var(--text-default-subtle)] ' + BODY_4A;
+
+/** Done, or reached: white on Green 700, 12 across (owner, 2026-12-30). */
+const Done = ({ label }: { label: string }) => (
+  <span role="img" aria-label={label} className="grid size-[12px] shrink-0 place-items-center rounded-full bg-[var(--surface-success-default-hover)] text-[var(--icons-neutral-on-color)]">
+    <Icon as={Tick02Icon} size={8} />
+  </span>
+);
+
 function SixTiers({ total }: { total: number }) {
   const at = TIERS.reduce((k, t, i) => (total >= t.from ? i : k), 0);
   return (
     <Panel title="The six tiers" pad={0} action={null}>
+      <p className={'border-b border-[var(--border-neutral-default)] p-[16px] ' + LEDE}>Six stages of accumulated trust and prestige, from your first setup to sustained stewardship.</p>
       <ol className="w-full">
         {TIERS.map((t, i) => (
           <li
             key={t.name}
             aria-current={i === at || undefined}
-            className={'flex w-full items-center gap-[12px] border-b border-[var(--border-neutral-default)] p-[16px] last:rounded-b-[16px] last:border-b-0 ' + (i === at ? 'bg-[var(--surface-primary-subtle)]' : '')}
+            className="flex w-full items-center gap-[12px] border-b border-[var(--border-neutral-default)] p-[16px] last:border-b-0"
           >
             <span className="relative size-[56px] shrink-0"><KarmaSky tier={i + 1} round radius={18} /></span>
             <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
-              <div className="flex flex-wrap items-center gap-x-[6px] gap-y-[4px]">
+              <div className="flex items-center gap-[6px]">
                 <h3 className={'text-[var(--text-default-heading)] ' + TITLE_4B}>{t.name}</h3>
-                {i < at && <BadgeText tone="success">Reached</BadgeText>}
-                {i === at && <BadgeText tone="on-color">You’re here</BadgeText>}
-                {i === at + 1 && <BadgeText>{`${num(t.from - total)} to go`}</BadgeText>}
+                {i <= at && <Done label={i === at ? 'You’re here' : 'Reached'} />}
+                {i === at + 1 && <BadgeText tone="secondary">{`${num(t.from - total)} to go`}</BadgeText>}
               </div>
               <p className={'tabular-nums text-[var(--text-default-body)] ' + BODY_5A}>
                 {TIERS[i + 1] ? `${num(t.from)} to ${num(TIERS[i + 1].from - 1)} karma` : `${num(t.from)} karma and up`}
               </p>
-              <p className={'text-[var(--text-default-subtle)] ' + BODY_5A}>{t.line}</p>
+              <p className={'truncate text-[var(--text-default-subtle)] ' + BODY_5A}>{t.line}</p>
             </div>
           </li>
         ))}
@@ -138,55 +154,80 @@ function SixTiers({ total }: { total: number }) {
   );
 }
 
-const LATER = [
-  { label: 'Adding to a conversation', glyph: MessageMultiple02Icon },
-  { label: 'Looking after a room', glyph: RoomsOutlinedIcon },
-  { label: 'Hosting or joining in a salon', glyph: SalonOutlinedIcon },
-];
-
-function HowToEarn() {
-  const invite = useInvite();
-  const part = 'flex w-full flex-col gap-[12px] border-b border-[var(--border-neutral-default)] p-[16px] last:border-b-0';
-  const say = 'text-[var(--text-default-subtle)] ' + BODY_5A;
-  const earns = (points: number, when: string) => (
-    <div className="flex items-center gap-[12px]">
-      <span className="flex w-[52px] shrink-0"><KarmaCount plus value={points} /></span>
-      <p className={'text-[var(--text-default-body)] ' + BODY_4A}>{when}</p>
-    </div>
-  );
+function TrailRow({ x, done }: { x: Trail; done?: boolean }) {
   return (
-    <Panel title="How to earn it" pad={0} action={null}>
-      <div className={part}>
-        <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>Bring in someone you’d vouch for, and be good to meet.</p>
-        {earns(3, 'when they sign up')}
-        {earns(6, 'when they take their first meeting')}
-        {earns(ENDORSED_KARMA, 'when someone you’ve met endorses you')}
-        <Button block tone="fill" onClick={invite}>INVITE SOMEONE</Button>
+    <li className="flex w-full items-center gap-[12px]">
+      <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+        <p className={'flex items-center gap-[6px] text-[var(--text-default-heading)] ' + TITLE_4B}>
+          {x.title}
+          {done && <Done label="Done" />}
+        </p>
+        <p className={'text-[var(--text-default-subtle)] ' + BODY_5A}>{x.how}</p>
       </div>
-      <div className={part}>
-        <SectionLabel>NOT EARNING YET</SectionLabel>
-        <p className={say}>We’re still deciding if and how these should count.</p>
-        <ul className="flex flex-col gap-[8px]">
-          {LATER.map((x) => (
-            <li key={x.label} className={'flex items-center gap-[8px] text-[var(--text-default-body)] ' + BODY_4A}>
-              <CompactIcon glyph={x.glyph} tile={32} tone="neutral" />
-              {x.label}
-            </li>
-          ))}
+      <KarmaToken value={x.karma} />
+    </li>
+  );
+}
+
+/** ALL 42, category by category, listed as a salon's people are, with no rule between
+ *  two rows (owner, 2026-12-30). */
+function Trails({ met, onClose }: { met: Set<number>; onClose: () => void }) {
+  return (
+    <SeeAllModal title={`All ${TRAIL_COUNT} trails`} onClose={onClose}>
+      <div data-component="karma-trails" className="-mt-[8px] flex w-full flex-col">
+        {TRAILS.map((c) => (
+          <section key={c.key} className="flex w-full flex-col gap-[16px] border-b border-[var(--border-neutral-default)] p-[20px]">
+            <div className="flex items-center justify-between gap-[8px]">
+              <h3 className="flex"><SectionLabel>{c.title.toUpperCase()}</SectionLabel></h3>
+              <span className="shrink-0 whitespace-nowrap"><SectionLabel>{`${c.items.filter((x) => met.has(x.id)).length} OF ${c.items.length}`}</SectionLabel></span>
+            </div>
+            <ul className="flex w-full flex-col gap-[16px]">
+              {c.items.map((x) => <TrailRow key={x.id} x={x} done={met.has(x.id)} />)}
+            </ul>
+          </section>
+        ))}
+        {/* A last word, not a seventh category with nothing in it. */}
+        <p className={'mx-[20px] mt-[20px] rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px] text-[var(--text-default-heading)] ' + BODY_4A}>
+          Likes, claps, thumbs-downs, replies, echoes, follows and saves never earn karma. They show what people react to, not what you’ve helped make possible.
+        </p>
+      </div>
+    </SeeAllModal>
+  );
+}
+
+/** The next three you haven't done, in order, and a button that starts whichever of them
+ *  is worth the most of those you can start now (owner, 2026-12-30). */
+function HowToEarn({ log }: { log: KarmaLine[] }) {
+  const { paused } = useMatching();
+  const next = useNextCall();
+  const [open, setOpen] = useState<'all' | 'post' | 'move' | null>(null);
+  const shut = () => setOpen(null);
+  const met = metOf(log);
+  const ahead = (x: Trail) => !met.has(x.id) && (x.id !== COMEBACK || paused);
+  const left = TRAILS.flatMap((c) => c.items).filter(ahead).slice(0, 3);
+  const now = left.filter((x) => next || paused || !CALLS.includes(x.id));
+  const best = (now.length ? now : left).reduce<Trail | undefined>((a, x) => (a && a.karma >= x.karma ? a : x), undefined);
+  const act = useKarmaAction(best?.id, { post: () => setOpen('post'), move: () => setOpen('move') });
+  return (
+    <Panel title="How to earn it" pad={0} onAction={() => setOpen('all')}>
+      <p className={'border-b border-[var(--border-neutral-default)] p-[16px] ' + LEDE}>Karma reflects what you help make possible for others across Relethe.</p>
+      <div className="flex w-full flex-col gap-[24px] p-[16px]">
+        <ul className="flex w-full flex-col gap-[16px]">
+          {left.map((x) => <TrailRow key={x.id} x={x} />)}
         </ul>
+        <Button block tone="outline" onClick={act.run}>{act.label}</Button>
       </div>
-      <div className={part}>
-        <SectionLabel>NEVER EARNS KARMA</SectionLabel>
-        <p className={say}>Likes, replies, echoes and followers. Those show what people react to, not what you’ve added.</p>
-      </div>
+      {open === 'all' && <Trails met={met} onClose={shut} />}
+      {open === 'move' && next && <MoveMeeting meeting={next} onClose={shut} />}
+      <WritePost open={open === 'post'} onClose={shut} />
     </Panel>
   );
 }
 
-/** `empty` is PRODUCTION's new user, who has invited nobody yet. */
+/** `empty` is PRODUCTION's new user, who has only set up. */
 export function KarmaView({ empty = false, onBack }: { empty?: boolean; onBack?: () => void }) {
   const all = karmaLog.use();
-  const log = empty ? [] : all;
+  const log = empty ? NEW_LOG : all;
   const total = sumOf(log);
   return (
     <div className="flex w-full flex-col gap-[20px]">
@@ -194,12 +235,12 @@ export function KarmaView({ empty = false, onBack }: { empty?: boolean; onBack?:
         <PageBar title="Karma" trailing={null} onBack={onBack} />
         <div className="flex flex-col gap-[16px] p-[20px] max-[480px]:p-[12px]">
           <KarmaHero total={total} tiers={TIERS} />
-          <p className={'text-[var(--text-default-body)] ' + BODY_3A}>
+          <p className={'rounded-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[12px] text-[var(--text-default-heading)] ' + BODY_4A}>
             Karma is a record of what you’ve added to Relethe. It builds up and it stays. You can’t spend it, send it or buy it, and time away never costs you a tier.
           </p>
         </div>
       </div>
-      <div className={NARROW}><HowToEarn /></div>
+      <div className={NARROW}><HowToEarn log={log} /></div>
       {log.length > 0 && <div id="ledger" className="scroll-mt-[96px]"><Ledger log={log} /></div>}
       <History log={log} />
       <div className={NARROW}><SixTiers total={total} /></div>
@@ -209,10 +250,11 @@ export function KarmaView({ empty = false, onBack }: { empty?: boolean; onBack?:
 
 export function KarmaAside({ empty = false }: { empty?: boolean }) {
   const all = karmaLog.use();
+  const log = empty ? NEW_LOG : all;
   return (
     <aside className="flex w-full max-w-[320px] flex-col gap-[20px]">
-      <HowToEarn />
-      <SixTiers total={sumOf(empty ? [] : all)} />
+      <HowToEarn log={log} />
+      <SixTiers total={sumOf(log)} />
     </aside>
   );
 }

@@ -82,7 +82,7 @@ export function EmptyState({
   kind: EmptyStateKind;
   /** `empty` and `success` are per-page and expected to override. The error
    *  copy is fixed. */
-  title?: string;
+  title?: ReactNode;
   body?: ReactNode;
   action?: string;
   onAction?: () => void;

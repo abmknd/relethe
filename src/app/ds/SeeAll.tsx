@@ -54,7 +54,8 @@ export function SeeAllModal({
       {/* 8 under the bar, a hairline between rows, and 16 the list never
           scrolls into, so its last row is cut by white and not by the card's
           corner (owner, 2026-12-21). A `PersonCard` is an `article` and
-          carries its own rule. */}
+          carries its own rule. `relative` holds what only a screen reader hears: without
+          it those labels hang outside the list, and the card scrolls on into nothing. */}
       <div className="relative w-full pb-[16px]">
         {busy && (
           <div className="absolute inset-0 z-[1] flex animate-[rb-fade-in_160ms_ease-out] items-center justify-center">
@@ -66,7 +67,7 @@ export function SeeAllModal({
           aria-busy={busy}
           className={
             (busy ? 'invisible ' : 'animate-[rb-fade-in_200ms_ease-out] ') +
-            'app-scroll flex max-h-[min(600px,calc(100vh-200px))] w-full flex-col overflow-y-auto pt-[8px] ' +
+            'app-scroll relative flex max-h-[min(600px,calc(100vh-200px))] w-full flex-col overflow-y-auto pt-[8px] ' +
             '[&>*+*:not(article)]:border-t [&>*]:border-[var(--border-neutral-default)]'
           }
         >

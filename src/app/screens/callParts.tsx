@@ -235,7 +235,7 @@ export function CallPeople({ l, find = '', onSpot }: { l: Live; find?: string; o
   const hosts = h.on.filter((n) => n === h.host && seen(n));
   const co = h.co.filter((n) => (!salon || h.on.includes(n)) && seen(n));
   return (
-    <div className="app-scroll min-h-0 flex-1 overflow-y-auto">
+    <div className="app-scroll relative min-h-0 flex-1 overflow-y-auto">
       {runs && knocks.length > 0 && (
         <Group title="Waiting to come in">
           {knocks.map((n) => (
@@ -294,7 +294,7 @@ function SettingLine({ title, sub, children }: { title: string; sub: string; chi
 /** An Open-house's. A salon has More and `callDevices.tsx`. */
 export function CallSettings({ l }: { l: Live }) {
   return (
-    <div className="app-scroll flex min-h-0 flex-1 flex-col gap-[24px] overflow-y-auto p-[16px]">
+    <div className="app-scroll relative flex min-h-0 flex-1 flex-col gap-[24px] overflow-y-auto p-[16px]">
       {helps(l.h) && (
         <div className="flex flex-col gap-[8px]">
           <SectionLabel>WHO CAN SPEAK</SectionLabel>
@@ -400,7 +400,7 @@ export function CallChat({ className, signed = 'under' }: { className: string; s
   };
   return (
     <>
-      <div ref={log} role="log" aria-live="polite" className={'app-scroll flex flex-col overflow-y-auto p-[16px] ' + className}>
+      <div ref={log} role="log" aria-live="polite" className={'app-scroll relative flex flex-col overflow-y-auto p-[16px] ' + className}>
         {count === 0 && <p className={'text-[var(--text-default-subtle)] ' + BODY_4A}>Say hello.</p>}
         {l.h.chat.map((c, i) => {
           const { gap, signs } = chatRun(said, i);

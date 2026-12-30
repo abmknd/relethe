@@ -28,14 +28,18 @@ export function BadgeIcon({
 }: {
   size?: keyof typeof SIZE;
   type?: 'fill' | 'outlined';
-  /** `secondary` is Yellow 600: something waits for you in a salon. */
-  status?: 'default' | 'on-color' | 'secondary';
+  /** `secondary` is Yellow 600: something waits for you in a salon. `success` and
+   *  `warning` are for a person's picture: online, and left you a message. */
+  status?: 'default' | 'on-color' | 'secondary' | 'success' | 'warning';
   /** The white separator a badge needs when it sits on top of another shape —
    *  what `Badge Button`'s notification dot uses. */
   ring?: boolean;
 }) {
   const px = SIZE[size];
-  const paint = status === 'on-color' ? 'var(--text-neutral-heading)' : status === 'secondary' ? 'var(--icons-secondary-default)' : 'var(--surface-primary-default)';
+  const paint = {
+    default: 'var(--surface-primary-default)', 'on-color': 'var(--text-neutral-heading)', secondary: 'var(--icons-secondary-default)',
+    success: 'var(--surface-success-default)', warning: 'var(--surface-warning-default)',
+  }[status];
   return (
     <span
       aria-hidden

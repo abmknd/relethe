@@ -3,7 +3,9 @@ import { exploreQuery } from './screens/exploreData';
 import { resetSettings, SettingsBack, settingsDirty } from './screens/settingsStore';
 import { PassDialog } from './screens/PassDialog';
 import { shouldAskToPass } from './screens/passing';
-import { warmPosters } from '../assets/spot-illustrations';
+import { warmPosters, warmShaders } from '../assets/spot-illustrations';
+import { startReminders } from './screens/reminder';
+import { startAnswers } from './screens/missedStore';
 import { OpenHouseWidget } from './screens/openHouse';
 import { RoomModals } from './screens/roomsModals';
 import { roomsScreenFor } from './screens/roomsScreen';
@@ -46,16 +48,21 @@ import { SynthAside, SynthRail, SynthView } from './screens/synth';
 import { SupportAside, SupportComplaints, SupportView } from './screens/support';
 import { TICKETS, type Ticket } from './screens/supportData';
 import { Assistant } from './screens/assistant';
+import { useUnread } from './screens/unread';
 import { EditProfileModal } from './screens/editProfile';
 import { InviteProvider } from './screens/inviteModal';
 import { type SynthTab } from './screens/synthData';
 import { type SettingsTab } from './screens/settingsData';
 import { DISAVOWED, FEED_RAIL, MATCH_PAGES, ME, PROFILES, RAILS, ROOM_RAIL, type DisavowedRow } from './screens/appDemo';
 import {
-  AppGoContext, BarredContext, BlockContext, ConfirmDialog, DiscardDialog, DisavowContext, FollowContext, useLeave, PersonLinkContext, PersonPeekContext, ReplyContext, greyUpdateToast, redErrorToast, ViewerHandleContext,
+  AppGoContext, AvatarDotContext, BarredContext, BlockContext, ConfirmDialog, DiscardDialog, DisavowContext, FollowContext, useLeave, PersonLinkContext, PersonPeekContext, ReplyContext, greyUpdateToast, redErrorToast, ViewerHandleContext,
   type AppPlace, type PersonRef, type PostRecord,
 } from './ds';
 import { follows, setFollows } from './screens/followStore';
+import { MatchingHeld } from './screens/missedCall';
+import { ActivatePlus } from './screens/activatePlus';
+import { activating } from './screens/planStore';
+import { useMatching } from './screens/missedStore';
 
 /**
  * THE DEMO COMPOSITION, AND THE PROTOTYPE'S ROUTER.
@@ -100,6 +107,8 @@ export default function PrototypePage() {
   const [creatingRoom, setCreatingRoom] = useState(false);
   const [idx, setIdx] = useState(0);
   const [done, setDone] = useState(1);
+  const { held: onHold } = useMatching();
+  const upgrading = activating.use();
   // The `Profile Menu` destinations are not rail rows, so they are their own
   // bit of state: a menu pick opens a surface OVER the rail's, and the rail
   // keeps its selection underneath for when you come back.
@@ -190,9 +199,15 @@ export default function PrototypePage() {
     if (!openPost) setSentReplies([]);
   }, [openPost]);
   /* A page's menu row or link, to the page that owns it (audit item 19). */
+  const inMessages = useRef(false);
+  const fromMessages = useRef(false);
+  const unreadFrom = useUnread();
+  const dotFor = useMemo(() => (prodEmpty ? null : (name: string) => (unreadFrom(name) ? 'message' as const : null)), [prodEmpty, unreadFrom]);
   const appGo = useMemo(
     () => (to: AppPlace, who?: PersonRef) => {
       if (to === 'messages' && refused(who)) return;
+      /* Message settings sends you to Notifications, and Back returns to Messages. */
+      fromMessages.current = to === 'notifications' && inMessages.current;
       closeOverlays();
       if (to === 'messages') {
         // A fresh object each time, so asking for the same person twice
@@ -207,9 +222,15 @@ export default function PrototypePage() {
         navigate('/');
         return;
       }
-      if (to === 'synth' || to === 'signal-log') {
-        setSynthTab(to === 'synth' ? 'Synth' : 'Signal log');
+      if (to === 'synth' || to === 'signal-log' || to === 'subscription') {
+        setSynthTab(to === 'synth' ? 'Synth' : to === 'subscription' ? 'Subscription' : 'Signal log');
         setMenu('Synth');
+        return;
+      }
+      if (to === 'edit-profile') {
+        trail.current = [];
+        setMenu('View profile');
+        setEditing(true);
         return;
       }
       if (to === 'explore' || to === 'following') {
@@ -224,12 +245,17 @@ export default function PrototypePage() {
         window.setTimeout(() => document.getElementById('ledger')?.scrollIntoView({ block: 'start' }), 80);
         return;
       }
+      if (to === 'rooms' || to === 'feed') {
+        setNav(to === 'rooms' ? 2 : 0);
+        setRail(0);
+        return;
+      }
       if (to === 'matches' || to === 'disavowed' || to === 'upcoming') {
         setNav(1);
         setRail(to === 'matches' ? 0 : RAILS[1].indexOf(to === 'upcoming' ? 'Upcoming' : 'Disavowed'));
         return;
       }
-      setSettingsTab(to === 'availability' ? 'Availability' : to === 'privacy' ? 'Privacy' : 'Notifications');
+      setSettingsTab(to === 'availability' ? 'Availability' : to === 'privacy' ? 'Privacy' : to === 'account' ? 'Account' : 'Notifications');
       setMenu('Settings');
     },
     [navigate],
@@ -308,6 +334,9 @@ export default function PrototypePage() {
   // The header's chat mark opens `messages / default` 1163:17419. Like a
   // profile it owns the whole 1200 grid, so it rides the same `wide` path.
   const [messages, setMessages] = useState(false);
+  useEffect(() => {
+    inMessages.current = messages;
+  }, [messages]);
   /* Who Messages opens on (audit item 11): a MESSAGE button's person. */
   const [messageTo, setMessageTo] = useState<PersonRef | null>(null);
   // `profile / setting` 1258:23425 — the Edit Profile modal, which opens OVER
@@ -334,6 +363,9 @@ export default function PrototypePage() {
   };
   const [loggingOut, setLoggingOut] = useState(false);
   useEffect(warmPosters, []);
+  useEffect(warmShaders, []);
+  useEffect(startReminders, []);
+  useEffect(startAnswers, []);
   /* PASS on Suggested: asked once a visit, see `passing.ts`. */
   const [passing, setPassing] = useState(false);
 
@@ -363,7 +395,11 @@ export default function PrototypePage() {
     trail.current.push({ nav, rail, menu, post: openPost, profile: openProfile, messages, top: document.body.scrollTop });
   };
   /** Settings opens over the section you were in, and Back uncovers it. */
-  const backFromSettings = () => guarded(() => setMenu(null));
+  const backFromSettings = () => guarded(() => {
+    setMenu(null);
+    if (fromMessages.current) setMessages(true);
+    fromMessages.current = false;
+  });
   const backFromProfile = () => {
     const to = trail.current.pop();
     closeOverlays();
@@ -387,7 +423,7 @@ export default function PrototypePage() {
     const was = roomPlace.get();
     /* A room's Back goes to wherever you came into it from. */
     if (to.at === 'room' && was.at !== 'room') roomFrom.set(was);
-    const within = to.at === 'room' && was.at === 'room' && to.id === was.id && !to.sub && !was.sub;
+    const within = to.at === 'room' && was.at === 'room' && to.id === was.id;
     roomPlace.set(to);
     /* The floating Open-house calls this from anywhere in the app. */
     closeOverlays();
@@ -446,6 +482,7 @@ export default function PrototypePage() {
   };
   /** An Insights read-back or panel link, to the page that owns it. */
   const insightsGo = (to: InsightsLink) => {
+    fromMessages.current = false;
     closeOverlays();
     if (to === 'endorsed') {
       setNav(1);
@@ -458,15 +495,6 @@ export default function PrototypePage() {
       setMenu('Synth');
     }
   };
-  /** FINISH YOUR PROFILE, from the empty feed: `profile / setting`, the Edit
-   *  Profile modal, open over `profile / yours`. */
-  const finishProfile = () => {
-    leaveMark();
-    closeOverlays();
-    setMenu('View profile');
-    setEditing(true);
-  };
-
   const SCREENS: Record<string, Screen> = {
     // feed
     Feed: {
@@ -475,7 +503,6 @@ export default function PrototypePage() {
           onOpenPost={setOpenPost}
           onOpenProfile={showProfile}
           empty={prodEmpty}
-          onFinishProfile={finishProfile}
         />
       ),
       aside: <AsideColumn />,
@@ -491,11 +518,13 @@ export default function PrototypePage() {
     Karma: { view: <KarmaView empty={prodEmpty} onBack={backFromKarma} />, aside: <KarmaAside empty={prodEmpty} /> },
     Activity: { view: <ActivityView />, aside: <HomeAside /> },
     // matches
-    Matches: { view: <MatchesView empty={prodEmpty} />, aside: prodEmpty ? undefined : <MatchesAside onReview={showProfile} /> },
+    Matches: { view: <MatchesView empty={prodEmpty} />, aside: prodEmpty ? undefined : <MatchesAside /> },
     // `911:4246` has no right-hand column and the grid drops to two to match.
     Suggested: {
       view: prodEmpty ? (
         <SuggestionsEmpty onSynth={openSynth} />
+      ) : onHold ? (
+        <MatchingHeld />
       ) : profile ? (
         <SuggestionsView profile={profile} done={done} onPass={() => (shouldAskToPass() ? setPassing(true) : decide())} onMatch={decide} />
       ) : (
@@ -645,9 +674,9 @@ export default function PrototypePage() {
           }
         : undefined;
 
-  /* ROOMS, OPEN (owner's draft, 2026-12-23). `?empty` keeps the page as it is
-     before they open: the coming-soon cards. */
-  const roomsOpen = nav === 2 && !prodEmpty;
+  /* ROOMS, OPEN (owner's draft, 2026-12-23). On `?empty` you are in none yet
+     (`roomsStore`), but what others are holding is there. */
+  const roomsOpen = nav === 2;
   const roomsScreen: Screen | undefined = roomsOpen ? roomsScreenFor(place) : undefined;
 
   const screen = messagesScreen ?? postScreen ?? profileScreen ?? menuScreen ?? roomsScreen ?? SCREENS[railLabel];
@@ -662,7 +691,7 @@ export default function PrototypePage() {
   // 1200 and drop the rail.
   const wide =
     messages ||
-    (roomsOpen && !menu && !openPost && place.at === 'room' && !place.sub) ||
+    (roomsOpen && !menu && !openPost && place.at === 'room') ||
     (menu === 'View profile' && !openPost) ||
     (openProfile !== null && openPost === null);
   const bare =
@@ -682,6 +711,7 @@ export default function PrototypePage() {
     <BarredContext.Provider value={barredBy}>
     <FollowContext.Provider value={follow}>
     <AppGoContext.Provider value={appGo}>
+    <AvatarDotContext.Provider value={dotFor}>
     <ReplyContext.Provider value={replyCtx}>
     <RoomsGoContext.Provider value={goRoom}>
     <ViewerHandleContext.Provider value={PROFILE_MINE.handle}>
@@ -720,6 +750,7 @@ export default function PrototypePage() {
        * is one, it is cleared here, before the navigate.
        */
       onMenu={(label) => {
+        fromMessages.current = false;
         if (label === 'Logout') {
           setLoggingOut(true);
           return;
@@ -752,7 +783,13 @@ export default function PrototypePage() {
          rather than leaving whichever match or feed rail was last open. */
       railSlot={
         menu === 'Settings' ? (
-          <SettingsRail tab={settingsTab} onTab={(t) => t !== settingsTab && guarded(() => setSettingsTab(t))} />
+          <SettingsRail
+            tab={settingsTab}
+            onTab={(t) => t !== settingsTab && guarded(() => {
+              fromMessages.current = false;
+              setSettingsTab(t);
+            })}
+          />
         ) : menu === 'Synth' ? (
           <SynthRail tab={synthTab} onTab={setSynthTab} />
         ) : menu === 'Notifications' ? (
@@ -849,12 +886,14 @@ export default function PrototypePage() {
       />
     )}
     {editing && <EditProfileModal onClose={() => setEditing(false)} />}
+    {upgrading && <ActivatePlus />}
     {creatingRoom && <CreateRoomModal onClose={() => setCreatingRoom(false)} />}
     </ViewerHandleContext.Provider>
-    {!prodEmpty && <RoomModals />}
-    {!prodEmpty && <OpenHouseWidget beside={menu === 'Support' ? 60 : 0} away={menu === 'Support' && assistant !== null} />}
+    <RoomModals />
+    <OpenHouseWidget beside={menu === 'Support' ? 60 : 0} away={menu === 'Support' && assistant !== null} />
     </RoomsGoContext.Provider>
     </ReplyContext.Provider>
+    </AvatarDotContext.Provider>
     </AppGoContext.Provider>
     </FollowContext.Provider>
     </BarredContext.Provider>

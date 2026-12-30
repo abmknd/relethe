@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button, ButtonText, LabelNote, SettingsBar, redErrorToast, } from '../../ds';
+import { warmShaders } from '../../../assets/spot-illustrations';
 import { SegmentedBar } from '../landing/primitives';
 import { emptyKYCData, type KYCData } from './kycData';
 import { Step1HowItWorks } from './Step1HowItWorks';
-import { Step2Location } from './Step2Location';
+import { Step2Timezone } from './Step2Timezone';
 import { Step3Objectives } from './Step3Objectives';
 import { Step4MeetKind } from './Step4MeetKind';
 import { Step5Hobbies } from './Step5Hobbies';
@@ -24,7 +25,7 @@ export const STEP_PAUSED = 12;
 
 /** Each step's name, in the title bar. */
 const STEP_TITLE = [
-  'Getting started', 'Your location', 'Your intent', 'Your match', 'Your texture',
+  'Getting started', 'Your timezone', 'Your intent', 'Your match', 'Your texture',
   'Your voice', 'Your profile', 'Your presence', 'Your role', 'Your calendar',
 ] as const;
 
@@ -36,6 +37,8 @@ interface KYCFlowProps {
   /** The prototype's walk-through: no account, so finishing saves nothing
    *  and simply hands over to `onComplete`. */
   preview?: boolean;
+  /** Who just signed up, for the send-off at the end. */
+  firstName?: string;
   onClose?: () => void;
   userId?: string;
   accessToken?: string;
@@ -58,7 +61,9 @@ interface KYCFlowProps {
  * so CONTINUE stays under the cursor. (Rebuilt on the design system on the
  * owner's word, 2026-12-21; design.md 9.)
  */
-export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep, preview = false }: KYCFlowProps) {
+export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep, preview = false, firstName }: KYCFlowProps) {
+  /* The train and the blast-off are both ahead, and both arrive. */
+  useEffect(warmShaders, []);
   const [internalStep, setInternalStep] = useState(1);
   const current = step ?? internalStep;
   const go = (n: number) => {
@@ -117,7 +122,7 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
       const timezone = data.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
       // Availability slots always carry a valid IANA timezone (city labels like
       // "PST (UTC-8)" are not parseable), so the matcher's overlap math works.
-      const ianaTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      const ianaTimezone = data.zone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
       const windowByKey = new Map(AVAILABILITY_WINDOWS.map((w) => [w.key, w] as const));
       const availabilitySlots = [...data.availabilityDays].flatMap((dayOfWeek) =>
         [...data.availabilityWindows]
@@ -225,7 +230,7 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
       <div key={current} className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain">
         <div className="step-in flex flex-1 flex-col">
           {current === 1 && <Step1HowItWorks />}
-          {current === 2 && <Step2Location data={data} updateData={updateData} />}
+          {current === 2 && <Step2Timezone data={data} updateData={updateData} />}
           {current === 3 && <Step3Objectives data={data} updateData={updateData} />}
           {current === 4 && <Step4MeetKind data={data} updateData={updateData} />}
           {current === 5 && <Step5Hobbies data={data} updateData={updateData} />}
@@ -234,7 +239,7 @@ export function KYCFlow({ onComplete, onClose, userId, accessToken, step, onStep
           {current === 8 && <Step8Socials data={data} updateData={updateData} />}
           {current === 9 && <Step9Role data={data} updateData={updateData} />}
           {current === 10 && <Step10Availability data={data} updateData={updateData} />}
-          {current === STEP_DONE && <KYCDone onFinish={handleFinish} />}
+          {current === STEP_DONE && <KYCDone firstName={firstName} onFinish={handleFinish} />}
           {current === STEP_PAUSED && (
             <KYCPaused onCompleteNow={() => go(1)} onMaybeLater={() => onClose?.()} />
           )}

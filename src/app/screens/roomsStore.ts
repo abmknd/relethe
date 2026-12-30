@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import { blueUpdateToast, greenSuccessToast, orangeDoneToast, redErrorToast } from '../ds';
 import type { PostMediaSpec, PostTag } from '../ds';
-import { createStore } from './store';
+import { createStore, isNew } from './store';
 import { SALON_TALK, type Turn } from './salonTalk';
 import { matchTalk } from './matchTalk';
 import { spoken } from './captions';
@@ -39,6 +39,9 @@ const scene = (typeof window === 'undefined'
 
 function start(): RoomsState {
   const s = seedRooms();
+  /* A new member has no rooms, invites or history. Other people's Open-houses are on
+     whether they are here or not. */
+  if (isNew) return { ...s, rooms: [], invites: [], sent: [], posts: [], events: [], history: [], contributed: 0 };
   if (scene === 'new') return { ...s, rooms: [], invites: [], sent: [], posts: [], events: [], houses: [], history: [], contributed: 0 };
   if (scene === 'cohost') s.events = s.events.map((e) => (e.by === ME ? e : { ...e, co: e.co.filter((n) => n !== ME) }));
   if (scene === 'blocked') s.blocked = [personOf('Marcus Webb').handle];
@@ -77,10 +80,12 @@ let uid = 10;
 export type RoomPlace =
   | { at: 'row'; row: 'Rooms' | 'Invites' | 'Open-house' | 'Salons' | 'Manage' | 'Activity' }
   /** `post`: one of its posts, open in the room's own middle column. */
-  | { at: 'room'; id: string; sub?: 'people'; post?: string }
+  | { at: 'room'; id: string; post?: string }
   /** A post opened from the Rooms feed, so Back returns there. */
   | { at: 'post'; id: string };
 export const roomPlace = createStore<RoomPlace>({ at: 'row', row: 'Rooms' });
+/** The room whose composer is open when you arrive (Karma's START A CONVERSATION). */
+export const writeIn = createStore<string | null>(null);
 /** Where you came into a room from, which is where its Back goes. */
 export const roomFrom = createStore<RoomPlace>({ at: 'row', row: 'Rooms' });
 /** The page's search, cleared whenever you go somewhere. */

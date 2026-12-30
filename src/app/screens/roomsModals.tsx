@@ -621,7 +621,7 @@ function CoHost({ e }: { e: RoomEvent }) {
         addCo(e.id, who);
       }}
     >
-      <div role="radiogroup" aria-label="Members of the room" className="app-scroll flex max-h-[280px] flex-col gap-[8px] overflow-y-auto">
+      <div role="radiogroup" aria-label="Members of the room" className="app-scroll relative flex max-h-[280px] flex-col gap-[8px] overflow-y-auto">
         {list.map((n) => <PickPerson key={n} n={n} on={who === n} onPick={() => setWho(n)} />)}
       </div>
     </ConfirmDialog>

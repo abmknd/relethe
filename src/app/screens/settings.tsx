@@ -388,7 +388,7 @@ function SessionCheck() {
   return (
     <span
       aria-hidden
-      className="grid size-[16px] shrink-0 place-items-center rounded-[var(--border-radius-xs)] bg-[var(--surface-disabled-deep)] text-[var(--text-neutral-heading)]"
+      className="grid size-[16px] shrink-0 place-items-center rounded-[4px] bg-[var(--surface-disabled-deep)] text-[var(--text-neutral-heading)]"
     >
       <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden>
         <path d="M2.5 6.2l2.2 2.2 4.8-4.8" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />

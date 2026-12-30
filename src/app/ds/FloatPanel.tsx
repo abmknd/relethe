@@ -133,7 +133,7 @@ export function PeoplePicker({ title, count, people, picked = [], onChange }: {
           {count !== undefined && <CountNob tone="secondary">{count}</CountNob>}
         </p>
       )}
-      <div role="group" aria-label={title ?? 'Members'} className="app-scroll flex max-h-[240px] flex-col gap-[2px] overflow-y-auto overscroll-contain p-[8px]">
+      <div role="group" aria-label={title ?? 'Members'} className="app-scroll relative flex max-h-[240px] flex-col gap-[2px] overflow-y-auto overscroll-contain p-[8px]">
         {people.map((p) => {
           const on = picked.includes(p.person);
           const who = (
@@ -173,7 +173,7 @@ export function RoomPicker({ title, rooms, value, onPick }: {
   return (
     <div className="flex flex-col">
       <p className={'border-b border-[var(--border-neutral-default)] px-[20px] py-[12px] text-[var(--text-default-heading)] ' + TITLE_4B}>{title}</p>
-      <div role="radiogroup" aria-label={title} className="app-scroll flex max-h-[240px] flex-col gap-[2px] overflow-y-auto overscroll-contain p-[8px]">
+      <div role="radiogroup" aria-label={title} className="app-scroll relative flex max-h-[240px] flex-col gap-[2px] overflow-y-auto overscroll-contain p-[8px]">
         {rooms.map((r) => (
           <label key={r.id} className="row-glare flex w-full shrink-0 cursor-pointer items-center gap-[8px] rounded-[var(--border-radius-md)] px-[12px] py-[8px]">
             <RoomMark name={r.name} src={r.src} size={20} />

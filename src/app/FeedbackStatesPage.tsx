@@ -1,7 +1,7 @@
 import '../styles/app.css';
 import { BODY_5A, CompactIcon, DotField, EmptyState, Progress } from './ds';
 import { Notification01Icon } from '../assets/system-icons';
-import { Labyrinth, VortexLoop, NothingSent, ChooChoo, ChooPaused, Gavel, Bin, ClawHat, Handset, InProgress, InviteSent, InviteSomeone, NothingHere, PremiumActivated, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
+import { BlastOff, Labyrinth, VortexLoop, NothingSent, ChooChoo, ChooPaused, Gavel, Bin, ClawHat, Handset, InProgress, InviteSent, InviteSomeone, NothingHere, PremiumActivated, ComingSoon, Magnifier, Orbit, PeekingCat, NoUpcoming, SuccessFlutter, UpcomingDate } from '../assets/spot-illustrations';
 
 /**
  * The three empty / error states, side by side so the animations can be
@@ -289,6 +289,17 @@ export default function FeedbackStatesPage() {
           </h2>
           <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
             Everything is free while we build. We'll tell you before anything changes.
+          </p>
+        </div>
+
+        {/* blast-off: the same rocket, and this time it goes. The end of sign-up. */}
+        <div className="flex flex-col items-center rounded-[16px] bg-[var(--surface-neutral-default)] px-[32px] py-[56px] text-center">
+          <BlastOff size={180} />
+          <h2 className="type-display mt-[16px] text-[30px] leading-[110%] text-[var(--text-default-heading)]">
+            Blast off, Aby!
+          </h2>
+          <p className="mt-[12px] max-w-[42ch] text-[16px] leading-[20px] text-[var(--text-default-caption)]">
+            Your first contact arrives next week. Until then, the entire space is yours to explore!
           </p>
         </div>
 

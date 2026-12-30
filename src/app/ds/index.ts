@@ -84,12 +84,12 @@ export { DiscardDialog } from './DiscardDialog';
 export { useLeave, type Leave } from './useLeave';
 export { ToastCard, type ToastType } from './ToastCard';
 export {
-  blueUpdateToast, greenSuccessToast, greyUpdateToast, karmaToast, orangeDoneToast, redErrorToast, yellowMatchToast, type ToastOptions,
+  blueUpdateToast, clearToast, greenSuccessToast, greyUpdateToast, karmaToast, orangeDoneToast, redErrorToast, yellowMatchToast, type ToastOptions,
 } from './toast';
 export { readImage, type PickedImage } from './readImage';
 export { FollowButton } from './Follow';
 export { CHAT_GAP, RUN, chatRun, type Said } from './chatRuns';
-export { Bubble, ChatComposer, MessageField, MessageMeta } from './Chat';
+export { Bubble, ChatChoice, ChatComposer, MessageField, MessageMeta } from './Chat';
 export { Check } from './Check';
 export { CountNob } from './CountNob';
 export { Chip } from './Chip';

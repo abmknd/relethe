@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import {
-  AppGoContext, Avatar, Bubble, CHAT_GAP, chatRun, RUN, type Said, DisavowContext, DisavowDialog, EmptyState, FieldCancel, Icon, MessageMeta,
+  AppGoContext, Avatar, Bubble, ChatChoice, CHAT_GAP, chatRun, RUN, type Said, DisavowContext, DisavowDialog, EmptyState, FieldCancel, Icon, MessageMeta,
   ModeDropdown, OptionsMenu, PersonLinkContext, readImage, Tooltip, blueUpdateToast,
   BODY_4A, BODY_5A, TITLE_3, TITLE_4B, TITLE_6, type Glyph,
 } from '../ds';
@@ -117,42 +117,6 @@ function OwnWords({ ring, onSend }: { ring: boolean; onSend: (text: string) => v
 
 // ------------------------------------------------------------------ thread
 
-function ChoiceButton({ label, tone, picked, retired, onClick }: {
-  label: string;
-  tone: 'grey' | 'blue';
-  picked: boolean;
-  /** The other one was chosen and this one is closed. */
-  retired: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={retired || picked}
-      aria-pressed={picked}
-      className={
-        'flex h-[32px] min-w-0 flex-1 items-center justify-center gap-[6px] rounded-[12px] px-[12px] transition-colors ' + BODY_4A + ' ' +
-        (tone === 'blue'
-          ? 'bg-[var(--surface-primary-subtle)] enabled:hover:bg-[var(--surface-primary-subtle-hover)] '
-          : 'bg-[var(--surface-neutral-subtle)] shadow-[inset_0_0_0_1px_var(--border-neutral-default)] enabled:hover:bg-[var(--surface-neutral-subtle-hover)] ') +
-        (picked
-          ? 'text-[var(--color-blue-400)]'
-          : retired
-            ? 'text-[var(--text-default-placeholder)]'
-            : 'text-[var(--text-default-body)]')
-      }
-    >
-      {picked && (
-        <span aria-hidden className="grid size-[16px] shrink-0 place-items-center rounded-full bg-[var(--color-blue-200)] text-[var(--icons-neutral-on-color)]">
-          <Icon as={Tick02Icon} size={12} />
-        </span>
-      )}
-      <span className="truncate">{label}</span>
-    </button>
-  );
-}
-
 /** Who said an entry, for the chat rule. */
 const saidBy = (e: SynthEntry): Said =>
   e.kind === 'you' || e.kind === 'synth' ? { who: e.kind, time: e.time } : null;
@@ -178,7 +142,7 @@ function Says({ e, gap, signs, onChoice }: {
       {c && (
         <div className="flex w-full gap-[8px]">
           {([0, 1] as const).map((i) => (
-            <ChoiceButton
+            <ChatChoice
               key={i}
               label={c.options[i]}
               tone={i === 0 ? 'grey' : 'blue'}
@@ -295,7 +259,7 @@ function Thread({ onChoice }: { onChoice: (id: string, i: 0 | 1) => void }) {
             <div key={i} className={'flex w-full ' + gap}>
               <Bubble tone="status">
                 <span className="flex items-center gap-[8px]">
-                  <span aria-hidden className="flex shrink-0 text-[var(--icons-success-default-hover)]"><Icon as={Tick02Icon} size={16} /></span>
+                  <span aria-hidden className="flex shrink-0 text-[var(--icons-neutral-default)]"><Icon as={Tick02Icon} size={16} /></span>
                   {e.text}
                 </span>
               </Bubble>

@@ -55,7 +55,10 @@ const ROW_HOVER = ' row-glare ';
  *  settings list's own box. */
 export function ChoiceRows({
   rows,
+  one = false,
 }: {
+  /** Only one can be picked, so the check is round. */
+  one?: boolean;
   rows: { label: string; note?: string; on: boolean; onToggle: () => void }[];
 }) {
   return (
@@ -70,7 +73,7 @@ export function ChoiceRows({
         >
           <span className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + BODY_4A}>{r.label}</span>
           {r.note && <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_5A}>{r.note}</span>}
-          <Check checked={r.on} onChange={r.onToggle} />
+          <Check shape={one ? 'circle' : undefined} checked={r.on} onChange={r.onToggle} />
         </label>
       ))}
     </SettingsList>

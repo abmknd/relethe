@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { BODY_4A, ButtonText, Chip, ConfirmDialog, SettingsField } from '../ds';
-import { dateOf, meetings, openSlots, type When } from './upcomingStore';
+import { BODY_4A, ButtonText, Chip, ConfirmDialog, greenSuccessToast, SettingsField } from '../ds';
+import type { Meeting } from './upcomingData';
+import { cancelMeeting, dateOf, meetings, moveMeeting, openSlots, type When } from './upcomingStore';
 
 /** The note that goes with a change of plan. Optional, and theirs to read.
  *  Untitled: the placeholder is the whole ask (the complex confirm's rule). */
@@ -61,7 +62,7 @@ export function PickTimeDialog({ name, title, action, onConfirm, onCancel, onDro
 export function CancelMeetingDialog({ name, when, onConfirm, onCancel }: {
   name: string;
   when: string;
-  onConfirm: () => void;
+  onConfirm: (note: string) => void;
   onCancel: () => void;
 }) {
   const [note, setNote] = useState('');
@@ -75,10 +76,45 @@ export function CancelMeetingDialog({ name, when, onConfirm, onCancel }: {
       body={`${first} is told that ${when} is off, and the time opens up again. You stay matched.`}
       action="CANCEL MEETING"
       cancel="KEEP IT"
-      onConfirm={onConfirm}
+      onConfirm={() => onConfirm(note.trim())}
       onCancel={onCancel}
     >
       <Note first={first} value={note} onChange={setNote} />
     </ConfirmDialog>
+  );
+}
+
+/** RESCHEDULE, wherever it is pressed: pick a time, or call the meeting off. */
+export function MoveMeeting({ meeting, onClose, onDone }: { meeting: Meeting; onClose: () => void; onDone?: () => void }) {
+  const [dropping, setDropping] = useState(false);
+  const { name, handle } = meeting;
+  const first = name.split(' ')[0];
+  const done = (text: string) => {
+    onClose();
+    onDone?.();
+    greenSuccessToast(text);
+  };
+  return dropping ? (
+    <CancelMeetingDialog
+      name={name}
+      when={dateOf(meeting.when)}
+      onConfirm={(note) => {
+        cancelMeeting(handle, note);
+        done(`Cancelled. ${first} has been told.`);
+      }}
+      onCancel={onClose}
+    />
+  ) : (
+    <PickTimeDialog
+      name={name}
+      title={`Move your meeting with ${first}?`}
+      action="MOVE MEETING"
+      onDrop={() => setDropping(true)}
+      onConfirm={(when, note) => {
+        moveMeeting(handle, when, note);
+        done(`Moved to ${dateOf(when)}. ${first} has been told.`);
+      }}
+      onCancel={onClose}
+    />
   );
 }

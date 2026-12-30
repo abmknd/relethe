@@ -1,25 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Avatar, Button, EmptyState, Icon, PersonGlance, SectionLabel, Tag, BODY_4A, TITLE_2, TITLE_3 } from '../ds';
+import { Avatar, Button, EmptyState, Icon, PersonGlance, SectionLabel, Tag, useMessage, BODY_4A, TITLE_2, TITLE_3 } from '../ds';
 import { ArrowRight01SharpIcon, BulbIcon, ComputerIcon, Message01Icon, MoreHorizontalCircle01Icon, SmileIcon } from '../../assets/system-icons';
-import { PeekingCat } from '../../assets/spot-illustrations';
-import { ME, personOf, type House } from './roomsSeed';
+import { ME, personOf } from './roomsSeed';
 import { firstOf, houseOpen, toggleCaptions, toggleShare, type Live } from './roomsStore';
 import { CallChat, CallClock, CameraToggle, MicToggle, Tool, Waiting } from './callParts';
 import { MicAndCamera } from './callDevices';
 import { CALL_LINE, CALL_PAGE, useStill } from './callPage';
-import { Emojis, Fold, FootPop, Over, Said, Switch } from './callPageParts';
-import { Stage } from './salonStage';
-import { presenterOf, useSizes, useStage } from './salonLayout';
+import { Emojis, Fold, FootPop, Said, Switch } from './callPageParts';
+import { MatchStage } from './matchStage';
+import { Listeners } from './salonStage';
+import { MatchScreen } from './matchScreen';
+import { matchLayout, type Big, type Corner } from './matchLayout';
+import { presenterOf, useSizes, type Rect } from './salonLayout';
 import { MatchDoor } from './matchDoor';
 import { personaFor } from './personas';
 import { meetings } from './upcomingStore';
-import { leaveCall, matchLeft, openCall, quitCall } from './matchCallStore';
+import { askToShare, leaveCall, openCall, quitCall, seen, toNudge } from './matchCallStore';
 
 /**
  * A MATCH'S CALL (2026-12-28): the salon's call for two. Before it opens,
- * `matchDoor.tsx`. In it, two pictures the same size; pressing one makes it large
- * with the other in its corner. Nobody hosts, so there is no People list, hand to
+ * `matchDoor.tsx`. In it (owner's design, `Match call.html`), they fill the call and
+ * you are small in a corner, or you are alone until they come. Nobody hosts, so there is no People list, hand to
  * raise, link, or ending it for both. The Brief stays beside it: who they are, and
  * what to talk about.
  */
@@ -48,63 +50,72 @@ function Starters({ who }: { who: string }) {
 
 type Side = 'brief' | 'chat' | null;
 
-/** You pressed LEAVE. They may still be there. */
-export function MatchLeft({ h }: { h: House }) {
-  useStill();
-  return createPortal(
-    <section aria-label="You left the call" className={CALL_PAGE}>
-      <Over art={<PeekingCat size={120} />} title="You left the call" body={`${firstOf(h.host)} is still there.`}>
-        <Button tone="subtle" onClick={() => openCall(h)}>GO BACK IN</Button>
-        <Button
-          tone="neutral"
-          onClick={() => {
-            houseOpen.set(false);
-            matchLeft.set(null);
-          }}
-        >
-          CLOSE
-        </Button>
-      </Over>
-    </section>,
-    document.body,
-  );
-}
-
 export function MatchCall({ l, unread, onRead }: { l: Live; unread: number; onRead: () => void }) {
   const { h, phase } = l;
   const first = firstOf(h.host);
+  const message = useMessage({ name: h.host, handle: personOf(h.host).handle, avatar: personOf(h.host).avatar });
   const [side, setSide] = useState<Side>(null);
-  const [pin, setPin] = useState<string | null>(null);
-  const [flipped, setFlipped] = useState(true);
+  const [corner, setCorner] = useState<Corner>('br');
+  const [even, setEven] = useState(false);
+  const [full, setFull] = useState(false);
+  const shrink = useCallback(() => setFull(false), []);
+  /* Their screen comes up large, and when a screen goes, they are large again. */
+  const theirs = Boolean(presenterOf(l));
+  const [was, setWas] = useState(theirs);
+  const [large, setBig] = useState<Big>(theirs ? 'screen' : 'them');
+  if (was !== theirs) {
+    setWas(theirs);
+    setBig(theirs ? 'screen' : 'them');
+    setFull(false);
+  }
   const [gear, setGear] = useState(false);
   const root = useRef<HTMLElement>(null);
   const field = useRef<HTMLDivElement>(null);
   const inIt = phase === 'in';
   const { W, H, vw } = useSizes(root, field, inIt);
   const phone = vw < 740;
-  const stage = useStage(l, { W, H, phone, pin, even: false, flipped });
+  const here = h.on.includes(h.host);
+  const screen = here && (Boolean(l.sharing) || theirs);
+  const big: Big = !here ? 'me' : large === 'screen' && !screen ? 'them' : large;
+  const sideBySide = even && !phone && big !== 'screen' && here;
+  const at = matchLayout(W, H, { big, screen, mine: Boolean(l.sharing), here, even, phone, corner });
+  /* Under their screen, the two of you are faces in a row, as a salon's listeners are. */
+  const row = theirs && big === 'screen';
+  const boxes = [at.them, at.me, at.screen].filter((x): x is Rect => Boolean(x));
+  const slack = Math.round(Math.max(0, Math.min(...boxes.map((b) => b[0]))));
+  const rise = -Math.round(Math.max(0, H - Math.max(...boxes.map((b) => b[1] + b[3]))) / 2);
+  /* The caption stands under the large picture, not the middle of the row. */
+  const main = phone || sideBySide ? undefined : at[big];
+  const inset: [number, number] = main ? [Math.round(main[0]), Math.round(W - main[0] - main[2])] : [0, 0];
+  const enlarge = (b: Big) => {
+    if (!phone) setEven(false);
+    setBig(b);
+  };
   const chatting = side === 'chat';
   useEffect(() => {
     if (chatting && unread > 0) onRead();
   });
   useStill();
+  /* Back in the full call, you can see for yourself that they came. */
+  useEffect(seen, []);
   const flipSide = (k: Exclude<Side, null>) => setSide(side === k ? null : k);
   const share = () => {
-    setFlipped(true);
-    setPin(null);
+    setBig(l.sharing ? 'them' : 'screen');
+    setFull(false);
     toggleShare();
   };
-  /* The one you press comes up large: your screen, or you. */
-  const swap = () => {
-    setFlipped(!flipped);
-    setPin(ME);
-  };
   const gutter = phone ? 12 : 32;
-  const theirs = Boolean(presenterOf(l));
-  const banner = l.them === 'gone'
+  const banner: { n: string; who: string; text: string; act?: string; tone?: 'outline'; go?: () => void } | null = l.them === 'gone'
     ? { n: h.host, who: first, text: 'lost connection. They can come straight back in.' }
-    : l.sharing ? { n: ME, who: 'You', text: 'are sharing your screen.', stop: share }
-      : theirs ? { n: h.host, who: first, text: 'is sharing their screen.' } : null;
+    : !here ? (l.nudged ? { n: h.host, who: first, text: 'knows you’re here.' } : { n: ME, who: 'You’re', text: 'alone in the call.', act: `NUDGE ${first.toUpperCase()}`, tone: 'outline', go: () => {
+      toNudge();
+      message?.();
+    } })
+    : l.sharing ? { n: ME, who: 'You', text: 'are sharing your screen.', act: 'STOP', go: share }
+      : theirs ? { n: h.host, who: first, text: l.turn ? 'is sharing their screen. You asked to share.' : 'is sharing their screen.', ...(l.turn ? {} : { act: 'ASK TO SHARE', go: askToShare }) }
+        : l.turn === 'yours' ? { n: h.host, who: first, text: 'is done. It’s your turn to share.', act: 'SHARE SCREEN', go: share } : null;
+  /* One screen at a time, and nobody to show it to until they come. */
+  const noShare = theirs ? `${first} is sharing` : !here && !l.sharing ? `${first} isn’t here yet` : undefined;
   const tab = (k: Exclude<Side, null>, name: string) => (
     <button
       type="button"
@@ -128,42 +139,48 @@ export function MatchCall({ l, unread, onRead }: { l: Live; unread: number; onRe
                 <h1 className={'min-w-0 truncate text-[var(--text-default-heading)] ' + (phone ? TITLE_3 : TITLE_2)}>{h.title}</h1>
               </div>
               <span className={'flex shrink-0 items-center gap-[8px] text-[var(--text-default-heading)] ' + BODY_4A}>
-                <span aria-hidden className="size-[8px] rounded-full bg-[var(--color-green-700)]" />
-                <span className="sr-only">On for</span>
-                <CallClock since={h.at} />
+                {l.them !== 'away' && (
+                  <>
+                    <span aria-hidden className="size-[8px] rounded-full bg-[var(--color-green-700)]" />
+                    <span className="sr-only">On for</span>
+                    <CallClock since={h.at} />
+                  </>
+                )}
               </span>
             </header>
 
-            {banner && (
-              <div key={banner.n + banner.text} className="salon-ease shrink-0 overflow-hidden" style={{ paddingInline: gutter + (phone ? 0 : stage.slack) }}>
+            {banner && W > 0 && (
+              <div key={banner.n + banner.text} className="salon-ease shrink-0 overflow-hidden" style={{ paddingInline: gutter + (phone ? 0 : slack) }}>
                 <div role="status" className="salon-banner flex items-center gap-[12px] rounded-b-[12px] bg-[var(--surface-primary-subtle)] px-[14px] py-[10px]">
                   <Avatar name={personOf(banner.n).avatar} person={banner.n} size="sm" />
                   <p className={'min-w-0 flex-1 text-[var(--text-default-heading)] ' + BODY_4A}><span className="text-[var(--text-primary-default)]">{banner.who}</span> {banner.text}</p>
-                  {banner.stop && <Button size="row" tone="on-color" onClick={banner.stop}>STOP</Button>}
+                  {banner.go && <Button size="row" tone={banner.tone ?? 'on-color'} onClick={banner.go}>{banner.act}</Button>}
                 </div>
               </div>
             )}
 
-            <div className="min-h-0 flex-1 pt-[20px]" style={{ paddingInline: gutter }}>
+            <div className="min-h-0 flex-1" style={{ paddingInline: gutter, paddingTop: phone || banner ? 12 : 20 }}>
               <div ref={field} className="relative size-full">
-                {W > 0 && <Stage l={l} stage={stage} pin={pin} onPin={(n) => setPin(pin === n ? null : n)} flipped={flipped} onFlip={swap} />}
+                {W > 0 && <MatchStage l={l} at={at} big={big} even={sideBySide} phone={phone} corner={corner} W={W} H={H} onBig={enlarge} onCorner={setCorner} onExpand={() => setFull(true)} />}
               </div>
             </div>
 
-            <Said l={l} width={W} phone={phone} gutter={gutter} rise={stage.rise} under={phone ? 10 : 20} />
+            <Said l={full ? { ...l, line: undefined } : l} width={W - inset[0] - inset[1]} inset={inset} phone={phone} gutter={gutter} rise={rise} under={row ? 8 : phone ? 10 : 20} />
+            {row && <Listeners call l={l} up={[]} width={W} phone={phone} onPin={(n) => enlarge(n === ME ? 'me' : 'them')} toPeople={() => undefined} />}
 
             <footer className={'flex shrink-0 items-center justify-center px-[8px] ' + (phone ? 'h-[64px] gap-[12px]' : 'h-[72px] gap-[8px]')}>
               <MicToggle on={l.mic} bare={phone} />
               <CameraToggle on={l.cam} bare={phone} />
               {!phone && <span aria-hidden className="w-[12px]" />}
-              {!phone && <Tool glyph={ComputerIcon} label={theirs ? `${first} is sharing` : l.sharing ? 'Stop sharing' : 'Share your screen'} on={Boolean(l.sharing)} off={theirs} onClick={share} />}
+              {!phone && <Tool glyph={ComputerIcon} label={noShare ?? (l.sharing ? 'Stop sharing' : 'Share your screen')} on={Boolean(l.sharing)} off={Boolean(noShare)} onClick={share} />}
               {!phone && <FootPop glyph={SmileIcon} label="React" width={252} pill>{(shut) => <div className="flex justify-between p-[6px]"><Emojis done={shut} /></div>}</FootPop>}
               <FootPop glyph={MoreHorizontalCircle01Icon} label="More" width={280}>
                 {(shut) => (
                   <div className="flex flex-col p-[8px]">
                     {phone && <div role="group" aria-label="React" className="mb-[4px] flex justify-between border-b border-[var(--border-neutral-default)] pb-[4px]"><Emojis done={shut} /></div>}
                     <Switch name="Captions" on={l.captions} onChange={toggleCaptions} />
-                    {phone && <Switch name="Share your screen" on={Boolean(l.sharing)} off={theirs} onChange={share} />}
+                    {!phone && <Switch name="Side by side" on={even} off={!here || big === 'screen'} onChange={() => setEven(!even)} />}
+                    {phone && <Switch name="Share your screen" on={Boolean(l.sharing)} off={Boolean(noShare)} onChange={share} />}
                     <button
                       type="button"
                       className={CALL_LINE}
@@ -208,12 +225,13 @@ export function MatchCall({ l, unread, onRead }: { l: Live; unread: number; onRe
               {side === 'chat' && <CallChat className="min-h-0 flex-1" signed="top" />}
             </div>
           </aside>
+          {full && theirs && <MatchScreen l={l} vw={vw} onClose={shrink} />}
           <MicAndCamera l={l} open={gear} onClose={() => setGear(false)} />
         </>
       ) : (
         <div className="flex min-h-0 flex-1 items-center justify-center">
           <div className="w-full max-w-[400px]">
-            {phase === 'joining' && <EmptyState small kind="empty" art={Waiting} title="Opening the call" body={`Connecting you to ${first}.`} />}
+            {phase === 'joining' && <EmptyState small kind="empty" art={Waiting} title="Opening the call" body={l.them === 'here' ? `Connecting you to ${first}.` : `${first} isn’t here yet, so you’re the first in.`} />}
             {phase === 'lost' && <EmptyState small kind="empty" art={Waiting} title="Reconnecting" body={`Your connection dropped. ${first} can see you’re coming back.`} />}
             {phase === 'failed' && (
               <EmptyState

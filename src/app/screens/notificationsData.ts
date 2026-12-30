@@ -75,7 +75,7 @@ export type NotificationKind = Exclude<NotificationFilter, 'All'>;
  * dot and the weight on the name.
  */
 export type NotificationLead =
-  | { person: string; avatar: AvatarName }
+  | { person: string; avatar?: AvatarName }
   | { glyph: ComponentType<{ size?: number }> };
 
 /**
@@ -107,7 +107,7 @@ export const NOTIFICATIONS: NotificationRecord[] = [
   {
     id: 'n5', kind: 'Matching', day: 'Today', when: '12:20 pm', unread: true,
     lead: { person: 'Marcus Webb', avatar: 'marcus-webb' },
-    text: [{ strong: 'Marcus Webb' }, ' endorsed you after your call. It shows on your profile now.'],
+    text: [{ strong: 'Marcus Webb' }, ' endorsed you after your call. You earned ', { strong: '10 karmas' }, '.'],
     from: 'Matching',
   },
   {

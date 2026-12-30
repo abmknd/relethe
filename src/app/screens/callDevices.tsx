@@ -7,6 +7,7 @@ import type { Live } from './roomsStore';
 import { createStore } from './store';
 import { CameraToggle, MicToggle, VoiceBars } from './callParts';
 import { CameraPicture } from './salonStage';
+import { chime } from './chime';
 
 /** TEST DEVICES (owner's design, 2026-12-27): how you look, which devices are in
  *  use, and whether they work. Sample devices; the prototype asks for none. */
@@ -51,24 +52,6 @@ function DevicePick({ k, name }: { k: Kind; name: string }) {
       </div>
     </div>
   );
-}
-
-/** Two soft notes, so you can hear which speaker is in use. */
-function chime() {
-  const a = new AudioContext();
-  for (const [hz, wait] of [[523, 0], [784, 0.28]]) {
-    const o = a.createOscillator();
-    const g = a.createGain();
-    const t = a.currentTime + wait;
-    o.frequency.value = hz;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.12, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-    o.connect(g).connect(a.destination);
-    o.start(t);
-    o.stop(t + 1);
-  }
-  window.setTimeout(() => void a.close(), 1600);
 }
 
 export function MicAndCamera({ l, open, onClose }: { l: Live; open: boolean; onClose: () => void }) {

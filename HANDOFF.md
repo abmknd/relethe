@@ -7,9 +7,9 @@ the rules that govern it, and the things that were learned the hard way.
 place dates and status are kept: **[Relethe Launch Plan](https://app.notion.com/p/43dc106a400881b48505dc2ef5fb7bf4)**
 in Notion. This file holds the rules and traps, not the schedule.
 
-**Folder:** `C:\Users\Beably\relethe` · **Branch:** `match-call`, which goes
-straight into `main` through a PR (opened 2026-12-28; it carries everything
-since 22 December, Rooms and both calls included). **relethe.com updates only
+**Folder:** `C:\Users\Beably\relethe` · **Branch:** `match-call-2`, cut
+from `main` on 2026-12-28 after PR #129 merged; its own PR into `main` was opened
+the same day. **relethe.com updates only
 when `main` does**: a merge into `front-end-demo-updates` makes a preview and
 nothing more. Merging is the owner's. Once it is merged, new work needs a new
 branch from `main` and a new PR. Run `gh pr list` and `git status -sb` for the
@@ -27,7 +27,7 @@ self-contained.
 
 ```text
 We are working on Relethe's front end in C:\Users\Beably\relethe (the ONE
-folder; a standalone git clone on branch match-call). Read these
+folder; a standalone git clone on branch match-call-2). Read these
 before touching anything, in this order:
 
   1. HANDOFF.md            state, rules, traps, open flags. START HERE.
@@ -56,8 +56,8 @@ NEXT, IN THIS ORDER:
   1. The SALON'S CALL was rebuilt to the owner's own design (`Salon call.html`,
      2026-12-27). The design stands: don't redesign it unasked.
   2. Batch 1C, the screens that don't exist yet. The match call is built (lobby
-     and call; 2026-12-28), with the owner's notes in. Next is the review
-     after a call, which also asks whether they were who you expected.
+     and call; 2026-12-28), with the owner's notes in, and so are
+     the review after it and a match's messages. Next: missed calls.
 HANDOFF.md section 1, "Batch 1C: before you start", has the detail. Desktop
 only: phones wait for 1E. On screen the feature is always ROOMS, though the
 owner may call it "communities". Read "Batch 1B" too: its audits are rules.
@@ -344,7 +344,8 @@ design.md 5.15.3 and 5.15.4 hold the rules. The files:
 |---|---|
 | `screens/synthChat.tsx`, `synthChatStore.ts` | Synth's middle column. The owner's two screens word for word; what Synth says on other branches is invented and listed in the Feedback States spec |
 | `screens/fillPanel.ts` | `FILL_WINDOW`. A page that uses it sets `data-fill`, and `PrototypePage` keeps its column still while a taller aside scrolls |
-| `screens/endorsedStore.ts` | `endorse(name)`, `unendorse(handle)`: shared by Endorsed, Insights and Synth |
+| `screens/endorsedStore.ts` | `endorse(name)`, `unendorse(handle)`: shared by Endorsed, Insights, Synth and the call review |
+| `screens/endorsedYou.ts` | Someone endorses you: the line in your messages, the toast, the bell and 10 karma |
 | `screens/personaActivity.ts` | Replies and echoes for every persona's profile |
 | `DisavowContext` | `{has, add, retract}`. A disavowed person's FOLLOW reads DISAVOWED anywhere |
 
@@ -406,6 +407,9 @@ structure and words were kept; its hand-made parts became ours.
 | `salonStage.tsx`, `salonLayout.ts` | The pictures, the shared screen and the listeners; the sizes they take |
 | `salonFloat.tsx`, `callDevices.tsx` | The small window while you present; the Test devices dialog |
 | `matchCall.tsx`, `matchDoor.tsx` | A match's call; the lobby before it |
+| `matchStage.tsx`, `matchLayout.ts`, `matchScreen.tsx` | Its pictures; where they go; the other person's screen, expanded |
+| `callReview.tsx` | The page after a match's call, and its three-step review in KYC's parts |
+| `matchThread.ts`, `matchDm.tsx`, `dmStore.ts` | A match's introduction; the booked call as a message, nudge and openers in Messages; what is said this session |
 | `matchCallStore.ts`, `matchTalk.ts` | Its steps and the `?call=` scenes; sample talk |
 | `callPage.ts`, `callPageParts.tsx` | What the two full-screen calls share |
 | `captions.ts` | Captions: one line, at the speed of speech |
@@ -660,19 +664,22 @@ check both.
 **The match call is built** (2026-12-28; rules in design.md 5.20, "A match's
 call"). To see it: Matches > Upcoming > JOIN CALL. `/prototype?call=late` (they
 don't turn up), `gone` (their connection drops), `lost` (yours does) and `failed`
-(it won't open) show the rest; `presenting` has them share their screen. JOIN CALL opens at
+(it won't open) show the rest; `presenting` has them share their screen, and `alone` lets you
+go in before they come (then press NUDGE, which goes through Messages). JOIN CALL opens at
 any time in the prototype. Shrinking is two steps in both calls: the floating
 window, then the disc. One person shares a screen at a time.
 
 **Decided (owner, 2026-12-28):** suggestions show the name and photo.
 "Is this who you expected?" is not asked before the call. It is a step of the
-review after it, and its design is still to be decided with the owner.
-**Claude's choices, for the owner to confirm:** two pictures the same size; the
+review after it (`callReview.tsx`), built 2026-12-28 with the owner's notes in. Emails are only named in the prototype: none is sent, and the introduction
+email's own page isn't designed.
+The call follows the owner's `Match call.html`, apart from its top bar.
+**Claude's choices, for the owner to confirm:** the
 ice breakers as the conversation starters; the page on your shared screen in a
 match's call is Mill's On Liberty (Berlin is still in copyright).
 
 **The rest of 1C** is listed in the Launch Plan. Suggested order: the
-review after the call, missed calls, a meeting that couldn't be scheduled,
+missed calls, a meeting that couldn't be scheduled,
 sign-in, Premium activated, and admin last, since it is the first to be cut.
 
 ---

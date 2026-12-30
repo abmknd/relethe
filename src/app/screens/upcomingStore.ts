@@ -1,4 +1,5 @@
 import { createStore } from './store';
+import { note as say, write } from './dmStore';
 import { MEETINGS, WEEK, type Meeting, type WeekRow } from './upcomingData';
 
 /** One bookable moment: a row of the week and a time in it. */
@@ -29,12 +30,53 @@ const inOrder = (ms: Meeting[]): Meeting[] =>
       state: i === 0 ? 'next' : 'upcoming',
     }));
 
-export const moveMeeting = (handle: string, when: When) =>
+const byHandle = (handle: string) => meetings.get().find((m) => m.handle === handle);
+const firstOf = (m: Meeting) => m.name.split(' ')[0];
+
+/** Every change of plan is said in your messages with them, with your note. */
+export function moveMeeting(handle: string, when: When, note = '') {
+  const was = byHandle(handle);
+  if (was) say(was.name, `You moved the call to ${dateOf(when)} (EST). ${firstOf(was)} has been told.`, { yours: true, plan: true });
+  if (was && note) write(was.name, note);
   meetings.set((ms) =>
-    inOrder(ms.map((m) => (m.handle === handle ? { ...m, when, moved: 'you' as const, confirmed: false, day: DATE[when.day], time: `${when.time} (est)` } : m))),
+    inOrder(ms.map((m) => (m.handle === handle ? { ...m, when, moved: 'you' as const, mine: true, confirmed: false, day: DATE[when.day], time: `${when.time} (est)` } : m))),
   );
-export const cancelMeeting = (handle: string) =>
-  meetings.set((ms) => inOrder(ms.filter((m) => m.handle !== handle)));
+}
+const drop = (handle: string) => meetings.set((ms) => inOrder(ms.filter((m) => m.handle !== handle)));
+export function cancelMeeting(handle: string, note = '') {
+  const was = byHandle(handle);
+  if (was) say(was.name, `You cancelled the call. ${firstOf(was)} has been told.`, { bad: true, yours: true });
+  if (was && note) write(was.name, note);
+  drop(handle);
+}
+/** CONFIRM CALL, in your messages. It takes both of you, and the thread says who has. */
+export function confirmMeeting(handle: string) {
+  const m = byHandle(handle);
+  if (!m) return;
+  meetings.set((ms) => ms.map((x) => (x.handle === handle ? { ...x, mine: true } : x)));
+  const both = `You’re both confirmed for ${dateOf(m.when)} (EST).`;
+  if (m.confirmed || m.moved === 'them') {
+    say(m.name, both, { yours: true, plan: true });
+    return;
+  }
+  say(m.name, `You confirmed the call. We’ll say when ${firstOf(m)} does.`, { yours: true, plan: true });
+  /* They have the same button. In the prototype they press it a little later. */
+  window.setTimeout(() => {
+    const now = byHandle(handle);
+    if (!now?.mine || now.confirmed || now.when !== m.when) return;
+    meetings.set((ms) => ms.map((x) => (x.handle === handle ? { ...x, confirmed: true } : x)));
+    say(m.name, `${firstOf(m)} confirmed too. ${both}`, { plan: true });
+  }, 5000);
+}
+/** Whoever you have met this session, and when it was booked for. */
+export const metOn = createStore<Record<string, string>>({});
+export function meetingDone(name: string, mins: number) {
+  const m = meetings.get().find((x) => x.name === name);
+  if (!m) return;
+  metOn.set((all) => ({ ...all, [name]: dateOf(m.when) }));
+  say(name, `You and ${firstOf(m)} met for ${mins} ${mins === 1 ? 'minute' : 'minutes'}.`, { met: true });
+  drop(m.handle);
+}
 
 /** The week as the meetings leave it: a slot with someone in it is booked, a
  *  slot someone left is open again, a slot you closed stays closed. */
@@ -65,7 +107,7 @@ export const openSlots = (ms: Meeting[]): When[] =>
     .sort(sooner);
 
 /** "Fri, Oct 18, 6:00 PM", for a chip or a sentence. */
-export const dateOf = (w: When) => {
+export function dateOf(w: When) {
   const up = (x: string) => x[0].toUpperCase() + x.slice(1).toLowerCase();
   return `${up(w.day)}, ${up(DATE[w.day].split(',')[0])}, ${w.time}`;
-};
+}

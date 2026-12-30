@@ -2,7 +2,7 @@ import { useContext, useState } from 'react';
 import { NoUpcoming } from '../../assets/spot-illustrations';
 import {
   AppGoContext, AvatarStack, BadgeButton, BadgeText, ButtonPair, ButtonTextCap, EmptyState,
-  PageBar, Panel, PanelInfoCard, PoolBar, SubCard, blueUpdateToast, greenSuccessToast, useMessage, UserHeader, 
+  PageBar, Panel, PanelInfoCard, PoolBar, SubCard, blueUpdateToast, useMessage, UserHeader, 
 } from '../ds';
 import {
   CalendarSetting02Icon, CalendarUpload02Icon, CopyIcon, MessageAdd01Icon, Notification01Icon, PauseIcon, PlayIcon,
@@ -12,10 +12,10 @@ import {
   MEETINGS_DONE, MEETINGS_TARGET,
   type Meeting, type WeekRow,
 } from './upcomingData';
-import { cancelMeeting, dateOf, meetings, moveMeeting, weekWith } from './upcomingStore';
+import { dateOf, meetings, weekWith } from './upcomingStore';
 import { meet } from './matchCallStore';
 import { MeetingTag } from './meetingTag';
-import { CancelMeetingDialog, PickTimeDialog } from './meetingDialogs';
+import { MoveMeeting } from './meetingDialogs';
 
 /**
  * MATCHES / UPCOMING — `matches / upcoming` 1085:19187.
@@ -35,8 +35,7 @@ const CARD = 'rounded-[16px] bg-[var(--surface-neutral-default)]';
  *  is; then its buttons. Any of them can be moved, only the next can be joined,
  *  and calling one off is inside RESCHEDULE. */
 function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean }) {
-  const [asking, setAsking] = useState<null | 'move' | 'drop'>(null);
-  const first = meeting.name.split(' ')[0];
+  const [moving, setMoving] = useState(false);
   const message = useMessage({ name: meeting.name, handle: meeting.handle, avatar: meeting.avatar });
   return (
     <article
@@ -59,34 +58,10 @@ function MeetingCard({ meeting, divided }: { meeting: Meeting; divided: boolean 
         {meeting.signal.map((x, i) => (typeof x === 'string' ? x : <span key={i} className="text-[var(--text-default-highlight-blue)]">{x.link}</span>))}
       </SubCard>
       <ButtonPair
-        quiet={{ label: 'RESCHEDULE', onClick: () => setAsking('move') }}
+        quiet={{ label: 'RESCHEDULE', onClick: () => setMoving(true) }}
         main={meeting.actions ? { label: 'JOIN CALL', onClick: () => meet(meeting.name, dateOf(meeting.when)) } : null}
       />
-      {asking === 'move' && (
-        <PickTimeDialog
-          name={meeting.name}
-          title={`Move your meeting with ${first}?`}
-          action="MOVE MEETING"
-          onDrop={() => setAsking('drop')}
-          onConfirm={(when) => {
-            setAsking(null);
-            moveMeeting(meeting.handle, when);
-            greenSuccessToast(`Moved to ${dateOf(when)}. ${first} has been told.`);
-          }}
-          onCancel={() => setAsking(null)}
-        />
-      )}
-      {asking === 'drop' && (
-        <CancelMeetingDialog
-          name={meeting.name}
-          when={dateOf(meeting.when)}
-          onConfirm={() => {
-            cancelMeeting(meeting.handle);
-            greenSuccessToast(`Cancelled. ${first} has been told.`);
-          }}
-          onCancel={() => setAsking(null)}
-        />
-      )}
+      {moving && <MoveMeeting meeting={meeting} onClose={() => setMoving(false)} />}
     </article>
   );
 }

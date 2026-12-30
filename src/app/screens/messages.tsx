@@ -1,8 +1,8 @@
 import { useContext, useEffect, useRef, useState } from 'react';
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type { AvatarName } from '../../assets/avatars';
 import {
-  AppGoContext, Avatar, AvatarStack, BadgeButton, BadgeIcon, BadgeText, Bubble, CHAT_GAP, ChatComposer, Check, chatRun, RUN, type Said, Chip, ConfirmDialog, EmptyState, Icon, Modal, readImage, blueUpdateToast, greenSuccessToast,
+  AppGoContext, Avatar, AvatarStack, BadgeButton, BadgeIcon, Bubble, ChatComposer, Check, chatRun, RUN, type Said, ConfirmDialog, EmptyState, Icon, Modal, readImage, blueUpdateToast, greenSuccessToast,
   MessageMeta, SettingsBar, SearchBar, TabBar, Tag,
   OptionsMenu, PersonLinkContext, ToggleButton, VerifiedBadge, type PersonRef,
   BODY_4A, BODY_5A, TITLE_2, TITLE_4B, TITLE_6, 
@@ -14,13 +14,20 @@ import {
 import { Brandmark } from '../components/landing/brand';
 import { PeekingCat } from '../../assets/spot-illustrations';
 import {
-  CHAT_PARTNER, CONVERSATIONS, SUGGESTIONS, THREAD,
+  CHAT_PARTNER, CONVERSATIONS, THREAD,
   type ChatEntry, type Conversation,
 } from './messagesData';
 import { ME } from './appDemo';
 import { PERSONAS, personaFor } from './personas';
-import { PickTimeDialog } from './meetingDialogs';
-import { dateOf } from './upcomingStore';
+import { MoveMeeting, PickTimeDialog } from './meetingDialogs';
+import { dateOf, meetings } from './upcomingStore';
+import { MEETINGS } from './upcomingData';
+import { live } from './roomsStore';
+import { clockNow, dmOpen, dms, note as say, tell } from './dmStore';
+import { matchOf, matchThread, withMeeting } from './matchThread';
+import { MatchFoot, MeetingMessage } from './matchDm';
+import { useCall } from './matchCallStore';
+import { MeetingTag } from './meetingTag';
 import { FILL_WINDOW } from './fillPanel';
 
 /**
@@ -95,7 +102,7 @@ function ConversationRow({
               {conv.name}
             </span>
             {conv.verified && <VerifiedBadge label={`${conv.name} is verified`} />}
-            <BadgeIcon size="xs" />
+            <span aria-hidden className="size-[4px] shrink-0 rounded-full bg-[var(--icons-neutral-subtle)]" />
             <span className={'shrink-0 text-[var(--text-default-placeholder)] ' + BODY_4A}>
               {conv.time}
             </span>
@@ -240,8 +247,8 @@ function ReletheMark() {
  *
  *  THE PERSON IS A LINK to their profile, here and only here: the list on the
  *  left picks a thread and the column on the right is already about them.
- *  After the name, "Matched" on the badge that says "Upcoming" on that page,
- *  where Relethe made the introduction; under it, when they were last here (owner, 2026-12-21). */
+ *  After the name, the tag they have in Matches, or none if Relethe didn't introduce
+ *  you (owner, 2026-12-28); under it, when they were last here. */
 function ChatHeader({ p, onBack, onLeave, onDelete }: {
   p: Partner;
   /** One column wide, the thread covers the list: this brings it back. */
@@ -278,7 +285,7 @@ function ChatHeader({ p, onBack, onLeave, onDelete }: {
               {p.name}
             </button>
             {p.verified && <VerifiedBadge label={`${p.name} is verified`} />}
-            {p.matched && <BadgeText tone="primary">Matched</BadgeText>}
+            {matchOf(p.name) && <MeetingTag name={p.name} />}
           </div>
           <span className={'mt-[2px] truncate text-[var(--text-default-placeholder)] ' + BODY_5A}>
             Last seen: {p.seen}
@@ -342,20 +349,19 @@ function ChatHeader({ p, onBack, onLeave, onDelete }: {
 
 /** Who said an entry, for the chat rule. Dates and notices end a run. */
 const saidBy = (e: ChatEntry): Said =>
-  e.kind === 'date' || e.kind === 'status' ? null : { who: e.kind, time: e.time };
+  e.kind === 'date' || e.kind === 'status' ? null : { who: e.kind === 'meeting' ? 'automated' : e.kind, time: e.time };
 
 /** `messages-area` 1145:10394 — the thread, in a 20 gutter. What is signed and
  *  how far apart things sit is `ds/chatRuns.ts`, not this file. */
 function ChatThread({
   entries,
-  onSuggest,
+  foot,
   partner,
 }: {
   entries: ChatEntry[];
   partner: { name: string; avatar?: AvatarName };
-  /** A suggestion chip drops its text into the reply field rather than sending
-   *  it, and the row goes: it has done its job. Absent, there is no row. */
-  onSuggest?: (text: string) => void;
+  /** What a match has waiting, over the field. */
+  foot?: ReactNode;
 }) {
   const said = entries.map(saidBy);
   return (
@@ -376,7 +382,15 @@ function ChatThread({
         if (e.kind === 'status') {
           return (
             <div key={i} data-node="1163:16220" className={'flex w-full ' + gap}>
-              <Bubble text={e.text} tone="status" />
+              <Bubble text={e.text} tone={e.bad ? 'status-off' : 'status'} />
+            </div>
+          );
+        }
+        if (e.kind === 'meeting') {
+          return (
+            <div key="meeting" className={RUN + ' ' + gap}>
+              <MeetingMessage name={partner.name} tail={signs} />
+              {signs && <MessageMeta side="in" time={e.time} mark={<ReletheMark />} />}
             </div>
           );
         }
@@ -415,7 +429,7 @@ function ChatThread({
             {signs && (
               <MessageMeta
                 side={e.kind}
-                time={e.time}
+                time={e.emailed ? `${e.time}, also by email` : e.time}
                 mark={
                   out ? (
                     <Avatar name="elena-voss" person="Elena Voss" size="xs" />
@@ -429,21 +443,7 @@ function ChatThread({
         );
       })}
 
-      {/* `message-suggestions` 1163:16885 — 52 tall: two 32 Chips at y=10, so
-          the row's own 10 is what separates the last bubble from the field.
-
-          THE CHIPS ARE `Size=md`, NOT THE COMPONENT'S DEFAULT `sm`. 1163:17187
-          is 160x32 and 1163:17199 is 164x32; `sm` draws 24 and takes the type
-          down to Body 5A with it. This is the axis-default trap again. */}
-      {onSuggest && (
-        <div className={'flex w-full flex-wrap gap-[8px] pb-[10px] ' + CHAT_GAP.between} data-node="1163:16885">
-          {SUGGESTIONS.map((s) => (
-            <Chip key={s} size="md" onClick={() => onSuggest(s)}>
-              {s}
-            </Chip>
-          ))}
-        </div>
-      )}
+      {foot && <div className="-mx-[20px]">{foot}</div>}
     </div>
   );
 }
@@ -528,16 +528,15 @@ function partnerFor(c: Conversation): Partner {
   if (c.name === CHAT_PARTNER.name) return CHAT_PARTNER;
   const p = personaFor({ avatar: c.avatar, name: c.name });
   const seen = c.seen ?? '1hr ago';
-  if (!p) return { ...CHAT_PARTNER, name: c.name, avatar: c.avatar, matched: Boolean(c.matched), seen };
+  if (!p) return { ...CHAT_PARTNER, name: c.name, avatar: c.avatar, seen };
   return {
     name: p.name,
     avatar: p.avatar ?? c.avatar,
     verified: p.verified ?? false,
     vocation: p.vocation,
-    matched: Boolean(c.matched),
     seen,
     bio: p.bio,
-    interests: p.interests,
+    interests: MEETINGS.find((m) => m.name === c.name)?.shared ?? p.interests,
     endorsers: p.endorsers,
     endorsementCount: p.endorsementCount,
     socials: p.socials,
@@ -548,13 +547,21 @@ function partnerFor(c: Conversation): Partner {
  *  message its preview shows; a new conversation opens empty. */
 function threadFor(c: Conversation, cleared: string[]): ChatEntry[] {
   if (cleared.includes(c.name)) return [];
-  if (c.name === CHAT_PARTNER.name) return THREAD;
-  if (c.fresh) return [];
+  const intro = matchThread(c.name) ?? [];
+  if (c.name === CHAT_PARTNER.name) return [...intro, ...THREAD];
+  if (c.fresh || c.quiet) return intro;
   return [
+    ...intro,
     { kind: 'date', label: c.day ?? 'Today' },
     { kind: 'in', text: c.full ?? c.preview, time: c.at ?? '09:00 AM' },
   ];
 }
+
+/** A row for someone the app has written to for you, whom you had no thread with. */
+const freshWith = (name: string): Conversation => {
+  const p = personaFor({ name });
+  return { name, avatar: p?.avatar as AvatarName, verified: p?.verified, time: 'now', preview: '', fresh: true };
+};
 
 /** What was said before, then what was said in this visit under its own
  *  "Today", unless the thread is already on today. */
@@ -582,7 +589,7 @@ export function MessagesView({
   // opens on it, so the prototype does too, and picking a row opens it.
   const [open, setOpen] = useState<string | null>(null);
   const [convs, setConvs] = useState<Conversation[]>(CONVERSATIONS);
-  const [sent, setSent] = useState<Record<string, ChatEntry[]>>({});
+  const sent = dms.use();
   const [draft, setDraft] = useState('');
   const [picking, setPicking] = useState(false);
   const field = useRef<HTMLInputElement>(null);
@@ -595,7 +602,7 @@ export function MessagesView({
   const [cleared, setCleared] = useState<string[]>([]);
   const list = empty
     ? []
-    : convs.map((c) => ({ ...c, unread: unread.includes(c.name) || (!readAll && c.unread) }));
+    : [...Object.keys(sent).filter((n) => !convs.some((c) => c.name === n) && !cleared.includes(n)).map(freshWith), ...convs].map((c) => ({ ...c, ...(sent[c.name] ? { preview: sent[c.name].preview, time: 'now' } : {}), unread: unread.includes(c.name) || (!readAll && c.unread) }));
   const current = list.find((c) => c.name === open) ?? null;
   const showThread = !empty && current !== null;
 
@@ -637,19 +644,25 @@ export function MessagesView({
    */
   const newChat = () => setPicking(true);
 
-  const add = (name: string, entry: ChatEntry, preview: string) => {
-    setSent((m) => ({ ...m, [name]: [...(m[name] ?? []), entry] }));
-    setConvs((cs) => cs.map((c) => (c.name === name ? { ...c, preview, time: 'now' } : c)));
-  };
+  /* A nudge brings you to one person's thread, with nothing in the field. */
+  const wanted = dmOpen.use();
+  useEffect(() => {
+    if (!wanted) return;
+    startWith({ name: wanted });
+    setDraft('');
+    dmOpen.set(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted]);
+
   const send = (text: string, extra: { file?: { name: string; src?: string }; voice?: string } = {}) => {
     if (!current) return;
     const entry: ChatEntry = {
       kind: 'out',
       text,
       ...extra,
-      time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase(),
+      time: clockNow(),
     };
-    add(current.name, entry, `You: ${text || extra.file?.name || 'Voice note'}`);
+    tell(current.name, entry, `You: ${text || extra.file?.name || 'Voice note'}`);
     if (text) setDraft('');
   };
   const attach = useRef<HTMLInputElement>(null);
@@ -657,17 +670,22 @@ export function MessagesView({
   const [requests, setRequests] = useState(false);
 
   const partner = current ? partnerFor(current) : null;
-  const entries = current ? withToday(threadFor(current, cleared), sent[current.name] ?? []) : [];
+  const booked = meetings.use().find((m) => m.name === current?.name);
+  /* In the call, its own window is on the page instead. */
+  /* From the row as it was: the list's preview is now whatever was said last. */
+  const calling = useCall(current?.name ?? '');
+  const said = { before: current ? threadFor(convs.find((c) => c.name === current.name) ?? current, cleared) : [], now: (current && sent[current.name]?.entries) || [] };
+  const all = booked && !calling ? withMeeting(said.before, said.now, Boolean(booked.actions)) : said;
+  const entries = withToday(all.before, all.now);
 
-  /* THE THREAD OPENS AT ITS NEWEST MESSAGE and stays there as you write. */
+  /* THE THREAD OPENS AT ITS NEWEST MESSAGE and stays there as you write, and when
+     the nudge comes up over the field. */
+  const alone = live.use()?.them === 'away';
   const scroll = useRef<HTMLDivElement>(null);
-  /* A suggestion is offered once: picked or passed by with a message of your
-     own, the row leaves that thread. */
-  const [suggested, setSuggested] = useState<string[]>([]);
   useEffect(() => {
     const el = scroll.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [open, entries.length, suggested.length]);
+  }, [open, entries.length, alone]);
 
   return (
     <div
@@ -722,7 +740,7 @@ export function MessagesView({
               onDelete={(forBoth) => {
                 const name = current.name;
                 setConvs((cs) => cs.filter((c) => c.name !== name));
-                setSent(({ [name]: _gone, ...rest }) => rest);
+                dms.set(({ [name]: _gone, ...rest }) => rest);
                 setCleared((c) => [...c, name]);
                 setOpen(null);
                 (forBoth ? greenSuccessToast : blueUpdateToast)(forBoth ? `Conversation deleted for you and ${name.split(' ')[0]}.` : 'Conversation deleted.');
@@ -741,14 +759,15 @@ export function MessagesView({
                 send('', { file: { name: file.name, src: image?.src } });
               }}
             />
-            {scheduling && (
+            {scheduling && booked && <MoveMeeting meeting={booked} onClose={() => setScheduling(false)} />}
+            {scheduling && !booked && (
               <PickTimeDialog
                 name={partner.name}
                 title={`Meet ${partner.name.split(' ')[0]}?`}
                 action="PROPOSE THIS TIME"
                 onConfirm={(when, note) => {
                   setScheduling(false);
-                  add(current.name, { kind: 'status', text: `You proposed ${dateOf(when)}. Waiting for ${partner.name.split(' ')[0]}.` }, 'You proposed a time.');
+                  say(current.name, `You proposed ${dateOf(when)}. Waiting for ${partner.name.split(' ')[0]}.`, { yours: true });
                   if (note) send(note);
                 }}
                 onCancel={() => setScheduling(false)}
@@ -763,14 +782,15 @@ export function MessagesView({
               <ChatThread
                 entries={entries}
                 partner={partner}
-                onSuggest={
-                  current.name === CHAT_PARTNER.name && !sent[current.name] && !suggested.includes(current.name)
-                    ? (text) => {
-                        setDraft(text);
-                        setSuggested((x) => [...x, current.name]);
-                        field.current?.focus();
-                      }
-                    : undefined
+                foot={
+                  <MatchFoot
+                    key={current.name}
+                    name={current.name}
+                    onSay={(text) => {
+                      setDraft(text);
+                      field.current?.focus();
+                    }}
+                  />
                 }
               />
             )}
@@ -802,6 +822,7 @@ export function MessagesView({
                 : 'Choose from your existing conversations, or start a new one.'
             }
             action="NEW CHAT"
+            tone="outline"
             glyph={PlusSignIcon}
             onAction={newChat}
           />

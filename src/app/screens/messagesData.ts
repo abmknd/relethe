@@ -13,7 +13,9 @@ import { GlobalIcon, Linkedin02Icon, SubstackIcon } from '../../assets/system-ic
  * EVERY STRING HERE IS THE FRAME'S. The conversation list, Marcus Jin's thread,
  * both date separators, the two reply suggestions and the right column are all
  * transcribed rather than written, because this is a finished screen and
- * inventing dialogue for it would put words in the design's mouth.
+ * inventing dialogue for it would put words in the design's mouth. Since
+ * 2026-12-28 a match's introduction comes from `matchThread.ts`, so it agrees with
+ * Matches and Upcoming, and Iris has a row.
  */
 
 export type Conversation = {
@@ -26,14 +28,14 @@ export type Conversation = {
   unread?: boolean;
   /** Started in this session (a MESSAGE button, NEW CHAT): no history. */
   fresh?: boolean;
-  /** Relethe put the two of you together: the title bar says MATCHED. */
-  matched?: boolean;
   /** Under the name in the title bar, after "Last seen:". Minutes, then hours,
    *  then the date. */
   seen?: string;
   /** When the preview's message was sent, for the thread it opens on. */
   day?: string;
   at?: string;
+  /** Nobody has written yet: the preview is Relethe's line, not theirs. */
+  quiet?: boolean;
   /** The whole message where the preview cuts it. */
   full?: string;
 };
@@ -43,24 +45,28 @@ export type Conversation = {
  *  falls back to her initials, which `Avatar` already draws. */
 export const CONVERSATIONS: Conversation[] = [
   {
-    name: 'Marcus Jin', avatar: 'marcus-jin', verified: true, time: '5h', unread: true, matched: true, seen: '3 minutes ago',
+    name: 'Iris Morrow', avatar: 'iris-morrow', verified: true, time: '2h', unread: true, seen: '1hr ago',
+    preview: 'Iris confirmed the call.', quiet: true,
+  },
+  {
+    name: 'Marcus Jin', avatar: 'marcus-jin', verified: true, time: '5h', unread: true, seen: '3 minutes ago',
     preview: 'Looking forward to our meeting Thursda...',
   },
   {
-    name: 'Anika Sharma', avatar: 'anika-sharma', verified: true, time: '1d', matched: true, seen: '12hrs ago', day: 'Yesterday', at: '06:40 PM',
+    name: 'Anika Sharma', avatar: 'anika-sharma', verified: true, time: '1d', seen: '12hrs ago', day: 'Yesterday', at: '06:40 PM',
     preview: "That's a really interesting take on it.",
   },
   {
-    name: 'Daniel Hartmann', avatar: 'daniel-hartmann', verified: true, time: '5h', matched: true, seen: '5hrs ago', day: 'Today', at: '09:12 AM',
+    name: 'Daniel Hartmann', avatar: 'daniel-hartmann', verified: true, time: '5h', seen: '5hrs ago', day: 'Today', at: '09:12 AM',
     preview: 'Let me know what time works for you.',
   },
   {
-    name: 'Theo Lark', avatar: 'theo-lark', verified: true, time: '1w', matched: true, seen: 'July 14, 2026', day: 'July 13', at: '08:05 PM',
+    name: 'Theo Lark', avatar: 'theo-lark', verified: true, time: '1d', seen: 'yesterday', day: 'Yesterday', at: '08:05 PM',
     full: 'I read your post about memory - really good.',
     preview: 'I read your post about memory - really',
   },
   {
-    name: 'River Castellano', avatar: 'river-castellano', time: '2w', matched: true, seen: 'July 8, 2026', day: 'July 6', at: '11:48 AM',
+    name: 'River Castellano', avatar: 'river-castellano', time: '1d', seen: 'yesterday', day: 'Yesterday', at: '11:48 AM',
     preview: 'Same. We should talk more about this.',
   },
 ];
@@ -71,8 +77,13 @@ export const CONVERSATIONS: Conversation[] = [
  *   `date`        a `date-separator`, centred, 16 tall
  *   `automated`   Relethe speaking: a stack of grey bubbles under ONE mark and
  *                 ONE time, which is why `text` is a list rather than a string
+ *   `meeting`     Relethe again, with the call you have booked (`matchDm.tsx`)
  *   `in` / `out`  a person. `out` indents 36 and hangs its meta on the right
- *   `status`      the green `status-bubble` 1163:16220, no mark and no time
+ *   `status`      something happened between you: the `status-bubble` 1163:16220,
+ *                 Yellow 100, no mark and no time
+ *
+ * SO THERE ARE TWO KINDS (owner, 2026-12-28): Relethe talking to you, which can ask
+ * something of you, and a record of what one of you did, which never does.
  */
 export type ChatEntry =
   | { kind: 'date'; label: string }
@@ -85,24 +96,15 @@ export type ChatEntry =
       file?: { name: string; src?: string };
       /** A voice note, as its length: "0:07". */
       voice?: string;
+      /** It went to their email too. */
+      emailed?: boolean;
     }
-  | { kind: 'status'; text: string };
+  | { kind: 'meeting'; time: string }
+  | { kind: 'status'; text: string; time?: string; bad?: boolean; yours?: boolean; plan?: boolean; met?: boolean };
 
+/** What you and Marcus have said since the introduction. */
 export const THREAD: ChatEntry[] = [
-  { kind: 'date', label: 'July 16' },
-  {
-    kind: 'automated',
-    time: '06:26 AM',
-    text: [
-      'Elena, please meet Marcus Jin! 😀',
-      'Marcus is a Software Engineer at a tech company by day, a curious explorer of good food, great books, and random rabbit holes by night.\nYou have 10 interests in common. See his tab 👉.',
-      'You are scheduled for a video call on Thursday at 5:00PM (London) at the room we created.',
-      'Please confirm the timing of the video call by replying below.',
-    ],
-  },
-  { kind: 'out', text: 'Looking forward, Marcus!', time: '07:11 AM' },
-  { kind: 'status', text: 'Schedule confirmed. Have a great call!' },
-  { kind: 'date', label: 'July 20' },
+  { kind: 'date', label: 'Yesterday' },
   {
     kind: 'in',
     text: 'Hey Elena, great to be connected. I read a few of your posts, love how you think about product ethics.',
@@ -121,9 +123,6 @@ export const THREAD: ChatEntry[] = [
   },
 ];
 
-/** `message-suggestions` 1163:16885 — two Chips at a 8 gap. */
-export const SUGGESTIONS = ["Let's reschedule a call?", 'Wanna meet in-person?'];
-
 /** `main-content` 1163:15576 — the right column, which is the person you are
  *  talking to rather than the person whose page you are on. */
 export const CHAT_PARTNER = {
@@ -131,7 +130,6 @@ export const CHAT_PARTNER = {
   avatar: 'marcus-jin' as AvatarName,
   verified: true,
   vocation: 'Software Engineer',
-  matched: true,
   seen: '3 minutes ago',
   bio: 'I build at the intersection of design and systems thinking. Happiest in rooms where someone disagrees with me. Currently focused on ethical design frameworks for emerging tech.',
   interests: [

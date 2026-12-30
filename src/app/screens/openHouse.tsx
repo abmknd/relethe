@@ -20,7 +20,8 @@ import { LiveTag } from './roomsKit';
 import { houseName, useNow } from './roomsShared';
 import { SalonCall, SalonLeft } from './salonCall';
 import { SalonFloat } from './salonFloat';
-import { MatchCall, MatchLeft } from './matchCall';
+import { MatchCall } from './matchCall';
+import { CallReview, MatchLeft } from './callReview';
 import { matchLeft } from './matchCallStore';
 import { useCue } from './captions';
 
@@ -229,7 +230,7 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
   const left = salonLeft.use();
   const parted = matchLeft.use();
   if (!l && left) return <SalonLeft id={left} />;
-  if (!l && parted) return <MatchLeft h={parted} />;
+  if (!l && parted) return parted.asking || parted.later ? <CallReview key={parted.h.host} left={parted} /> : <MatchLeft left={parted} />;
   if (!l || !id) return null;
   const { h, phase } = l;
   if (open && h.salon) return <SalonCall key={id} l={l} unread={lines - read} onRead={() => setRead(lines)} />;
@@ -240,7 +241,10 @@ export function OpenHouseWidget({ beside, away }: { beside: number; away: boolea
   const crossed = 'fixed bottom-[24px] left-[24px] z-[50] ';
   const style = { '--beside': `${beside}px` } as CSSProperties;
 
-  if (!open && (h.salon || h.meet) && float && (phase === 'in' || phase === 'lost')) {
+  /* On a phone the window would cover the nudge you came to send, so it waits as the
+     disc until they are in. */
+  const clear = h.meet && l.them === 'away' && window.matchMedia('(max-width: 640px)').matches;
+  if (!open && (h.salon || h.meet) && float && !clear && (phase === 'in' || phase === 'lost')) {
     return <SalonFloat l={l} className={away ? crossed : place} style={style} onFold={() => setFloat(false)} />;
   }
   if (!open) {
